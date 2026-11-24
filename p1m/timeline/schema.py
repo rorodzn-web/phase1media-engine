@@ -149,6 +149,8 @@ class CaptionItem(Model):
     words: list[CaptionWord]
     position: Optional[Point] = Field(None, description="Manual override: normalised centre point")
     style: dict[str, Any] = Field(default_factory=dict, description="Per-item CaptionStyle overrides")
+    burn_in: bool = Field(True, description="False = not drawn on the video (a graphic carries these words) but "
+                          "still written to the SRT/VTT sidecars")
 
     @model_validator(mode="after")
     def check(self) -> "CaptionItem":

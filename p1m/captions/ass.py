@@ -379,6 +379,8 @@ def build_ass(tl: Timeline) -> str:
     events = []
     if tl.captions.enabled:
         for it in tl.captions.items:
+            if not it.burn_in:
+                continue
             events += item_events(out, st, it)
             ist = _merged_style(st, it)
             for w in it.words:  # every face libass will be asked for must exist in fonts.libass_dir()

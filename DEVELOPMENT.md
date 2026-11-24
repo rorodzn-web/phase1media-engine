@@ -461,6 +461,15 @@ gives the proposed build order.
 - Fonts: libass picks fonts from `library/fonts` by family name; variable fonts may render at default weight —
   prefer static TTFs.
 
+## Reusable style skill (2026-11-24)
+`.claude/skills/premium-editorial-reel/SKILL.md` packages the reference style as a repeatable recipe (preset →
+beat sheet → treatment table with tested params → `hide_captions` → draft → frame QA) on top of
+`styles/premium_editorial_reel.json`. New engine support: `CaptionItem.burn_in` (hidden on video, kept in SRT/VTT;
+libass + Remotion), op `hide_captions`, `p1m timeline apply … @args.json`. Dry-run on `img0088-test` v13-v17:
+draft QA PASSED, frames inspected (hero LIFETIME occluded, no duplicate caption); lesson folded into the skill:
+no caption page < ~0.6 s. Tests: `tests/test_style_skill.py` (op, burn-in vs sidecar, @file args, skill references
+only real effects/styles/gradients/ops).
+
 ## Continuation point
 Session 4 built and verified the Phase 2 compositor (see "Phase 2 acceptance"). Git on `main`, commit per milestone.
 Next, in order:

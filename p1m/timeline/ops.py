@@ -195,6 +195,24 @@ def set_caption_text(tl: Timeline, item_id: str, words: list[str]) -> Timeline:
     raise P1MError(f"no caption item {item_id}")
 
 
+def hide_captions(tl: Timeline, start: float | None = None, end: float | None = None,
+                  item_ids: list[str] | None = None, show: bool = False) -> Timeline:
+    """Stop burning in the caption items that overlap [start, end) (or the given ids) because a graphic carries those
+    words on screen. Sidecar SRT/VTT keep them. `show: true` reverses it."""
+    if item_ids is None and (start is None or end is None):
+        raise P1MError("hide_captions needs start+end or item_ids")
+    d = _copy(tl)
+    hit = []
+    for it in d["captions"]["items"]:
+        if (item_ids is not None and it["id"] in item_ids) or (
+                item_ids is None and it["start"] < end - 1e-6 and it["end"] > start + 1e-6):
+            it["burn_in"] = show
+            hit.append(it["id"])
+    if not hit:
+        raise P1MError("no caption items matched")
+    return Timeline.model_validate(d)
+
+
 def shift_caption(tl: Timeline, item_id: str, delta: float) -> Timeline:
     d = _copy(tl)
     for it in d["captions"]["items"]:

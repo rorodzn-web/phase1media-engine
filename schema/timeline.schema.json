@@ -273,6 +273,12 @@
           "description": "Per-item CaptionStyle overrides",
           "title": "Style",
           "type": "object"
+        },
+        "burn_in": {
+          "default": true,
+          "description": "False = not drawn on the video (a graphic carries these words) but still written to the SRT/VTT sidecars",
+          "title": "Burn In",
+          "type": "boolean"
         }
       },
       "required": [

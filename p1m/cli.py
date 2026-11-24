@@ -284,13 +284,16 @@ def tl_validate(file) -> None:
 @click.option("-m", "--message", default=None)
 def tl_apply(project, op, args_json, message) -> None:
     """Apply a timeline operation, e.g.
-    p1m timeline apply demo zoom_on_word '{"query":"price","kind":"push_in","scale":1.1}'"""
+    p1m timeline apply demo zoom_on_word '{"query":"price","kind":"push_in","scale":1.1}'
+    ARGS_JSON may be @path/to/args.json (robust on Windows PowerShell, which mangles quoted JSON with spaces)."""
     from .timeline import ops
     proj, st = _store(project)
     tl = st.load()
     fn = getattr(ops, op, None)
     if fn is None or op.startswith("_") or op in ("find_words", "timeline_to_source", "source_to_timeline"):
         raise click.UsageError(f"unknown op {op}")
+    if args_json.startswith("@"):
+        args_json = Path(args_json[1:]).read_text(encoding="utf-8-sig")
     kwargs = json.loads(args_json)
     if op in ("zoom_on_word", "tighten_pacing"):
         kwargs["transcripts"] = _transcripts(proj)

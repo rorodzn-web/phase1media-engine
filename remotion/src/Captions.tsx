@@ -86,6 +86,6 @@ export const Captions: React.FC<{tl: Timeline}> = ({tl}) => {
   const {fps} = useVideoConfig();
   useEngineFonts(tl.fonts);
   const t = frame / fps;
-  const item = tl.captions.items.find((i) => t >= i.start && t < i.end);
+  const item = tl.captions.items.find((i) => i.burn_in !== false && t >= i.start && t < i.end);
   return item ? <Item item={item} style={tl.captions.style} t={t} fonts={tl.fonts} /> : null;
 };

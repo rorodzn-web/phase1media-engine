@@ -10,6 +10,8 @@ export type CaptionWord = {text: string; start: number; end: number; emphasis: b
 export type WordTypo = {text: string; family: string; weight: number; italic: boolean; color: string;
   gradient: string[] | null; scale: number; outline: boolean; role: string | null};
 export type CaptionItem = {id: string; start: number; end: number; words: CaptionWord[]; position: Point | null; style: Record<string, unknown>;
+  /** false = a graphic carries these words; not drawn (still in SRT/VTT) */
+  burn_in?: boolean;
   /** engine layout (p1m.captions.ass._Layout.export): shrink-to-fit factor, block centre and per-line centres */
   layout?: {fit: number; x: number; y: number; lines?: {y: number; words: number[]}[]};
   typo?: WordTypo[]};
