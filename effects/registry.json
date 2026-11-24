@@ -1,5 +1,6 @@
 {
-  "schema": "phase1media-effect-registry/1",
+  "schema": "phase1media-effect-registry/2",
+  "generated_by": "p1m effects --write",
   "effects": [
     {
       "id": "camera.push_in",
@@ -21,7 +22,19 @@
       "limitations": [
         "Phase 1 anchor is static per move (no face tracking until Phase 2)"
       ],
-      "preview": "showcase 0-3 s"
+      "preview": "showcase 0-3 s",
+      "avoid": [
+        "arbitrary intervals",
+        "every sentence"
+      ],
+      "default_animation": "ease_in_out over the move",
+      "sfx": [
+        "whoosh"
+      ],
+      "masking": "none",
+      "performance": "engine warp (cheap)",
+      "name": "Push in",
+      "description": "opening hook"
     },
     {
       "id": "camera.punch_in",
@@ -40,7 +53,19 @@
       "limitations": [
         "holds until `end`, then returns to 1.0 instantly - align `end` with a cut or follow with punch_out"
       ],
-      "preview": "showcase 3-6 s"
+      "preview": "showcase 3-6 s",
+      "avoid": [
+        "arbitrary intervals",
+        "every sentence"
+      ],
+      "default_animation": "ease_in_out over the move",
+      "sfx": [
+        "whoosh"
+      ],
+      "masking": "none",
+      "performance": "engine warp (cheap)",
+      "name": "Punch in",
+      "description": "emphasise a number, price or keyword"
     },
     {
       "id": "camera.punch_out",
@@ -57,7 +82,19 @@
         "end of a beat"
       ],
       "limitations": [],
-      "preview": "showcase 6-9 s"
+      "preview": "showcase 6-9 s",
+      "avoid": [
+        "arbitrary intervals",
+        "every sentence"
+      ],
+      "default_animation": "ease_in_out over the move",
+      "sfx": [
+        "whoosh"
+      ],
+      "masking": "none",
+      "performance": "engine warp (cheap)",
+      "name": "Punch out",
+      "description": "reveal context after a close emphasis"
     },
     {
       "id": "camera.progressive",
@@ -70,7 +107,20 @@
       "use_cases": [
         "slow creep during dialogue to keep the frame alive"
       ],
-      "limitations": []
+      "limitations": [],
+      "avoid": [
+        "arbitrary intervals",
+        "every sentence"
+      ],
+      "default_animation": "ease_in_out over the move",
+      "sfx": [
+        "whoosh"
+      ],
+      "masking": "none",
+      "performance": "engine warp (cheap)",
+      "name": "Progressive",
+      "description": "slow creep during dialogue to keep the frame alive",
+      "preview": "p1m demo -> projects/demo (showcase draft)"
     },
     {
       "id": "camera.keyframes",
@@ -91,7 +141,19 @@
       "limitations": [
         "pans are clamped so no borders appear"
       ],
-      "preview": "showcase 9-12 s"
+      "preview": "showcase 9-12 s",
+      "avoid": [
+        "arbitrary intervals",
+        "every sentence"
+      ],
+      "default_animation": "ease_in_out over the move",
+      "sfx": [
+        "whoosh"
+      ],
+      "masking": "none",
+      "performance": "engine warp (cheap)",
+      "name": "Keyframes",
+      "description": "pans across a room"
     },
     {
       "id": "camera.vertical_reframe",
@@ -107,7 +169,20 @@
       ],
       "limitations": [
         "focus is manual or preset-driven until subject tracking (Phase 2)"
-      ]
+      ],
+      "avoid": [
+        "arbitrary intervals",
+        "every sentence"
+      ],
+      "default_animation": "ease_in_out over the move",
+      "sfx": [
+        "whoosh"
+      ],
+      "masking": "none",
+      "performance": "engine warp (cheap)",
+      "name": "Vertical reframe",
+      "description": "16:9 camera footage to 9:16 / 4:5 / 1:1",
+      "preview": "p1m demo -> projects/demo (showcase draft)"
     },
     {
       "id": "camera.easings",
@@ -124,7 +199,21 @@
       ],
       "use_cases": [
         "spring/ease_out_back give energetic overshoot; ease_in_out for cinematic moves; hold = hard cut-zoom"
-      ]
+      ],
+      "avoid": [
+        "arbitrary intervals",
+        "every sentence"
+      ],
+      "default_animation": "ease_in_out over the move",
+      "sfx": [
+        "whoosh"
+      ],
+      "masking": "none",
+      "performance": "engine warp (cheap)",
+      "name": "Easings",
+      "description": "spring/ease_out_back give energetic overshoot; ease_in_out for cinematic moves; hold = hard cut-zoom",
+      "preview": "p1m demo -> projects/demo (showcase draft)",
+      "params": {}
     },
     {
       "id": "captions.highlight",
@@ -139,7 +228,20 @@
       "use_cases": [
         "default high-retention talking head"
       ],
-      "limitations": []
+      "limitations": [],
+      "avoid": [
+        "covering the face",
+        "bottom platform UI zone"
+      ],
+      "default_animation": "see style.animation",
+      "sfx": [
+        "pop"
+      ],
+      "masking": "none",
+      "performance": "libass (engine) / DOM (compositor)",
+      "name": "Highlight",
+      "description": "default high-retention talking head",
+      "preview": "p1m demo -> projects/demo (showcase draft)"
     },
     {
       "id": "captions.karaoke",
@@ -155,7 +257,20 @@
       ],
       "limitations": [
         "libass \\kf sweep; Remotion preview approximates per word"
-      ]
+      ],
+      "avoid": [
+        "covering the face",
+        "bottom platform UI zone"
+      ],
+      "default_animation": "see style.animation",
+      "sfx": [
+        "pop"
+      ],
+      "masking": "none",
+      "performance": "libass (engine) / DOM (compositor)",
+      "name": "Karaoke",
+      "description": "educational reels",
+      "preview": "p1m demo -> projects/demo (showcase draft)"
     },
     {
       "id": "captions.word",
@@ -166,7 +281,20 @@
       "use_cases": [
         "fast-paced hooks, one punchy word at a time"
       ],
-      "limitations": []
+      "limitations": [],
+      "avoid": [
+        "covering the face",
+        "bottom platform UI zone"
+      ],
+      "default_animation": "see style.animation",
+      "sfx": [
+        "pop"
+      ],
+      "masking": "none",
+      "performance": "libass (engine) / DOM (compositor)",
+      "name": "Word",
+      "description": "fast-paced hooks, one punchy word at a time",
+      "preview": "p1m demo -> projects/demo (showcase draft)"
     },
     {
       "id": "captions.phrase",
@@ -181,7 +309,20 @@
         "testimonials",
         "16:9 content"
       ],
-      "limitations": []
+      "limitations": [],
+      "avoid": [
+        "covering the face",
+        "bottom platform UI zone"
+      ],
+      "default_animation": "see style.animation",
+      "sfx": [
+        "pop"
+      ],
+      "masking": "none",
+      "performance": "libass (engine) / DOM (compositor)",
+      "name": "Phrase",
+      "description": "interviews",
+      "preview": "p1m demo -> projects/demo (showcase draft)"
     },
     {
       "id": "captions.emphasis",
@@ -198,7 +339,20 @@
       ],
       "limitations": [
         "auto-detection: numbers, currency, ALL CAPS and preset keywords"
-      ]
+      ],
+      "avoid": [
+        "covering the face",
+        "bottom platform UI zone"
+      ],
+      "default_animation": "see style.animation",
+      "sfx": [
+        "pop"
+      ],
+      "masking": "none",
+      "performance": "libass (engine) / DOM (compositor)",
+      "name": "Emphasis",
+      "description": "prices, numbers and keywords bigger and in a second font",
+      "preview": "p1m demo -> projects/demo (showcase draft)"
     },
     {
       "id": "captions.safe_zones",
@@ -214,7 +368,20 @@
       "limitations": [
         "approximate overlay regions; platforms change their UI",
         "not yet subject-aware (Phase 2)"
-      ]
+      ],
+      "avoid": [
+        "covering the face",
+        "bottom platform UI zone"
+      ],
+      "default_animation": "see style.animation",
+      "sfx": [
+        "pop"
+      ],
+      "masking": "none",
+      "performance": "libass (engine) / DOM (compositor)",
+      "name": "Safe zones",
+      "description": "keep captions clear of platform UI",
+      "preview": "p1m demo -> projects/demo (showcase draft)"
     },
     {
       "id": "captions.reveal",
@@ -231,7 +398,19 @@
       "limitations": [
         "layout is fixed per caption page, so the first words sit where the finished line will be (off-centre until complete), as in the references"
       ],
-      "preview": "projects/img0088-test v11 (real footage test)"
+      "preview": "projects/img0088-test v11 (real footage test)",
+      "avoid": [
+        "covering the face",
+        "bottom platform UI zone"
+      ],
+      "default_animation": "see style.animation",
+      "sfx": [
+        "pop"
+      ],
+      "masking": "none",
+      "performance": "libass (engine) / DOM (compositor)",
+      "name": "Reveal",
+      "description": "kinetic, editorial hooks where words build up as they are spoken"
     },
     {
       "id": "captions.typography_roles",
@@ -254,7 +433,19 @@
         "karaoke mode ignores roles (single line, style font)",
         "gradients are rendered as 12 horizontal bands per line (invisible at normal sizes)"
       ],
-      "preview": "projects/img0088-test v11 ('child' rose, 'lifetime' violet)"
+      "preview": "projects/img0088-test v11 ('child' rose, 'lifetime' violet)",
+      "avoid": [
+        "covering the face",
+        "bottom platform UI zone"
+      ],
+      "default_animation": "see style.animation",
+      "sfx": [
+        "pop"
+      ],
+      "masking": "none",
+      "performance": "libass (engine) / DOM (compositor)",
+      "name": "Typography roles",
+      "description": "editorial serif keyword + italic conversational words + bold numerals in one phrase"
     },
     {
       "id": "captions.blur_in",
@@ -267,7 +458,20 @@
       ],
       "limitations": [
         "fixed 240 ms / blur 9; not yet parameterised"
-      ]
+      ],
+      "avoid": [
+        "covering the face",
+        "bottom platform UI zone"
+      ],
+      "default_animation": "see style.animation",
+      "sfx": [
+        "pop"
+      ],
+      "masking": "none",
+      "performance": "libass (engine) / DOM (compositor)",
+      "name": "Blur in",
+      "description": "soft, premium entrances (luxury, interviews)",
+      "preview": "p1m demo -> projects/demo (showcase draft)"
     },
     {
       "id": "captions.pagination_ops",
@@ -282,7 +486,20 @@
       "use_cases": [
         "setup -> payoff pages ('give your' / 'child')"
       ],
-      "limitations": []
+      "limitations": [],
+      "avoid": [
+        "covering the face",
+        "bottom platform UI zone"
+      ],
+      "default_animation": "see style.animation",
+      "sfx": [
+        "pop"
+      ],
+      "masking": "none",
+      "performance": "libass (engine) / DOM (compositor)",
+      "name": "Pagination ops",
+      "description": "setup -> payoff pages ('give your' / 'child')",
+      "preview": "p1m demo -> projects/demo (showcase draft)"
     },
     {
       "id": "captions.manual_override",
@@ -294,7 +511,20 @@
         "fix a mis-heard word",
         "move a caption off a face"
       ],
-      "limitations": []
+      "limitations": [],
+      "avoid": [
+        "covering the face",
+        "bottom platform UI zone"
+      ],
+      "default_animation": "see style.animation",
+      "sfx": [
+        "pop"
+      ],
+      "masking": "none",
+      "performance": "libass (engine) / DOM (compositor)",
+      "name": "Manual override",
+      "description": "fix a mis-heard word",
+      "preview": "p1m demo -> projects/demo (showcase draft)"
     },
     {
       "id": "audio.music_ducking",
@@ -309,7 +539,17 @@
       "use_cases": [
         "music bed under dialogue"
       ],
-      "limitations": []
+      "limitations": [],
+      "avoid": [
+        "masking dialogue"
+      ],
+      "default_animation": "n/a",
+      "sfx": [],
+      "masking": "none",
+      "performance": "NumPy mix",
+      "name": "Music ducking",
+      "description": "music bed under dialogue",
+      "preview": "p1m demo -> projects/demo (showcase draft)"
     },
     {
       "id": "audio.sfx_event",
@@ -326,7 +566,17 @@
       ],
       "limitations": [
         "Phase 1 auto-placement only on emphasis punch-ins; suggestion engine is Phase 3"
-      ]
+      ],
+      "avoid": [
+        "masking dialogue"
+      ],
+      "default_animation": "n/a",
+      "sfx": [],
+      "masking": "none",
+      "performance": "NumPy mix",
+      "name": "Sfx event",
+      "description": "accent punch-ins, transitions",
+      "preview": "p1m demo -> projects/demo (showcase draft)"
     },
     {
       "id": "audio.dialogue_normalisation",
@@ -343,7 +593,17 @@
       ],
       "limitations": [
         "no noise reduction yet (Phase 3)"
-      ]
+      ],
+      "avoid": [
+        "masking dialogue"
+      ],
+      "default_animation": "n/a",
+      "sfx": [],
+      "masking": "none",
+      "performance": "NumPy mix",
+      "name": "Dialogue normalisation",
+      "description": "consistent voice level",
+      "preview": "p1m demo -> projects/demo (showcase draft)"
     },
     {
       "id": "audio.master",
@@ -357,7 +617,17 @@
       "use_cases": [
         "platform-ready loudness, no clipping"
       ],
-      "limitations": []
+      "limitations": [],
+      "avoid": [
+        "masking dialogue"
+      ],
+      "default_animation": "n/a",
+      "sfx": [],
+      "masking": "none",
+      "performance": "NumPy mix",
+      "name": "Master",
+      "description": "platform-ready loudness, no clipping",
+      "preview": "p1m demo -> projects/demo (showcase draft)"
     },
     {
       "id": "color.input_lut",
@@ -373,7 +643,17 @@
       "limitations": [
         "you supply the LUT (Sony publishes official ones); never applied automatically",
         "full grading presets are Phase 3"
-      ]
+      ],
+      "avoid": [
+        "log conversion on normalised footage"
+      ],
+      "default_animation": "n/a",
+      "sfx": [],
+      "masking": "none",
+      "performance": "FFmpeg filter at decode",
+      "name": "Input lut",
+      "description": "log footage conversion",
+      "preview": "p1m demo -> projects/demo (showcase draft)"
     },
     {
       "id": "color.hdr_to_sdr",
@@ -388,7 +668,16 @@
         "set automatically only when stream tags declare HLG/PQ; never for log (use the camera maker's LUT)",
         "GPU path needs Vulkan (libplacebo BT.2390); CPU fallback is zscale + mobius (slightly warmer/darker)"
       ],
-      "preview": "projects/img0088-test v2 vs v1"
+      "preview": "projects/img0088-test v2 vs v1",
+      "avoid": [
+        "log conversion on normalised footage"
+      ],
+      "default_animation": "n/a",
+      "sfx": [],
+      "masking": "none",
+      "performance": "FFmpeg filter at decode",
+      "name": "Hdr to sdr",
+      "description": "iPhone / Android HDR (HLG or PQ, BT.2020) footage delivered as SDR Rec.709"
     },
     {
       "id": "color.look_lut",
@@ -403,7 +692,1601 @@
       ],
       "limitations": [
         "applied at 100% - blend strength arrives with Phase 3 grading"
-      ]
+      ],
+      "avoid": [
+        "log conversion on normalised footage"
+      ],
+      "default_animation": "n/a",
+      "sfx": [],
+      "masking": "none",
+      "performance": "FFmpeg filter at decode",
+      "name": "Look lut",
+      "description": "creative look",
+      "preview": "p1m demo -> projects/demo (showcase draft)"
+    },
+    {
+      "id": "graphics.editorial_stack",
+      "name": "Editorial typography composition",
+      "category": "typography",
+      "description": "Mixed-font lockup (serif hero + light/italic connective lines), words rise in with blur, staggered.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='editorial_stack'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "lines": "required",
+        "x": "0.5",
+        "y": "0.3",
+        "layer": "'foreground'",
+        "align": "'center'",
+        "stagger": "0.07",
+        "reason": "'editorial typography composition'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 3.0,
+        "lines": [
+          {
+            "text": "successful",
+            "style": "hero_italic",
+            "size": 0.16,
+            "gradient": "rose"
+          },
+          {
+            "text": "real estate",
+            "style": "hero_serif",
+            "size": 0.13,
+            "color": "#FFFFFF"
+          },
+          {
+            "spans": [
+              {
+                "text": "agent",
+                "style": "hero_serif",
+                "size": 0.17,
+                "gradient": "lavender"
+              },
+              {
+                "text": " in 2027,",
+                "style": "bold_italic",
+                "size": 0.05
+              }
+            ]
+          }
+        ]
+      },
+      "preview": null,
+      "use_cases": [
+        "hook statements",
+        "key claims",
+        "brand phrases"
+      ],
+      "avoid": [
+        "running captions (use the caption track)",
+        "more than ~8 words"
+      ],
+      "default_animation": "rise + blur, word stagger 0.07 s, silk easing; exit blur 0.3 s",
+      "sfx": [
+        "whoosh"
+      ],
+      "masking": "none",
+      "performance": "cheap (DOM text)"
+    },
+    {
+      "id": "graphics.text_behind_subject",
+      "name": "Text behind subject",
+      "category": "typography",
+      "description": "Oversized hero word on the behind_subject layer; the presenter occludes it via the SAM 2 matte.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='text_behind_subject'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "text": "required",
+        "style": "'hero_serif'",
+        "size": "0.24",
+        "gradient": "None",
+        "color": "None",
+        "y": "0.24",
+        "x": "0.5",
+        "glow": "None",
+        "front": "None",
+        "fit_width": "0.92",
+        "case": "None",
+        "reason": "'hero keyword behind the presenter for depth'"
+      },
+      "example": {
+        "start": 0.3,
+        "end": 3.2,
+        "text": "LUXURY",
+        "style": "hero_sans",
+        "gradient": "lavender"
+      },
+      "preview": null,
+      "use_cases": [
+        "the single most important word of a hook",
+        "location / brand names"
+      ],
+      "avoid": [
+        "fast camera whips",
+        "subjects that leave frame",
+        "when the mask is flagged (auto fallback to foreground)"
+      ],
+      "default_animation": "char rise + blur, stagger 0.025 s; exit blur",
+      "sfx": [
+        "whoosh"
+      ],
+      "masking": "required (behind_subject layer)",
+      "performance": "SAM 2 on the needed range only (~4-6 fps, cached) + RGBA subject frames"
+    },
+    {
+      "id": "graphics.gradient_text",
+      "name": "Gradient typography",
+      "category": "typography",
+      "description": "Vertical/angled gradient fill with optional texture (shine, foil, metal, noise) and glow.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='gradient_text'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "text": "required",
+        "gradient": "'lavender'",
+        "style": "'hero_italic'",
+        "size": "0.16",
+        "texture": "None",
+        "x": "0.5",
+        "y": "0.3",
+        "layer": "'foreground'",
+        "glow": "None",
+        "reason": "'gradient keyword'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 2.5,
+        "text": "investment",
+        "gradient": "teal",
+        "texture": "shine"
+      },
+      "preview": null,
+      "use_cases": [
+        "accent words",
+        "brand colour words"
+      ],
+      "avoid": [
+        "long sentences",
+        "low-contrast backgrounds without shadow"
+      ],
+      "default_animation": "wipe right 0.6 s out_expo + blur",
+      "sfx": [
+        "shimmer"
+      ],
+      "masking": "none",
+      "performance": "cheap"
+    },
+    {
+      "id": "graphics.keyword_reveal",
+      "name": "Oversized keyword reveal",
+      "category": "typography",
+      "description": "Huge single word fitted to the frame width, wipe-up reveal, zoom-through exit.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='keyword_reveal'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "text": "required",
+        "style": "'hero_sans'",
+        "gradient": "None",
+        "color": "'#FFFFFF'",
+        "x": "0.5",
+        "y": "0.3",
+        "layer": "'foreground'",
+        "fit_width": "0.9",
+        "reason": "'oversized keyword reveal'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 1.8,
+        "text": "SOLD"
+      },
+      "preview": null,
+      "use_cases": [
+        "one-word punchlines",
+        "chapter titles"
+      ],
+      "avoid": [
+        "more than one word",
+        "every sentence"
+      ],
+      "default_animation": "wipe up 0.42 s; exit zoom-through",
+      "sfx": [
+        "impact",
+        "whoosh"
+      ],
+      "masking": "none",
+      "performance": "cheap"
+    },
+    {
+      "id": "graphics.kinetic_words",
+      "name": "Kinetic typography",
+      "category": "typography",
+      "description": "Words on staggered diagonal positions swinging in on their own beats (overshoot easing).",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='kinetic_words'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "words": "required",
+        "style": "'bold_italic'",
+        "size": "0.09",
+        "x": "0.5",
+        "y": "0.45",
+        "spread": "0.12",
+        "layer": "'foreground'",
+        "color": "'#FFFFFF'",
+        "reason": "'kinetic word layout'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 2.2,
+        "words": [
+          "to",
+          "back",
+          "it up."
+        ]
+      },
+      "preview": null,
+      "use_cases": [
+        "rhythmic short phrases ('to / back / it up.')"
+      ],
+      "avoid": [
+        "long phrases",
+        "serious/legal statements"
+      ],
+      "default_animation": "swing + overshoot, word stagger 0.12 s",
+      "sfx": [
+        "pop",
+        "click"
+      ],
+      "masking": "none",
+      "performance": "cheap"
+    },
+    {
+      "id": "graphics.underline",
+      "name": "Animated underline",
+      "category": "typography",
+      "description": "Line drawn under a word (draw-on, draw-off).",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='underline'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "x0": "0.25",
+        "x1": "0.75",
+        "y": "0.4",
+        "color": "'#FFFFFF'",
+        "width": "8",
+        "glow": "None",
+        "layer": "'foreground'",
+        "reason": "'underline a key word'"
+      },
+      "example": {
+        "start": 0.4,
+        "end": 2.0,
+        "x0": 0.3,
+        "x1": 0.7,
+        "y": 0.42
+      },
+      "preview": null,
+      "use_cases": [
+        "emphasise a word already on screen"
+      ],
+      "avoid": [
+        "under running captions"
+      ],
+      "default_animation": "draw 0.45 s out_expo",
+      "sfx": [
+        "click"
+      ],
+      "masking": "none",
+      "performance": "cheap"
+    },
+    {
+      "id": "graphics.strike_through",
+      "name": "Strike-through",
+      "category": "typography",
+      "description": "Red line drawn across a phrase the speaker negates ('IS NOT'), retracts on exit.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='strike_through'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "x0": "0.2",
+        "x1": "0.8",
+        "y": "0.25",
+        "color": "'#E5322D'",
+        "width": "10",
+        "layer": "'foreground'",
+        "reason": "'strike through a phrase the speaker negates'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 2.0,
+        "y": 0.25
+      },
+      "preview": null,
+      "use_cases": [
+        "negations, myths"
+      ],
+      "avoid": [
+        "anything that should stay readable as true"
+      ],
+      "default_animation": "draw 0.35 s after 0.25 s",
+      "sfx": [
+        "click"
+      ],
+      "masking": "none",
+      "performance": "cheap"
+    },
+    {
+      "id": "graphics.stretch_text",
+      "name": "Text stretch / morph",
+      "category": "typography",
+      "description": "Squash-stretch entrance while weight and tracking morph (variable fonts).",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='stretch_text'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "text": "required",
+        "style": "'hero_sans'",
+        "size": "0.14",
+        "color": "'#FFFFFF'",
+        "x": "0.5",
+        "y": "0.3",
+        "layer": "'foreground'",
+        "weight_from": "300",
+        "weight_to": "900",
+        "reason": "'text stretch / weight morph'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 2.0,
+        "text": "GROW"
+      },
+      "preview": null,
+      "use_cases": [
+        "energetic emphasis"
+      ],
+      "avoid": [
+        "luxury/calm edits"
+      ],
+      "default_animation": "stretch 0.6 s + weight 300->900",
+      "sfx": [
+        "whoosh"
+      ],
+      "masking": "none",
+      "performance": "cheap (variable font)"
+    },
+    {
+      "id": "graphics.counter_pill",
+      "name": "Social follower counter",
+      "category": "data",
+      "description": "Dark pill growing from a dot with an icon and a counting number; optional italic label.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='counter_pill'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "value_to": "required",
+        "value_from": "0",
+        "icon": "'users'",
+        "label": "None",
+        "x": "0.3",
+        "y": "0.45",
+        "prefix": "''",
+        "suffix": "''",
+        "decimals": "0",
+        "layer": "'foreground'",
+        "reason": "'animated count of a number the speaker says'"
+      },
+      "example": {
+        "start": 0.3,
+        "end": 3.5,
+        "value_to": 6000,
+        "label": "followers"
+      },
+      "preview": null,
+      "use_cases": [
+        "follower / view / client counts the speaker states"
+      ],
+      "avoid": [
+        "numbers not spoken or not verified"
+      ],
+      "default_animation": "pill grow 0.45 s, count 1.6 s out_expo",
+      "sfx": [
+        "pop",
+        "digital"
+      ],
+      "masking": "none",
+      "performance": "cheap"
+    },
+    {
+      "id": "graphics.neon_arc",
+      "name": "Neon progress arc",
+      "category": "data",
+      "description": "Glowing circular progress arc with a knob, usually behind the presenter's head.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='neon_arc'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "progress": "0.8",
+        "color": "'#FF4FD8'",
+        "x": "0.5",
+        "y": "0.3",
+        "radius": "0.34",
+        "thickness": "16",
+        "start_angle": "-100",
+        "sweep": "200",
+        "layer": "'behind_subject'",
+        "track": "None",
+        "reason": "'neon progress arc behind the presenter'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 3.5,
+        "progress": 0.85,
+        "y": 0.3
+      },
+      "preview": null,
+      "use_cases": [
+        "growth / progress talk",
+        "with a counter"
+      ],
+      "avoid": [
+        "without a number or goal to represent"
+      ],
+      "default_animation": "arc progress 1.4 s out_expo",
+      "sfx": [
+        "shimmer",
+        "riser"
+      ],
+      "masking": "recommended (behind_subject)",
+      "performance": "cheap (SVG + drop-shadow)"
+    },
+    {
+      "id": "graphics.stat_bar",
+      "name": "Animated statistic bar",
+      "category": "data",
+      "description": "Glowing bar filling to a value with a moving % label.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='stat_bar'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "value": "required",
+        "label_format": "'{v}%'",
+        "max_value": "100",
+        "x": "0.5",
+        "y": "0.6",
+        "width": "0.62",
+        "height": "0.032",
+        "gradient": "None",
+        "glow": "True",
+        "layer": "'foreground'",
+        "reason": "'animated statistic bar'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 3.0,
+        "value": 74
+      },
+      "preview": null,
+      "use_cases": [
+        "percentages, comparisons"
+      ],
+      "avoid": [
+        "invented figures"
+      ],
+      "default_animation": "fill 1.2 s out_expo",
+      "sfx": [
+        "riser",
+        "digital"
+      ],
+      "masking": "none",
+      "performance": "cheap"
+    },
+    {
+      "id": "graphics.bar_chart",
+      "name": "Animated chart",
+      "category": "data",
+      "description": "Bars grow staggered with labels.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='bar_chart'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "values": "required",
+        "labels": "None",
+        "x": "0.5",
+        "y": "0.55",
+        "width": "0.7",
+        "height": "0.25",
+        "gradient": "'lavender'",
+        "layer": "'foreground'",
+        "reason": "'animated chart of spoken figures'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 3.0,
+        "values": [
+          212,
+          403
+        ],
+        "labels": [
+          "without",
+          "with"
+        ]
+      },
+      "preview": null,
+      "use_cases": [
+        "2-6 spoken figures"
+      ],
+      "avoid": [
+        "unlabelled or invented data"
+      ],
+      "default_animation": "grow 0.7 s, stagger 0.1 s",
+      "sfx": [
+        "digital"
+      ],
+      "masking": "none",
+      "performance": "cheap"
+    },
+    {
+      "id": "graphics.stat_card",
+      "name": "Floating statistics card",
+      "category": "data",
+      "description": "Glass card with a counting number and a label, floating gently.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='stat_card'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "value": "required",
+        "label": "required",
+        "prefix": "''",
+        "suffix": "''",
+        "decimals": "0",
+        "x": "0.5",
+        "y": "0.6",
+        "layer": "'foreground'",
+        "reason": "'floating statistic card'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 3.0,
+        "value": 5,
+        "suffix": "M+",
+        "label": "monthly reach"
+      },
+      "preview": null,
+      "use_cases": [
+        "single strong figure"
+      ],
+      "avoid": [
+        "more than one figure per card"
+      ],
+      "default_animation": "rise + blur, count 1.3 s",
+      "sfx": [
+        "whoosh",
+        "digital"
+      ],
+      "masking": "none",
+      "performance": "glass = backdrop blur (moderate)"
+    },
+    {
+      "id": "graphics.percentage",
+      "name": "Animated percentage",
+      "category": "data",
+      "description": "Huge neon-gradient percentage counting up, behind the presenter by default.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='percentage'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "value": "required",
+        "x": "0.5",
+        "y": "0.2",
+        "layer": "'behind_subject'",
+        "gradient": "'neon'",
+        "size": "0.26",
+        "reason": "'large percentage the speaker states'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 2.5,
+        "value": 73
+      },
+      "preview": null,
+      "use_cases": [
+        "one spoken percentage"
+      ],
+      "avoid": [
+        "several numbers at once"
+      ],
+      "default_animation": "scale in + count 1.1 s",
+      "sfx": [
+        "riser",
+        "impact"
+      ],
+      "masking": "recommended",
+      "performance": "cheap"
+    },
+    {
+      "id": "graphics.price_display",
+      "name": "Property price display",
+      "category": "real_estate",
+      "description": "Glass card with the listing price counting up ($1.2M).",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='price_display'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "price": "required",
+        "label": "'Listed at'",
+        "x": "0.5",
+        "y": "0.62",
+        "millions": "True",
+        "layer": "'foreground'",
+        "reason": "'price the speaker states'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 3.0,
+        "price": 1200000
+      },
+      "preview": null,
+      "use_cases": [
+        "price the speaker states"
+      ],
+      "avoid": [
+        "prices not in the dialogue or listing data"
+      ],
+      "default_animation": "rise + count",
+      "sfx": [
+        "digital",
+        "shimmer"
+      ],
+      "masking": "none",
+      "performance": "moderate (glass)"
+    },
+    {
+      "id": "graphics.property_stats",
+      "name": "Bed / bath / square-footage stats",
+      "category": "real_estate",
+      "description": "Glass strip with drawn icons and counting values for beds, baths, sq ft.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='property_stats'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "beds": "None",
+        "baths": "None",
+        "sqft": "None",
+        "x": "0.5",
+        "y": "0.72",
+        "layer": "'foreground'",
+        "reason": "'property facts the speaker lists'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 3.5,
+        "beds": 4,
+        "baths": 3,
+        "sqft": 3000
+      },
+      "preview": null,
+      "use_cases": [
+        "listing facts the speaker lists"
+      ],
+      "avoid": [
+        "facts not stated / not verified"
+      ],
+      "default_animation": "icons draw, values count, 0.15 s stagger",
+      "sfx": [
+        "click",
+        "digital"
+      ],
+      "masking": "none",
+      "performance": "moderate (glass)"
+    },
+    {
+      "id": "graphics.floating_card",
+      "name": "Floating media card",
+      "category": "media",
+      "description": "Rounded image/video card with 3D tilt, soft shadow, sheen and gentle float.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='floating_card'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "src": "required",
+        "kind": "'video'",
+        "x": "0.75",
+        "y": "0.5",
+        "w": "0.34",
+        "h": "0.24",
+        "rotate": "4",
+        "tilt": "-14",
+        "start_from": "0.0",
+        "layer": "'foreground'",
+        "depth_float": "0.006",
+        "reason": "'floating media card'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 3.0,
+        "src": "<owner media>"
+      },
+      "preview": null,
+      "use_cases": [
+        "show supplied work / B-roll while the speaker talks about it"
+      ],
+      "avoid": [
+        "stock or invented footage"
+      ],
+      "default_animation": "scale in with overshoot + blur",
+      "sfx": [
+        "whoosh"
+      ],
+      "masking": "none",
+      "performance": "video cards decode extra streams (OffthreadVideo)"
+    },
+    {
+      "id": "graphics.card_stack",
+      "name": "Stacked / fanned media cards",
+      "category": "media",
+      "description": "Up to five floating cards fanned around the presenter, staggered, at different depths.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='card_stack'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "srcs": "required",
+        "layer": "'foreground'",
+        "reason": "'stack of floating media cards'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 3.0,
+        "srcs": [
+          {
+            "src": "<owner media>"
+          }
+        ]
+      },
+      "preview": null,
+      "use_cases": [
+        "'and grow' / portfolio moments"
+      ],
+      "avoid": [
+        "fewer than 2 real media items"
+      ],
+      "default_animation": "staggered scale-in 0.12 s",
+      "sfx": [
+        "whoosh"
+      ],
+      "masking": "optional (cards behind presenter need behind_subject layer)",
+      "performance": "one decode per video card"
+    },
+    {
+      "id": "graphics.pip",
+      "name": "Picture-in-picture",
+      "category": "media",
+      "description": "Bordered rounded B-roll window in a corner.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='pip'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "src": "required",
+        "kind": "'video'",
+        "corner": "'top_right'",
+        "w": "0.36",
+        "h": "0.26",
+        "start_from": "0.0",
+        "layer": "'overlay'",
+        "reason": "'picture-in-picture B-roll'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 3.0,
+        "src": "<owner media>"
+      },
+      "preview": null,
+      "use_cases": [
+        "show what the speaker references"
+      ],
+      "avoid": [
+        "covering the face",
+        "bottom safe zone"
+      ],
+      "default_animation": "slide in from the side",
+      "sfx": [
+        "whoosh"
+      ],
+      "masking": "none",
+      "performance": "one video decode"
+    },
+    {
+      "id": "graphics.parallax_cards",
+      "name": "Parallax / simulated 3D depth",
+      "category": "media",
+      "description": "Cards at three depths drifting at different speeds inside a slowly rotating perspective group; far cards blurred.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='parallax_cards'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "srcs": "required",
+        "layer": "'background'",
+        "reason": "'parallax depth composition'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 4.0,
+        "srcs": [
+          {
+            "src": "<owner media>"
+          }
+        ]
+      },
+      "preview": null,
+      "use_cases": [
+        "background energy behind a presenter",
+        "portfolio montage"
+      ],
+      "avoid": [
+        "busy footage backgrounds"
+      ],
+      "default_animation": "scale in; continuous drift + rotateY",
+      "sfx": [],
+      "masking": "recommended (background layer)",
+      "performance": "moderate"
+    },
+    {
+      "id": "graphics.background_wall",
+      "name": "Media wall background",
+      "category": "media",
+      "description": "Grid of owner images/clips replacing the background; presenter stays in front via the mask.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='background_wall'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "srcs": "required",
+        "cols": "3",
+        "layer": "'background'",
+        "reason": "'media wall behind presenter'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 3.0,
+        "srcs": [
+          {
+            "src": "<owner media>"
+          }
+        ]
+      },
+      "preview": null,
+      "use_cases": [
+        "'I sold several from Instagram' style moments"
+      ],
+      "avoid": [
+        "without real owner media",
+        "when the mask is flagged"
+      ],
+      "default_animation": "tiles scale in, staggered",
+      "sfx": [
+        "whoosh"
+      ],
+      "masking": "required (background layer)",
+      "performance": "one decode per video tile"
+    },
+    {
+      "id": "graphics.tracked_label",
+      "name": "Motion-tracked label",
+      "category": "real_estate",
+      "description": "Glass label + leader line attached to a tracked target (feature point or presenter).",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='tracked_label'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "text": "required",
+        "sub": "None",
+        "target": "'face'",
+        "offset": "(0.0, -0.12)",
+        "leader": "True",
+        "layer": "'foreground'",
+        "reason": "'label that follows a feature in the shot'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 3.0,
+        "text": "Chef's kitchen",
+        "target": "face"
+      },
+      "preview": null,
+      "use_cases": [
+        "name a feature that moves in shot",
+        "identify a person"
+      ],
+      "avoid": [
+        "untracked / unverified features"
+      ],
+      "default_animation": "box grows, text fades, leader draws",
+      "sfx": [
+        "click"
+      ],
+      "masking": "none",
+      "performance": "needs a track (p1m track-point / analysis)"
+    },
+    {
+      "id": "graphics.location_label",
+      "name": "Animated location label",
+      "category": "real_estate",
+      "description": "Pin icon drawn on + serif place name + tracked-out sublabel.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='location_label'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "place": "required",
+        "sub": "None",
+        "x": "0.5",
+        "y": "0.16",
+        "layer": "'foreground'",
+        "reason": "'where we are'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 3.0,
+        "place": "Mooresville",
+        "sub": "North Carolina"
+      },
+      "preview": null,
+      "use_cases": [
+        "establishing shots"
+      ],
+      "avoid": [
+        "unverified locations"
+      ],
+      "default_animation": "pin draws; words rise",
+      "sfx": [
+        "whoosh"
+      ],
+      "masking": "none",
+      "performance": "cheap"
+    },
+    {
+      "id": "graphics.lower_third",
+      "name": "Branded lower third",
+      "category": "real_estate",
+      "description": "Brand bar wipes up, serif name slides in, tracked-out title fades.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='lower_third'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "name": "required",
+        "title": "required",
+        "brand": "'#74468E'",
+        "y": "0.8",
+        "layer": "'foreground'",
+        "reason": "'identify the speaker'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 3.0,
+        "name": "Jane Doe",
+        "title": "Realtor"
+      },
+      "preview": null,
+      "use_cases": [
+        "introduce the agent"
+      ],
+      "avoid": [
+        "bottom 20 % on vertical platforms (default y=0.8 sits above the UI zone? check safe zones)"
+      ],
+      "default_animation": "bar wipe, name slide 0.45 s",
+      "sfx": [
+        "whoosh"
+      ],
+      "masking": "none",
+      "performance": "cheap"
+    },
+    {
+      "id": "graphics.feature_callout",
+      "name": "Property feature callout",
+      "category": "real_estate",
+      "description": "Glowing dot on the feature, drawn leader line, label; motion-tracked with target='point:<id>'.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='feature_callout'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "text": "required",
+        "point": "(0.5, 0.5)",
+        "label_at": "(0.7, 0.35)",
+        "icon": "None",
+        "target": "None",
+        "layer": "'foreground'",
+        "reason": "'call out a property feature'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 3.0,
+        "text": "Quartz island",
+        "point": [
+          0.5,
+          0.6
+        ],
+        "label_at": [
+          0.7,
+          0.4
+        ]
+      },
+      "preview": null,
+      "use_cases": [
+        "a feature the speaker names"
+      ],
+      "avoid": [
+        "features not visible",
+        "guessing positions"
+      ],
+      "default_animation": "dot pops, leader draws, label rises",
+      "sfx": [
+        "click",
+        "pop"
+      ],
+      "masking": "none",
+      "performance": "cheap (+ point track)"
+    },
+    {
+      "id": "graphics.light_sweep",
+      "name": "Light sweep",
+      "category": "vfx",
+      "description": "Diagonal light band sweeping across (screen blend).",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='light_sweep'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "x": "0.5",
+        "y": "0.5",
+        "w": "1.0",
+        "h": "1.0",
+        "angle": "105",
+        "layer": "'overlay'",
+        "reason": "'light sweep accent'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 1.2
+      },
+      "preview": null,
+      "use_cases": [
+        "reveal accents",
+        "on luxury words"
+      ],
+      "avoid": [
+        "repeating on every element"
+      ],
+      "default_animation": "one pass, in_out_cubic",
+      "sfx": [
+        "shimmer"
+      ],
+      "masking": "none",
+      "performance": "cheap"
+    },
+    {
+      "id": "graphics.glow_orb",
+      "name": "Glow / bloom orb",
+      "category": "vfx",
+      "description": "Soft pulsing radial glow, behind the presenter.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='glow_orb'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "color": "'rgba(255,79,216,0.55)'",
+        "x": "0.5",
+        "y": "0.3",
+        "radius": "0.35",
+        "layer": "'behind_subject'",
+        "reason": "'soft glow behind the presenter'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 3.0
+      },
+      "preview": null,
+      "use_cases": [
+        "mood behind a speaker",
+        "with neon graphics"
+      ],
+      "avoid": [
+        "over faces"
+      ],
+      "default_animation": "fade 0.6 s, slow pulse",
+      "sfx": [],
+      "masking": "recommended",
+      "performance": "cheap"
+    },
+    {
+      "id": "graphics.gradient_wash",
+      "name": "Animated gradient wash",
+      "category": "vfx",
+      "description": "Slowly rotating colour gradient, soft-light blend.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='gradient_wash'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "colors": "None",
+        "opacity": "0.3",
+        "layer": "'overlay'",
+        "reason": "'colour wash for mood'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 3.0
+      },
+      "preview": null,
+      "use_cases": [
+        "brand-colour mood"
+      ],
+      "avoid": [
+        "skin-critical shots at high opacity"
+      ],
+      "default_animation": "fade in/out 0.6 s",
+      "sfx": [],
+      "masking": "none",
+      "performance": "cheap"
+    },
+    {
+      "id": "graphics.flash",
+      "name": "Light flash",
+      "category": "vfx",
+      "description": "White flash spike (screen blend) for cuts/beats.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='flash'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "layer": "'overlay'",
+        "reason": "'light flash on a beat / transition'"
+      },
+      "example": {
+        "start": 0.5,
+        "end": 0.9
+      },
+      "preview": null,
+      "use_cases": [
+        "transitions on a beat"
+      ],
+      "avoid": [
+        "frequent use (photosensitivity)"
+      ],
+      "default_animation": "0.35 s spike",
+      "sfx": [
+        "impact",
+        "whoosh"
+      ],
+      "masking": "none",
+      "performance": "cheap"
+    },
+    {
+      "id": "graphics.vignette",
+      "name": "Vignette",
+      "category": "vfx",
+      "description": "Radial edge darkening.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='vignette'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "strength": "0.5",
+        "layer": "'overlay'",
+        "reason": "'focus the eye'"
+      },
+      "example": {
+        "start": 0,
+        "end": 3.0
+      },
+      "preview": null,
+      "use_cases": [
+        "focus"
+      ],
+      "avoid": [
+        "bright airy looks"
+      ],
+      "default_animation": "fade in",
+      "sfx": [],
+      "masking": "none",
+      "performance": "cheap"
+    },
+    {
+      "id": "graphics.grain",
+      "name": "Film grain",
+      "category": "vfx",
+      "description": "Deterministic animated grain overlay.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='grain'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "opacity": "0.1",
+        "layer": "'overlay'",
+        "reason": "'filmic texture'"
+      },
+      "example": {
+        "start": 0,
+        "end": 3.0
+      },
+      "preview": null,
+      "use_cases": [
+        "cinematic texture"
+      ],
+      "avoid": [
+        "heavy compression targets"
+      ],
+      "default_animation": "continuous",
+      "sfx": [],
+      "masking": "none",
+      "performance": "cheap"
+    },
+    {
+      "id": "graphics.depth_blur",
+      "name": "Depth-based blur",
+      "category": "vfx",
+      "description": "Backdrop blur graded away from a focus band (simulated depth of field); on the background layer the presenter stays sharp.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='depth_blur'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "focus": "0.45",
+        "blur": "10",
+        "layer": "'background'",
+        "reason": "'simulated depth of field'"
+      },
+      "example": {
+        "start": 0,
+        "end": 3.0
+      },
+      "preview": null,
+      "use_cases": [
+        "separate presenter from a busy background"
+      ],
+      "avoid": [
+        "when the mask is flagged"
+      ],
+      "default_animation": "fade",
+      "sfx": [],
+      "masking": "recommended (background layer keeps the presenter sharp)",
+      "performance": "backdrop-filter (moderate)"
+    },
+    {
+      "id": "primitive.text",
+      "name": "text primitive",
+      "category": "primitive",
+      "description": "Rich text: spans with font, weight, italic, size, colour|gradient|texture, tracking, case, dx/dy, rotate, break, glow, shadow, stroke, morph; align, line_height, fit_width; word/char/line motion units",
+      "status": "built",
+      "timeline_path": "graphics[].type='text'",
+      "params": {},
+      "preview": null,
+      "use_cases": [
+        "building new compositions without engine changes"
+      ],
+      "avoid": [],
+      "default_animation": "set per element (enter/exit/keyframes)",
+      "sfx": [],
+      "masking": "none",
+      "performance": "DOM/SVG"
+    },
+    {
+      "id": "primitive.shape",
+      "name": "shape primitive",
+      "category": "primitive",
+      "description": "rect | rounded | circle | pill | ring; fill, gradient, stroke, shadow, glow, inner_glow, glass; grow preset",
+      "status": "built",
+      "timeline_path": "graphics[].type='shape'",
+      "params": {},
+      "preview": null,
+      "use_cases": [
+        "building new compositions without engine changes"
+      ],
+      "avoid": [],
+      "default_animation": "set per element (enter/exit/keyframes)",
+      "sfx": [],
+      "masking": "none",
+      "performance": "DOM/SVG"
+    },
+    {
+      "id": "primitive.line",
+      "name": "line primitive",
+      "category": "primitive",
+      "description": "polyline/curve from points (frame-width units when width is null); draw preset; arrow, dot_end, glow, cap",
+      "status": "built",
+      "timeline_path": "graphics[].type='line'",
+      "params": {},
+      "preview": null,
+      "use_cases": [
+        "building new compositions without engine changes"
+      ],
+      "avoid": [],
+      "default_animation": "set per element (enter/exit/keyframes)",
+      "sfx": [],
+      "masking": "none",
+      "performance": "DOM/SVG"
+    },
+    {
+      "id": "primitive.arc",
+      "name": "arc primitive",
+      "category": "primitive",
+      "description": "circular progress: radius, thickness, start, sweep, progress [from,to], knob, track; glow, gradient",
+      "status": "built",
+      "timeline_path": "graphics[].type='arc'",
+      "params": {},
+      "preview": null,
+      "use_cases": [
+        "building new compositions without engine changes"
+      ],
+      "avoid": [],
+      "default_animation": "set per element (enter/exit/keyframes)",
+      "sfx": [],
+      "masking": "none",
+      "performance": "DOM/SVG"
+    },
+    {
+      "id": "primitive.counter",
+      "name": "counter primitive",
+      "category": "primitive",
+      "description": "number from->to with prefix/suffix/decimals/separator, duration/easing; tabular figures; text style",
+      "status": "built",
+      "timeline_path": "graphics[].type='counter'",
+      "params": {},
+      "preview": null,
+      "use_cases": [
+        "building new compositions without engine changes"
+      ],
+      "avoid": [],
+      "default_animation": "set per element (enter/exit/keyframes)",
+      "sfx": [],
+      "masking": "none",
+      "performance": "DOM/SVG"
+    },
+    {
+      "id": "primitive.bar",
+      "name": "bar primitive",
+      "category": "primitive",
+      "description": "stat bar value [from,to], label_format '{v}%', max_value; gradient, glow",
+      "status": "built",
+      "timeline_path": "graphics[].type='bar'",
+      "params": {},
+      "preview": null,
+      "use_cases": [
+        "building new compositions without engine changes"
+      ],
+      "avoid": [],
+      "default_animation": "set per element (enter/exit/keyframes)",
+      "sfx": [],
+      "masking": "none",
+      "performance": "DOM/SVG"
+    },
+    {
+      "id": "primitive.chart",
+      "name": "chart primitive",
+      "category": "primitive",
+      "description": "bar or line chart: values, labels, max, stagger",
+      "status": "built",
+      "timeline_path": "graphics[].type='chart'",
+      "params": {},
+      "preview": null,
+      "use_cases": [
+        "building new compositions without engine changes"
+      ],
+      "avoid": [],
+      "default_animation": "set per element (enter/exit/keyframes)",
+      "sfx": [],
+      "masking": "none",
+      "performance": "DOM/SVG"
+    },
+    {
+      "id": "primitive.media",
+      "name": "media primitive",
+      "category": "primitive",
+      "description": "image/video card: src (owner media), kind, start_from, fit, radius; stroke, shadow, glow, glass, sheen",
+      "status": "built",
+      "timeline_path": "graphics[].type='media'",
+      "params": {},
+      "preview": null,
+      "use_cases": [
+        "building new compositions without engine changes"
+      ],
+      "avoid": [],
+      "default_animation": "set per element (enter/exit/keyframes)",
+      "sfx": [],
+      "masking": "none",
+      "performance": "DOM/SVG"
+    },
+    {
+      "id": "primitive.icon",
+      "name": "icon primitive",
+      "category": "primitive",
+      "description": "generic stroked icons (person, users, home, bed, bath, area, pin, heart, play, arrow_right, check, star, chart_up, dollar, key, calendar, camera); draw preset",
+      "status": "built",
+      "timeline_path": "graphics[].type='icon'",
+      "params": {},
+      "preview": null,
+      "use_cases": [
+        "building new compositions without engine changes"
+      ],
+      "avoid": [],
+      "default_animation": "set per element (enter/exit/keyframes)",
+      "sfx": [],
+      "masking": "none",
+      "performance": "DOM/SVG"
+    },
+    {
+      "id": "primitive.fx",
+      "name": "fx primitive",
+      "category": "primitive",
+      "description": "light_sweep, glow, gradient_wash, vignette, grain, flash, depth_blur",
+      "status": "built",
+      "timeline_path": "graphics[].type='fx'",
+      "params": {},
+      "preview": null,
+      "use_cases": [
+        "building new compositions without engine changes"
+      ],
+      "avoid": [],
+      "default_animation": "set per element (enter/exit/keyframes)",
+      "sfx": [],
+      "masking": "none",
+      "performance": "DOM/SVG"
+    },
+    {
+      "id": "primitive.group",
+      "name": "group primitive",
+      "category": "primitive",
+      "description": "nested composition: children in the group's own box; perspective + preserve-3d for parallax",
+      "status": "built",
+      "timeline_path": "graphics[].type='group'",
+      "params": {},
+      "preview": null,
+      "use_cases": [
+        "building new compositions without engine changes"
+      ],
+      "avoid": [],
+      "default_animation": "set per element (enter/exit/keyframes)",
+      "sfx": [],
+      "masking": "none",
+      "performance": "DOM/SVG"
+    },
+    {
+      "id": "animation.motion_presets",
+      "name": "Motion presets",
+      "category": "animation",
+      "description": "Entrance/exit presets for any element; unit element|word|char|line with stagger",
+      "values": [
+        "none",
+        "fade",
+        "rise",
+        "drop",
+        "slide_left",
+        "slide_right",
+        "scale",
+        "pop",
+        "blur",
+        "wipe_left",
+        "wipe_right",
+        "wipe_up",
+        "wipe_down",
+        "mask_reveal",
+        "typewriter",
+        "draw",
+        "grow",
+        "stretch",
+        "swing",
+        "flip",
+        "zoom_through"
+      ],
+      "status": "built",
+      "params": {
+        "duration": "s",
+        "delay": "s",
+        "easing": "name|bezier()|spring()",
+        "unit": "",
+        "stagger": "s",
+        "distance": "",
+        "blur": "px",
+        "motion_blur": "bool"
+      },
+      "preview": null,
+      "use_cases": [
+        "coordinated entrances/exits"
+      ],
+      "avoid": [
+        "the same preset on everything"
+      ],
+      "default_animation": "fade",
+      "sfx": [],
+      "masking": "none",
+      "performance": "motion_blur renders 6 samples/frame"
+    },
+    {
+      "id": "animation.easings",
+      "name": "Easing curves",
+      "category": "animation",
+      "description": "Named cubic-beziers incl. anticipation/overshoot/silk/snap, springs, custom bezier(x1,y1,x2,y2), spring(damping,stiffness,mass)",
+      "status": "built",
+      "params": {},
+      "preview": null,
+      "values": [
+        "linear",
+        "hold",
+        "spring",
+        "spring_soft",
+        "spring_bouncy",
+        "in/out/in_out x sine|quad|cubic|quart|quint|expo|circ|back",
+        "anticipate",
+        "overshoot",
+        "silk",
+        "snap"
+      ],
+      "use_cases": [
+        "every animation"
+      ],
+      "avoid": [],
+      "default_animation": "out_cubic",
+      "sfx": [],
+      "masking": "none",
+      "performance": "pure functions (deterministic)"
     }
   ]
 }

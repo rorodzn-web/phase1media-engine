@@ -449,6 +449,71 @@ def fonts_import(files) -> None:
     click.echo("  Reminder: make sure each font's licence allows commercial video / social media use.")
 
 
+@main.group()
+def graphics() -> None:
+    """Compositions: list, context-aware suggestions (`p1m graphics suggest`)."""
+
+
+@graphics.command("list")
+@click.argument("project")
+def graphics_list(project) -> None:
+    _, st = _store(project)
+    tl = st.load()
+    for g in tl.graphics:
+        n = sum(1 for _ in g.walk())
+        click.echo(f"  {g.id:<22} {g.layer:<15} {g.start:6.2f}-{g.end:6.2f}s  {g.effect or g.type:<20} "
+                   f"({n} el)  {g.reason}")
+
+
+@graphics.command("suggest")
+@click.argument("project")
+@click.option("--apply", "do_apply", is_flag=True, help="apply the auto-safe suggestions as one new version")
+@click.option("--broll", multiple=True, help="owner media for card effects (project-relative or absolute paths)")
+def graphics_suggest(project, do_apply, broll) -> None:
+    """Propose graphics from what the dialogue says (numbers, prices, property facts, features, growth)."""
+    from .graphics.suggest import suggest
+    from .timeline import ops
+    proj, st = _store(project)
+    tl = st.load()
+    trs = _transcripts(proj)
+    has_track = any((read_json(proj.dir("analysis") / f"{c.source}.report.json") or {}).get("track")
+                    for c in tl.clips if (proj.dir("analysis") / f"{c.source}.report.json").exists())
+    sugs = suggest(tl, trs, has_track=has_track,
+                   broll=[{"src": b, "kind": "video" if b.lower().endswith((".mp4", ".mov")) else "image"} for b in broll])
+    if not sugs:
+        click.echo("  no data-driven graphics in this dialogue (nothing is invented)")
+    for s in sugs:
+        click.echo(f"  {'AUTO' if s.auto else 'ask '} {s.start:6.2f}-{s.end:6.2f}s {s.effect:<16} conf={s.confidence:.2f} "
+                   f"{s.reason} | \"{s.evidence}\"" + (f"  [{'; '.join(s.notes)}]" if s.notes else ""))
+    if do_apply:
+        auto = [s for s in sugs if s.auto]
+        if not auto:
+            click.echo("  nothing auto-safe to apply")
+            return
+        for s in auto:
+            tl = ops.add_effect(tl, s.effect, s.params)
+        new = st.save(tl, "graphics suggest --apply: " + ", ".join(s.effect for s in auto))
+        click.echo(f"  saved v{new.version}")
+
+
+@main.command()
+@click.option("--write", is_flag=True, help="regenerate effects/registry.json")
+def effects(write) -> None:
+    """List the effect registry (or regenerate it with --write)."""
+    from .graphics.registry import build_registry, write_registry
+    reg = write_registry() if write else build_registry()
+    for e in reg["effects"]:
+        click.echo(f"  {e['id']:<30} {e['category']:<12} {e['status']:<8} {e.get('name', '')}")
+
+
+@main.command("sfx-generate")
+def sfx_generate() -> None:
+    """(Re)generate the engine's CC0 starter SFX into library/sfx (deterministic)."""
+    from .audio_sfx import generate
+    idx = generate(LIBRARY_ROOT / "sfx")
+    click.echo(f"  library/sfx: {len(idx)} sounds")
+
+
 @main.command()
 @click.argument("tags", nargs=-1)
 def sfx(tags) -> None:
