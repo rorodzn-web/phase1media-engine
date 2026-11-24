@@ -280,6 +280,50 @@ def merge_captions(tl: Timeline, item_ids: list[str]) -> Timeline:
     return Timeline.model_validate(d)
 
 
+def set_caption_page(tl: Timeline, start: float, end: float) -> Timeline:
+    """Make the words spoken in [start, end) one caption page, whatever the current pagination (time-based, so it
+    works from a phrase-anchored plan without knowing item ids). Pages it cuts through keep their other words as
+    their own pages; style/position come from the first page involved."""
+    eps = 1e-6
+    d = _copy(tl)
+    items = d["captions"]["items"]
+    ids = [x["id"] for x in items]
+    out, page, proto, k_page = [], [], None, None
+    last_full = None  # the last item whose words all went into the page (its hold time is kept)
+    for it in items:
+        inside = [w for w in it["words"] if start - eps <= w["start"] < end - eps]
+        if not inside:
+            out.append(it)
+            continue
+        before = [w for w in it["words"] if w["start"] < start - eps]
+        after = [w for w in it["words"] if w["start"] >= end - eps]
+        if before:
+            nid = _uid("cap", ids)
+            ids.append(nid)
+            out.append({**it, "id": nid, "words": before, "end": inside[0]["start"]})
+        if proto is None:
+            proto, k_page = (it, bool(before)), len(out)
+            out.append(None)
+        page += inside
+        last_full = None if after else it
+        if after:
+            nid = _uid("cap", ids)
+            ids.append(nid)
+            out.append({**it, "id": nid, "words": after, "start": after[0]["start"]})
+    if not page:
+        raise P1MError(f"no caption words between {start:.2f} and {end:.2f} s")
+    first, had_before = proto
+    p_start = page[0]["start"] if had_before else min(first["start"], page[0]["start"])
+    p_end = last_full["end"] if last_full is not None else page[-1]["end"]
+    nxt = next((x for x in out[k_page + 1:] if x is not None), None)
+    if nxt is not None:
+        p_end = min(p_end, nxt["start"])
+    nid = _uid("cap", ids)
+    out[k_page] = {**first, "id": nid, "words": page, "start": p_start, "end": max(p_end, page[-1]["end"])}
+    d["captions"]["items"] = out
+    return Timeline.model_validate(d)
+
+
 # ------------------------------------------------------------------ pacing
 def tighten_pacing(tl: Timeline, transcripts: dict[str, dict], max_gap: float = 0.25, pad: float = 0.06) -> Timeline:
     """Faster pacing WITHOUT changing the dialogue: every kept word stays, silent gaps longer than

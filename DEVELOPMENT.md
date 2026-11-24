@@ -470,6 +470,15 @@ draft QA PASSED, frames inspected (hero LIFETIME occluded, no duplicate caption)
 no caption page < ~0.6 s. Tests: `tests/test_style_skill.py` (op, burn-in vs sidecar, @file args, skill references
 only real effects/styles/gradients/ops).
 
+### P1M1 cloud edition
+`python scripts/build_cloud_skill.py` → `dist/p1m1-skill.zip` (upload as a personal skill in Claude). Template
+`skills_cloud/p1m1/SKILL.md`; style sections are pulled from the local skill (one source of truth) + generated
+references (style profile, graphics registry, design tokens, example plan). The cloud skill **plans only** (beat sheet +
+plan JSON with `$phrase` anchors); the PC applies it with `p1m timeline batch` (new: `p1m/timeline/batch.py`,
+all-or-nothing, `--dry-run`, step-level `sfx`) and the new time-based op `set_caption_page`. Verified: the example
+plan applied to the base cut (v20 → v21) reproduces the hand-built v17 exactly (captions + graphics), draft QA PASSED.
+Tests: `tests/test_batch_plan.py`. Rebuild the zip after changing the local skill, registry or tokens.
+
 ## Continuation point
 Session 4 built and verified the Phase 2 compositor (see "Phase 2 acceptance"). Git on `main`, commit per milestone.
 Next, in order:

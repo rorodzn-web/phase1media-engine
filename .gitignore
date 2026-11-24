@@ -22,3 +22,5 @@ references/*
 # (.claude/skills holds Windows junctions into .agents/skills)
 remotion/.agents/
 remotion/.claude/
+
+dist/

@@ -46,6 +46,10 @@ Sound is sparse; loudness -14 LUFS.
    `p1m timeline apply <p> hide_captions '{"start":a,"end":b}'` where a graphic replaces the caption (hidden items
    stay in the SRT/VTT sidecars). **On Windows PowerShell** write the args to a JSON file and pass `@path\args.json`
    - PowerShell 5.1 breaks quoted JSON that contains spaces.
+   **A plan made elsewhere** (the P1M1 cloud skill writes `<video>-p1m1-plan.json` with phrase anchors): run
+   `p1m timeline batch <p> <plan.json> --dry-run` (every phrase must be found), then without `--dry-run` - one new
+   version, all-or-nothing. Then continue with the draft below; the plan was written without seeing frames.
+   Time-based paging from a plan or by hand: `set_caption_page {"start":a,"end":b}`.
 6. **Render a draft**: `p1m render <p>` (auto-switches to the Remotion compositor when graphics exist). Read the render
    report warnings: mask fallbacks (element moved to foreground), face overlaps, safe-zone issues. Fix them.
 7. **Inspect frames** (mandatory): a frame grid every ~0.25 s across each hero page + full-res crops of the hero word

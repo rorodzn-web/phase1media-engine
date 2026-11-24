@@ -1,0 +1,17 @@
+{
+  "name": "P1M1 plan - IMG_0088 'lasts a lifetime'",
+  "style": "p1m1",
+  "steps": [
+    {"op": "set_caption_page", "why": "hook as one page: 'what if you can give your child'",
+     "args": {"start": {"$phrase": "what if", "edge": "start"}, "end": {"$phrase": "something", "edge": "start"}}},
+    {"op": "add_effect", "why": "payoff page: hero word behind the head",
+     "args": {"effect": "text_behind_subject", "params": {
+       "start": {"$phrase": "something that lasts", "edge": "start", "offset": -0.03},
+       "end": {"$phrase": "lifetime", "edge": "end", "offset": 0.67},
+       "text": "LIFETIME", "style": "hero_sans", "gradient": "lavender", "size": 0.28, "y": 0.26,
+       "front": [{"text": "something that lasts a", "style": "light", "size": 0.05}],
+       "reason": "payoff page: hero word behind the head"}}},
+    {"op": "hide_captions", "why": "the hero page carries these words",
+     "args": {"start": {"$phrase": "something", "edge": "start"}, "end": {"$phrase": "lifetime", "edge": "end", "offset": 0.7}}}
+  ]
+}

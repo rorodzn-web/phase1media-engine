@@ -306,6 +306,29 @@ def tl_apply(project, op, args_json, message) -> None:
     click.echo("\n".join("  " + d for d in st.diff(tl.version, new.version)[:40]))
 
 
+@timeline.command("batch")
+@click.argument("project")
+@click.argument("plan_file", type=click.Path(exists=True, dir_okay=False))
+@click.option("--dry-run", is_flag=True, help="resolve and validate every step, save nothing")
+@click.option("-m", "--message", default=None)
+def tl_batch(project, plan_file, dry_run, message) -> None:
+    """Apply a plan of ops in one version (e.g. a P1M1 edit plan made in a cloud session). Times may be phrase
+    anchors: {"$phrase": "lasts a lifetime", "edge": "start", "offset": -0.05}. All-or-nothing."""
+    from .timeline.batch import apply_batch
+    proj, st = _store(project)
+    tl = st.load()
+    plan = json.loads(Path(plan_file).read_text(encoding="utf-8-sig"))
+    res, log = apply_batch(tl, _transcripts(proj), plan)
+    click.echo("\n".join("  " + line for line in log))
+    if dry_run:
+        click.echo("  dry run: nothing saved")
+        return
+    name = plan.get("name") if isinstance(plan, dict) else None
+    new = st.save(res, message or f"batch {name or Path(plan_file).name} ({len(log)} steps)")
+    click.echo(f"  saved v{new.version}")
+    click.echo("\n".join("  " + d for d in st.diff(tl.version, new.version)[:40]))
+
+
 @timeline.command("find")
 @click.argument("project")
 @click.argument("query")
