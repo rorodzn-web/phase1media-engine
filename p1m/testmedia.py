@@ -101,6 +101,17 @@ def talking_head(path: Path, duration: float = 12.0, size=(1920, 1080), fps: int
     return path
 
 
+def presenter_mask(t: float, w: int, h: int) -> np.ndarray:
+    """Ground-truth subject mask of talking_head()'s presenter (head + body) at time t: bool HxW. Used to measure
+    segmentation accuracy (SAM 2) against known geometry."""
+    m = np.zeros((h, w), np.uint8)
+    cx = int(w * (0.5 + 0.04 * np.sin(2 * np.pi * t / 6)))
+    cy = int(h * 0.36 + 6 * np.sin(2 * np.pi * t * 0.7))
+    cv2.ellipse(m, (cx, int(h * 0.85)), (int(w * 0.13), int(h * 0.32)), 0, 180, 360, 1, -1)
+    cv2.circle(m, (cx, cy), int(h * 0.11), 1, -1)
+    return m.astype(bool)
+
+
 def music_bed(path: Path, duration: float = 20.0, bpm: float = 120.0, sr: int = 48000) -> Path:
     t = np.arange(int(duration * sr)) / sr
     beat = 60.0 / bpm

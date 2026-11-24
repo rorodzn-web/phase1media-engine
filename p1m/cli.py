@@ -86,7 +86,9 @@ def ingest(project: str, files: tuple[str, ...], copy: bool, proxy_height: int, 
 @click.option("--source", "only", multiple=True)
 @click.option("--force", is_flag=True)
 @click.option("--sheet-frames", default=16, show_default=True)
-def analyze(project: str, only: tuple[str, ...], force: bool, sheet_frames: int) -> None:
+@click.option("--track/--no-track", default=True, show_default=True,
+              help="Subject + face tracking (GPU keypoint detector) for reframing, masks and tracked graphics")
+def analyze(project: str, only: tuple[str, ...], force: bool, sheet_frames: int, track: bool) -> None:
     from .analysis.audio import analyze_audio, load_audio, rms_db
     from .analysis.dialogue import analyze_dialogue
     from .analysis.scenes import detect_cuts, shots_from_cuts
@@ -112,13 +114,19 @@ def analyze(project: str, only: tuple[str, ...], force: bool, sheet_frames: int)
                 rep["audio"] = analyze_audio(media, music=not s["has_video"])
             return rep
         rep, cached = cached_json(cache, compute, force)
+        if track and s["has_video"]:
+            from .analysis.tracking import track_subject
+            tcache = proj.dir("cache") / f"track_{sid}_{params_key(s['fingerprint'], 'track-v1', 6)}.json"
+            # tracks come from the proxy (fast decode); coordinates are normalised so they apply to the original
+            rep["track"], _ = cached_json(tcache, lambda: track_subject(media, 0.0, s["duration"], fps=6), force)
         if sid in trs and s["has_audio"]:
             x = load_audio(media, 50000)
             _, db = rms_db(x, 50000, 0.02)
             rep["dialogue"] = analyze_dialogue(trs[sid], db, source_duration=s["duration"])
         write_json(proj.dir("analysis") / f"{sid}.report.json", rep)
         d = rep.get("dialogue") or {}
-        click.echo(f"  {sid}: {'cached ' if cached else ''}shots={len(rep.get('shots', []))} "
+        tr_n = sum(1 for x in (rep.get("track") or {}).get("samples", []) if x.get("person"))
+        click.echo(f"  {sid}: {'cached ' if cached else ''}shots={len(rep.get('shots', []))} tracked={tr_n} "
                    f"loudness={rep.get('audio', {}).get('loudness', {}).get('integrated_lufs')} LUFS "
                    f"silences={len(rep.get('audio', {}).get('silences', []))} "
                    f"fillers={len(d.get('fillers', []))} retakes={len(d.get('retakes', []))} "
