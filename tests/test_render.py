@@ -232,3 +232,62 @@ def test_visible_window_crop_is_pixel_identical(planned, media, out_size, mode, 
         if n > 120:
             break
     assert n > 100
+
+
+@pytest.fixture(scope="module")
+def hlg_clip(tmp_path_factory):
+    """Synthetic iPhone-style HDR clip: HEVC 10-bit, BT.2020 + HLG tags, rotated -90 (portrait)."""
+    d = tmp_path_factory.mktemp("hdr")
+    flat, p = d / "flat.mov", d / "hlg.mov"
+    run(ffmpeg_base() + ["-f", "lavfi", "-i", "testsrc2=s=640x360:r=30:d=1",
+                         "-vf", "setparams=color_primaries=bt2020:color_trc=arib-std-b67:colorspace=bt2020nc:range=tv",
+                         "-c:v", "libx265", "-pix_fmt", "yuv420p10le", "-x265-params", "log-level=error",
+                         "-color_primaries", "bt2020", "-color_trc", "arib-std-b67", "-colorspace", "bt2020nc", str(flat)])
+    # rotation lives in the container's display matrix (as on iPhone files): add it with a stream-copy remux
+    run(ffmpeg_base() + ["-display_rotation", "90", "-i", str(flat), "-c", "copy", str(p)])
+    return p
+
+
+@pytest.mark.parametrize("engine", ["libplacebo", "zscale"])
+def test_hdr_to_sdr_input_transform(hlg_clip, monkeypatch, engine):
+    """HLG sources convert to SDR BT.709 at decode (GPU libplacebo, or CPU zscale fallback); rotation honoured."""
+    from p1m.env import gpu
+    from p1m.media.probe import detect_color_profile
+    from p1m.render import video
+    from p1m.render.pipeline import make_resolver
+    info = probe(hlg_clip)
+    assert detect_color_profile(hlg_clip, info)["profile"] == "hlg"
+    assert (info["video"]["width"], info["video"]["height"]) == (360, 640)  # rotation swaps dimensions
+    if engine == "libplacebo" and not gpu.libplacebo_available():
+        pytest.skip("no Vulkan/libplacebo on this machine")
+    monkeypatch.setattr(video, "libplacebo_available", lambda: engine == "libplacebo")
+    base = {"project": "t", "output": {"width": 360, "height": 640, "fps": 30},
+            "clips": [{"id": "c1", "source": "s", "src_in": 0, "src_out": 0.5}]}
+    frames = {}
+    for tr in (None, "hdr_to_sdr"):
+        tl = Timeline.model_validate({**base, "sources": {"s": {"path": str(hlg_clip), "input_transform": tr}}})
+        fr = video.FrameRenderer(tl, make_resolver(hlg_clip.parent), {"s": info}, 360, 640, use_proxies=False)
+        frames[tr] = np.stack([f for _, f in fr.clip_frames()])
+    assert frames[None].shape == frames["hdr_to_sdr"].shape == (15, 640, 360, 3)
+    diff = np.abs(frames[None].astype(int) - frames["hdr_to_sdr"].astype(int)).mean()
+    assert diff > 4, diff  # the conversion really changed the picture
+    vf = video.decode_filter(360, 640, 30, info["video"], None, hdr=engine)
+    if engine == "libplacebo":
+        assert "setparams=color_primaries=bt2020:color_trc=arib-std-b67" in vf and "tonemapping=bt.2390" in vf
+    else:
+        assert "zscale=tin=arib-std-b67:min=bt2020nc:pin=bt2020" in vf and "tonemap=tonemap=mobius" in vf
+
+
+def test_plan_end_hold_and_hdr_flag(media, transcript):
+    info = probe(media["talk"])
+    src = {"talk": {"original": str(media["talk"]), "duration": info["duration"], "probe": info, "has_audio": True,
+                    "color": {"profile": "hlg", "source": "stream-tags"}}}
+    preset = load_preset("luxury_agent_reel")
+    tl, _ = build_timeline("t", src, {"talk": transcript}, preset)
+    assert tl.sources["talk"].input_transform == "hdr_to_sdr"
+    last_word_end = max(w["end"] for s in transcript["segments"] for w in s["words"])
+    assert tl.clips[-1].src_out == pytest.approx(min(info["duration"], last_word_end + 0.12 + 0.6), abs=0.15)
+    assert tl.captions.items[-1].end == pytest.approx(tl.duration, abs=1e-3)
+    src["talk"]["color"] = {"profile": "possible-log", "source": "luma-heuristic"}
+    tl2, _ = build_timeline("t", src, {"talk": transcript}, preset)
+    assert tl2.sources["talk"].input_transform is None  # never on a guess

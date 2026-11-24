@@ -61,6 +61,20 @@ p1m timeline diff 123-ocean-dr-reel 1 3
 p1m timeline revert 123-ocean-dr-reel 1          # creates a new version; nothing is ever overwritten
 ```
 
+### Editorial captions (preset `luxury_agent_reel`)
+Mixed typography from `captions.style.roles`: italic sans for conversational words (revealed as spoken with a
+blur-to-focus), payoff keywords stacked in a large gradient serif, numerals in bold sans.
+```bash
+p1m plan <p> --preset luxury_agent_reel
+p1m timeline apply <p> emphasize_word '{"query":"lifetime","role":"accent"}'      # second accent colour
+p1m timeline apply <p> split_caption '{"item_id":"cap000","before_word":4}'        # setup -> payoff pages
+p1m timeline apply <p> merge_captions '{"item_ids":["cap004","cap005"]}'
+```
+
+### Phone HDR (HLG / PQ) footage
+iPhone/Android HDR is detected from stream tags and converted to SDR Rec.709 at decode (`input_transform:
+hdr_to_sdr`, libplacebo BT.2390 on the GPU via Vulkan, zscale fallback). Rotation metadata is honoured.
+
 ### Sony S-Log3 footage
 Ingest reads Sony's metadata (`CaptureGammaEquation`, sidecar `…M01.XML` or embedded) and reports
 `s-log3`/`s-log3-cine`. The engine never applies a conversion automatically. Download Sony's official

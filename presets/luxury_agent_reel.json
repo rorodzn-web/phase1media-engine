@@ -1,0 +1,42 @@
+{
+  "id": "luxury_agent_reel",
+  "name": "Luxury real estate agent reel (editorial captions)",
+  "description": "Editorial mixed typography: conversational words in light italic sans revealed as spoken with a blur-to-focus, payoff keywords stacked in a large gradient serif, numbers in bold sans. Calm camera, restrained sound. Inspired by owner-supplied reference stills (2026-11-24). Transitions, motion graphics and grade are not part of this preset yet.",
+  "output": {"width": 1080, "height": 1920, "fps": 30},
+  "pacing": {"max_gap": 0.4, "cut_fillers": true, "cut_low_conf_fillers": false, "cut_retakes": true,
+             "end_hold": 0.6},
+  "captions": {
+    "enabled": true,
+    "style": {
+      "mode": "reveal", "animation": "blur_in",
+      "font_family": "Inter Display", "font_weight": 500, "italic": true,
+      "font_size": 0.087, "uppercase": false, "lowercase": true,
+      "primary_color": "#FFFFFF", "highlight_color": "#FFFFFF", "emphasis_color": "#E2A7A0",
+      "outline_width": 0.0, "shadow": 0.0025,
+      "position_y": 0.53, "max_words": 6, "max_chars": 30, "platform": "reels",
+      "line_spacing": 0.72, "end_page_on_emphasis": true,
+      "roles": {
+        "emphasis": {"font_family": "DM Serif Display", "font_weight": 400, "italic": false, "case": "lower",
+                     "scale": 2.9, "gradient": ["#FFF1EC", "#F2BDB5", "#D9959A"], "outline": false,
+                     "break_before": true},
+        "accent":   {"font_family": "DM Serif Display", "font_weight": 400, "italic": false, "case": "lower",
+                     "scale": 2.9, "gradient": ["#F1EBFF", "#B9A2FF", "#8E68F2"], "outline": false,
+                     "break_before": true},
+        "number":   {"font_family": "Inter Display", "font_weight": 700, "italic": false, "scale": 1.3,
+                     "outline": false}
+      }
+    },
+    "emphasis_keywords": ["luxury", "dream", "home", "million", "views", "waterfront", "exclusive", "sold", "listed",
+                          "investment", "lifestyle", "legacy", "lifetime", "family", "future"]
+  },
+  "camera": {
+    "intensity": 0.5, "anchor": [0.5, 0.3],
+    "hook": {"scale": 1.06, "max_duration": 3.5},
+    "emphasis": {"scale": 1.07, "ramp": 0.5, "easing": "ease_in_out", "min_spacing": 3.0, "hold_after": 0.4, "max_hold": 1.8},
+    "jumpcut_reframe": {"scale": 1.06}
+  },
+  "audio": {"dialogue": {"normalize_lufs": -16, "highpass_hz": 80, "cut_fade_ms": 10},
+            "music_gain_db": -19, "duck_depth_db": 9,
+            "sfx": {}},
+  "export": {"crf": 17, "preset": "slow", "loudness_lufs": -14, "true_peak_db": -1.0}
+}

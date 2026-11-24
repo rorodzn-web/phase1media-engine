@@ -208,19 +208,57 @@ def shift_caption(tl: Timeline, item_id: str, delta: float) -> Timeline:
     raise P1MError(f"no caption item {item_id}")
 
 
-def emphasize_word(tl: Timeline, query: str, color: str | None = None, scale: float | None = None) -> Timeline:
+def emphasize_word(tl: Timeline, query: str, color: str | None = None, scale: float | None = None,
+                   role: str | None = None) -> Timeline:
+    """Mark a word as emphasis; optionally give it a named typography role (key of captions.style.roles)."""
     d = _copy(tl)
     q = query.lower()
     n = 0
+    if role and role not in d["captions"]["style"].get("roles", {}) and role not in ("emphasis", "number"):
+        raise P1MError(f"role '{role}' is not defined in captions.style.roles")
     for it in d["captions"]["items"]:
         for w in it["words"]:
             if w["text"].lower().strip(".,!?") == q:
                 w["emphasis"] = True
                 w["color"] = color or w.get("color")
                 w["scale"] = scale or w.get("scale")
+                w["role"] = role or w.get("role")
                 n += 1
     if not n:
         raise P1MError(f"word '{query}' not in captions")
+    return Timeline.model_validate(d)
+
+
+def split_caption(tl: Timeline, item_id: str, before_word: int) -> Timeline:
+    """Split a caption page before word index `before_word` (manual pagination). Both halves get new ids."""
+    d = _copy(tl)
+    items = d["captions"]["items"]
+    for k, it in enumerate(items):
+        if it["id"] == item_id:
+            if not 0 < before_word < len(it["words"]):
+                raise P1MError(f"{item_id}: before_word must be 1..{len(it['words']) - 1}")
+            a, b = it["words"][:before_word], it["words"][before_word:]
+            ids = [x["id"] for x in items]
+            ida = _uid("cap", ids)
+            idb = _uid("cap", ids + [ida])
+            first = {**it, "id": ida, "words": a, "end": b[0]["start"]}
+            second = {**it, "id": idb, "words": b, "start": b[0]["start"]}
+            items[k:k + 1] = [first, second]
+            return Timeline.model_validate(d)
+    raise P1MError(f"no caption item {item_id}")
+
+
+def merge_captions(tl: Timeline, item_ids: list[str]) -> Timeline:
+    """Merge consecutive caption pages into one (keeps word timings; per-item style/position from the first)."""
+    d = _copy(tl)
+    items = d["captions"]["items"]
+    idx = [k for k, it in enumerate(items) if it["id"] in item_ids]
+    if len(idx) != len(item_ids) or len(idx) < 2 or idx != list(range(idx[0], idx[0] + len(idx))):
+        raise P1MError("merge_captions needs >= 2 existing, consecutive item ids")
+    group = [items[k] for k in idx]
+    merged = {**group[0], "id": _uid("cap", [x["id"] for x in items]),
+              "words": [w for it in group for w in it["words"]], "end": group[-1]["end"]}
+    items[idx[0]:idx[-1] + 1] = [merged]
     return Timeline.model_validate(d)
 
 
@@ -291,6 +329,15 @@ def set_input_lut(tl: Timeline, source: str, lut: str | None) -> Timeline:
     if source not in d["sources"]:
         raise P1MError(f"no source {source}")
     d["sources"][source]["input_lut"] = lut
+    return Timeline.model_validate(d)
+
+
+def set_input_transform(tl: Timeline, source: str, transform: str | None) -> Timeline:
+    """Enable/disable the built-in HDR (HLG/PQ) -> SDR Rec.709 conversion for a source ('hdr_to_sdr' or null)."""
+    d = _copy(tl)
+    if source not in d["sources"]:
+        raise P1MError(f"no source {source}")
+    d["sources"][source]["input_transform"] = transform
     return Timeline.model_validate(d)
 
 

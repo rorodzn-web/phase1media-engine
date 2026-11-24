@@ -289,21 +289,25 @@
       "properties": {
         "mode": {
           "default": "highlight",
+          "description": "reveal = words appear as spoken; layout is fixed for the whole caption page",
           "enum": [
             "highlight",
             "karaoke",
             "word",
-            "phrase"
+            "phrase",
+            "reveal"
           ],
           "title": "Mode",
           "type": "string"
         },
         "animation": {
           "default": "pop",
+          "description": "blur_in = blur-to-focus + fade; in reveal mode it applies to each word as it appears",
           "enum": [
             "none",
             "pop",
-            "fade"
+            "fade",
+            "blur_in"
           ],
           "title": "Animation",
           "type": "string"
@@ -319,6 +323,33 @@
           "minimum": 100,
           "title": "Font Weight",
           "type": "integer"
+        },
+        "italic": {
+          "default": false,
+          "title": "Italic",
+          "type": "boolean"
+        },
+        "lowercase": {
+          "default": false,
+          "description": "Force lower case (when uppercase is false)",
+          "title": "Lowercase",
+          "type": "boolean"
+        },
+        "roles": {
+          "additionalProperties": {
+            "$ref": "#/$defs/WordRole"
+          },
+          "description": "Typography roles: 'emphasis' and 'number' apply automatically; other keys are assigned per word via CaptionWord.role",
+          "title": "Roles",
+          "type": "object"
+        },
+        "line_spacing": {
+          "default": 0.9,
+          "description": "Distance between stacked line centres relative to their (libass) line heights; < 1 tightens editorial stacks",
+          "maximum": 2.0,
+          "minimum": 0.3,
+          "title": "Line Spacing",
+          "type": "number"
         },
         "font_size": {
           "default": 0.075,
@@ -425,6 +456,12 @@
           "title": "Max Chars",
           "type": "integer"
         },
+        "end_page_on_emphasis": {
+          "default": false,
+          "description": "Close a caption page after each emphasis word, so the keyword lands as the payoff line of its page (editorial stacks)",
+          "title": "End Page On Emphasis",
+          "type": "boolean"
+        },
         "platform": {
           "default": "reels",
           "enum": [
@@ -507,6 +544,25 @@
           ],
           "default": null,
           "title": "Scale"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Typography role (key of CaptionStyle.roles). None = automatic: 'number' for numerals/currency, 'emphasis' for emphasis words, else base style",
+          "title": "Role"
+        },
+        "break_before": {
+          "default": false,
+          "description": "Start a new line before this word (manual stacking)",
+          "title": "Break Before",
+          "type": "boolean"
         }
       },
       "required": [
@@ -1037,12 +1093,153 @@
           "default": null,
           "description": ".cube applied at decode (e.g. Sony S-Log3->709 LUT)",
           "title": "Input Lut"
+        },
+        "input_transform": {
+          "anyOf": [
+            {
+              "const": "hdr_to_sdr",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Built-in colour-managed conversion at decode. 'hdr_to_sdr': HLG/PQ BT.2020 -> SDR BT.709 (libplacebo BT.2390 tonemap on the GPU, zscale fallback). Set by the planner only when the stream tags declare HLG/PQ. Ignored when input_lut is set (the LUT is then the whole input transform).",
+          "title": "Input Transform"
         }
       },
       "required": [
         "path"
       ],
       "title": "SourceRef",
+      "type": "object"
+    },
+    "WordRole": {
+      "additionalProperties": false,
+      "description": "Typography for a class of words inside a caption (mixed-typography layouts: editorial serif keyword,\nitalic conversational words, bold numerals...). Unset fields inherit from the CaptionStyle.",
+      "properties": {
+        "font_family": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Font Family"
+        },
+        "font_weight": {
+          "anyOf": [
+            {
+              "maximum": 900,
+              "minimum": 100,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Font Weight"
+        },
+        "italic": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Italic"
+        },
+        "color": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Color"
+        },
+        "gradient": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 4,
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Vertical fill gradient, top -> bottom (overrides color)",
+          "title": "Gradient"
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "maximum": 4.0,
+              "minimum": 0.3,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Size relative to the style's font_size",
+          "title": "Scale"
+        },
+        "case": {
+          "anyOf": [
+            {
+              "enum": [
+                "upper",
+                "lower",
+                "as_is"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case"
+        },
+        "outline": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "False = no outline for this role",
+          "title": "Outline"
+        },
+        "break_before": {
+          "default": false,
+          "description": "Start a new line at words of this role (stacked hierarchy, e.g. 'real estate' / 'agent in 2027'); following words continue on that line",
+          "title": "Break Before",
+          "type": "boolean"
+        }
+      },
+      "title": "WordRole",
       "type": "object"
     }
   },

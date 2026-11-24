@@ -33,6 +33,7 @@ p1m timeline show <name>                     # review; refine with `p1m timeline
 p1m render <name>                            # draft (proxies, 960 px) + automatic QA
 p1m render <name> --final                    # full-res from originals
 ```
+HLG/PQ (phone HDR) sources get `input_transform: hdr_to_sdr` from the planner automatically (tag-driven).
 If ingest reports `s-log3*`, attach a conversion LUT before rendering:
 `p1m timeline apply <name> set_input_lut '{"source":"<id>","lut":"library/luts/<sony>.cube"}'`.
 
@@ -46,6 +47,10 @@ If ingest reports `s-log3*`, attach a conversion LUT before rendering:
 | "Make the first three seconds more engaging" | inspect frames 0–3 s; e.g. `add_camera_move` hook push-in / punch on first key fact, `set_caption_style` word mode for the hook items only via item `style` override |
 | "Put the word LUXURY behind the agent" | Phase 2 (masking) — not available yet; offer foreground emphasis instead |
 | Fix a mis-heard caption | `set_caption_text {"item_id":"cap004","words":["…"]}` |
+| "Editorial / luxury captions like my references" | plan with `--preset luxury_agent_reel` (roles: italic sans + gradient serif keyword + bold numerals, reveal + blur_in) |
+| "Make 'family' the big word" / second accent colour | `emphasize_word {"query":"family"}` or `{"query":"family","role":"accent"}` |
+| "Break the caption before/after X" | `split_caption {"item_id":"cap003","before_word":2}` / `merge_captions {"item_ids":["cap003","cap004"]}` |
+| HDR footage looks wrong / turn off conversion | `set_input_transform {"source":"<id>","transform":"hdr_to_sdr"}` (or `null`) |
 | Change aspect | `set_output {"width":1080,"height":1350}` |
 
 ## Code map

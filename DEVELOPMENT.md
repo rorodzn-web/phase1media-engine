@@ -4,8 +4,31 @@ Requirements: [MASTER_SPEC.md](MASTER_SPEC.md) (owner's original spec, verbatim)
 is the authoritative status; the older "Phase 1 checklist" further down keeps the detailed test evidence.
 
 Last update: 2026-11-24 (session 2, local Windows editing machine) — Phase 1 verified on real hardware,
-GPU stack installed, Windows port fixed, render optimised, MASTER_SPEC restored and audited.
-**62/62 tests passing** (`pytest -q`, ~40 s).
+GPU stack installed, Windows port fixed, render optimised, MASTER_SPEC restored and audited; session 3: first
+real-footage test, HDR→SDR, editorial caption typography. **75/75 tests passing** (`pytest -q`, ~45 s).
+
+## Session 3 — first real-footage test (IMG_0088.mov, project `img0088-test`)
+Owner's iPhone clip: HEVC 10-bit **HLG / BT.2020**, stored 1920x1080 with a −90° display matrix (portrait), 4.07 s,
+one hook line. Owner supplied 4 reference stills (editorial serif keyword + italic sans + bold numerals, gradients).
+Pipeline result: ingest/probe/rotation ✅, faster-whisper large-v3 12/12 words ✅, analysis ✅, plan ✅, render + QA ✅.
+Found and fixed (all tested):
+- **HDR footage rendered flat/grey-green** (no HLG→SDR conversion existed) → `sources.<id>.input_transform=hdr_to_sdr`,
+  set by the planner only from HLG/PQ stream tags; libplacebo BT.2390 on the GPU (Vulkan), zscale+mobius CPU fallback.
+  Compared hable / mobius / reinhard / BT.2390 on the clip: BT.2390 keeps the warm-white wall and skin natural.
+- Ingest advised an **S-Log3 LUT for HLG** footage → corrected message.
+- **Payoff cut on the last syllable** → `pacing.end_hold` (extends the last shot into real footage, keeps the final
+  caption up).
+- Caption engine (spec §5): typography **roles** (per-role font/weight/italic/colour/**gradient**/scale/case/outline/
+  stacking), real italic faces, **stacked lines** with controllable spacing, **reveal** mode, **blur_in** animation,
+  `end_page_on_emphasis`, ops `split_caption` / `merge_captions` / `emphasize_word(role=)` / `set_input_transform`.
+  Gradients via libass `\clip` bands (render-tested: top red → bottom blue).
+- Fonts: DM Serif Display (OFL) + Inter Display static instances (OFL, made by `scripts/make_inter_statics.py`).
+- Preset `luxury_agent_reel` (caption-led; partial for spec §11.3 — no transitions/graphics/grade yet).
+- Remotion preview mirrors roles/gradients/reveal/blur with libass-identical line metrics (font ascent/descent overrides);
+  compared frame-by-frame with the engine render.
+Edit: 11 timeline versions (`p1m timeline history img0088-test`); final `projects/img0088-test/exports/img0088-test_v0011_final.mp4`.
+Not done (needs Phase 2): text **behind** the subject as in reference 1, the "6,000" pill counter and neon arc
+(motion graphics), PiP B-roll cards (reference 3).
 
 ## Master spec checklist (audit of 2026-11-24 against MASTER_SPEC.md)
 Legend: ✅ completed & verified (executed + automated test or inspected render) · 🔵 completed, **not yet verified**
@@ -36,7 +59,7 @@ reference analysis (§3), colour grading (§9), and 5 of 7 presets (§11).
 | Requirement | Status | Evidence / gap |
 |---|---|---|
 | Resolution, fps, duration, codecs, colour space, audio streams | ✅ | test_probe_10bit |
-| Word-level transcription | ✅ | GPU run on TTS speech; 🔵 not yet on a real agent recording |
+| Word-level transcription | ✅ | GPU, verified on a real iPhone recording (IMG_0088: 12/12 words, conf ≥ 0.89) |
 | Pauses, fillers, repeated takes, dialogue cut points | ✅ | test_dialogue_*; real Whisper fillers cut correctly; 🔵 retakes not yet on real speech |
 | Detect subjects, faces, positions | ❌ | Phase 2 (`p1m/analysis/tracking.py` planned) |
 | Track subject movement | ❌ | Phase 2 |
@@ -86,20 +109,20 @@ reference analysis (§3), colour grading (§9), and 5 of 7 presets (§11).
 | Oversized emphasis words | ✅ | emphasis scale + font + colour |
 | Pop-in | ✅ | |
 | Scale and bounce | 🟡 | Pop has a fixed overshoot; no configurable bounce/scale animation |
-| Kinetic typography | ❌ | — |
+| Kinetic typography | 🟡 | Word-by-word reveal + blur-to-focus + stacked mixed-size lines ✅; no per-word motion paths yet |
 | Sliding and rotating text | ❌ | — |
-| Blur-to-focus | ❌ | — |
-| Text reveals | ❌ | (fade only) |
-| Variable font sizes within a sentence | ✅ | per-word `scale` |
-| Multiple fonts, weights and colours in a phrase | 🟡 | Fonts ✅ (emphasis font, leak bug fixed) and colours ✅; **one weight per style** |
-| Outlines, shadows, backgrounds | ✅ | |
-| Gradients | ❌ | — |
+| Blur-to-focus | ✅ | `animation=blur_in` (whole line, or per word in reveal mode); test_captions_typo; real-footage render |
+| Text reveals | ✅ | `mode=reveal` (words appear as spoken, fixed layout); test_reveal_mode_steps_blur_and_bands |
+| Variable font sizes within a sentence | ✅ | per-word `scale`, per-role `scale` |
+| Multiple fonts, weights and colours in a phrase | ✅ | Typography roles (font, weight, italic, colour per role/word); real italic faces; test_roles_resolve… |
+| Outlines, shadows, backgrounds | ✅ | Outline can now be switched off per role |
+| Gradients | ✅ | Per-role vertical gradients (libass clip bands); test_gradient_renders_top_to_bottom_in_libass |
 | Custom fonts | ✅ | `library/fonts`, libass-accurate metrics (test_fonts) |
 | Manual positioning + timing overrides | ✅ | `position`, `shift_caption`, `set_caption_text` |
-| Accurate sync with speech | ✅ | Word timestamps follow cuts; 🔵 not yet on real speech |
+| Accurate sync with speech | ✅ | Word timestamps follow cuts; verified on real speech (IMG_0088, reveal mode) |
 | Safe zones (Reels/TikTok/Shorts) | ✅ | Approximate UI regions; tested inside rect |
 | Avoid covering faces (subject tracking) | ❌ | Needs §2 tracking |
-| Custom-designed feel | 🟡 | Subjective; needs real-footage review with the owner |
+| Custom-designed feel | 🟡 | Editorial style built from owner's references and tested on real footage; awaiting owner review |
 
 ### §6 Subject masking and depth compositing
 | Requirement | Status | Evidence / gap |
@@ -149,6 +172,7 @@ blur, mask reveals, swipe / match-cut / whip-pan transitions, logo animations, C
 | Exposure, contrast, highlights, shadows, saturation, WB, temperature, tint | ❌ | — |
 | LUT application | 🟡 | Input LUT ✅ tested; look LUT 🔵 (applied at 100 %, no strength, no dedicated test) |
 | Colour-managed S-Log3 conversion | 🟡 | Detection ✅ + user-supplied Sony LUT ✅; no built-in managed transform (FFmpeg build has OpenColorIO — candidate) |
+| Colour-managed HDR (HLG/PQ) → SDR | ✅ | `input_transform=hdr_to_sdr` (libplacebo BT.2390 / zscale fallback), tag-driven only; real iPhone HLG clip + test_hdr_to_sdr_input_transform |
 | Never auto-convert normalised footage | ✅ | LUTs only attach on explicit op |
 | Natural skin tones / realistic property colours | ❌ | Needs grading + vectorscope-style QA |
 
@@ -172,7 +196,8 @@ blur, mask reveals, swipe / match-cut / whip-pan transitions, logo animations, C
 |---|---|---|
 | 1 High-retention talking-head reel | ✅ | `talking_head_high_retention` |
 | 6 Clean professional interview | ✅ | `clean_professional_interview` |
-| 2 Cinematic real estate showcase · 3 Luxury agent reel · 4 Educational short-form · 5 Modern commercial ad · 7 High-energy promo | ❌ | Several need §7 graphics/transitions and §9 grading to be meaningful |
+| 3 Luxury real estate agent reel | 🟡 | `luxury_agent_reel`: editorial captions, calm camera, end hold, restrained audio — tested on real footage; no transitions / motion graphics / grade yet |
+| 2 Cinematic real estate showcase · 4 Educational short-form · 5 Modern commercial ad · 7 High-energy promo | ❌ | Several need §7 graphics/transitions and §9 grading to be meaningful |
 | Preset defines typography, caption behaviour, pacing, camera intensity | ✅ | |
 | Preset defines colour palette | 🟡 | Caption colours only |
 | Preset defines transitions, motion-graphics style | ❌ | No engine support yet |
@@ -383,6 +408,7 @@ gives the proposed build order.
 Session 2 finished environment + verification, restored MASTER_SPEC.md and audited it (Master spec checklist above).
 Git repo on `main` (baseline `9662d13`, repo-local author "Phase1Media"); commit after each verified milestone. Next:
 0. Ask the owner for the missing "future web application integration" section (referenced but not in MASTER_SPEC.md).
+   Get owner feedback on the `img0088-test` v11 edit (editorial captions) before tuning `luxury_agent_reel` further.
 1. Run one **real agent clip** through ingest → transcribe → analyze → plan → render (needs user footage), and a real
    Sony S-Log3 clip through ingest (embedded-XML / heuristic detection still 🔵).
 2. Phase 2 step 1 — face/subject tracking: `p1m/analysis/tracking.py` (MediaPipe Tasks face detector, Apache-2.0

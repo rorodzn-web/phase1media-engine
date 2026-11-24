@@ -69,6 +69,10 @@ def build_items(words: list[dict], style: CaptionStyle, keywords: set[str] | Non
             pages.append(cur)
             cur = []
         cur.append(w)
+        if style.end_page_on_emphasis and is_emphasis(w["text"], keywords) and not _NUMERIC.search(txt):
+            # (numbers excluded: "$1.2" must stay with "million")
+            pages.append(cur)  # the keyword is the payoff line of its page
+            cur = []
     if cur:
         pages.append(cur)
     items: list[CaptionItem] = []

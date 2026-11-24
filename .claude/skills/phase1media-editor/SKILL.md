@@ -29,7 +29,11 @@ Then `p1m timeline show <project>` and sanity-check:
 `p1m timeline apply <project> <op> '<json args>' -m "<the user's words>"`
 Ops (see `p1m/timeline/ops.py`): `zoom_on_word`, `add_camera_move`, `remove_camera_moves`, `add_sfx`,
 `remove_sfx_near`, `set_music_gain`, `set_caption_style`, `set_caption_text`, `shift_caption`,
-`emphasize_word`, `tighten_pacing`, `trim_clip`, `remove_clip`, `set_input_lut`, `set_reframe`, `set_output`.
+`emphasize_word` (optional `role`), `split_caption`, `merge_captions`, `tighten_pacing`, `trim_clip`, `remove_clip`,
+`set_input_lut`, `set_input_transform`, `set_reframe`, `set_output`.
+Caption typography: `captions.style.roles` (emphasis / number / custom such as accent) give mixed fonts, italics,
+gradients and stacked keyword lines; `mode: reveal` + `animation: blur_in` for editorial hooks. Page captions as
+setup → payoff (keyword last) with split/merge. Look at frames after every caption change.
 Use `p1m timeline find <project> "<phrase>"` to locate words. Always show the user the diff
 (`p1m timeline diff`). Undo = `p1m timeline revert <project> <version>` (creates a new version).
 For changes with no op, edit a copy of the timeline JSON, validate with `p1m timeline validate <file>`,
@@ -43,5 +47,5 @@ and save it through `TimelineStore.save` - never overwrite version files.
 - Optional live preview: `p1m remotion-sync <project>` then `cd remotion && npm run studio`.
 
 ## Not available yet (say so, offer the alternative)
-Subject masking / text behind subject, face tracking, motion-graphics library, reference-video style
-analysis, colour-grade presets, SFX suggestion engine. Check DEVELOPMENT.md for current status.
+Subject masking / text behind subject, face tracking, motion-graphics library (pills, counters, PiP cards),
+reference-video style analysis, colour-grade presets, SFX suggestion engine. Check DEVELOPMENT.md for current status.

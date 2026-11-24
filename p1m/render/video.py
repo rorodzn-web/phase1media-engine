@@ -11,6 +11,7 @@ import cv2
 import numpy as np
 
 from ..captions.fonts import fonts_dir
+from ..env.gpu import libplacebo_available
 from ..timeline.schema import Timeline
 from ..util import BT709_FRAME_TAGS, P1MError, ffmpeg_filter_path as _filter_path, require_tool
 from .camera import affine_for, camera_at, max_zoom_in_range
@@ -23,14 +24,38 @@ def _hex_bgr(hex_color: str) -> tuple[int, int, int]:
     return int(h[4:6], 16), int(h[2:4], 16), int(h[0:2], 16)
 
 
+def hdr_to_sdr_chain(probe_video: dict, engine: str) -> list[str]:
+    """HLG/PQ BT.2020 -> SDR BT.709 (limited range YUV, 10-bit). The source's colour tags are restated from the
+    ORIGINAL's probe (`setparams`/explicit zscale inputs) so 8-bit proxies, which may lose their tags, convert
+    identically. engine 'libplacebo': BT.2390 tonemap on the GPU via Vulkan (best: keeps warm whites and skin natural
+    on iPhone HLG); 'zscale': CPU fallback (mobius)."""
+    trc = probe_video.get("color_transfer") or "arib-std-b67"
+    prim = probe_video.get("color_primaries") or "bt2020"
+    cs = probe_video.get("color_space") or "bt2020nc"
+    rng = "pc" if probe_video.get("color_range") == "pc" else "tv"
+    if engine == "libplacebo":
+        return [f"setparams=color_primaries={prim}:color_trc={trc}:colorspace={cs}:range={rng}",
+                "libplacebo=tonemapping=bt.2390:colorspace=bt709:color_primaries=bt709:color_trc=bt709"
+                ":range=tv:format=yuv420p10le"]
+    return [f"zscale=tin={trc}:min={cs}:pin={prim}:rin={rng}:t=linear:npl=100", "format=gbrpf32le",
+            "zscale=p=bt709", "tonemap=tonemap=mobius:desat=0", "zscale=t=bt709:m=bt709:r=tv", "format=yuv420p10le"]
+
+
 def decode_filter(width: int, height: int, fps: float, probe_video: dict | None, lut: str | None,
-                  crop: tuple[int, int, int, int] | None = None, look_lut: str | None = None) -> str:
+                  crop: tuple[int, int, int, int] | None = None, look_lut: str | None = None,
+                  hdr: str | None = None) -> str:
     """crop = (x, y, w, h) in the scaled (width x height) pixel space: only the part of the frame the virtual
-    camera can ever see is converted, LUT-processed and piped to Python (a 9:16 cut from 16:9 uses ~1/3)."""
+    camera can ever see is converted, LUT-processed and piped to Python (a 9:16 cut from 16:9 uses ~1/3).
+    hdr = None | 'libplacebo' | 'zscale': HDR->SDR conversion engine (see hdr_to_sdr_chain)."""
     pv = probe_video or {}
-    matrix = _MATRIX.get(pv.get("color_space") or "", "bt709" if (pv.get("height") or 1080) >= 720 else "bt601")
-    rng = "pc" if pv.get("color_range") == "pc" else "tv"
-    chain = [f"fps={fps}", f"scale={width}:{height}:flags=bicubic:in_color_matrix={matrix}:in_range={rng}"]
+    chain = [f"fps={fps}"]
+    if hdr:
+        chain += hdr_to_sdr_chain(pv, hdr)
+        matrix, rng = "bt709", "tv"
+    else:
+        matrix = _MATRIX.get(pv.get("color_space") or "", "bt709" if (pv.get("height") or 1080) >= 720 else "bt601")
+        rng = "pc" if pv.get("color_range") == "pc" else "tv"
+    chain.append(f"scale={width}:{height}:flags=bicubic:in_color_matrix={matrix}:in_range={rng}")
     if crop and (crop[2], crop[3]) != (width, height):
         chain.append(f"crop={crop[2]}:{crop[3]}:{crop[0]}:{crop[1]}:exact=1")
     for f in (lut, look_lut):
@@ -145,9 +170,13 @@ class FrameRenderer:
                 zoom, anchor = camera_at(tl, (f0 + j) / fps)
                 mats.append(affine_for(dw, dh, self.w, self.h, clip.reframe.focus, zoom, anchor, clip.reframe.mode))
             cx, cy, cw, ch = visible_window(mats, self.w, self.h, dw, dh) if self.crop else (0, 0, dw, dh)
+            hdr = None
+            if tl.color.apply_input_transforms and src.input_transform == "hdr_to_sdr" and not lut:
+                hdr = "libplacebo" if libplacebo_available() else "zscale"
             # proxies are scaled YUV->YUV, so they keep the original matrix/range: same decode settings
-            vf = decode_filter(dw, dh, fps, pv, lut, (cx, cy, cw, ch), tl.color.lut)
+            vf = decode_filter(dw, dh, fps, pv, lut, (cx, cy, cw, ch), tl.color.lut, hdr)
             cmd = [require_tool("ffmpeg"), "-hide_banner", "-nostdin", "-loglevel", "error",
+                   *(["-init_hw_device", "vulkan"] if hdr == "libplacebo" else []),
                    "-ss", f"{clip.src_in:.6f}", "-i", str(path), "-t", f"{n / fps + 0.5:.6f}",
                    "-an", "-vf", vf, "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
             proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)

@@ -57,6 +57,21 @@ def cuda_device_count() -> int:
 
 
 @lru_cache(maxsize=1)
+def libplacebo_available() -> bool:
+    """True if FFmpeg can init a Vulkan device and run the libplacebo filter (GPU HDR tonemapping)."""
+    ff = shutil.which("ffmpeg")
+    if not ff:
+        return False
+    try:
+        p = subprocess.run([ff, "-hide_banner", "-loglevel", "error", "-init_hw_device", "vulkan", "-f", "lavfi",
+                            "-i", "color=black:s=64x64:d=0.1", "-vf", "libplacebo=colorspace=bt709:format=yuv420p",
+                            "-f", "null", "-"], capture_output=True, timeout=30)
+        return p.returncode == 0
+    except Exception:
+        return False
+
+
+@lru_cache(maxsize=1)
 def nvenc_available() -> bool:
     """True if FFmpeg has h264_nvenc AND an NVIDIA GPU can actually open an encoder session."""
     ff = shutil.which("ffmpeg")

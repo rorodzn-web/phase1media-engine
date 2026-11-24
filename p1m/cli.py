@@ -70,9 +70,13 @@ def ingest(project: str, files: tuple[str, ...], copy: bool, proxy_height: int, 
         click.echo(f"  {e['id']}: {v.get('width')}x{v.get('height')} {v.get('fps')}fps {v.get('codec')} "
                    f"{v.get('bit_depth')}-bit, {e['duration']:.1f}s, colour={col.get('profile')} "
                    f"({col.get('source')}, conf {col.get('confidence')}) proxy={e.get('proxy')}")
-        if col.get("profile", "rec709") not in ("rec709",):
-            args = json.dumps({"source": e["id"], "lut": "/path/to/slog3_to_709.cube"})
-            click.echo(f"    ! {e['id']} looks like {col['profile']}: after planning attach a conversion LUT:\n"
+        prof = col.get("profile", "rec709")
+        if prof in ("hlg", "pq") and col.get("source") == "stream-tags":
+            click.echo(f"    i {e['id']} is HDR ({prof}): `p1m plan` sets input_transform=hdr_to_sdr "
+                       f"(BT.2390 tonemap to Rec.709). Disable with set_input_transform if unwanted.")
+        elif prof not in ("rec709",):
+            args = json.dumps({"source": e["id"], "lut": "/path/to/camera_log_to_709.cube"})
+            click.echo(f"    ! {e['id']} looks like {prof}: after planning attach the camera maker's conversion LUT:\n"
                        f"      p1m timeline apply {project} set_input_lut '{args}'")
 
 
@@ -374,10 +378,13 @@ def remotion_sync(project, version, originals) -> None:
     from .captions.ass import _Layout, _merged_style
     for it_json, it in zip(d["captions"]["items"], tl.captions.items):
         lay = _Layout(tl.output, _merged_style(tl.captions.style, it), it)
-        it_json["layout"] = {"fit": round(lay.fit, 4), "x": round(lay.x / tl.output.width, 5),
-                             "y": round(lay.y / tl.output.height, 5)}
+        it_json["layout"] = lay.export()
+        # resolved per-word typography (role fonts, italics, gradients, case) so the preview never re-derives it
+        it_json["typo"] = [{"text": ty.text, "family": ty.family, "weight": ty.weight, "italic": ty.italic,
+                            "color": ty.color, "gradient": ty.gradient, "scale": ty.scale, "outline": ty.outline,
+                            "role": ty.role} for ty in lay.typo]
     # the caption font library + each font's libass line height (Fontsize = line height, not the em square)
-    from .captions.fonts import index as font_index, line_em
+    from .captions.fonts import ascent_ratio, index as font_index, line_em
     fonts_pub = pub / "fonts"
     _sh.rmtree(fonts_pub, ignore_errors=True)
     fonts_pub.mkdir(parents=True)
@@ -385,8 +392,13 @@ def remotion_sync(project, version, originals) -> None:
     for f in font_index():
         src = Path(f["path"])
         _sh.copy2(src, fonts_pub / src.name)  # small files; copying avoids symlink/hardlink edge cases
-        d["fonts"].append({"family": f["family"], "weight": f["weight"], "file": f"fonts/{src.name}",
-                           "line_em": round(line_em(str(src)), 4)})
+        le = line_em(str(src))
+        d["fonts"].append({"family": f["family"], "weight": f["weight"], "italic": f["italic"],
+                           "file": f"fonts/{src.name}", "line_em": round(le, 4),
+                           # libass line box = win ascent + win descent: the preview overrides the browser's
+                           # metrics with these so its line boxes (and vertical centring) match libass exactly
+                           "ascent_em": round(le * ascent_ratio(str(src)), 4),
+                           "descent_em": round(le * (1 - ascent_ratio(str(src))), 4)})
     write_json(pub / "timeline.json", d)
     click.echo(f"  synced v{tl.version} -> {pub / 'timeline.json'}  (cd remotion && npm run studio)")
 

@@ -117,13 +117,24 @@ def build_timeline(project_name: str, sources: dict[str, dict], transcripts: dic
         raise P1MError("No sources to plan from. Ingest footage first.")
     pacing = preset.get("pacing", {})
     clips, reports = build_clips(sources, transcripts, pacing)
+    hold = float(pacing.get("end_hold", 0.0))
+    if hold > 0 and clips:
+        # let the payoff breathe: extend the last shot past the final word by up to `end_hold` seconds of
+        # footage that actually exists (never past the source's end)
+        last = clips[-1]
+        dur = sources.get(last["source"], {}).get("duration") or last["src_out"]
+        last["src_out"] = round(min(dur, last["src_out"] + hold), 3)
     out = preset.get("output", {})
     src_refs = {}
     for sid, s in sources.items():
         color = s.get("color") or {}
         src_refs[sid] = {"path": s["original"], "proxy": s.get("proxy"), "duration": s.get("duration"),
                          "fps": ((s.get("probe") or {}).get("video") or {}).get("fps"), "has_audio": s.get("has_audio", True),
-                         "color_profile": color.get("profile", "rec709")}
+                         "color_profile": color.get("profile", "rec709"),
+                         # HDR deliverables are SDR: convert only when the stream tags themselves declare HLG/PQ
+                         # (never for log, which needs the camera maker's LUT, and never on a heuristic guess)
+                         "input_transform": "hdr_to_sdr" if (color.get("profile") in ("hlg", "pq")
+                                                             and color.get("source") == "stream-tags") else None}
     data = {
         "project": project_name,
         "output": {"width": out.get("width", 1080), "height": out.get("height", 1920), "fps": out.get("fps", 30)},
@@ -144,6 +155,8 @@ def build_timeline(project_name: str, sources: dict[str, dict], transcripts: dic
     kw = set(preset.get("captions", {}).get("emphasis_keywords", [])) | DEFAULT_EMPHASIS
     tl = rebuild_captions(tl, transcripts, kw)
     d = tl.model_dump()
+    if hold > 0 and d["captions"]["items"]:
+        d["captions"]["items"][-1]["end"] = round(tl.duration, 3)  # the payoff caption stays through the hold
     d["camera"] = plan_camera(tl, preset.get("camera", {}))
     sfx_cfg = preset.get("audio", {}).get("sfx", {})
     if sfx_cfg.get("on_emphasis_punch"):

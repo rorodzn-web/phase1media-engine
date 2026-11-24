@@ -57,6 +57,10 @@ class SourceRef(Model):
     has_audio: bool = True
     color_profile: str = Field("rec709", description="rec709 | s-log3 | s-log3-cine | hlg | ... (from ingest)")
     input_lut: Optional[str] = Field(None, description=".cube applied at decode (e.g. Sony S-Log3->709 LUT)")
+    input_transform: Optional[Literal["hdr_to_sdr"]] = Field(
+        None, description="Built-in colour-managed conversion at decode. 'hdr_to_sdr': HLG/PQ BT.2020 -> SDR BT.709 "
+        "(libplacebo BT.2390 tonemap on the GPU, zscale fallback). Set by the planner only when the stream tags declare "
+        "HLG/PQ. Ignored when input_lut is set (the LUT is then the whole input transform).")
 
 
 class Reframe(Model):
@@ -133,6 +137,9 @@ class CaptionWord(Model):
     emphasis: bool = False
     color: Optional[str] = None
     scale: Optional[float] = Field(None, ge=0.3, le=4.0)
+    role: Optional[str] = Field(None, description="Typography role (key of CaptionStyle.roles). None = automatic: "
+                                "'number' for numerals/currency, 'emphasis' for emphasis words, else base style")
+    break_before: bool = Field(False, description="Start a new line before this word (manual stacking)")
 
 
 class CaptionItem(Model):
@@ -156,11 +163,35 @@ class CaptionBackground(Model):
     padding: int = 18
 
 
+class WordRole(Model):
+    """Typography for a class of words inside a caption (mixed-typography layouts: editorial serif keyword,
+    italic conversational words, bold numerals...). Unset fields inherit from the CaptionStyle."""
+    font_family: Optional[str] = None
+    font_weight: Optional[int] = Field(None, ge=100, le=900)
+    italic: Optional[bool] = None
+    color: Optional[str] = None
+    gradient: Optional[list[str]] = Field(None, min_length=2, max_length=4,
+                                          description="Vertical fill gradient, top -> bottom (overrides color)")
+    scale: Optional[float] = Field(None, ge=0.3, le=4.0, description="Size relative to the style's font_size")
+    case: Optional[Literal["upper", "lower", "as_is"]] = None
+    outline: Optional[bool] = Field(None, description="False = no outline for this role")
+    break_before: bool = Field(False, description="Start a new line at words of this role (stacked hierarchy, e.g. "
+                               "'real estate' / 'agent in 2027'); following words continue on that line")
+
+
 class CaptionStyle(Model):
-    mode: Literal["highlight", "karaoke", "word", "phrase"] = "highlight"
-    animation: Literal["none", "pop", "fade"] = "pop"
+    mode: Literal["highlight", "karaoke", "word", "phrase", "reveal"] = Field(
+        "highlight", description="reveal = words appear as spoken; layout is fixed for the whole caption page")
+    animation: Literal["none", "pop", "fade", "blur_in"] = Field(
+        "pop", description="blur_in = blur-to-focus + fade; in reveal mode it applies to each word as it appears")
     font_family: str = "Poppins"
     font_weight: int = Field(700, ge=100, le=900)
+    italic: bool = False
+    lowercase: bool = Field(False, description="Force lower case (when uppercase is false)")
+    roles: dict[str, WordRole] = Field(default_factory=dict, description="Typography roles: 'emphasis' and 'number' "
+                                       "apply automatically; other keys are assigned per word via CaptionWord.role")
+    line_spacing: float = Field(0.9, ge=0.3, le=2.0, description="Distance between stacked line centres relative to "
+                                "their (libass) line heights; < 1 tightens editorial stacks")
     font_size: float = Field(0.075, gt=0, le=0.3, description="libass Fontsize as a fraction of output width. libass "
                              "makes Fontsize the font's OS/2 win line height (Poppins 1.76 em, Anton 1.73 em), not the em")
     uppercase: bool = True
@@ -177,6 +208,8 @@ class CaptionStyle(Model):
     position_y: float = Field(0.66, ge=0, le=1, description="Normalised vertical centre of the caption block")
     max_words: int = Field(3, ge=1, le=12)
     max_chars: int = Field(18, ge=4, le=80)
+    end_page_on_emphasis: bool = Field(False, description="Close a caption page after each emphasis word, so the "
+                                       "keyword lands as the payoff line of its page (editorial stacks)")
     platform: Literal["reels", "tiktok", "shorts", "generic"] = "reels"
 
 

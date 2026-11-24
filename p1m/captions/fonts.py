@@ -33,16 +33,33 @@ def index() -> list[dict]:
     return out
 
 
-def resolve(family: str, weight: int = 400) -> dict | None:
-    cands = [f for f in index() if f["family"].lower() == family.lower() and not f["italic"]]
-    if not cands:
+def resolve(family: str, weight: int = 400, italic: bool = False) -> dict | None:
+    """Closest face of `family`: matching italic flag preferred (libass synthesises an oblique otherwise),
+    then nearest weight."""
+    fam = [f for f in index() if f["family"].lower() == family.lower()]
+    if not fam:
         return None
+    cands = [f for f in fam if f["italic"] == italic] or fam
     return min(cands, key=lambda f: abs(f["weight"] - weight))
 
 
 @lru_cache(maxsize=256)
 def _pil_font(path: str, size: int) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(path, size)
+
+
+@lru_cache(maxsize=64)
+def ascent_ratio(path: str) -> float:
+    """winAscent / (winAscent + winDescent): where the baseline sits inside a libass line box (0 = top)."""
+    try:
+        data = Path(path).read_bytes()
+        n = struct.unpack(">H", data[4:6])[0]
+        tables = {data[12 + 16 * i:16 + 16 * i]: struct.unpack(">I", data[20 + 16 * i:24 + 16 * i])[0]
+                  for i in range(n)}
+        win_asc, win_desc = struct.unpack(">HH", data[tables[b"OS/2"] + 74:tables[b"OS/2"] + 78])
+        return win_asc / max(win_asc + win_desc, 1)
+    except (OSError, KeyError, struct.error):
+        return 0.8
 
 
 @lru_cache(maxsize=64)
@@ -68,8 +85,8 @@ def line_em(path: str) -> float:
     return max(asc + desc, 1) / 1000
 
 
-def text_width(text: str, family: str, weight: int, size_px: float) -> float:
-    f = resolve(family, weight)
+def text_width(text: str, family: str, weight: int, size_px: float, italic: bool = False) -> float:
+    f = resolve(family, weight, italic)
     if not f:
         return len(text) * size_px * 0.62  # conservative estimate for unknown fonts
     em_px = size_px / line_em(f["path"])  # libass Fontsize = line height, not the em square

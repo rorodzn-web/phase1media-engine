@@ -217,6 +217,74 @@
       ]
     },
     {
+      "id": "captions.reveal",
+      "category": "captions",
+      "status": "tested",
+      "timeline_path": "captions.style.mode=reveal",
+      "params": {
+        "animation": "blur_in (blur-to-focus) | fade | pop | none, applied to each word as it is spoken"
+      },
+      "use_cases": [
+        "kinetic, editorial hooks where words build up as they are spoken",
+        "luxury agent reels (preset luxury_agent_reel)"
+      ],
+      "limitations": [
+        "layout is fixed per caption page, so the first words sit where the finished line will be (off-centre until complete), as in the references"
+      ],
+      "preview": "projects/img0088-test v11 (real footage test)"
+    },
+    {
+      "id": "captions.typography_roles",
+      "category": "captions",
+      "status": "tested",
+      "timeline_path": "captions.style.roles{emphasis|number|<name>} + captions.items[].words[].role",
+      "params": {
+        "font_family / font_weight / italic": "per-role face (real italic faces are picked from library/fonts)",
+        "color | gradient": "solid colour or 2-4 stop vertical gradient (top -> bottom)",
+        "scale": "size relative to the base caption size",
+        "case": "upper | lower | as_is",
+        "outline": "false = no outline",
+        "break_before": "start a new line at this role (stacked hierarchy)"
+      },
+      "use_cases": [
+        "editorial serif keyword + italic conversational words + bold numerals in one phrase",
+        "brand hierarchy: one accent colour per key idea"
+      ],
+      "limitations": [
+        "karaoke mode ignores roles (single line, style font)",
+        "gradients are rendered as 12 horizontal bands per line (invisible at normal sizes)"
+      ],
+      "preview": "projects/img0088-test v11 ('child' rose, 'lifetime' violet)"
+    },
+    {
+      "id": "captions.blur_in",
+      "category": "captions",
+      "status": "tested",
+      "timeline_path": "captions.style.animation=blur_in",
+      "params": {},
+      "use_cases": [
+        "soft, premium entrances (luxury, interviews)"
+      ],
+      "limitations": [
+        "fixed 240 ms / blur 9; not yet parameterised"
+      ]
+    },
+    {
+      "id": "captions.pagination_ops",
+      "category": "captions",
+      "status": "tested",
+      "timeline_path": "ops.split_caption / ops.merge_captions / captions.style.end_page_on_emphasis",
+      "params": {
+        "split_caption": "{item_id, before_word}",
+        "merge_captions": "{item_ids: [consecutive ids]}",
+        "end_page_on_emphasis": "auto: a keyword closes its page (numbers excluded)"
+      },
+      "use_cases": [
+        "setup -> payoff pages ('give your' / 'child')"
+      ],
+      "limitations": []
+    },
+    {
       "id": "captions.manual_override",
       "category": "captions",
       "status": "tested",
@@ -306,6 +374,21 @@
         "you supply the LUT (Sony publishes official ones); never applied automatically",
         "full grading presets are Phase 3"
       ]
+    },
+    {
+      "id": "color.hdr_to_sdr",
+      "category": "color",
+      "status": "tested",
+      "timeline_path": "sources.<id>.input_transform=hdr_to_sdr, ops.set_input_transform",
+      "params": {},
+      "use_cases": [
+        "iPhone / Android HDR (HLG or PQ, BT.2020) footage delivered as SDR Rec.709"
+      ],
+      "limitations": [
+        "set automatically only when stream tags declare HLG/PQ; never for log (use the camera maker's LUT)",
+        "GPU path needs Vulkan (libplacebo BT.2390); CPU fallback is zscale + mobius (slightly warmer/darker)"
+      ],
+      "preview": "projects/img0088-test v2 vs v1"
     },
     {
       "id": "color.look_lut",
