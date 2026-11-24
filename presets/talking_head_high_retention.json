@@ -1,0 +1,26 @@
+{
+  "id": "talking_head_high_retention",
+  "name": "High-retention talking-head reel",
+  "description": "Tight jump cuts, bold active-word captions, a hook push-in and punch-ins on key facts. For agent tips, market updates, listing teasers.",
+  "output": {"width": 1080, "height": 1920, "fps": 30},
+  "pacing": {"max_gap": 0.35, "cut_fillers": true, "cut_low_conf_fillers": false, "cut_retakes": true},
+  "captions": {
+    "enabled": true,
+    "style": {"mode": "highlight", "animation": "pop", "font_family": "Poppins", "font_weight": 700,
+              "font_size": 0.1, "uppercase": true, "primary_color": "#FFFFFF", "highlight_color": "#FFD400",
+              "emphasis_color": "#FFD400", "emphasis_scale": 1.3, "emphasis_font_family": "Anton",
+              "outline_color": "#000000", "outline_width": 0.007, "shadow": 0.004,
+              "position_y": 0.64, "max_words": 3, "max_chars": 14, "platform": "reels"},
+    "emphasis_keywords": ["luxury", "price", "sold", "listed", "million", "pool", "views", "today"]
+  },
+  "camera": {
+    "intensity": 0.7, "anchor": [0.5, 0.36],
+    "hook": {"scale": 1.08, "max_duration": 3.0},
+    "emphasis": {"scale": 1.18, "ramp": 0.12, "easing": "ease_out", "min_spacing": 2.5, "hold_after": 0.3, "max_hold": 1.6},
+    "jumpcut_reframe": {"scale": 1.1}
+  },
+  "audio": {"dialogue": {"normalize_lufs": -16, "highpass_hz": 80, "cut_fade_ms": 8},
+            "music_gain_db": -17, "duck_depth_db": 10,
+            "sfx": {"on_emphasis_punch": ["impact", "bass-hit"], "gain_db": -14, "min_spacing": 6.0}},
+  "export": {"crf": 18, "preset": "medium", "loudness_lufs": -14, "true_peak_db": -1.0}
+}

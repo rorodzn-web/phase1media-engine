@@ -1,0 +1,442 @@
+"""p1m - Phase1Media editing engine command line.
+
+    p1m doctor                              inspect hardware/software, recommend model settings
+    p1m init <project>                      create a project
+    p1m ingest <project> <files/dirs...>    register originals (read-only), probe, detect log, build proxies
+    p1m analyze <project>                   contact sheets, shot changes, audio levels/beats, dialogue report
+    p1m transcribe <project> [--import f]   word-level transcripts (faster-whisper) - cached
+    p1m plan <project> --preset <name>      first-cut timeline from analysis + preset
+    p1m timeline <project> show|history|diff|revert|validate|ops
+    p1m render <project> [--final]          draft (proxy, 960px) or final render + automatic QA
+    p1m captions <project>                  export SRT/VTT/ASS sidecars for the current timeline
+    p1m validate <file> --project <p>       QA an existing render against a timeline
+    p1m schema                              write schema/timeline.schema.json
+    p1m demo                                build the synthetic demo project and render it
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import click
+
+from .project import ENGINE_ROOT, LIBRARY_ROOT, PRESETS_ROOT, Project
+from .util import P1MError, read_json, write_json
+
+
+def _transcripts(proj: Project) -> dict[str, dict]:
+    out = {}
+    for sid in proj.meta["sources"]:
+        p = proj.dir("transcripts") / f"{sid}.json"
+        if p.exists():
+            out[sid] = read_json(p)
+    return out
+
+
+@click.group()
+def main() -> None:
+    """Phase1Media AI video editing engine."""
+
+
+@main.command()
+@click.option("--json", "as_json", is_flag=True)
+def doctor(as_json: bool) -> None:
+    from .env.doctor import format_report, inspect
+    r = inspect()
+    click.echo(json.dumps(r, indent=2) if as_json else format_report(r))
+
+
+@main.command()
+@click.argument("name")
+def init(name: str) -> None:
+    p = Project.create(name)
+    click.echo(f"Project ready: {p.root}")
+
+
+@main.command()
+@click.argument("project")
+@click.argument("files", nargs=-1, required=True)
+@click.option("--copy", is_flag=True, help="Copy originals into footage/ instead of symlinking")
+@click.option("--proxy-height", default=720, show_default=True)
+@click.option("--reference", is_flag=True, help="Register as reference videos (style analysis)")
+def ingest(project: str, files: tuple[str, ...], copy: bool, proxy_height: int, reference: bool) -> None:
+    from .media.ingest import ingest as do_ingest
+    proj = Project.open(project)
+    for e in do_ingest(proj, list(files), copy=copy, proxy_height=proxy_height,
+                       kind="reference" if reference else "footage"):
+        v = (e["probe"].get("video") or {})
+        col = e.get("color") or {}
+        click.echo(f"  {e['id']}: {v.get('width')}x{v.get('height')} {v.get('fps')}fps {v.get('codec')} "
+                   f"{v.get('bit_depth')}-bit, {e['duration']:.1f}s, colour={col.get('profile')} "
+                   f"({col.get('source')}, conf {col.get('confidence')}) proxy={e.get('proxy')}")
+        if col.get("profile", "rec709") not in ("rec709",):
+            args = json.dumps({"source": e["id"], "lut": "/path/to/slog3_to_709.cube"})
+            click.echo(f"    ! {e['id']} looks like {col['profile']}: after planning attach a conversion LUT:\n"
+                       f"      p1m timeline apply {project} set_input_lut '{args}'")
+
+
+@main.command()
+@click.argument("project")
+@click.option("--source", "only", multiple=True)
+@click.option("--force", is_flag=True)
+@click.option("--sheet-frames", default=16, show_default=True)
+def analyze(project: str, only: tuple[str, ...], force: bool, sheet_frames: int) -> None:
+    from .analysis.audio import analyze_audio, load_audio, rms_db
+    from .analysis.dialogue import analyze_dialogue
+    from .analysis.scenes import detect_cuts, shots_from_cuts
+    from .media.frames import contact_sheet
+    from .util import cached_json, params_key
+    proj = Project.open(project)
+    trs = _transcripts(proj)
+    for sid, s in proj.meta["sources"].items():
+        if only and sid not in only:
+            continue
+        media = proj.resolve(s["proxy"]) if s.get("proxy") else Path(s["original"])
+        key = params_key(s["fingerprint"], "analysis-v1", sheet_frames)
+        cache = proj.dir("cache") / f"analysis_{sid}_{key}.json"
+
+        def compute() -> dict:
+            rep: dict = {"source": sid, "probe": s["probe"], "color": s.get("color")}
+            if s["has_video"]:
+                cuts = detect_cuts(media)
+                rep["shots"] = shots_from_cuts(cuts, s["duration"])
+                rep["contact_sheet"] = contact_sheet(media, s["duration"], proj.dir("frames") / sid,
+                                                     count=sheet_frames, label=sid)["sheet"]
+            if s["has_audio"]:
+                rep["audio"] = analyze_audio(media, music=not s["has_video"])
+            return rep
+        rep, cached = cached_json(cache, compute, force)
+        if sid in trs and s["has_audio"]:
+            x = load_audio(media, 50000)
+            _, db = rms_db(x, 50000, 0.02)
+            rep["dialogue"] = analyze_dialogue(trs[sid], db, source_duration=s["duration"])
+        write_json(proj.dir("analysis") / f"{sid}.report.json", rep)
+        d = rep.get("dialogue") or {}
+        click.echo(f"  {sid}: {'cached ' if cached else ''}shots={len(rep.get('shots', []))} "
+                   f"loudness={rep.get('audio', {}).get('loudness', {}).get('integrated_lufs')} LUFS "
+                   f"silences={len(rep.get('audio', {}).get('silences', []))} "
+                   f"fillers={len(d.get('fillers', []))} retakes={len(d.get('retakes', []))} "
+                   f"-> analysis/{sid}.report.json")
+
+
+@main.command()
+@click.argument("project")
+@click.option("--model", default=None, help="faster-whisper model (default from `p1m doctor`)")
+@click.option("--device", default="auto")
+@click.option("--compute-type", default="default")
+@click.option("--language", default="en")
+@click.option("--import", "import_file", type=click.Path(exists=True), help="Import a whisper/WhisperX JSON")
+@click.option("--source", "only", multiple=True)
+@click.option("--force", is_flag=True)
+def transcribe(project, model, device, compute_type, language, import_file, only, force) -> None:
+    from .analysis.transcribe import FasterWhisperTranscriber, import_transcript, transcribe_source
+    proj = Project.open(project)
+    sources = {k: v for k, v in proj.meta["sources"].items() if v["has_audio"] and (not only or k in only)}
+    if import_file:
+        if len(sources) != 1:
+            raise click.UsageError("--import needs exactly one --source")
+        sid = next(iter(sources))
+        write_json(proj.dir("transcripts") / f"{sid}.json", {**import_transcript(Path(import_file)), "source": sid})
+        click.echo(f"  imported transcript for {sid}")
+        return
+    if model is None:
+        from .env.doctor import inspect
+        rec = inspect()["recommendations"]["whisper"]
+        model, device, compute_type = rec["model"], rec["device"], rec["compute_type"]
+    tr = FasterWhisperTranscriber(model, device, compute_type)
+    for sid, s in sources.items():
+        res, cached = transcribe_source(Path(s["original"]), proj.dir("cache"), tr, language, force)
+        write_json(proj.dir("transcripts") / f"{sid}.json", {**res, "source": sid})
+        n = sum(len(x["words"]) for x in res["segments"])
+        click.echo(f"  {sid}: {n} words ({'cached' if cached else model})")
+
+
+@main.command()
+@click.argument("project")
+@click.option("--preset", default="talking_head_high_retention", show_default=True)
+@click.option("--source", "only", multiple=True, help="Sources in edit order (default: all, ingest order)")
+@click.option("--music", type=click.Path(exists=True))
+@click.option("--music-license", default=None, help="Usage-rights note for the music track")
+def plan(project, preset, only, music, music_license) -> None:
+    from .plan import build_timeline, load_preset
+    from .timeline.store import TimelineStore
+    proj = Project.open(project)
+    srcs = proj.meta["sources"]
+    order = list(only) if only else [k for k, v in srcs.items() if v["has_video"]]
+    sources = {k: srcs[k] for k in order}
+    pr = load_preset(preset)
+    tl, reports = build_timeline(proj.root.name, sources, _transcripts(proj), pr, music, music_license)
+    tl = TimelineStore(proj).save(tl, f"auto plan with preset {preset}")
+    for sid, r in reports.items():
+        write_json(proj.dir("analysis") / f"{sid}.dialogue.json", r)
+    click.echo(f"  timeline v{tl.version}: {len(tl.clips)} clips, {tl.duration:.2f}s, "
+               f"{len(tl.camera)} camera moves, {len(tl.captions.items)} caption pages, {len(tl.audio.sfx)} sfx")
+
+
+@main.group()
+def timeline() -> None:
+    """Inspect and edit versioned timelines."""
+
+
+def _store(project: str):
+    from .timeline.store import TimelineStore
+    proj = Project.open(project)
+    return proj, TimelineStore(proj)
+
+
+@timeline.command("show")
+@click.argument("project")
+@click.option("--version", "-v", type=int)
+@click.option("--json", "as_json", is_flag=True)
+def tl_show(project, version, as_json) -> None:
+    from .util import fmt_tc
+    _, st = _store(project)
+    tl = st.load(version)
+    if as_json:
+        click.echo(tl.model_dump_json(indent=2))
+        return
+    click.echo(f"v{tl.version} '{tl.meta.message}' {tl.output.width}x{tl.output.height}@{tl.output.fps} "
+               f"{tl.duration:.2f}s preset={tl.meta.preset}")
+    for c, s in zip(tl.clips, tl.clip_starts()):
+        click.echo(f"  clip {c.id} {fmt_tc(s)} {c.source}[{c.src_in:.2f}-{c.src_out:.2f}]")
+    for m in tl.camera:
+        click.echo(f"  cam  {m.id} {fmt_tc(m.start)}-{fmt_tc(m.end)} {m.kind} x{m.to_scale} ({m.reason})")
+    for it in tl.captions.items:
+        click.echo(f"  cap  {it.id} {fmt_tc(it.start)} {' '.join(w.text for w in it.words)}")
+    for m in tl.audio.music:
+        click.echo(f"  mus  {m.id} {fmt_tc(m.start)} {Path(m.path).name} {m.gain_db} dB duck={m.duck.enabled}")
+    for e in tl.audio.sfx:
+        click.echo(f"  sfx  {e.id} {fmt_tc(e.at)} {Path(e.path).name} {e.gain_db} dB ({e.reason})")
+
+
+@timeline.command("history")
+@click.argument("project")
+def tl_history(project) -> None:
+    _, st = _store(project)
+    for h in st.history():
+        click.echo(f"  v{h['version']:<4} {h['created']}  {h['message']}")
+
+
+@timeline.command("diff")
+@click.argument("project")
+@click.argument("a", type=int)
+@click.argument("b", type=int)
+def tl_diff(project, a, b) -> None:
+    _, st = _store(project)
+    click.echo("\n".join(st.diff(a, b)) or "(no differences)")
+
+
+@timeline.command("revert")
+@click.argument("project")
+@click.argument("version", type=int)
+def tl_revert(project, version) -> None:
+    _, st = _store(project)
+    click.echo(f"  saved v{st.revert(version).version} (copy of v{version})")
+
+
+@timeline.command("validate")
+@click.argument("file", type=click.Path(exists=True))
+def tl_validate(file) -> None:
+    from .timeline.schema import Timeline
+    tl = Timeline.model_validate(read_json(file))
+    click.echo(f"valid: {len(tl.clips)} clips, {tl.duration:.2f}s")
+
+
+@timeline.command("apply")
+@click.argument("project")
+@click.argument("op")
+@click.argument("args_json", default="{}")
+@click.option("-m", "--message", default=None)
+def tl_apply(project, op, args_json, message) -> None:
+    """Apply a timeline operation, e.g.
+    p1m timeline apply demo zoom_on_word '{"query":"price","kind":"push_in","scale":1.1}'"""
+    from .timeline import ops
+    proj, st = _store(project)
+    tl = st.load()
+    fn = getattr(ops, op, None)
+    if fn is None or op.startswith("_") or op in ("find_words", "timeline_to_source", "source_to_timeline"):
+        raise click.UsageError(f"unknown op {op}")
+    kwargs = json.loads(args_json)
+    if op in ("zoom_on_word", "tighten_pacing"):
+        kwargs["transcripts"] = _transcripts(proj)
+    res = fn(tl, **kwargs)
+    if isinstance(res, tuple):
+        res, info = res
+        click.echo(f"  {info}")
+    new = st.save(res, message or f"{op} {args_json}")
+    click.echo(f"  saved v{new.version}")
+    click.echo("\n".join("  " + d for d in st.diff(tl.version, new.version)[:40]))
+
+
+@timeline.command("find")
+@click.argument("project")
+@click.argument("query")
+def tl_find(project, query) -> None:
+    from .timeline.ops import find_words
+    proj, st = _store(project)
+    for h in find_words(st.load(), _transcripts(proj), query):
+        click.echo(f"  {h['start']:.2f}-{h['end']:.2f}s  {h['text']}")
+
+
+@main.command()
+@click.argument("project")
+@click.option("--final", is_flag=True, help="Full resolution from originals")
+@click.option("--version", "-v", type=int)
+@click.option("--out", type=click.Path())
+def render(project, final, version, out) -> None:
+    from .render.pipeline import render as do_render
+    from .timeline.store import TimelineStore
+    proj = Project.open(project)
+    tl = TimelineStore(proj).load(version)
+    mode = "final" if final else "draft"
+    target = Path(out) if out else (proj.dir("exports" if final else "previews") /
+                                    f"{proj.root.name}_v{tl.version:04d}_{mode}.mp4")
+    info = {sid: s["probe"] for sid, s in proj.meta["sources"].items() if sid in tl.sources}
+    res = do_render(tl, target, proj.root, mode=mode, workdir=proj.dir("cache") / f"render_v{tl.version}",
+                    source_info=info)
+    click.echo(f"  -> {res['output']} ({res['seconds']}s)")
+    if not res["validation"]["ok"]:
+        sys.exit(2)
+
+
+@main.command()
+@click.argument("project")
+@click.option("--version", "-v", type=int)
+def captions(project, version) -> None:
+    from .captions.ass import build_ass
+    from .captions.build import to_srt, to_vtt
+    from .timeline.store import TimelineStore
+    proj = Project.open(project)
+    tl = TimelineStore(proj).load(version)
+    base = proj.dir("exports") / f"{proj.root.name}_v{tl.version:04d}"
+    base.with_suffix(".srt").write_text(to_srt(tl.captions.items))
+    base.with_suffix(".vtt").write_text(to_vtt(tl.captions.items))
+    base.with_suffix(".ass").write_text(build_ass(tl))
+    click.echo(f"  wrote {base}.srt/.vtt/.ass")
+
+
+@main.command()
+@click.argument("file", type=click.Path(exists=True))
+@click.option("--project", required=True)
+@click.option("--version", "-v", type=int)
+def validate(file, project, version) -> None:
+    from .media.probe import probe
+    from .render.validate import format_checks, validate_output
+    from .timeline.store import TimelineStore
+    proj = Project.open(project)
+    tl = TimelineStore(proj).load(version)
+    v = probe(file)["video"] or {}
+    rep = validate_output(file, tl, v.get("width", 0), v.get("height", 0))
+    click.echo(("PASSED" if rep["ok"] else "FAILED") + "\n" + format_checks(rep))
+    sys.exit(0 if rep["ok"] else 2)
+
+
+@main.command("remotion-sync")
+@click.argument("project")
+@click.option("--version", "-v", type=int)
+@click.option("--originals", is_flag=True, help="Link originals instead of proxies (slow in Studio)")
+def remotion_sync(project, version, originals) -> None:
+    """Expose a timeline to Remotion Studio: remotion/public/timeline.json + media links."""
+    import os
+    import shutil as _sh
+    from .timeline.store import TimelineStore
+    proj = Project.open(project)
+    tl = TimelineStore(proj).load(version)
+    pub = ENGINE_ROOT / "remotion" / "public"
+    media_dir = pub / "media"
+    _sh.rmtree(media_dir, ignore_errors=True)
+    media_dir.mkdir(parents=True)
+
+    def link(path: str) -> str:
+        src = proj.resolve(path)
+        dst = media_dir / f"{len(list(media_dir.iterdir())):03d}_{src.name}"
+        try:
+            os.symlink(src.resolve(), dst)
+        except OSError:  # Windows without Developer Mode: hard link (same NTFS volume, instant), else copy
+            try:
+                os.link(src.resolve(), dst)
+            except OSError:
+                _sh.copy2(src, dst)
+        return f"media/{dst.name}"
+    d = tl.model_dump(mode="json")
+    for sid, s in d["sources"].items():
+        v = (proj.meta["sources"].get(sid, {}).get("probe") or {}).get("video") or {}
+        s["width"], s["height"] = v.get("width"), v.get("height")
+        chosen = s["path"] if originals or not s.get("proxy") else s["proxy"]
+        s["proxy"] = link(chosen)
+    for m in d["audio"]["music"]:
+        m["path"] = link(m["path"])
+    for e in d["audio"]["sfx"]:
+        e["path"] = link(e["path"])
+    # caption layout exactly as the libass renderer computes it (shrink-to-fit + safe-zone position), so the
+    # preview never re-implements layout rules
+    from .captions.ass import _Layout, _merged_style
+    for it_json, it in zip(d["captions"]["items"], tl.captions.items):
+        lay = _Layout(tl.output, _merged_style(tl.captions.style, it), it)
+        it_json["layout"] = {"fit": round(lay.fit, 4), "x": round(lay.x / tl.output.width, 5),
+                             "y": round(lay.y / tl.output.height, 5)}
+    # the caption font library + each font's libass line height (Fontsize = line height, not the em square)
+    from .captions.fonts import index as font_index, line_em
+    fonts_pub = pub / "fonts"
+    _sh.rmtree(fonts_pub, ignore_errors=True)
+    fonts_pub.mkdir(parents=True)
+    d["fonts"] = []
+    for f in font_index():
+        src = Path(f["path"])
+        _sh.copy2(src, fonts_pub / src.name)  # small files; copying avoids symlink/hardlink edge cases
+        d["fonts"].append({"family": f["family"], "weight": f["weight"], "file": f"fonts/{src.name}",
+                           "line_em": round(line_em(str(src)), 4)})
+    write_json(pub / "timeline.json", d)
+    click.echo(f"  synced v{tl.version} -> {pub / 'timeline.json'}  (cd remotion && npm run studio)")
+
+
+@main.command()
+def schema() -> None:
+    from .timeline.schema import json_schema
+    p = write_json(ENGINE_ROOT / "schema" / "timeline.schema.json", json_schema())
+    click.echo(f"  wrote {p}")
+
+
+@main.command()
+def presets() -> None:
+    for p in sorted(PRESETS_ROOT.glob("*.json")):
+        d = read_json(p)
+        click.echo(f"  {d['id']:<34} {d['name']} - {d.get('description', '')[:70]}")
+
+
+@main.command()
+def fonts() -> None:
+    from .captions.fonts import index
+    for f in index():
+        click.echo(f"  {f['family']:<18} {f['style']:<10} w{f['weight']}  {Path(f['path']).name}")
+
+
+@main.command()
+@click.argument("tags", nargs=-1)
+def sfx(tags) -> None:
+    """Search the local SFX library by tag."""
+    from .plan import sfx_search
+    for i in (sfx_search(list(tags)) if tags else read_json(LIBRARY_ROOT / "sfx" / "index.json")):
+        click.echo(f"  {i['file']:<24} {','.join(i['tags']):<40} {i['license']}")
+
+
+@main.command()
+@click.option("--name", default="demo")
+@click.option("--final", is_flag=True)
+def demo(name, final) -> None:
+    """Synthetic end-to-end demo (no camera footage needed)."""
+    from .demo import run_demo
+    run_demo(name, final)
+
+
+def run() -> None:
+    try:
+        main(standalone_mode=True)
+    except P1MError as e:
+        click.echo(f"error: {e}", err=True)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    run()

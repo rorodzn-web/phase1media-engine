@@ -1,0 +1,313 @@
+"""Targeted timeline edit operations. Each returns a NEW validated Timeline and touches only what it must,
+so natural-language revisions ("remove the sound effect at 00:08") map to small, reviewable diffs."""
+from __future__ import annotations
+
+import re
+from typing import Any, Iterable
+
+from ..captions.build import display_text, rebuild_captions, words_on_timeline
+from ..util import P1MError
+from .schema import CameraMove, Clip, SfxEvent, Timeline
+
+
+def _copy(tl: Timeline) -> dict:
+    return tl.model_dump()
+
+
+def _uid(prefix: str, existing: Iterable[str]) -> str:
+    nums = [int(m.group(1)) for e in existing if (m := re.fullmatch(re.escape(prefix) + r"(\d+)", e))]
+    return f"{prefix}{(max(nums) + 1 if nums else 1):03d}"
+
+
+# ------------------------------------------------------------------ time mapping
+def timeline_to_source(tl: Timeline, t: float) -> tuple[str, str, float]:
+    """(clip_id, source_id, source_time) for a timeline time."""
+    for c, s in zip(tl.clips, tl.clip_starts()):
+        if s <= t < s + c.duration or c is tl.clips[-1]:
+            return c.id, c.source, c.src_in + min(max(t - s, 0.0), c.duration)
+    raise P1MError("empty timeline")
+
+
+def source_to_timeline(tl: Timeline, source: str, src_t: float, snap: bool = True) -> float | None:
+    """Timeline time where `src_t` of `source` plays. If that moment was cut and snap=True, returns the
+    closest kept moment of the same source."""
+    best, best_d = None, float("inf")
+    for c, s in zip(tl.clips, tl.clip_starts()):
+        if c.source != source:
+            continue
+        if c.src_in <= src_t <= c.src_out:
+            return s + src_t - c.src_in
+        if snap:
+            for edge_src, edge_tl in ((c.src_in, s), (c.src_out, s + c.duration)):
+                d = abs(src_t - edge_src)
+                if d < best_d:
+                    best, best_d = edge_tl, d
+    return best
+
+
+def remap_events(old: Timeline, new_data: dict) -> dict:
+    """After re-cutting, move timeline-anchored events so they stay on the same source moment."""
+    new_tl = Timeline.model_validate({**new_data, "camera": [], "captions": {**new_data["captions"], "items": []},
+                                      "audio": {**new_data["audio"], "sfx": []}})
+
+    def m(t: float) -> float:
+        _, src, st = timeline_to_source(old, t)
+        nt = source_to_timeline(new_tl, src, st)
+        return round(nt if nt is not None else t, 3)
+
+    total = new_tl.duration
+    cams = []
+    for c in new_data["camera"]:
+        s, e = m(c["start"]), round(m(max(c["end"] - 1e-3, c["start"])) + 1e-3, 3)
+        if e - s > 0.05:
+            cams.append({**c, "start": s, "end": min(e, total)})
+    # drop overlaps produced by compression
+    cams.sort(key=lambda c: c["start"])
+    kept: list[dict] = []
+    for c in cams:
+        if not kept or c["start"] >= kept[-1]["end"]:
+            kept.append(c)
+    new_data["camera"] = kept
+    new_data["audio"]["sfx"] = [{**s, "at": m(s["at"])} for s in new_data["audio"]["sfx"]]
+
+    def exact(t: float) -> float | None:
+        _, src, st = timeline_to_source(old, t)
+        return source_to_timeline(new_tl, src, st, snap=False)
+
+    items = []
+    for it in old.captions.items:
+        words = []
+        for w in it.words:
+            ws = exact(w.start)
+            if ws is None:
+                continue  # the word was cut out of the edit
+            we = exact(max(w.end - 1e-3, w.start)) or ws + (w.end - w.start)
+            words.append({**w.model_dump(), "start": round(ws, 3), "end": round(max(we, ws + 0.04), 3)})
+        if words:
+            s = words[0]["start"]
+            e = min(max(words[-1]["end"] + 0.2, s + 0.3), total)
+            if items and s < items[-1]["end"]:
+                items[-1]["end"] = s
+            items.append({**it.model_dump(), "start": s, "end": round(e, 3), "words": words})
+    new_data["captions"]["items"] = [i for i in items if i["end"] - i["start"] > 0.05]
+    return new_data
+
+
+# ------------------------------------------------------------------ word lookup
+def find_words(tl: Timeline, transcripts: dict[str, dict], query: str) -> list[dict]:
+    """Occurrences of a word or phrase on the timeline (case/punctuation-insensitive)."""
+    q = [re.sub(r"[^a-z0-9$%]", "", x.lower()) for x in query.split()]
+    words = words_on_timeline(tl, transcripts)
+    toks = [re.sub(r"[^a-z0-9$%]", "", display_text(w["text"]).lower()) for w in words]
+    hits = []
+    for i in range(len(toks) - len(q) + 1):
+        if toks[i:i + len(q)] == q:
+            hits.append({"start": words[i]["start"], "end": words[i + len(q) - 1]["end"],
+                         "text": " ".join(w["text"] for w in words[i:i + len(q)])})
+    return hits
+
+
+# ------------------------------------------------------------------ camera
+def add_camera_move(tl: Timeline, *, kind: str, start: float, end: float, reason: str, to_scale: float = 1.15,
+                    from_scale: float = 1.0, anchor: tuple[float, float] = (0.5, 0.4), easing: str = "ease_in_out",
+                    ramp: float | None = None, replace_overlapping: bool = True, keys: list | None = None) -> Timeline:
+    d = _copy(tl)
+    end = min(end, tl.duration)
+    new_id = _uid("cam", (c["id"] for c in d["camera"]))  # never reuse the id of a replaced move
+    if replace_overlapping:
+        d["camera"] = [c for c in d["camera"] if c["end"] <= start or c["start"] >= end]
+    mv = CameraMove(id=new_id, kind=kind, start=round(start, 3),
+                    end=round(end, 3), from_scale=from_scale, to_scale=to_scale, anchor=anchor, easing=easing,
+                    ramp=ramp, keys=keys, reason=reason)
+    d["camera"].append(mv.model_dump())
+    d["camera"].sort(key=lambda c: c["start"])
+    return Timeline.model_validate(d)
+
+
+def zoom_on_word(tl: Timeline, transcripts: dict[str, dict], query: str, *, occurrence: int = 0,
+                 kind: str = "punch_in", scale: float = 1.15, hold: float = 1.2, lead: float = 0.05,
+                 anchor: tuple[float, float] | None = None, reason: str | None = None) -> Timeline:
+    if anchor is None:  # keep framing consistent with the edit's existing camera anchor
+        anchor = tl.camera[0].anchor if tl.camera else (0.5, 0.4)
+    hits = find_words(tl, transcripts, query)
+    if len(hits) <= occurrence:
+        raise P1MError(f"'{query}' not found on the timeline (found {len(hits)} occurrence(s))")
+    h = hits[occurrence]
+    start = max(0.0, h["start"] - lead)
+    if kind == "push_in":
+        return add_camera_move(tl, kind="push_in", start=start, end=h["end"] + hold, to_scale=scale,
+                               anchor=anchor, easing="ease_in_out", reason=reason or f"emphasise '{h['text']}'")
+    return add_camera_move(tl, kind=kind, start=start, end=h["end"] + hold, to_scale=scale, anchor=anchor,
+                           easing="ease_out", reason=reason or f"emphasise '{h['text']}'")
+
+
+def remove_camera_moves(tl: Timeline, start: float, end: float) -> Timeline:
+    d = _copy(tl)
+    d["camera"] = [c for c in d["camera"] if c["end"] <= start or c["start"] >= end]
+    return Timeline.model_validate(d)
+
+
+# ------------------------------------------------------------------ audio
+def add_sfx(tl: Timeline, path: str, at: float, *, gain_db: float = -8.0, tag: str | None = None,
+            reason: str | None = None) -> Timeline:
+    d = _copy(tl)
+    d["audio"]["sfx"].append(SfxEvent(id=_uid("sfx", (s["id"] for s in d["audio"]["sfx"])), path=path,
+                                      at=round(at, 3), gain_db=gain_db, tag=tag, reason=reason).model_dump())
+    d["audio"]["sfx"].sort(key=lambda s: s["at"])
+    return Timeline.model_validate(d)
+
+
+def remove_sfx_near(tl: Timeline, t: float, tolerance: float = 0.5) -> tuple[Timeline, list[str]]:
+    d = _copy(tl)
+    removed = [s["id"] for s in d["audio"]["sfx"] if abs(s["at"] - t) <= tolerance]
+    if not removed:
+        raise P1MError(f"No sound effect within {tolerance}s of {t:.2f}s")
+    d["audio"]["sfx"] = [s for s in d["audio"]["sfx"] if s["id"] not in removed]
+    return Timeline.model_validate(d), removed
+
+
+def set_music_gain(tl: Timeline, music_id: str, gain_db: float) -> Timeline:
+    d = _copy(tl)
+    for m in d["audio"]["music"]:
+        if m["id"] == music_id:
+            m["gain_db"] = gain_db
+            return Timeline.model_validate(d)
+    raise P1MError(f"no music clip {music_id}")
+
+
+# ------------------------------------------------------------------ captions
+def set_caption_style(tl: Timeline, **changes: Any) -> Timeline:
+    d = _copy(tl)
+    d["captions"]["style"].update(changes)
+    return Timeline.model_validate(d)
+
+
+def set_caption_text(tl: Timeline, item_id: str, words: list[str]) -> Timeline:
+    """Manual text override that keeps the item's timing (word times are spread across the item)."""
+    d = _copy(tl)
+    for it in d["captions"]["items"]:
+        if it["id"] == item_id:
+            n = len(words)
+            span = (it["end"] - it["start"]) / max(n, 1)
+            it["words"] = [{"text": w, "start": it["start"] + i * span, "end": it["start"] + (i + 1) * span,
+                            "emphasis": False, "color": None, "scale": None} for i, w in enumerate(words)]
+            return Timeline.model_validate(d)
+    raise P1MError(f"no caption item {item_id}")
+
+
+def shift_caption(tl: Timeline, item_id: str, delta: float) -> Timeline:
+    d = _copy(tl)
+    for it in d["captions"]["items"]:
+        if it["id"] == item_id:
+            it["start"] += delta
+            it["end"] += delta
+            for w in it["words"]:
+                w["start"] += delta
+                w["end"] += delta
+            return Timeline.model_validate(d)
+    raise P1MError(f"no caption item {item_id}")
+
+
+def emphasize_word(tl: Timeline, query: str, color: str | None = None, scale: float | None = None) -> Timeline:
+    d = _copy(tl)
+    q = query.lower()
+    n = 0
+    for it in d["captions"]["items"]:
+        for w in it["words"]:
+            if w["text"].lower().strip(".,!?") == q:
+                w["emphasis"] = True
+                w["color"] = color or w.get("color")
+                w["scale"] = scale or w.get("scale")
+                n += 1
+    if not n:
+        raise P1MError(f"word '{query}' not in captions")
+    return Timeline.model_validate(d)
+
+
+# ------------------------------------------------------------------ pacing
+def tighten_pacing(tl: Timeline, transcripts: dict[str, dict], max_gap: float = 0.25, pad: float = 0.06) -> Timeline:
+    """Faster pacing WITHOUT changing the dialogue: every kept word stays, silent gaps longer than
+    `max_gap` inside clips are removed. Camera moves and SFX are remapped to the same source moments and
+    captions are rebuilt from the transcript."""
+    new_clips: list[dict] = []
+    for c in tl.clips:
+        tr = transcripts.get(c.source)
+        words = [w for s in (tr or {"segments": []})["segments"] for w in s["words"]
+                 if c.src_in <= (w["start"] + w["end"]) / 2 < c.src_out]
+        if not words:
+            new_clips.append(c.model_dump())
+            continue
+        groups = [[words[0]]]
+        for a, b in zip(words, words[1:]):
+            if b["start"] - a["end"] > max_gap:
+                groups.append([b])
+            else:
+                groups[-1].append(b)
+        for gi, g in enumerate(groups):
+            s = max(c.src_in, g[0]["start"] - pad) if gi else c.src_in
+            e = min(c.src_out, g[-1]["end"] + pad) if gi < len(groups) - 1 else c.src_out
+            if e - s > 0.04:
+                new_clips.append({**c.model_dump(), "id": f"{c.id}" if len(groups) == 1 else f"{c.id}_{gi}",
+                                  "src_in": round(s, 3), "src_out": round(e, 3)})
+    d = _copy(tl)
+    d["clips"] = new_clips
+    d["captions"]["items"] = []
+    d = remap_events(tl, d)
+    new = Timeline.model_validate(d)
+    return rebuild_captions(new, transcripts) if tl.captions.items else new
+
+
+def trim_clip(tl: Timeline, clip_id: str, src_in: float | None = None, src_out: float | None = None) -> Timeline:
+    d = _copy(tl)
+    for c in d["clips"]:
+        if c["id"] == clip_id:
+            c["src_in"] = c["src_in"] if src_in is None else src_in
+            c["src_out"] = c["src_out"] if src_out is None else src_out
+            break
+    else:
+        raise P1MError(f"no clip {clip_id}")
+    d = remap_events(tl, d)
+    return Timeline.model_validate(d)
+
+
+def remove_clip(tl: Timeline, clip_id: str) -> Timeline:
+    d = _copy(tl)
+    if not any(c["id"] == clip_id for c in d["clips"]):
+        raise P1MError(f"no clip {clip_id}")
+    d["clips"] = [c for c in d["clips"] if c["id"] != clip_id]
+    return Timeline.model_validate(remap_events(tl, d))
+
+
+def insert_clip(tl: Timeline, clip: Clip, index: int) -> Timeline:
+    d = _copy(tl)
+    d["clips"].insert(index, clip.model_dump())
+    return Timeline.model_validate(remap_events(tl, d))
+
+
+# ------------------------------------------------------------------ sources / framing / colour
+def set_input_lut(tl: Timeline, source: str, lut: str | None) -> Timeline:
+    """Attach a log->Rec.709 conversion LUT (e.g. Sony's official S-Log3/S-Gamut3.Cine LUT) to a source."""
+    d = _copy(tl)
+    if source not in d["sources"]:
+        raise P1MError(f"no source {source}")
+    d["sources"][source]["input_lut"] = lut
+    return Timeline.model_validate(d)
+
+
+def set_reframe(tl: Timeline, focus: tuple[float, float], clip_ids: list[str] | None = None,
+                mode: str = "cover") -> Timeline:
+    """Set the crop focus for vertical reframing (all clips, or the listed ones)."""
+    d = _copy(tl)
+    for c in d["clips"]:
+        if clip_ids is None or c["id"] in clip_ids:
+            c["reframe"] = {"mode": mode, "focus": tuple(focus)}
+    return Timeline.model_validate(d)
+
+
+def set_output(tl: Timeline, width: int | None = None, height: int | None = None, fps: float | None = None) -> Timeline:
+    """Change aspect/resolution (e.g. 1080x1350 for 4:5). Captions re-layout automatically at render."""
+    d = _copy(tl)
+    for k, v in (("width", width), ("height", height), ("fps", fps)):
+        if v is not None:
+            d["output"][k] = v
+    return Timeline.model_validate(d)

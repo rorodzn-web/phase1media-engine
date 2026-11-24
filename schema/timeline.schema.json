@@ -1,0 +1,1119 @@
+{
+  "$defs": {
+    "AudioTrack": {
+      "additionalProperties": false,
+      "properties": {
+        "dialogue": {
+          "$ref": "#/$defs/DialogueSettings"
+        },
+        "music": {
+          "items": {
+            "$ref": "#/$defs/MusicClip"
+          },
+          "title": "Music",
+          "type": "array"
+        },
+        "sfx": {
+          "items": {
+            "$ref": "#/$defs/SfxEvent"
+          },
+          "title": "Sfx",
+          "type": "array"
+        }
+      },
+      "title": "AudioTrack",
+      "type": "object"
+    },
+    "CameraKey": {
+      "additionalProperties": false,
+      "properties": {
+        "t": {
+          "description": "timeline seconds",
+          "title": "T",
+          "type": "number"
+        },
+        "scale": {
+          "maximum": 4.0,
+          "minimum": 0.5,
+          "title": "Scale",
+          "type": "number"
+        },
+        "anchor": {
+          "default": [
+            0.5,
+            0.5
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Anchor",
+          "type": "array"
+        },
+        "easing": {
+          "default": "ease_in_out",
+          "description": "easing used to arrive at this key",
+          "enum": [
+            "linear",
+            "ease_in",
+            "ease_out",
+            "ease_in_out",
+            "ease_out_back",
+            "spring",
+            "hold"
+          ],
+          "title": "Easing",
+          "type": "string"
+        }
+      },
+      "required": [
+        "t",
+        "scale"
+      ],
+      "title": "CameraKey",
+      "type": "object"
+    },
+    "CameraMove": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "push_in",
+            "punch_in",
+            "punch_out",
+            "progressive",
+            "keyframes"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "number"
+        },
+        "end": {
+          "title": "End",
+          "type": "number"
+        },
+        "from_scale": {
+          "default": 1.0,
+          "maximum": 4.0,
+          "minimum": 0.5,
+          "title": "From Scale",
+          "type": "number"
+        },
+        "to_scale": {
+          "default": 1.15,
+          "maximum": 4.0,
+          "minimum": 0.5,
+          "title": "To Scale",
+          "type": "number"
+        },
+        "anchor": {
+          "default": [
+            0.5,
+            0.4
+          ],
+          "description": "Screen point that stays fixed while scaling (e.g. the face)",
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Anchor",
+          "type": "array"
+        },
+        "easing": {
+          "default": "ease_in_out",
+          "enum": [
+            "linear",
+            "ease_in",
+            "ease_out",
+            "ease_in_out",
+            "ease_out_back",
+            "spring",
+            "hold"
+          ],
+          "title": "Easing",
+          "type": "string"
+        },
+        "ramp": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Seconds to reach to_scale, then hold. Default: whole move for push_in/progressive, 0.12 s for punches",
+          "title": "Ramp"
+        },
+        "keys": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/CameraKey"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Keys"
+        },
+        "reason": {
+          "description": "Creative purpose (emphasis, hook, reveal...)",
+          "minLength": 3,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "start",
+        "end",
+        "reason"
+      ],
+      "title": "CameraMove",
+      "type": "object"
+    },
+    "CaptionBackground": {
+      "additionalProperties": false,
+      "properties": {
+        "color": {
+          "default": "#000000",
+          "title": "Color",
+          "type": "string"
+        },
+        "opacity": {
+          "default": 0.6,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Opacity",
+          "type": "number"
+        },
+        "padding": {
+          "default": 18,
+          "title": "Padding",
+          "type": "integer"
+        }
+      },
+      "title": "CaptionBackground",
+      "type": "object"
+    },
+    "CaptionItem": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "start": {
+          "title": "Start",
+          "type": "number"
+        },
+        "end": {
+          "title": "End",
+          "type": "number"
+        },
+        "words": {
+          "items": {
+            "$ref": "#/$defs/CaptionWord"
+          },
+          "title": "Words",
+          "type": "array"
+        },
+        "position": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Manual override: normalised centre point",
+          "title": "Position"
+        },
+        "style": {
+          "additionalProperties": true,
+          "description": "Per-item CaptionStyle overrides",
+          "title": "Style",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "start",
+        "end",
+        "words"
+      ],
+      "title": "CaptionItem",
+      "type": "object"
+    },
+    "CaptionStyle": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "default": "highlight",
+          "enum": [
+            "highlight",
+            "karaoke",
+            "word",
+            "phrase"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "animation": {
+          "default": "pop",
+          "enum": [
+            "none",
+            "pop",
+            "fade"
+          ],
+          "title": "Animation",
+          "type": "string"
+        },
+        "font_family": {
+          "default": "Poppins",
+          "title": "Font Family",
+          "type": "string"
+        },
+        "font_weight": {
+          "default": 700,
+          "maximum": 900,
+          "minimum": 100,
+          "title": "Font Weight",
+          "type": "integer"
+        },
+        "font_size": {
+          "default": 0.075,
+          "description": "libass Fontsize as a fraction of output width. libass makes Fontsize the font's OS/2 win line height (Poppins 1.76 em, Anton 1.73 em), not the em",
+          "exclusiveMinimum": 0,
+          "maximum": 0.3,
+          "title": "Font Size",
+          "type": "number"
+        },
+        "uppercase": {
+          "default": true,
+          "title": "Uppercase",
+          "type": "boolean"
+        },
+        "letter_spacing": {
+          "default": 0.0,
+          "title": "Letter Spacing",
+          "type": "number"
+        },
+        "primary_color": {
+          "default": "#FFFFFF",
+          "title": "Primary Color",
+          "type": "string"
+        },
+        "highlight_color": {
+          "default": "#FFD400",
+          "title": "Highlight Color",
+          "type": "string"
+        },
+        "emphasis_color": {
+          "default": "#FFD400",
+          "title": "Emphasis Color",
+          "type": "string"
+        },
+        "emphasis_scale": {
+          "default": 1.25,
+          "maximum": 3.0,
+          "minimum": 1.0,
+          "title": "Emphasis Scale",
+          "type": "number"
+        },
+        "emphasis_font_family": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emphasis Font Family"
+        },
+        "outline_color": {
+          "default": "#000000",
+          "title": "Outline Color",
+          "type": "string"
+        },
+        "outline_width": {
+          "default": 0.006,
+          "description": "Outline thickness as a fraction of output width",
+          "maximum": 0.05,
+          "minimum": 0,
+          "title": "Outline Width",
+          "type": "number"
+        },
+        "shadow": {
+          "default": 0.003,
+          "maximum": 0.05,
+          "minimum": 0,
+          "title": "Shadow",
+          "type": "number"
+        },
+        "background": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CaptionBackground"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "position_y": {
+          "default": 0.66,
+          "description": "Normalised vertical centre of the caption block",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Position Y",
+          "type": "number"
+        },
+        "max_words": {
+          "default": 3,
+          "maximum": 12,
+          "minimum": 1,
+          "title": "Max Words",
+          "type": "integer"
+        },
+        "max_chars": {
+          "default": 18,
+          "maximum": 80,
+          "minimum": 4,
+          "title": "Max Chars",
+          "type": "integer"
+        },
+        "platform": {
+          "default": "reels",
+          "enum": [
+            "reels",
+            "tiktok",
+            "shorts",
+            "generic"
+          ],
+          "title": "Platform",
+          "type": "string"
+        }
+      },
+      "title": "CaptionStyle",
+      "type": "object"
+    },
+    "CaptionTrack": {
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "style": {
+          "$ref": "#/$defs/CaptionStyle"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/CaptionItem"
+          },
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "title": "CaptionTrack",
+      "type": "object"
+    },
+    "CaptionWord": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "start": {
+          "title": "Start",
+          "type": "number"
+        },
+        "end": {
+          "title": "End",
+          "type": "number"
+        },
+        "emphasis": {
+          "default": false,
+          "title": "Emphasis",
+          "type": "boolean"
+        },
+        "color": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Color"
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "maximum": 4.0,
+              "minimum": 0.3,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scale"
+        }
+      },
+      "required": [
+        "text",
+        "start",
+        "end"
+      ],
+      "title": "CaptionWord",
+      "type": "object"
+    },
+    "Clip": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "src_in": {
+          "minimum": 0,
+          "title": "Src In",
+          "type": "number"
+        },
+        "src_out": {
+          "title": "Src Out",
+          "type": "number"
+        },
+        "reframe": {
+          "$ref": "#/$defs/Reframe"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "src_in",
+        "src_out"
+      ],
+      "title": "Clip",
+      "type": "object"
+    },
+    "ColorSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "apply_input_transforms": {
+          "default": true,
+          "description": "Apply each source's input_lut (log->709)",
+          "title": "Apply Input Transforms",
+          "type": "boolean"
+        },
+        "lut": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Creative look LUT applied after input transforms",
+          "title": "Lut"
+        }
+      },
+      "title": "ColorSettings",
+      "type": "object"
+    },
+    "DialogueSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "gain_db": {
+          "default": 0.0,
+          "title": "Gain Db",
+          "type": "number"
+        },
+        "normalize_lufs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": -16.0,
+          "description": "Target for the dialogue bus; None = no change",
+          "title": "Normalize Lufs"
+        },
+        "cut_fade_ms": {
+          "default": 8.0,
+          "description": "Micro-fades at every cut to avoid clicks",
+          "maximum": 200,
+          "minimum": 0,
+          "title": "Cut Fade Ms",
+          "type": "number"
+        },
+        "highpass_hz": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 80.0,
+          "description": "Rumble filter; None to disable",
+          "title": "Highpass Hz"
+        }
+      },
+      "title": "DialogueSettings",
+      "type": "object"
+    },
+    "Duck": {
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "depth_db": {
+          "default": 10.0,
+          "maximum": 40,
+          "minimum": 0,
+          "title": "Depth Db",
+          "type": "number"
+        },
+        "attack_ms": {
+          "default": 20.0,
+          "exclusiveMinimum": 0,
+          "title": "Attack Ms",
+          "type": "number"
+        },
+        "release_ms": {
+          "default": 400.0,
+          "exclusiveMinimum": 0,
+          "title": "Release Ms",
+          "type": "number"
+        }
+      },
+      "title": "Duck",
+      "type": "object"
+    },
+    "ExportSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "codec": {
+          "default": "h264",
+          "enum": [
+            "h264",
+            "prores"
+          ],
+          "title": "Codec",
+          "type": "string"
+        },
+        "crf": {
+          "default": 18,
+          "maximum": 51,
+          "minimum": 0,
+          "title": "Crf",
+          "type": "integer"
+        },
+        "preset": {
+          "default": "medium",
+          "title": "Preset",
+          "type": "string"
+        },
+        "audio_bitrate": {
+          "default": "192k",
+          "title": "Audio Bitrate",
+          "type": "string"
+        },
+        "loudness_lufs": {
+          "default": -14.0,
+          "title": "Loudness Lufs",
+          "type": "number"
+        },
+        "true_peak_db": {
+          "default": -1.0,
+          "title": "True Peak Db",
+          "type": "number"
+        },
+        "use_proxies": {
+          "default": false,
+          "description": "Draft renders use proxies; finals use originals",
+          "title": "Use Proxies",
+          "type": "boolean"
+        }
+      },
+      "title": "ExportSettings",
+      "type": "object"
+    },
+    "Meta": {
+      "additionalProperties": false,
+      "properties": {
+        "created": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Created"
+        },
+        "message": {
+          "default": "",
+          "title": "Message",
+          "type": "string"
+        },
+        "parent_version": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Version"
+        },
+        "preset": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preset"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        }
+      },
+      "title": "Meta",
+      "type": "object"
+    },
+    "MusicClip": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "start": {
+          "default": 0.0,
+          "minimum": 0,
+          "title": "Start",
+          "type": "number"
+        },
+        "src_in": {
+          "default": 0.0,
+          "minimum": 0,
+          "title": "Src In",
+          "type": "number"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "None = until the end of the edit",
+          "title": "Duration"
+        },
+        "gain_db": {
+          "default": -16.0,
+          "title": "Gain Db",
+          "type": "number"
+        },
+        "fade_in": {
+          "default": 0.5,
+          "minimum": 0,
+          "title": "Fade In",
+          "type": "number"
+        },
+        "fade_out": {
+          "default": 1.5,
+          "minimum": 0,
+          "title": "Fade Out",
+          "type": "number"
+        },
+        "duck": {
+          "$ref": "#/$defs/Duck"
+        },
+        "license": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Usage-rights note (required for music you did not create)",
+          "title": "License"
+        }
+      },
+      "required": [
+        "id",
+        "path"
+      ],
+      "title": "MusicClip",
+      "type": "object"
+    },
+    "Output": {
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "default": 1080,
+          "maximum": 8192,
+          "minimum": 16,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "default": 1920,
+          "maximum": 8192,
+          "minimum": 16,
+          "title": "Height",
+          "type": "integer"
+        },
+        "fps": {
+          "default": 30.0,
+          "exclusiveMinimum": 0,
+          "maximum": 240,
+          "title": "Fps",
+          "type": "number"
+        },
+        "background": {
+          "default": "#000000",
+          "title": "Background",
+          "type": "string"
+        }
+      },
+      "title": "Output",
+      "type": "object"
+    },
+    "Reframe": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "default": "cover",
+          "enum": [
+            "cover",
+            "contain"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "focus": {
+          "default": [
+            0.5,
+            0.5
+          ],
+          "description": "Source point (normalised) kept centred when cropping",
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Focus",
+          "type": "array"
+        }
+      },
+      "title": "Reframe",
+      "type": "object"
+    },
+    "SfxEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "at": {
+          "minimum": 0,
+          "title": "At",
+          "type": "number"
+        },
+        "gain_db": {
+          "default": -8.0,
+          "title": "Gain Db",
+          "type": "number"
+        },
+        "tag": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tag"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "id",
+        "path",
+        "at"
+      ],
+      "title": "SfxEvent",
+      "type": "object"
+    },
+    "SourceRef": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "description": "ORIGINAL media path (absolute or project-relative). Never modified.",
+          "title": "Path",
+          "type": "string"
+        },
+        "proxy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Proxy used for draft renders and preview",
+          "title": "Proxy"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
+        },
+        "fps": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fps"
+        },
+        "has_audio": {
+          "default": true,
+          "title": "Has Audio",
+          "type": "boolean"
+        },
+        "color_profile": {
+          "default": "rec709",
+          "description": "rec709 | s-log3 | s-log3-cine | hlg | ... (from ingest)",
+          "title": "Color Profile",
+          "type": "string"
+        },
+        "input_lut": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": ".cube applied at decode (e.g. Sony S-Log3->709 LUT)",
+          "title": "Input Lut"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "SourceRef",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "project": {
+      "title": "Project",
+      "type": "string"
+    },
+    "version": {
+      "default": 0,
+      "title": "Version",
+      "type": "integer"
+    },
+    "output": {
+      "$ref": "#/$defs/Output"
+    },
+    "sources": {
+      "additionalProperties": {
+        "$ref": "#/$defs/SourceRef"
+      },
+      "title": "Sources",
+      "type": "object"
+    },
+    "clips": {
+      "items": {
+        "$ref": "#/$defs/Clip"
+      },
+      "title": "Clips",
+      "type": "array"
+    },
+    "camera": {
+      "items": {
+        "$ref": "#/$defs/CameraMove"
+      },
+      "title": "Camera",
+      "type": "array"
+    },
+    "captions": {
+      "$ref": "#/$defs/CaptionTrack"
+    },
+    "audio": {
+      "$ref": "#/$defs/AudioTrack"
+    },
+    "color": {
+      "$ref": "#/$defs/ColorSettings"
+    },
+    "layers": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Layers",
+      "type": "array"
+    },
+    "export": {
+      "$ref": "#/$defs/ExportSettings"
+    },
+    "meta": {
+      "$ref": "#/$defs/Meta"
+    }
+  },
+  "required": [
+    "project",
+    "sources",
+    "clips"
+  ],
+  "title": "Timeline",
+  "type": "object"
+}

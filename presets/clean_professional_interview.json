@@ -1,0 +1,20 @@
+{
+  "id": "clean_professional_interview",
+  "name": "Clean professional interview",
+  "description": "Natural pacing, restrained phrase captions at the bottom, no punch-ins - only a gentle push-in on the opening. For testimonials, agent intros, interviews.",
+  "output": {"width": 1920, "height": 1080, "fps": 30},
+  "pacing": {"max_gap": 0.7, "cut_fillers": true, "cut_low_conf_fillers": false, "cut_retakes": true},
+  "captions": {
+    "enabled": true,
+    "style": {"mode": "phrase", "animation": "fade", "font_family": "Poppins", "font_weight": 500,
+              "font_size": 0.036, "uppercase": false, "primary_color": "#FFFFFF", "highlight_color": "#FFFFFF",
+              "emphasis_color": "#FFFFFF", "emphasis_scale": 1.0, "outline_width": 0.0, "shadow": 0.0,
+              "background": {"color": "#000000", "opacity": 0.55, "padding": 14},
+              "position_y": 0.86, "max_words": 8, "max_chars": 42, "platform": "generic"},
+    "emphasis_keywords": []
+  },
+  "camera": {"intensity": 0.2, "anchor": [0.5, 0.4], "hook": {"scale": 1.04, "max_duration": 4.0}},
+  "audio": {"dialogue": {"normalize_lufs": -16, "highpass_hz": 80, "cut_fade_ms": 12},
+            "music_gain_db": -22, "duck_depth_db": 12, "sfx": {}},
+  "export": {"crf": 17, "preset": "medium", "loudness_lufs": -14, "true_peak_db": -1.0}
+}

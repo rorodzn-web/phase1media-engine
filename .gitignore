@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+remotion/node_modules/
+remotion/public/media/
+remotion/public/fonts/
+remotion/public/timeline.json
+remotion/out/
+projects/*
+!projects/.gitkeep
+library/music/*
+!library/music/.gitkeep
+**/.work_*/
+models/
+references/*
+!references/.gitkeep
+# official Remotion agent skills: third-party, reinstalled by setup.ps1 from skills-lock.json
+# (.claude/skills holds Windows junctions into .agents/skills)
+remotion/.agents/
+remotion/.claude/

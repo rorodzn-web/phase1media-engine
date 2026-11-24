@@ -1,0 +1,326 @@
+{
+  "schema": "phase1media-effect-registry/1",
+  "effects": [
+    {
+      "id": "camera.push_in",
+      "category": "camera",
+      "status": "tested",
+      "timeline_path": "camera[] kind=push_in",
+      "params": {
+        "from_scale": "0.5-4 (default 1.0)",
+        "to_scale": "0.5-4 (1.05-1.15 subtle, 1.2+ dramatic)",
+        "anchor": "normalised screen point kept fixed",
+        "easing": "see camera.easings",
+        "ramp": "seconds to reach to_scale (default: whole move)"
+      },
+      "use_cases": [
+        "opening hook",
+        "building tension before a reveal",
+        "slow move on a property feature"
+      ],
+      "limitations": [
+        "Phase 1 anchor is static per move (no face tracking until Phase 2)"
+      ],
+      "preview": "showcase 0-3 s"
+    },
+    {
+      "id": "camera.punch_in",
+      "category": "camera",
+      "status": "tested",
+      "timeline_path": "camera[] kind=punch_in",
+      "params": {
+        "to_scale": "1.1-1.3 typical",
+        "ramp": "0 (cut) to 0.2 s (fast zoom); default 0.12",
+        "easing": "ease_out | spring | hold"
+      },
+      "use_cases": [
+        "emphasise a number, price or keyword",
+        "alternate framing on jump cuts"
+      ],
+      "limitations": [
+        "holds until `end`, then returns to 1.0 instantly - align `end` with a cut or follow with punch_out"
+      ],
+      "preview": "showcase 3-6 s"
+    },
+    {
+      "id": "camera.punch_out",
+      "category": "camera",
+      "status": "tested",
+      "timeline_path": "camera[] kind=punch_out",
+      "params": {
+        "from_scale": "e.g. 1.4",
+        "to_scale": "1.0",
+        "ramp": "0.2-0.5 s"
+      },
+      "use_cases": [
+        "reveal context after a close emphasis",
+        "end of a beat"
+      ],
+      "limitations": [],
+      "preview": "showcase 6-9 s"
+    },
+    {
+      "id": "camera.progressive",
+      "category": "camera",
+      "status": "tested",
+      "timeline_path": "camera[] kind=progressive",
+      "params": {
+        "to_scale": "1.03-1.1 over several seconds"
+      },
+      "use_cases": [
+        "slow creep during dialogue to keep the frame alive"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "camera.keyframes",
+      "category": "camera",
+      "status": "tested",
+      "timeline_path": "camera[] kind=keyframes, keys[]",
+      "params": {
+        "keys[].t": "timeline seconds",
+        "keys[].scale": "zoom",
+        "keys[].anchor": "pan by moving the anchor",
+        "keys[].easing": "easing into the key"
+      },
+      "use_cases": [
+        "pans across a room",
+        "dynamic repositioning",
+        "custom camera paths"
+      ],
+      "limitations": [
+        "pans are clamped so no borders appear"
+      ],
+      "preview": "showcase 9-12 s"
+    },
+    {
+      "id": "camera.vertical_reframe",
+      "category": "camera",
+      "status": "tested",
+      "timeline_path": "clips[].reframe {mode, focus}",
+      "params": {
+        "mode": "cover (crop) | contain (letterbox)",
+        "focus": "normalised source point kept centred"
+      },
+      "use_cases": [
+        "16:9 camera footage to 9:16 / 4:5 / 1:1"
+      ],
+      "limitations": [
+        "focus is manual or preset-driven until subject tracking (Phase 2)"
+      ]
+    },
+    {
+      "id": "camera.easings",
+      "category": "camera",
+      "status": "tested",
+      "values": [
+        "linear",
+        "ease_in",
+        "ease_out",
+        "ease_in_out",
+        "ease_out_back",
+        "spring",
+        "hold"
+      ],
+      "use_cases": [
+        "spring/ease_out_back give energetic overshoot; ease_in_out for cinematic moves; hold = hard cut-zoom"
+      ]
+    },
+    {
+      "id": "captions.highlight",
+      "category": "captions",
+      "status": "tested",
+      "timeline_path": "captions.style.mode=highlight",
+      "params": {
+        "highlight_color": "active word colour",
+        "max_words": "words per page",
+        "animation": "pop|fade|none"
+      },
+      "use_cases": [
+        "default high-retention talking head"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "captions.karaoke",
+      "category": "captions",
+      "status": "tested",
+      "timeline_path": "captions.style.mode=karaoke",
+      "params": {
+        "highlight_color": "fill colour as words are spoken"
+      },
+      "use_cases": [
+        "educational reels",
+        "music-led edits"
+      ],
+      "limitations": [
+        "libass \\kf sweep; Remotion preview approximates per word"
+      ]
+    },
+    {
+      "id": "captions.word",
+      "category": "captions",
+      "status": "tested",
+      "timeline_path": "captions.style.mode=word",
+      "params": {},
+      "use_cases": [
+        "fast-paced hooks, one punchy word at a time"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "captions.phrase",
+      "category": "captions",
+      "status": "tested",
+      "timeline_path": "captions.style.mode=phrase",
+      "params": {
+        "background": "optional box"
+      },
+      "use_cases": [
+        "interviews",
+        "testimonials",
+        "16:9 content"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "captions.emphasis",
+      "category": "captions",
+      "status": "tested",
+      "timeline_path": "captions.items[].words[].emphasis/color/scale",
+      "params": {
+        "emphasis_scale": "1-3",
+        "emphasis_color": "hex",
+        "emphasis_font_family": "e.g. Anton"
+      },
+      "use_cases": [
+        "prices, numbers and keywords bigger and in a second font"
+      ],
+      "limitations": [
+        "auto-detection: numbers, currency, ALL CAPS and preset keywords"
+      ]
+    },
+    {
+      "id": "captions.safe_zones",
+      "category": "captions",
+      "status": "tested",
+      "timeline_path": "captions.style.platform",
+      "params": {
+        "platform": "reels | tiktok | shorts | generic"
+      },
+      "use_cases": [
+        "keep captions clear of platform UI"
+      ],
+      "limitations": [
+        "approximate overlay regions; platforms change their UI",
+        "not yet subject-aware (Phase 2)"
+      ]
+    },
+    {
+      "id": "captions.manual_override",
+      "category": "captions",
+      "status": "tested",
+      "timeline_path": "captions.items[].position/style, ops.set_caption_text/shift_caption",
+      "params": {},
+      "use_cases": [
+        "fix a mis-heard word",
+        "move a caption off a face"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "audio.music_ducking",
+      "category": "audio",
+      "status": "tested",
+      "timeline_path": "audio.music[].duck",
+      "params": {
+        "depth_db": "dB of reduction under speech",
+        "attack_ms": "",
+        "release_ms": ""
+      },
+      "use_cases": [
+        "music bed under dialogue"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "audio.sfx_event",
+      "category": "audio",
+      "status": "tested",
+      "timeline_path": "audio.sfx[]",
+      "params": {
+        "at": "timeline seconds",
+        "gain_db": "",
+        "reason": "why it is there"
+      },
+      "use_cases": [
+        "accent punch-ins, transitions"
+      ],
+      "limitations": [
+        "Phase 1 auto-placement only on emphasis punch-ins; suggestion engine is Phase 3"
+      ]
+    },
+    {
+      "id": "audio.dialogue_normalisation",
+      "category": "audio",
+      "status": "tested",
+      "timeline_path": "audio.dialogue",
+      "params": {
+        "normalize_lufs": "-16 default",
+        "highpass_hz": "80",
+        "cut_fade_ms": "click-free cuts"
+      },
+      "use_cases": [
+        "consistent voice level"
+      ],
+      "limitations": [
+        "no noise reduction yet (Phase 3)"
+      ]
+    },
+    {
+      "id": "audio.master",
+      "category": "audio",
+      "status": "tested",
+      "timeline_path": "export.loudness_lufs/true_peak_db",
+      "params": {
+        "loudness_lufs": "-14 social default",
+        "true_peak_db": "-1"
+      },
+      "use_cases": [
+        "platform-ready loudness, no clipping"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "color.input_lut",
+      "category": "color",
+      "status": "tested",
+      "timeline_path": "sources.<id>.input_lut",
+      "params": {
+        "lut": ".cube file (e.g. Sony S-Log3/S-Gamut3.Cine to 709)"
+      },
+      "use_cases": [
+        "log footage conversion"
+      ],
+      "limitations": [
+        "you supply the LUT (Sony publishes official ones); never applied automatically",
+        "full grading presets are Phase 3"
+      ]
+    },
+    {
+      "id": "color.look_lut",
+      "category": "color",
+      "status": "partial",
+      "timeline_path": "color.lut",
+      "params": {
+        "lut": ".cube"
+      },
+      "use_cases": [
+        "creative look"
+      ],
+      "limitations": [
+        "applied at 100% - blend strength arrives with Phase 3 grading"
+      ]
+    }
+  ]
+}
