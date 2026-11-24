@@ -30,6 +30,13 @@ Edit: 11 timeline versions (`p1m timeline history img0088-test`); final `project
 Not done (needs Phase 2): text **behind** the subject as in reference 1, the "6,000" pill counter and neon arc
 (motion graphics), PiP B-roll cards (reference 3).
 
+### Session 3b — reference video analysis
+4 owner references (`Z:\Phase1Media-Editor\References`, 720x1280, 44-71 s) analysed → `styles/reference_style_v1.json`.
+Bug found & fixed: **ingesting a folder registered nothing** (recursive `ingest()` + `project.meta` re-reading disk →
+outer call saved a stale registry); test_ingest_folder_registers_every_file.
+Key finding: references use a 3-tier caption system (hero keyword often BEHIND the presenter + connective lockup words
++ tiny running captions), page dissolves, and many motion-graphic devices — see the profile's gap list.
+
 ## Master spec checklist (audit of 2026-11-24 against MASTER_SPEC.md)
 Legend: ✅ completed & verified (executed + automated test or inspected render) · 🔵 completed, **not yet verified**
 (code exists, never run on real footage / that format) · 🟡 partially implemented · ❌ missing · 🔮 future requirement.
@@ -77,10 +84,10 @@ reference analysis (§3), colour grading (§9), and 5 of 7 presets (§11).
 ### §3 Reference video analysis
 | Requirement | Status | Evidence / gap |
 |---|---|---|
-| Register local reference videos | 🟡 | `p1m ingest --reference` stores them under `references/`; **no analysis runs on them** |
-| Analyse style, pacing, caption position/typography/animation, camera moves, transitions, front/behind text, SFX timing, music sync, grading, motion graphics, hook, hierarchy, B-roll, rhythm | ❌ | Building blocks exist (scdet cuts → pacing, onsets/beats → music sync, contact sheets for visual review); no reference analyser |
-| Saved, reusable style profile | ❌ | — |
-| Observed vs inferred separation | ❌ | — |
+| Register local reference videos | 🟡 | `p1m ingest --reference` stores them under `references/`; **transcribe/analyze only run on `sources`** (workaround used 2026-11-24: ingest references as sources of an analysis project `ref-analysis`) |
+| Analyse style, pacing, caption position/typography/animation, camera moves, transitions, front/behind text, SFX timing, music sync, grading, motion graphics, hook, hierarchy, B-roll, rhythm | 🟡 | First analysis of the owner's 4 references done by Claude with engine tools (transcripts, cut rate, wpm, timestamped frame grids, 1-frame entry/exit steps, occlusion crops). **No automated analyser**; audio/SFX/music sync not analysed yet |
+| Saved, reusable style profile | 🟡 | `styles/reference_style_v1.json` (hand-built from the analysis; not yet consumed by the planner) |
+| Observed vs inferred separation | ✅ | Profile keeps `observed` vs `inferred` (e.g. typefaces are inferred matches, not identified) |
 | Extract principles, don't copy | ❌ | Design rule to carry into the profile → preset mapping |
 
 ### §4 Camera movement and framing

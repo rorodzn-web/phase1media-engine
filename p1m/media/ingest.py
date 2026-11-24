@@ -52,16 +52,18 @@ def make_proxy(src: Path, dst: Path, height: int = 720, fps: float | None = None
 
 def ingest(project: Project, files: list[str | Path], copy: bool = False, proxy_height: int = 720,
            make_proxies: bool = True, kind: str = "footage") -> list[dict]:
-    meta = project.meta
+    meta = project.meta  # NB: project.meta re-reads project.json; keep ONE copy and save it once at the end
     registry_key = "sources" if kind == "footage" else "references"
     registry = meta.setdefault(registry_key, {})
     results = []
-    for f in files:
+    expanded: list[Path] = []
+    for f in files:  # folders -> their media files (flat; a recursive ingest() would save a stale registry)
         src = Path(f).expanduser()
         if src.is_dir():
-            results += ingest(project, sorted(p for p in src.iterdir() if p.suffix.lower() in MEDIA_EXT),
-                              copy, proxy_height, make_proxies, kind)
-            continue
+            expanded += sorted(p for p in src.iterdir() if p.is_file() and p.suffix.lower() in MEDIA_EXT)
+        else:
+            expanded.append(src)
+    for src in expanded:
         if not src.exists():
             raise P1MError(f"File not found: {src}")
         sid = _source_id(src, registry)

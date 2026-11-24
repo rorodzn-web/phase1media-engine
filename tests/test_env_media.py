@@ -59,6 +59,19 @@ def test_ingest_never_modifies_original_and_builds_proxy(media, project):
     assert json.loads(project.meta_path.read_text())["sources"]["talk"]["original"] == str(media["talk"].resolve())
 
 
+def test_ingest_folder_registers_every_file(media, project, tmp_path):
+    """Regression: ingesting a folder recursed and the outer call saved a stale (empty) registry."""
+    import shutil
+    folder = tmp_path / "clips"
+    folder.mkdir()
+    for name in ("a.wav", "b.wav"):
+        shutil.copy(media["whoosh"], folder / name)
+    (folder / "notes.txt").write_text("not media")
+    res = ingest(project, [folder], make_proxies=False)
+    assert len(res) == 2
+    assert set(json.loads(project.meta_path.read_text())["sources"]) == {"a", "b"}
+
+
 def test_contact_sheet(media, tmp_path):
     idx = contact_sheet(media["talk"], 12.0, tmp_path / "cs", count=6, cols=3)
     assert len(idx["frames"]) == 6
