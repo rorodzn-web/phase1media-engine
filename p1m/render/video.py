@@ -10,7 +10,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from ..captions.fonts import fonts_dir
+from ..captions.fonts import libass_dir
 from ..env.gpu import libplacebo_available
 from ..timeline.schema import Timeline
 from ..util import BT709_FRAME_TAGS, P1MError, ffmpeg_filter_path as _filter_path, require_tool
@@ -208,7 +208,7 @@ def encode(frames, total_frames: int, out_w: int, out_h: int, fps: float, audio_
     out_path.parent.mkdir(parents=True, exist_ok=True)
     vf = []
     if ass_path:
-        vf.append(f"ass={_filter_path(ass_path)}:fontsdir={_filter_path(fonts_dir())}")
+        vf.append(f"ass={_filter_path(ass_path)}:fontsdir={_filter_path(libass_dir())}")
     cmd = [require_tool("ffmpeg"), "-hide_banner", "-nostdin", "-loglevel", "error", "-y",
            "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{out_w}x{out_h}", "-r", str(fps), "-i", "-"]
     if audio_wav:

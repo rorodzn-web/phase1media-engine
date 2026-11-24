@@ -1,0 +1,137 @@
+{
+  "id": "premium_editorial_reel",
+  "name": "Premium Editorial Reel",
+  "version": 1,
+  "created": "2026-11-24",
+  "supersedes": "reference_style_v1",
+  "sources": {
+    "videos": ["References/Video-23131.mp4", "References/Video-29481.mp4", "References/Video-45139.mp4",
+               "References/Video-62535.mp4"],
+    "stills": ["owner-supplied stills 1-4 (2026-11-24): 'successful real estate agent in 2027', '6,000 followers' arc, 'and grow' floating cards, owner's typography sample sheet"]
+  },
+  "method": {
+    "observed": "Engine tools on project ref-analysis: Whisper large-v3 transcripts, FFmpeg scdet cuts, EBU R128, onset/beat tracking, timestamped frame grids (0.25-0.5 s), single-frame steps (1/30 s) for entry/exit, full-res crops for occlusion, hue-filtered pixel sampling for colours, Lab/HSV statistics at 1 frame/s.",
+    "limits": "Typefaces cannot be identified with certainty from video; SFX presence is inferred from transients, not heard; colours are medians of rendered pixels (glow/anti-aliasing included)."
+  },
+
+  "formats": {
+    "observed": {
+      "talking_head_monologue": {"refs": ["29481", "45139"], "words_per_min": [209, 224], "avg_shot_s": [4.9, 4.2],
+        "notes": "punch-in/punch-out jump cuts between two framings every ~1-3 s; several set-ups per video"},
+      "voiceover_property_tour": {"refs": ["23131", "62535"], "words_per_min": [87, 46], "avg_shot_s": [2.0, 2.2],
+        "notes": "presenter intro on camera, then drone + gimbal room-by-room B-roll; captions mostly absent over B-roll"}
+    }
+  },
+
+  "typography": {
+    "observed": {
+      "hierarchy": "three tiers: (1) hero keyword, very large (50-95 % of frame width); (2) connective words composed around it as a lockup; (3) running captions 1-2 words, small",
+      "families_by_role": {
+        "hero_serif": "condensed high-contrast serif, caps ('LET ME', 'AND THIS IS IT.') or lowercase ('deserves the', 'than the rest.')",
+        "hero_italic_serif": "italic high-contrast serif, often gradient ('neighborhood,', 'investment', 'real estate', 'visible.', 'practice.')",
+        "hero_sans": "heavy grotesque caps ('YOUR PROPERTY', 'TOP 1%', 'IS NOT', 'BETTER', '73%')",
+        "connective": "light/thin upright sans ('Every,', 'from your', 'be the first'), bold italic sans ('has a', 'to back it up', 'who markets')",
+        "running": "light/regular upright sans, white"
+      },
+      "case": "hero sans always caps; serif heroes either case; running captions sentence case",
+      "tracking": "heavy caps tight-to-normal; condensed serif tight; light sans normal",
+      "line_height": "lockups overlap lines (descenders of one line near caps of the next) - tighter than 1.0"
+    },
+    "inferred": {
+      "font_matches": {"hero_serif": ["Instrument Serif", "Bodoni Moda"], "hero_italic_serif": ["Instrument Serif Italic", "Playfair Display Italic", "Cormorant Garamond Italic"],
+                       "hero_sans": ["Montserrat ExtraBold/Black", "Inter Black"], "connective_light": ["Inter Light", "Manrope Light"],
+                       "connective_bold_italic": ["Inter Bold Italic"]}
+    }
+  },
+
+  "composition": {
+    "observed": {
+      "placement": {"hero": "upper third y~0.15-0.30, or chest y~0.45-0.55", "running": "chest, centred, y~0.48-0.55",
+                    "lockups": "small words at corners/above/below the hero word, sometimes staggered diagonally ('to / back / it up.')"},
+      "safe_zones": "nothing important in the bottom ~20 % (platform UI)",
+      "density": "one hero idea on screen at a time; running captions change every 1-2 words"
+    }
+  },
+
+  "layering_and_masking": {
+    "observed": [
+      "hero text BEHIND the presenter: hair/head occlude letters (29481 'LET ME' 0.8 s, 'TOP 1%' 11.5 s; 23131 'neighborhood,' 0.4 s)",
+      "running captions and connective words IN FRONT of the presenter",
+      "background replaced by a collage wall of images behind the presenter (45139 2.5-4 s)",
+      "neon arc behind the presenter (still 2)"
+    ],
+    "inferred": "per-frame subject mattes (rotoscoping / segmentation) composited between background text and foreground text"
+  },
+
+  "colour_treatments": {
+    "observed_text_colours_hex": {
+      "purple_serif": "#74468E", "purple_sans": "#662D71", "lavender_gradient_top": "#8768B0",
+      "neon_cyan": "#A8FEFC", "neon_pink_glow_median": "#8D5A9B", "pink_numeral_median": "#833057",
+      "olive_gold_top": "#6B5F3D", "olive_gold_bottom": "#776D4E", "pill_outline_gold": ["#F1CB40", "#F5E14B"]
+    },
+    "estimated_visually": {"teal_script": "#5BB6D6 -> #3E8FB0 (too few pixels to measure)", "pill_fill": "#2B2B2B"},
+    "gradients": "vertical light->deep within letters (lavender->violet, light->deep teal, olive->gold); neon two-tone pink->cyan across a word with outer glow",
+    "glow": "neon numerals/words carry a soft outer glow (bloom) in their own hue"
+  },
+
+  "graphic_elements": {
+    "observed": [
+      "UI pills: charcoal fill, gold outline, white bold sans label; grow from a dot; cluster around presenter as words are spoken",
+      "animated strike-through drawn across a hero phrase ('IS NOT'), then retracts",
+      "glowing horizontal stat bars filling with % counters (212 % -> 403 %)",
+      "huge neon numerals behind the head ('73%')",
+      "platform logos pop in (Instagram/TikTok/YouTube) - trademark use is the owner's call",
+      "follower pill with icon + count, neon progress arc with end knob (still 2)"
+    ]
+  },
+
+  "media_cards_and_depth": {
+    "observed": ["rounded-corner floating image/video cards around the presenter (still 3, 45139 7-8 s)",
+                 "cards tilted in perspective (3D) at different depths; partially behind/in front of presenter",
+                 "background image collage wall"],
+    "inferred": "slow parallax drift of cards at different depths; depth-of-field blur on far cards"
+  },
+
+  "camera_and_edit": {
+    "observed": ["talking heads: jump-cut punch-ins between framings every ~1-3 s; slow push within shots",
+                 "whip-pan / motion-blur and zoom-blur transitions into drone B-roll (23131 ~5.6 s, 62535 ~9 s)",
+                 "drone establishing shots; gimbal walkthroughs"],
+    "measured_cuts_on_beat": {"23131": "91 % of cuts within 70 ms of a beat (chance 33 %), music ~132 BPM",
+                              "62535": "96 % (chance 34 %), ~140 BPM",
+                              "29481": "12 % (chance 16 %) - not beat-cut", "45139": "30 % (chance 15 %) - weak"}
+  },
+
+  "animation_timing": {
+    "observed": {
+      "running_captions": "appear within ~1 frame of the spoken word ('me' spoken 0.28 s -> visible 0.30 s)",
+      "hero": "fades in up to ~0.4 s BEFORE its word, holds across ~6 following words",
+      "entry": "words snap in over 1-2 frames (slight fade); hero lines build word by word",
+      "exit": "page dissolves over ~0.3 s with blur/smear and staggered letter fade, usually during a camera push, then hard cut",
+      "pills": "dot -> pill growth over ~0.3 s, on the spoken word"
+    }
+  },
+
+  "sound": {
+    "measured": {
+      "loudness": "all ~-14 LUFS integrated",
+      "music": "tours: music bed louder than speech pauses (median gap level -11 to -12 dBFS vs speech -17 to -19); talking heads: inconclusive (pauses too short to measure)",
+      "transition_sfx": "high-band (>3 kHz) energy around cuts +1.6 to +2.9 dB vs random moments in 3 of 4 videos -> subtle whooshes likely (inferred)"
+    }
+  },
+
+  "grade": {
+    "measured_lab": {"L_mean": [45.2, 55.1], "L_p2": [2.0, 7.1], "L_p98": [87.5, 99.2], "a_mean": [-0.3, 5.3],
+                     "b_mean": [4.2, 9.3], "saturation_mean": [0.246, 0.32]},
+    "reading": "bright-airy to natural: full contrast range, slightly warm, neutral tint, moderate saturation (not punchy)"
+  },
+
+  "design_rules_for_the_engine": [
+    "One hero idea per page; the hero word is the one the viewer should remember - chosen from the dialogue, never invented",
+    "Hero text behind the subject only where a clean mask exists; otherwise in front with a soft shadow",
+    "Running captions small, light, white, chest height; never compete with the hero",
+    "Accent colour = one per idea (purple default; teal / neon / gold for contrast); white everything else",
+    "Data graphics (counters, bars, arcs) only for numbers actually spoken",
+    "Enter on the word (<= 2 frames), exit as a page (~0.3 s blur-dissolve)",
+    "Beat-cut B-roll sections when music has a confident beat; talking-head cuts follow speech, not beats"
+  ]
+}

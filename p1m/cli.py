@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -389,12 +390,14 @@ def remotion_sync(project, version, originals) -> None:
     _sh.rmtree(fonts_pub, ignore_errors=True)
     fonts_pub.mkdir(parents=True)
     d["fonts"] = []
-    for f in font_index():
+    for k, f in enumerate(font_index()):
         src = Path(f["path"])
-        _sh.copy2(src, fonts_pub / src.name)  # small files; copying avoids symlink/hardlink edge cases
+        safe = f"{k:03d}_" + re.sub(r"[^A-Za-z0-9._-]+", "_", src.name)  # VF names contain [ , ] -> URL-safe
+        _sh.copy2(src, fonts_pub / safe)  # small files; copying avoids symlink/hardlink edge cases
         le = line_em(str(src))
         d["fonts"].append({"family": f["family"], "weight": f["weight"], "italic": f["italic"],
-                           "file": f"fonts/{src.name}", "line_em": round(le, 4),
+                           "weight_range": f.get("weight_range"),
+                           "file": f"fonts/{safe}", "line_em": round(le, 4),
                            # libass line box = win ascent + win descent: the preview overrides the browser's
                            # metrics with these so its line boxes (and vertical centring) match libass exactly
                            "ascent_em": round(le * ascent_ratio(str(src)), 4),
@@ -417,11 +420,27 @@ def presets() -> None:
         click.echo(f"  {d['id']:<34} {d['name']} - {d.get('description', '')[:70]}")
 
 
-@main.command()
-def fonts() -> None:
+@main.group(invoke_without_command=True)
+@click.pass_context
+def fonts(ctx) -> None:
+    """List the font library (`p1m fonts`) or import fonts (`p1m fonts import FILE...`)."""
+    if ctx.invoked_subcommand:
+        return
     from .captions.fonts import index
     for f in index():
-        click.echo(f"  {f['family']:<18} {f['style']:<10} w{f['weight']}  {Path(f['path']).name}")
+        w = f"w{f['weight_range'][0]}-{f['weight_range'][1]}" if f.get("weight_range") else f"w{f['weight']}"
+        click.echo(f"  {f['family']:<22} {f['style']:<16} {w:<10} {'italic ' if f['italic'] else ''}"
+                   f"{'variable ' if f['variable'] else ''}{Path(f['path']).parent.name}/{Path(f['path']).name}")
+
+
+@fonts.command("import")
+@click.argument("files", nargs=-1, required=True, type=click.Path(exists=True))
+def fonts_import(files) -> None:
+    """Add custom .ttf/.otf fonts to library/fonts/custom/<family>/ (check the licence covers video use)."""
+    from .captions.fonts import import_fonts
+    for e in import_fonts(list(files)):
+        click.echo(f"  + {e['family']} {e['style']} -> {e['path']}")
+    click.echo("  Reminder: make sure each font's licence allows commercial video / social media use.")
 
 
 @main.command()

@@ -1,4 +1,4 @@
-"""Mixed-typography captions: roles, stacked lines, gradients (libass band clips), reveal + blur-in, pagination ops."""
+﻿"""Mixed-typography captions: roles, stacked lines, gradients (libass band clips), reveal + blur-in, pagination ops."""
 import re
 
 import numpy as np
@@ -6,7 +6,7 @@ import pytest
 
 from p1m.captions.ass import _Layout, build_ass, gradient_at, item_events, resolve_word
 from p1m.captions.build import build_items
-from p1m.captions.fonts import fonts_dir, resolve
+from p1m.captions.fonts import libass_dir, resolve
 from p1m.timeline import ops
 from p1m.timeline.schema import CaptionItem, CaptionStyle, CaptionWord, Output, Timeline
 from p1m.util import ffmpeg_base, ffmpeg_filter_path, run
@@ -85,7 +85,7 @@ def test_gradient_renders_top_to_bottom_in_libass(tmp_path):
     ass = tmp_path / "g.ass"
     ass.write_text(build_ass(tl), encoding="utf-8")
     raw = run(ffmpeg_base() + ["-f", "lavfi", "-i", "color=black:s=1080x1920:d=0.5", "-ss", "0.2", "-vf",
-                               f"ass={ffmpeg_filter_path(ass)}:fontsdir={ffmpeg_filter_path(fonts_dir())}",
+                               f"ass={ffmpeg_filter_path(ass)}:fontsdir={ffmpeg_filter_path(libass_dir())}",
                                "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]).stdout
     img = np.frombuffer(raw, np.uint8).reshape(1920, 1080, 3).astype(int)
     ink = img.sum(axis=2) > 120
@@ -146,3 +146,4 @@ def test_ass_states_font_weight_italic_on_every_word():
     ev = item_events(Output(), style(mode="phrase", animation="none"), IT)
     spans = re.findall(r"\{\\fn[^}]*\}", "".join(ev))
     assert spans and all("\\b" in s and "\\i" in s for s in spans)
+

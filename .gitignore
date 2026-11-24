@@ -13,6 +13,7 @@ library/music/*
 !library/music/.gitkeep
 **/.work_*/
 models/
+library/fonts/.libass/
 references/*
 !references/.gitkeep
 # official Remotion agent skills: third-party, reinstalled by setup.ps1 from skills-lock.json
