@@ -49,7 +49,7 @@ If ingest reports `s-log3*`, attach a conversion LUT before rendering:
 | "Show the follower count" (said in the dialogue) | `add_effect counter_pill` (+ `neon_arc` behind the head) — from `p1m graphics suggest` |
 | Fix a mis-heard caption | `set_caption_text {"item_id":"cap004","words":["…"]}` |
 | "Editorial / luxury captions like my references" | plan with `--preset luxury_agent_reel` (roles: italic sans + gradient serif keyword + bold numerals, reveal + blur_in) |
-| "Edit this in my style" / "premium editorial reel" | follow the **premium-editorial-reel** skill (`.claude/skills/premium-editorial-reel/SKILL.md`): preset → beat sheet → effects → `hide_captions` → draft → frame QA |
+| "P1M1" / "Edit this in my style" / "premium editorial reel" | follow the **p1m1** skill (`.claude/skills/p1m1/SKILL.md`): preset → beat sheet → effects → `hide_captions` → draft → frame QA |
 | "Don't show the caption while the big word is up" | `hide_captions {"start":a,"end":b}` (kept in SRT/VTT; `"show":true` undoes) |
 | "Make 'family' the big word" / second accent colour | `emphasize_word {"query":"family"}` or `{"query":"family","role":"accent"}` |
 | "Break the caption before/after X" | `split_caption {"item_id":"cap003","before_word":2}` / `merge_captions {"item_ids":["cap003","cap004"]}` |

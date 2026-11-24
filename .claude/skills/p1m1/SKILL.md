@@ -1,9 +1,9 @@
 ---
-name: premium-editorial-reel
-description: Edit a Phase1Media talking-head or agent reel in the owner's "Premium Editorial Reel" style (from their reference videos) - editorial mixed-font typography, hero keyword behind the presenter, light running captions, spoken-number graphics, floating cards, restrained sound, -14 LUFS. Use when the user asks for "my style", "the editorial / premium / luxury look", "like my references", or to apply the Premium Editorial Reel style to a p1m project.
+name: p1m1
+description: P1M1 - the owner's "Premium Editorial Reel" style (from their reference videos) for Phase1Media talking-head / agent reels - editorial mixed-font typography, hero keyword behind the presenter, light running captions, spoken-number graphics, floating cards, restrained sound, -14 LUFS. Use when the user says "P1M1" (any case), asks for "my style", "the editorial / premium / luxury look", "like my references", or to apply the Premium Editorial Reel style to a p1m project.
 ---
 
-# Premium Editorial Reel
+# P1M1 - Premium Editorial Reel
 
 A repeatable recipe for the owner's reference style, built on the `p1m` engine. Read `CLAUDE.md` first; its golden
 rules are binding. The **measured facts** behind every rule are in `styles/premium_editorial_reel.json` (it keeps

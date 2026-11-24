@@ -462,7 +462,7 @@ gives the proposed build order.
   prefer static TTFs.
 
 ## Reusable style skill (2026-11-24)
-`.claude/skills/premium-editorial-reel/SKILL.md` packages the reference style as a repeatable recipe (preset →
+**P1M1** (`.claude/skills/p1m1/SKILL.md`, renamed from premium-editorial-reel) packages the reference style as a repeatable recipe (preset →
 beat sheet → treatment table with tested params → `hide_captions` → draft → frame QA) on top of
 `styles/premium_editorial_reel.json`. New engine support: `CaptionItem.burn_in` (hidden on video, kept in SRT/VTT;
 libass + Remotion), op `hide_captions`, `p1m timeline apply … @args.json`. Dry-run on `img0088-test` v13-v17:

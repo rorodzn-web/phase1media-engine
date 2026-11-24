@@ -15,7 +15,7 @@ from p1m.timeline import ops
 from p1m.timeline.schema import Timeline
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / ".claude" / "skills" / "premium-editorial-reel" / "SKILL.md"
+SKILL = ROOT / ".claude" / "skills" / "p1m1" / "SKILL.md"
 
 
 def _w(text, a, b):

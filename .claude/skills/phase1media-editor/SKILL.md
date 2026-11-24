@@ -56,7 +56,7 @@ and save it through `TimelineStore.save` - never overwrite version files.
    frames: face not covered, hero occluded correctly, nothing outside safe zones. Read the render report warnings
    (mask fallbacks, face overlaps) and fix or explain them.
 
-4. For the owner's reference look end to end, use the **premium-editorial-reel** skill.
+4. For the owner's reference look end to end, use the **p1m1** skill ("P1M1").
 5. Windows PowerShell: pass op args as `@args.json` (`p1m timeline apply <p> <op> @args.json`).
 
 ## Not available yet (say so, offer the alternative)
