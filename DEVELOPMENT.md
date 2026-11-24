@@ -14,7 +14,7 @@ Section numbers = MASTER_SPEC sections. Update a row only after executing and te
 
 **Summary:** Phase 1 scope is essentially complete and verified. Phases 2-3 are mostly missing. Biggest gaps vs the
 spec: subject/face tracking (§2, §4, §5), masking & depth compositing (§6), the whole motion-graphics library (§7),
-reference analysis (§3), colour grading (§9), 5 of 7 presets (§11), and Git checkpoints (§14).
+reference analysis (§3), colour grading (§9), and 5 of 7 presets (§11).
 
 ### §1 Technical architecture
 | Requirement | Status | Evidence / gap |
@@ -214,7 +214,7 @@ blur, mask reveals, swipe / match-cut / whip-pan transitions, logo animations, C
 | Effect showcase video | 🟡 | Covers Phase 1 effects; must grow with each phase |
 | Development checklist | ✅ | This section |
 | DEVELOPMENT.md / CLAUDE.md maintained | ✅ | |
-| **Git checkpoints per milestone** | ❌ | **The project isn't a git repository** (lost in the transfer). `git init` + baseline commit awaiting owner OK |
+| Git checkpoints per milestone | ✅ | Repo initialised 2026-11-24 (branch `main`, baseline `9662d13`). Commit after every verified milestone. No remote configured |
 | Continuation point documented | ✅ | Bottom of this file |
 
 ### §15 Final deliverables
@@ -241,7 +241,7 @@ blur, mask reveals, swipe / match-cut / whip-pan transitions, logo animations, C
 - Remotion company-licence check (owner).
 
 ### Proposed build order (respects spec phases; each step = module + timeline fields + tests + registry + showcase)
-1. Git baseline commit (needs owner OK). 2. Real-footage verification pass. 3. **Phase 2:** face/subject tracking →
+1. ~~Git baseline commit~~ done (`9662d13`). 2. Real-footage verification pass. 3. **Phase 2:** face/subject tracking →
 auto reframe focus, face-safe zooms and captions → SAM 2 masking module + cache + `p1m mask` → layer compositing +
 text-behind-subject (with foreground fallback) → motion-graphics track (Remotion components rendered as alpha overlays)
 starting with headlines, lower thirds, price display, location label, CTA, then transitions → advanced caption
@@ -381,7 +381,7 @@ gives the proposed build order.
 
 ## Continuation point
 Session 2 finished environment + verification, restored MASTER_SPEC.md and audited it (Master spec checklist above).
-Not a git repo yet — `git init` + first commit pending owner OK. Next:
+Git repo on `main` (baseline `9662d13`, repo-local author "Phase1Media"); commit after each verified milestone. Next:
 0. Ask the owner for the missing "future web application integration" section (referenced but not in MASTER_SPEC.md).
 1. Run one **real agent clip** through ingest → transcribe → analyze → plan → render (needs user footage), and a real
    Sony S-Log3 clip through ingest (embedded-XML / heuristic detection still 🔵).
