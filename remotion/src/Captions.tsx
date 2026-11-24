@@ -1,6 +1,6 @@
-import React, {useEffect, useState} from 'react';
-import {cancelRender, continueRender, delayRender, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {loadFont} from '@remotion/fonts';
+import React from 'react';
+import {interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
+import {pickFont, useEngineFonts} from './fonts';
 import type {CaptionItem, CaptionStyle, FontEntry, Timeline, WordTypo} from './types';
 
 // HTML preview of the caption track. The final burn-in is rendered by libass (p1m/captions/ass.py); this component
@@ -13,25 +13,7 @@ const DEFAULT_LINE_EM = 1.4;
 const BLUR_IN_S = 0.24;
 const BLUR_IN_PX = 6;
 
-const pick = (fonts: FontEntry[] | undefined, family: string, weight: number, italic: boolean) => {
-  const c = (fonts ?? []).filter((f) => f.family.toLowerCase() === family.toLowerCase());
-  if (!c.length) return null;
-  const same = c.filter((f) => !!f.italic === italic);
-  return (same.length ? same : c).reduce((a, b) => (Math.abs(b.weight - weight) < Math.abs(a.weight - weight) ? b : a));
-};
-
-/** Register the engine's font library (public/fonts, written by `p1m remotion-sync`) before the first frame. */
-export const useEngineFonts = (fonts: FontEntry[] | undefined) => {
-  const [handle] = useState(() => delayRender('Loading caption fonts'));
-  useEffect(() => {
-    Promise.all((fonts ?? []).map((f) => loadFont({family: f.family, url: staticFile(f.file), weight: String(f.weight),
-      style: f.italic ? 'italic' : 'normal',
-      ...(f.ascent_em ? {ascentOverride: `${f.ascent_em * 100}%`, descentOverride: `${(f.descent_em ?? 0) * 100}%`,
-        lineGapOverride: '0%'} : {})})))
-      .then(() => continueRender(handle))
-      .catch((err) => cancelRender(err));
-  }, [fonts, handle]);
-};
+const pick = pickFont;
 
 /** Typography for timelines synced before roles existed (single style + emphasis font). */
 const legacyTypo = (item: CaptionItem, st: CaptionStyle): WordTypo[] => item.words.map((w) => ({

@@ -1,0 +1,397 @@
+"""Remotion compositor pipeline (Phase 2): the engine prepares pixels, Remotion composes the creative layers.
+
+  engine  : audio mix (+ sound cues from graphics) | plate.mp4 (footage: decode, HDR/LUT, camera, NO captions)
+            | subject/%06d.png (RGBA presenter, only frames that have background/behind-subject graphics)
+            | per-frame screen positions of motion-tracked elements
+  Remotion: plate -> background -> behind_subject -> subject -> foreground -> captions -> overlay   (P1MComposite)
+  engine  : mux video + audio, QA (validate_output)
+
+Masks and tracked graphics are mapped with the SAME per-frame affine matrix that warped the footage, so they stay
+aligned through zooms, pans and reframing. Masks are generated (SAM 2, cached) only for the source ranges that
+depth layers need. If a mask is flagged as unreliable, the affected behind-subject elements are moved to the
+foreground for that render (spec: foreground-text fallback) and the report says so."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import time
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from ..masking.refine import refine
+from ..project import ENGINE_ROOT, LIBRARY_ROOT
+from ..timeline.schema import Element, MaskSpec, SfxEvent, Timeline
+from ..util import P1MError, ffmpeg_base, fingerprint, read_json, run, write_json
+
+REMOTION_ROOT = ENGINE_ROOT / "remotion"
+JOBS_DIR = REMOTION_ROOT / "public" / "jobs"
+DEPTH_LAYERS = ("background", "behind_subject")
+
+
+def uses_remotion(tl: Timeline) -> bool:
+    return tl.export.renderer == "remotion" or (tl.export.renderer == "auto" and bool(tl.graphics))
+
+
+# ------------------------------------------------------------------ element time helpers
+def abs_walk(tl: Timeline):
+    """(element, absolute start, absolute end, top-level element) for every element in the composition."""
+    def rec(e: Element, offset: float, top: Element):
+        a, b = offset + e.start, offset + e.end
+        yield e, a, b, top
+        for c in e.children:
+            yield from rec(c, a, top)
+    for g in tl.graphics:
+        yield from rec(g, 0.0, g)
+
+
+def _merge(iv: list[list[float]], gap: float = 0.0) -> list[list[float]]:
+    out: list[list[float]] = []
+    for a, b in sorted(iv):
+        if out and a <= out[-1][1] + gap:
+            out[-1][1] = max(out[-1][1], b)
+        else:
+            out.append([a, b])
+    return out
+
+
+def depth_intervals(tl: Timeline, pad: float = 0.15) -> list[list[float]]:
+    """Timeline intervals that need the isolated subject (top-level layer decides; children inherit it)."""
+    iv = [[max(0.0, g.start - pad), min(tl.duration, g.end + pad)] for g in tl.graphics if g.layer in DEPTH_LAYERS]
+    return _merge(iv)
+
+
+def mask_plan(tl: Timeline, intervals: list[list[float]]) -> list[MaskSpec]:
+    """Source ranges needing masks -> explicit MaskSpecs that cover them, else automatic ones."""
+    need: dict[str, list[list[float]]] = {}
+    for c, cs in zip(tl.clips, tl.clip_starts()):
+        for a, b in intervals:
+            lo, hi = max(a, cs), min(b, cs + c.duration)
+            if hi > lo:
+                need.setdefault(c.source, []).append([c.src_in + lo - cs, c.src_in + hi - cs])
+    plan: list[MaskSpec] = []
+    for sid, ranges in need.items():
+        for a, b in _merge(ranges, gap=0.5):
+            cover = next((m for m in tl.masks if m.source == sid and m.src_in <= a + 1e-3 and m.src_out >= b - 1e-3),
+                         None)
+            plan.append(cover or MaskSpec(id=f"auto_{sid}_{a:.2f}", source=sid, src_in=round(a, 3), src_out=round(b, 3)))
+    uniq = {m.id: m for m in plan}
+    return list(uniq.values())
+
+
+def _report(base_dir: Path, sid: str) -> dict:
+    p = base_dir / "analysis" / f"{sid}.report.json"
+    return read_json(p) if p.exists() else {}
+
+
+def ensure_masks(tl: Timeline, base_dir: Path, resolve, source_info: dict, plan: list[MaskSpec], log=print):
+    from ..masking.sam2_masks import MaskSequence, default_prompts, generate
+    out = []
+    for spec in plan:
+        src = tl.sources[spec.source]
+        path = resolve(src, False)
+        fps = ((source_info.get(spec.source) or {}).get("video") or {}).get("fps") or tl.output.fps
+        prompts = [p.model_dump() for p in spec.prompts]
+        if not prompts:
+            prompts = default_prompts(_report(base_dir, spec.source).get("track"), spec.src_in, spec.src_out)
+        d = generate(path, fingerprint(path), spec.src_in, spec.src_out, fps, prompts,
+                     base_dir / "masks" / spec.source, model=spec.model, log=log)
+        out.append((spec, MaskSequence(d)))
+    return out
+
+
+def apply_mask_fallbacks(tl: Timeline, masks) -> tuple[Timeline, list[str]]:
+    """Behind-subject elements overlapping flagged (unreliable) mask frames -> foreground, with a warning."""
+    flagged: list[list[float]] = []
+    for c, cs in zip(tl.clips, tl.clip_starts()):
+        for spec, seq in masks:
+            if spec.source != c.source:
+                continue
+            for a, b in seq.meta["flagged_ranges"]:
+                lo, hi = max(a, c.src_in), min(b + 1 / seq.meta["fps"], c.src_out)
+                if hi > lo:
+                    flagged.append([cs + lo - c.src_in, cs + hi - c.src_in])
+    warnings = []
+    if not flagged:
+        return tl, warnings
+    d = tl.model_dump()
+    for g in d["graphics"]:
+        if g["layer"] in DEPTH_LAYERS and any(a < g["end"] and b > g["start"] for a, b in flagged):
+            warnings.append(f"mask unreliable during '{g['id']}' ({g['start']:.2f}-{g['end']:.2f}s): "
+                            f"moved from {g['layer']} to foreground for this render")
+            g["layer"] = "foreground"
+    return Timeline.model_validate(d), warnings
+
+
+# ------------------------------------------------------------------ tracking -> screen
+def _track_point(track: dict | None, src_t: float, target: str, points: dict | None = None):
+    from ..analysis.tracking import subject_at
+    if target.startswith("point:"):
+        from ..analysis.points import point_at
+        return point_at(points or {}, target.split(":", 1)[1], src_t)
+    if not track:
+        return None
+    s = subject_at(track, src_t)
+    if not s or not s.get("person"):
+        return None
+    x0, y0, x1, y1 = s["person"]
+    f = s.get("face")
+    if target == "face" and f:
+        return f["x"], f["y"]
+    if target == "face_top" and f:
+        return f["x"], f["y"] - f["r"] * 1.1
+    if target == "subject_top":
+        return (x0 + x1) / 2, y0
+    return (x0 + x1) / 2, (y0 + y1) / 2
+
+
+# ------------------------------------------------------------------ sound cues
+def expand_graphics_sfx(tl: Timeline) -> list[SfxEvent]:
+    from ..plan import sfx_search
+    out = []
+    for e, a, b, _ in abs_walk(tl):
+        for k, cue in enumerate(e.sfx):
+            if cue.on == "enter":
+                t = a + (e.enter.delay if e.enter else 0.0)
+            elif cue.on == "exit":
+                t = b - (e.exit.duration if e.exit else 0.0)
+            else:
+                t = a + float(cue.on)
+            t += cue.offset
+            path = cue.path
+            if not path and cue.tag:
+                hits = sfx_search([cue.tag])
+                if not hits:
+                    raise P1MError(f"element {e.id}: no SFX tagged '{cue.tag}' in library/sfx")
+                path = hits[0]["path"]
+            if not path:
+                raise P1MError(f"element {e.id}: sound cue needs a tag or a path")
+            out.append(SfxEvent(id=f"g_{e.id}_{k}", path=str(path), at=max(0.0, round(t, 3)), gain_db=cue.gain_db,
+                                pitch=cue.pitch, fade_in=cue.fade_in, fade_out=cue.fade_out, tag=cue.tag,
+                                reason=f"graphic {e.id} {cue.on}"))
+    return out
+
+
+# ------------------------------------------------------------------ exports shared with `p1m remotion-sync`
+def export_fonts(pub: Path) -> list[dict]:
+    from ..captions.fonts import ascent_ratio, index as font_index, line_em
+    fonts_pub = pub / "fonts"
+    fonts_pub.mkdir(parents=True, exist_ok=True)
+    out = []
+    for k, f in enumerate(font_index()):
+        src = Path(f["path"])
+        safe = f"{k:03d}_" + re.sub(r"[^A-Za-z0-9._-]+", "_", src.name)  # VF names contain [ , ] -> URL-safe
+        dst = fonts_pub / safe
+        if not dst.exists() or dst.stat().st_size != src.stat().st_size:
+            shutil.copy2(src, dst)
+        le = line_em(str(src))
+        out.append({"family": f["family"], "weight": f["weight"], "italic": f["italic"],
+                    "weight_range": f.get("weight_range"), "file": f"fonts/{safe}", "line_em": round(le, 4),
+                    # libass line box = win ascent + win descent: the preview overrides the browser's metrics with
+                    # these so line boxes (and vertical centring) match libass exactly
+                    "ascent_em": round(le * ascent_ratio(str(src)), 4),
+                    "descent_em": round(le * (1 - ascent_ratio(str(src))), 4)})
+    return out
+
+
+def export_captions(tl: Timeline, d: dict) -> None:
+    """Add the engine's caption layout + resolved typography to a timeline dict (Remotion draws the same thing)."""
+    from ..captions.ass import _Layout, _merged_style
+    for it_json, it in zip(d["captions"]["items"], tl.captions.items):
+        lay = _Layout(tl.output, _merged_style(tl.captions.style, it), it)
+        it_json["layout"] = lay.export()
+        it_json["typo"] = [{"text": ty.text, "family": ty.family, "weight": ty.weight, "italic": ty.italic,
+                            "color": ty.color, "gradient": ty.gradient, "scale": ty.scale, "outline": ty.outline,
+                            "role": ty.role} for ty in lay.typo]
+
+
+# ------------------------------------------------------------------ the render
+def _link_media(tl: Timeline, d: dict, base_dir: Path, job: Path, job_rel: str) -> None:
+    """Media cards reference owner footage/images (project-relative or absolute). Link them into the job folder so
+    Remotion can serve them; originals are never modified."""
+    (job / "media").mkdir(exist_ok=True)
+
+    def fix(e: dict):
+        if e["type"] == "media" and e["props"].get("src") and not str(e["props"]["src"]).startswith(("jobs/", "http")):
+            src = Path(e["props"]["src"])
+            src = src if src.is_absolute() else base_dir / src
+            if not src.exists():
+                raise P1MError(f"media element {e['id']}: file not found {src}")
+            dst = job / "media" / f"{e['id']}_{src.name}"
+            if not dst.exists():
+                try:
+                    os.link(src, dst)
+                except OSError:
+                    shutil.copy2(src, dst)
+            e["props"]["src"] = f"{job_rel}/media/{dst.name}"
+        for ch in e["children"]:
+            fix(ch)
+    for g in d["graphics"]:
+        fix(g)
+
+
+def prepare_job(tl: Timeline, base_dir: Path, *, mode: str, w: int, h: int, resolve, source_info: dict,
+                use_proxies: bool, job_id: str, log=print, with_audio: bool = True) -> dict:
+    """Everything Remotion needs: masks, plate, subject frames, tracks, media links, audio mix, props.json.
+    Returns {"props": path, "audio": {...} | None, "report": {...}, "job": dir}."""
+    from .audio import render_audio
+    from .video import FrameRenderer, encode
+    fps = tl.output.fps
+    job = JOBS_DIR / job_id
+    shutil.rmtree(job, ignore_errors=True)
+    (job / "subject").mkdir(parents=True)
+    report: dict = {"job": job_id, "warnings": []}
+
+    # 1. masks (only where depth layers need them) + fallbacks
+    intervals = depth_intervals(tl)
+    masks = []
+    if intervals:
+        log(f"[composite] depth layers in {len(intervals)} interval(s): masks (SAM 2, cached)")
+        masks = ensure_masks(tl, base_dir, resolve, source_info, mask_plan(tl, intervals), log)
+        tl, warns = apply_mask_fallbacks(tl, masks)
+        report["warnings"] += warns
+        for wmsg in warns:
+            log("  ! " + wmsg)
+        intervals = depth_intervals(tl)
+    report["masks"] = [{"id": s.id, "source": s.source, "range": [s.src_in, s.src_out],
+                        "flagged_ranges": q.meta["flagged_ranges"], "seconds": q.meta["seconds"]} for s, q in masks]
+
+    # 2. audio (dialogue, music, sfx + graphics sound cues)
+    gsfx = expand_graphics_sfx(tl)
+    report["graphics_sfx"] = [e.model_dump() for e in gsfx]
+    audio = None
+    if with_audio:
+        log("[composite] mixing audio")
+        audio = render_audio(tl, resolve, job / "audio_work", use_proxies, extra_sfx=gsfx)
+
+    # 3. plate + subject frames + tracks (one pass, same transform for everything)
+    log("[composite] rendering plate + subject layer")
+    tracked = {e.id: (e.track, a, b) for e, a, b, _ in abs_walk(tl) if e.track}
+    src_tracks = {sid: _report(base_dir, sid).get("track") for sid in {c.source for c in tl.clips}}
+    src_points = {sid: (read_json(base_dir / "analysis" / f"{sid}.points.json")
+                        if (base_dir / "analysis" / f"{sid}.points.json").exists() else {})
+                  for sid in {c.source for c in tl.clips}}
+    tracks_out: dict[str, list] = {k: [] for k in tracked}
+    subject_frames: list[int] = []
+    fr = FrameRenderer(tl, resolve, source_info, w, h, use_proxies, quality="final" if mode == "final" else "draft")
+    total = round(tl.duration * fps)
+
+    def frames():
+        smooth: dict[str, tuple[float, float]] = {}
+        for gi, frame, info in fr.clip_frames(with_info=True):
+            t = gi / fps
+            if intervals and any(a <= t < b for a, b in intervals):
+                hit = next(((s, q) for s, q in masks if s.source == info["source"] and q.covers(info["src_t"])), None)
+                if hit:
+                    spec, seq = hit
+                    p = seq.at(info["src_t"], spec.refine.temporal)
+                    mh, mw = p.shape
+                    M = info["M"].copy()
+                    M[:, :2] = M[:, :2] @ np.diag([info["dw"] / mw, info["dh"] / mh])  # mask px -> decoded px
+                    warped = cv2.warpAffine(p, M, (w, h), flags=cv2.INTER_LINEAR, borderValue=0)
+                    a = refine(warped, frame, edge=spec.refine.edge, choke=spec.refine.choke,
+                               feather=spec.refine.feather)
+                    rgba = np.dstack([frame, np.clip(a * 255 + 0.5, 0, 255).astype(np.uint8)])
+                    cv2.imwrite(str(job / "subject" / f"{gi:06d}.png"), rgba, [cv2.IMWRITE_PNG_COMPRESSION, 1])
+                    subject_frames.append(gi)
+            for eid, (trk, a, b) in tracked.items():
+                if a - 0.1 <= t <= b + 0.1:
+                    pt = _track_point(src_tracks.get(info["source"]), info["src_t"], trk.target,
+                                      src_points.get(info["source"]))
+                    if pt is None:
+                        continue
+                    M = info["M"]
+                    ox = M[0, 0] * pt[0] * info["dw"] + M[0, 1] * pt[1] * info["dh"] + M[0, 2]
+                    oy = M[1, 0] * pt[0] * info["dw"] + M[1, 1] * pt[1] * info["dh"] + M[1, 2]
+                    nx, ny = ox / w + trk.offset[0], oy / h + trk.offset[1]
+                    if eid in smooth:  # exponential smoothing (deterministic, frame-order)
+                        k = trk.smoothing * 0.85
+                        nx, ny = smooth[eid][0] * k + nx * (1 - k), smooth[eid][1] * k + ny * (1 - k)
+                    smooth[eid] = (nx, ny)
+                    tracks_out[eid].append([gi, round(nx, 5), round(ny, 5)])
+            yield gi, frame
+    plate = job / "plate.mp4"
+    encode(frames(), total, w, h, fps, None, None, plate, crf=12 if mode == "final" else 20,
+           preset="medium" if mode == "final" else "veryfast", audio_bitrate="192k", codec="h264")
+    missing = [k for k, v in tracks_out.items() if not v]
+    if missing:
+        raise P1MError(f"tracked elements without subject track data: {missing} (run `p1m analyze` with tracking)")
+
+    # 4. props for Remotion
+    d = tl.model_dump(mode="json")
+    export_captions(tl, d)
+    pub = REMOTION_ROOT / "public"
+    _link_media(tl, d, base_dir, job, f"jobs/{job_id}")
+    fonts = export_fonts(pub)
+    d["fonts"] = fonts
+    props = {"timeline": d, "job": {
+        "id": job_id, "width": w, "height": h, "fps": fps, "frames": total,
+        "plate": f"jobs/{job_id}/plate.mp4", "subjectDir": f"jobs/{job_id}/subject",
+        "subjectFrames": _frame_ranges(subject_frames), "tracks": tracks_out, "fonts": fonts}}
+    props_path = job / "props.json"
+    props_path.write_text(json.dumps(props), encoding="utf-8")
+    (JOBS_DIR / "latest.json").write_text(json.dumps(props), encoding="utf-8")  # Studio preview of the last job
+    report["subject_frames"] = len(subject_frames)
+    return {"props": props_path, "audio": audio, "report": report, "job": job, "frames": total}
+
+
+def render_composite(tl: Timeline, out_path: Path, base_dir: Path, *, mode: str, w: int, h: int, resolve,
+                     source_info: dict, use_proxies: bool, validate: bool = True, log=print,
+                     keep_job: bool = False) -> dict:
+    from .validate import format_checks, validate_output
+    t_start = time.time()
+    job_id = f"{tl.project}_v{tl.version:04d}_{mode}_{w}x{h}"
+    prep = prepare_job(tl, base_dir, mode=mode, w=w, h=h, resolve=resolve, source_info=source_info,
+                       use_proxies=use_proxies, job_id=job_id, log=log)
+    job, audio, report, total = prep["job"], prep["audio"], prep["report"], prep["frames"]
+    # 5. Remotion render (video only), then mux the engine's mix
+    log(f"[composite] Remotion: {total} frames at {w}x{h}")
+    silent = job / "video.mp4"
+    t_r = time.time()
+    run_remotion(prep["props"], silent, crf=14 if mode == "final" else 22)
+    report["remotion_seconds"] = round(time.time() - t_r, 1)
+    final_path = out_path
+    final_path.parent.mkdir(parents=True, exist_ok=True)
+    run(ffmpeg_base() + ["-i", str(silent), "-i", str(audio["path"]), "-map", "0:v:0", "-map", "1:a:0",
+                         "-c:v", "copy", "-c:a", "aac", "-b:a", tl.export.audio_bitrate, "-movflags", "+faststart",
+                         str(final_path)])
+    result = {"output": str(final_path), "mode": mode, "width": w, "height": h, "frames": total,
+              "renderer": "remotion", "seconds": round(time.time() - t_start, 1), "audio": audio["stats"],
+              "timeline_version": tl.version, "composite": report}
+    if validate:
+        rep = validate_output(final_path, tl, w, h)
+        result["validation"] = rep
+        log("[render] validation " + ("PASSED" if rep["ok"] else "FAILED") + "\n" + format_checks(rep))
+    write_json(final_path.with_suffix(".render.json"), result)
+    if not keep_job:
+        for p in (job / "subject", job / "audio_work"):
+            shutil.rmtree(p, ignore_errors=True)
+    return result
+
+
+def _frame_ranges(frames: list[int]) -> list[list[int]]:
+    out: list[list[int]] = []
+    for f in sorted(frames):
+        if out and f == out[-1][1] + 1:
+            out[-1][1] = f
+        else:
+            out.append([f, f])
+    return out
+
+
+def run_remotion(props_path: Path, out: Path, crf: int = 16, composition: str = "P1MComposite",
+                 concurrency: int | None = None) -> None:
+    npx = shutil.which("npx") or shutil.which("npx.cmd")
+    if not npx:
+        raise P1MError("npx not found (Node.js is required for the Remotion compositor)")
+    conc = concurrency or max(2, (os.cpu_count() or 4) // 2)
+    cmd = [npx, "remotion", "render", "src/index.ts", composition, str(out), f"--props={props_path}",
+           "--codec=h264", f"--crf={crf}", "--muted", f"--concurrency={conc}", "--color-space=bt709",
+           "--jpeg-quality=95", "--log=error"]
+    p = subprocess.run(cmd, cwd=REMOTION_ROOT, capture_output=True, text=True)
+    if p.returncode != 0 or not out.exists():
+        raise P1MError(f"Remotion render failed ({p.returncode}):\n{(p.stderr or p.stdout)[-3000:]}")

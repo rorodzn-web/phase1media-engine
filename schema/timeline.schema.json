@@ -721,6 +721,265 @@
       "title": "Duck",
       "type": "object"
     },
+    "Element": {
+      "additionalProperties": false,
+      "description": "A graphic primitive or group in a composition. Types and their props/style are documented in\neffects/registry.json (category 'primitive'). Children times are relative to the parent's start.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "group",
+            "text",
+            "shape",
+            "line",
+            "arc",
+            "counter",
+            "bar",
+            "chart",
+            "media",
+            "icon",
+            "fx"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "number"
+        },
+        "end": {
+          "title": "End",
+          "type": "number"
+        },
+        "layer": {
+          "default": "foreground",
+          "enum": [
+            "background",
+            "behind_subject",
+            "foreground",
+            "overlay"
+          ],
+          "title": "Layer",
+          "type": "string"
+        },
+        "z": {
+          "default": 0,
+          "title": "Z",
+          "type": "integer"
+        },
+        "x": {
+          "default": 0.5,
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "default": 0.5,
+          "title": "Y",
+          "type": "number"
+        },
+        "anchor": {
+          "default": [
+            0.5,
+            0.5
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Anchor",
+          "type": "array"
+        },
+        "width": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "fraction of output width (type-specific meaning)",
+          "title": "Width"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "fraction of output height",
+          "title": "Height"
+        },
+        "scale": {
+          "default": 1.0,
+          "title": "Scale",
+          "type": "number"
+        },
+        "rotation": {
+          "default": 0.0,
+          "title": "Rotation",
+          "type": "number"
+        },
+        "rotate_x": {
+          "default": 0.0,
+          "title": "Rotate X",
+          "type": "number"
+        },
+        "rotate_y": {
+          "default": 0.0,
+          "title": "Rotate Y",
+          "type": "number"
+        },
+        "perspective": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "CSS perspective in px (3D cards); None = flat",
+          "title": "Perspective"
+        },
+        "opacity": {
+          "default": 1.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Opacity",
+          "type": "number"
+        },
+        "track": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Track"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "props": {
+          "additionalProperties": true,
+          "title": "Props",
+          "type": "object"
+        },
+        "style": {
+          "additionalProperties": true,
+          "title": "Style",
+          "type": "object"
+        },
+        "enter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Motion"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "exit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Motion"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "idle": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "looping drift: {float_y, float_x, period, rotate}",
+          "title": "Idle"
+        },
+        "keyframes": {
+          "items": {
+            "$ref": "#/$defs/Keyframe"
+          },
+          "title": "Keyframes",
+          "type": "array"
+        },
+        "sfx": {
+          "items": {
+            "$ref": "#/$defs/SfxCue"
+          },
+          "title": "Sfx",
+          "type": "array"
+        },
+        "children": {
+          "items": {
+            "$ref": "#/$defs/Element"
+          },
+          "title": "Children",
+          "type": "array"
+        },
+        "reason": {
+          "description": "Creative purpose, tied to the dialogue",
+          "minLength": 3,
+          "title": "Reason",
+          "type": "string"
+        },
+        "effect": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "registry effect id that built this element",
+          "title": "Effect"
+        },
+        "effect_params": {
+          "additionalProperties": true,
+          "title": "Effect Params",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "start",
+        "end",
+        "reason"
+      ],
+      "title": "Element",
+      "type": "object"
+    },
     "ExportSettings": {
       "additionalProperties": false,
       "properties": {
@@ -765,9 +1024,270 @@
           "description": "Draft renders use proxies; finals use originals",
           "title": "Use Proxies",
           "type": "boolean"
+        },
+        "renderer": {
+          "default": "auto",
+          "description": "auto = Remotion compositor when the timeline has graphics, else the engine (libass)",
+          "enum": [
+            "auto",
+            "engine",
+            "remotion"
+          ],
+          "title": "Renderer",
+          "type": "string"
         }
       },
       "title": "ExportSettings",
+      "type": "object"
+    },
+    "Keyframe": {
+      "additionalProperties": false,
+      "properties": {
+        "t": {
+          "description": "seconds from the element's start",
+          "minimum": 0,
+          "title": "T",
+          "type": "number"
+        },
+        "x": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "X"
+        },
+        "y": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Y"
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scale"
+        },
+        "rotation": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rotation"
+        },
+        "rotate_x": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rotate X"
+        },
+        "rotate_y": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rotate Y"
+        },
+        "opacity": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Opacity"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "type-specific animated value (counter, progress...)",
+          "title": "Value"
+        },
+        "easing": {
+          "default": "in_out_cubic",
+          "title": "Easing",
+          "type": "string"
+        }
+      },
+      "required": [
+        "t"
+      ],
+      "title": "Keyframe",
+      "type": "object"
+    },
+    "MaskPrompt": {
+      "additionalProperties": false,
+      "properties": {
+        "t": {
+          "description": "SOURCE seconds",
+          "title": "T",
+          "type": "number"
+        },
+        "box": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "[x0,y0,x1,y1] normalised (display orientation)",
+          "title": "Box"
+        },
+        "points": {
+          "description": "[[x, y, label]] label 1=subject, 0=not",
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Points",
+          "type": "array"
+        }
+      },
+      "required": [
+        "t"
+      ],
+      "title": "MaskPrompt",
+      "type": "object"
+    },
+    "MaskRefine": {
+      "additionalProperties": false,
+      "properties": {
+        "temporal": {
+          "default": 0.5,
+          "description": "neighbour-frame blend (de-flicker)",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Temporal",
+          "type": "number"
+        },
+        "edge": {
+          "default": 1.0,
+          "description": "guided-filter edge snap strength (0 = off)",
+          "maximum": 3,
+          "minimum": 0,
+          "title": "Edge",
+          "type": "number"
+        },
+        "choke": {
+          "default": 0.0,
+          "description": ">0 shrink, <0 grow",
+          "maximum": 1,
+          "minimum": -1,
+          "title": "Choke",
+          "type": "number"
+        },
+        "feather": {
+          "default": 1.0,
+          "description": "px at 1080 lines",
+          "maximum": 20,
+          "minimum": 0,
+          "title": "Feather",
+          "type": "number"
+        }
+      },
+      "title": "MaskRefine",
+      "type": "object"
+    },
+    "MaskSpec": {
+      "additionalProperties": false,
+      "description": "Subject mask for a source range. Usually created automatically for the ranges that depth effects need;\nadd `prompts` to correct it manually (points / boxes at specific source times).",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "src_in": {
+          "minimum": 0,
+          "title": "Src In",
+          "type": "number"
+        },
+        "src_out": {
+          "title": "Src Out",
+          "type": "number"
+        },
+        "model": {
+          "default": "large",
+          "enum": [
+            "large",
+            "base_plus"
+          ],
+          "title": "Model",
+          "type": "string"
+        },
+        "prompts": {
+          "description": "empty = automatic from the subject track",
+          "items": {
+            "$ref": "#/$defs/MaskPrompt"
+          },
+          "title": "Prompts",
+          "type": "array"
+        },
+        "refine": {
+          "$ref": "#/$defs/MaskRefine"
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "src_in",
+        "src_out"
+      ],
+      "title": "MaskSpec",
       "type": "object"
     },
     "Meta": {
@@ -823,6 +1343,101 @@
         }
       },
       "title": "Meta",
+      "type": "object"
+    },
+    "Motion": {
+      "additionalProperties": false,
+      "description": "Entrance or exit animation. `unit` splits text into words/chars/lines and staggers them.",
+      "properties": {
+        "preset": {
+          "default": "fade",
+          "enum": [
+            "none",
+            "fade",
+            "rise",
+            "drop",
+            "slide_left",
+            "slide_right",
+            "scale",
+            "pop",
+            "blur",
+            "wipe_left",
+            "wipe_right",
+            "wipe_up",
+            "wipe_down",
+            "mask_reveal",
+            "typewriter",
+            "draw",
+            "grow",
+            "stretch",
+            "swing",
+            "flip",
+            "zoom_through"
+          ],
+          "title": "Preset",
+          "type": "string"
+        },
+        "duration": {
+          "default": 0.45,
+          "maximum": 10,
+          "minimum": 0,
+          "title": "Duration",
+          "type": "number"
+        },
+        "delay": {
+          "default": 0.0,
+          "maximum": 10,
+          "minimum": 0,
+          "title": "Delay",
+          "type": "number"
+        },
+        "easing": {
+          "default": "out_cubic",
+          "description": "named curve (see effects registry: easing), 'bezier(x1,y1,x2,y2)' or 'spring(damping,stiffness,mass)'",
+          "title": "Easing",
+          "type": "string"
+        },
+        "unit": {
+          "default": "element",
+          "enum": [
+            "element",
+            "word",
+            "char",
+            "line"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "stagger": {
+          "default": 0.0,
+          "description": "seconds between consecutive units",
+          "maximum": 2,
+          "minimum": 0,
+          "title": "Stagger",
+          "type": "number"
+        },
+        "distance": {
+          "default": 0.04,
+          "description": "travel as a fraction of the frame (rise/drop/slide)",
+          "title": "Distance",
+          "type": "number"
+        },
+        "blur": {
+          "default": 0.0,
+          "description": "peak gaussian blur (px at 1080) during the motion",
+          "maximum": 80,
+          "minimum": 0,
+          "title": "Blur",
+          "type": "number"
+        },
+        "motion_blur": {
+          "default": false,
+          "description": "sample-accumulated motion blur (slower to render)",
+          "title": "Motion Blur",
+          "type": "boolean"
+        }
+      },
+      "title": "Motion",
       "type": "object"
     },
     "MusicClip": {
@@ -971,6 +1586,71 @@
       "title": "Reframe",
       "type": "object"
     },
+    "SfxCue": {
+      "additionalProperties": false,
+      "description": "Sound attached to an element event; expanded into audio events at render time (one source of truth).",
+      "properties": {
+        "on": {
+          "default": "enter",
+          "description": "'enter' | 'exit' | seconds from element start (e.g. '0.4')",
+          "title": "On",
+          "type": "string"
+        },
+        "tag": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "SFX library tag (first match) - or give `path`",
+          "title": "Tag"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path"
+        },
+        "gain_db": {
+          "default": -14.0,
+          "title": "Gain Db",
+          "type": "number"
+        },
+        "pitch": {
+          "default": 0.0,
+          "title": "Pitch",
+          "type": "number"
+        },
+        "offset": {
+          "default": 0.0,
+          "description": "seconds relative to the event (negative = anticipate)",
+          "title": "Offset",
+          "type": "number"
+        },
+        "fade_in": {
+          "default": 0.0,
+          "title": "Fade In",
+          "type": "number"
+        },
+        "fade_out": {
+          "default": 0.0,
+          "title": "Fade Out",
+          "type": "number"
+        }
+      },
+      "title": "SfxCue",
+      "type": "object"
+    },
     "SfxEvent": {
       "additionalProperties": false,
       "properties": {
@@ -990,6 +1670,26 @@
         "gain_db": {
           "default": -8.0,
           "title": "Gain Db",
+          "type": "number"
+        },
+        "pitch": {
+          "default": 0.0,
+          "description": "Semitones (varispeed: also changes length)",
+          "maximum": 12,
+          "minimum": -12,
+          "title": "Pitch",
+          "type": "number"
+        },
+        "fade_in": {
+          "default": 0.0,
+          "minimum": 0,
+          "title": "Fade In",
+          "type": "number"
+        },
+        "fade_out": {
+          "default": 0.0,
+          "minimum": 0,
+          "title": "Fade Out",
           "type": "number"
         },
         "tag": {
@@ -1113,6 +1813,48 @@
         "path"
       ],
       "title": "SourceRef",
+      "type": "object"
+    },
+    "Track": {
+      "additionalProperties": false,
+      "description": "Attach an element to something moving in the footage. The engine resolves it per output frame (through the\ncamera transform) at render time.",
+      "properties": {
+        "target": {
+          "description": "'face' | 'face_top' | 'subject' | 'subject_top' | 'point:<id>' (id of an analysis point track)",
+          "title": "Target",
+          "type": "string"
+        },
+        "offset": {
+          "default": [
+            0.0,
+            0.0
+          ],
+          "description": "output-normalised offset from the target",
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Offset",
+          "type": "array"
+        },
+        "smoothing": {
+          "default": 0.5,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Smoothing",
+          "type": "number"
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "title": "Track",
       "type": "object"
     },
     "WordRole": {
@@ -1293,10 +2035,26 @@
       "$ref": "#/$defs/ColorSettings"
     },
     "layers": {
+      "description": "Compositing order (documentation of the fixed stack used by the Remotion compositor; element.layer + element.z place graphics)",
       "items": {
         "type": "string"
       },
       "title": "Layers",
+      "type": "array"
+    },
+    "graphics": {
+      "description": "Compositions: graphic elements (timeline s)",
+      "items": {
+        "$ref": "#/$defs/Element"
+      },
+      "title": "Graphics",
+      "type": "array"
+    },
+    "masks": {
+      "items": {
+        "$ref": "#/$defs/MaskSpec"
+      },
+      "title": "Masks",
       "type": "array"
     },
     "export": {

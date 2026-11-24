@@ -140,8 +140,10 @@ class FrameRenderer:
         self.interp = cv2.INTER_CUBIC if quality == "final" else cv2.INTER_LINEAR
         self.bg = _hex_bgr(tl.output.background)
 
-    def clip_frames(self):
-        """Yield (global_frame_index, BGR frame) for the whole timeline."""
+    def clip_frames(self, with_info: bool = False):
+        """Yield (global_frame_index, BGR frame) for the whole timeline; with_info=True yields a third item:
+        {clip, source, src_t, M (2x3, decoded-frame px -> output px), dw, dh} - the exact transform used for this
+        frame, so masks and tracked graphics can be mapped into the same output space."""
         tl, fps = self.tl, self.tl.output.fps
         t = 0.0
         for clip in tl.clips:
@@ -194,8 +196,13 @@ class FrameRenderer:
                         raise P1MError(f"Could not decode {path} at {clip.src_in:.2f}s: {err}")
                     M = mats[j].copy()
                     M[:, 2] += M[:, :2] @ shift  # crop offset: window pixel (u, v) = decoded (u + cx, v + cy)
-                    yield f0 + j, cv2.warpAffine(last, M, (self.w, self.h), flags=self.interp,
-                                                 borderMode=cv2.BORDER_CONSTANT, borderValue=self.bg)
+                    out = cv2.warpAffine(last, M, (self.w, self.h), flags=self.interp,
+                                         borderMode=cv2.BORDER_CONSTANT, borderValue=self.bg)
+                    if with_info:
+                        yield f0 + j, out, {"clip": clip.id, "source": clip.source, "src_t": clip.src_in + j / fps,
+                                            "M": mats[j], "dw": dw, "dh": dh}
+                    else:
+                        yield f0 + j, out
             finally:
                 proc.kill()
                 proc.wait()

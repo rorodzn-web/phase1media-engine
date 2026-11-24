@@ -18,9 +18,26 @@ export type CaptionStyle = {mode: 'highlight' | 'karaoke' | 'word' | 'phrase' | 
   highlight_color: string; emphasis_color: string; emphasis_scale: number; emphasis_font_family: string | null;
   outline_color: string; outline_width: number; shadow: number; position_y: number;
   background: {color: string; opacity: number; padding: number} | null};
+// ---- Phase 2 compositions (mirror of p1m/timeline/schema.py Element / Motion / Keyframe / Track)
+export type Motion = {preset: string; duration: number; delay: number; easing: string; unit: 'element' | 'word' | 'char' | 'line';
+  stagger: number; distance: number; blur: number; motion_blur: boolean};
+export type Keyframe = {t: number; x?: number | null; y?: number | null; scale?: number | null; rotation?: number | null;
+  rotate_x?: number | null; rotate_y?: number | null; opacity?: number | null; value?: number | null; easing: string};
+export type TrackSpec = {target: string; offset: [number, number]; smoothing: number};
+export type ElementT = {
+  id: string; type: 'group' | 'text' | 'shape' | 'line' | 'arc' | 'counter' | 'bar' | 'chart' | 'media' | 'icon' | 'fx';
+  start: number; end: number; layer: 'background' | 'behind_subject' | 'foreground' | 'overlay'; z: number;
+  x: number; y: number; anchor: [number, number]; width: number | null; height: number | null; scale: number;
+  rotation: number; rotate_x: number; rotate_y: number; perspective: number | null; opacity: number;
+  track: TrackSpec | null; props: Record<string, any>; style: Record<string, any>; enter: Motion | null; exit: Motion | null;
+  idle: Record<string, number> | null; keyframes: Keyframe[]; children: ElementT[]; reason: string; effect: string | null;
+};
+export type Job = {id: string; width: number; height: number; fps: number; frames: number; plate: string; subjectDir: string;
+  subjectFrames: [number, number][]; tracks: Record<string, [number, number, number][]>; fonts: FontEntry[]};
+
 // Written by `p1m remotion-sync`: font files in public/fonts + libass line height (em per Fontsize unit)
 export type FontEntry = {family: string; weight: number; italic?: boolean; file: string; line_em: number;
-  ascent_em?: number; descent_em?: number};
+  ascent_em?: number; descent_em?: number; weight_range?: [number, number] | null};
 export type Timeline = {
   version: number;
   fonts?: FontEntry[];
@@ -31,4 +48,5 @@ export type Timeline = {
   captions: {enabled: boolean; style: CaptionStyle; items: CaptionItem[]};
   audio: {music: {id: string; path: string; start: number; src_in: number; duration: number | null; gain_db: number;
     fade_in: number; fade_out: number}[]; sfx: {id: string; path: string; at: number; gain_db: number}[]};
+  graphics?: ElementT[];
 };

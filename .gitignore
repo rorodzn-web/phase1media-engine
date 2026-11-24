@@ -5,6 +5,8 @@ __pycache__/
 remotion/node_modules/
 remotion/public/media/
 remotion/public/fonts/
+remotion/public/jobs/
+remotion/public/showcase/
 remotion/public/timeline.json
 remotion/out/
 projects/*

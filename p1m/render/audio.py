@@ -121,8 +121,9 @@ def duck_envelope(dialogue: np.ndarray, depth_db: float, attack_ms: float, relea
     return (10 ** (env / 20)).astype(np.float32)
 
 
-def render_audio(tl: Timeline, resolve, workdir: Path, use_proxies: bool = False) -> dict:
-    """Returns {"path": final wav, "stats": {...}}. `resolve(source_ref, use_proxies) -> Path`."""
+def render_audio(tl: Timeline, resolve, workdir: Path, use_proxies: bool = False, extra_sfx=None) -> dict:
+    """Returns {"path": final wav, "stats": {...}}. `resolve(source_ref, use_proxies) -> Path`.
+    extra_sfx: additional SfxEvents (e.g. expanded from graphics sound cues) mixed like audio.sfx."""
     workdir.mkdir(parents=True, exist_ok=True)
     dlg = dialogue_bus(tl, resolve, use_proxies)
     total = len(dlg)
@@ -154,11 +155,18 @@ def render_audio(tl: Timeline, resolve, workdir: Path, use_proxies: bool = False
         music_bus[start:start + n] += x
     mix += music_bus
 
-    for ev in tl.audio.sfx:
+    for ev in list(tl.audio.sfx) + list(extra_sfx or []):
         start = int(round(ev.at * SR))
         if start >= total:
             continue
         x = decode(ev.path)
+        if ev.pitch:  # varispeed: pitch and length change together (like tape), clean for short SFX
+            r = 2 ** (ev.pitch / 12)
+            pos = np.arange(0, len(x) - 1, r)
+            x = np.stack([np.interp(pos, np.arange(len(x)), x[:, c]) for c in range(x.shape[1])],
+                         axis=1).astype(np.float32)
+        if ev.fade_in or ev.fade_out:
+            x = _fade(x, ev.fade_in, ev.fade_out)
         x = x[: total - start] * db(ev.gain_db)
         mix[start:start + len(x)] += x
 

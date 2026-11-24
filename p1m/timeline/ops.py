@@ -358,3 +358,80 @@ def set_output(tl: Timeline, width: int | None = None, height: int | None = None
         if v is not None:
             d["output"][k] = v
     return Timeline.model_validate(d)
+
+
+# ------------------------------------------------------------------ Phase 2: compositions (graphics)
+def add_effect(tl: Timeline, effect: str, params: dict, id_prefix: str | None = None) -> Timeline:
+    """Build a registry effect (p1m/graphics/effects.py) and add its elements to the composition. Element ids are
+    prefixed with a unique instance id (e.g. fx003_behind) so later ops can target one instance."""
+    from ..graphics.effects import build
+    d = _copy(tl)
+    existing = [e["id"] for e in d["graphics"]]
+    inst = id_prefix or _uid("fx", [i.split("_")[0] for i in existing])
+
+    def prefix(e: dict) -> dict:
+        e["id"] = f"{inst}_{e['id']}"
+        for c in e.get("children", []):
+            prefix(c)  # children ids are prefixed too (ids are unique across the whole tree)
+        return e
+    for e in build(effect, params):
+        e = prefix(e)
+        e["effect"] = effect
+        e["effect_params"] = params
+        d["graphics"].append(e)
+    return Timeline.model_validate(d)
+
+
+def add_graphic(tl: Timeline, element: dict) -> Timeline:
+    """Add a hand-built element tree (any primitives) - the composition builder's free-form path."""
+    d = _copy(tl)
+    d["graphics"].append(element)
+    return Timeline.model_validate(d)
+
+
+def remove_graphic(tl: Timeline, id: str) -> Timeline:
+    """Remove top-level elements whose id equals `id` or starts with `id_` (a whole effect instance)."""
+    d = _copy(tl)
+    before = len(d["graphics"])
+    d["graphics"] = [e for e in d["graphics"] if not (e["id"] == id or e["id"].startswith(id + "_"))]
+    if len(d["graphics"]) == before:
+        raise P1MError(f"no graphic '{id}'")
+    return Timeline.model_validate(d)
+
+
+def update_graphic(tl: Timeline, id: str, changes: dict) -> Timeline:
+    """Deep-merge `changes` into the element with this id (searches children too)."""
+    d = _copy(tl)
+
+    def merge(a: dict, b: dict) -> None:
+        for k, v in b.items():
+            if isinstance(v, dict) and isinstance(a.get(k), dict):
+                merge(a[k], v)
+            else:
+                a[k] = v
+
+    def find(es: list) -> bool:
+        for e in es:
+            if e["id"] == id:
+                merge(e, changes)
+                return True
+            if find(e.get("children", [])):
+                return True
+        return False
+    if not find(d["graphics"]):
+        raise P1MError(f"no graphic '{id}'")
+    return Timeline.model_validate(d)
+
+
+def shift_graphic(tl: Timeline, id: str, delta: float) -> Timeline:
+    """Move an element (or a whole effect instance) in time."""
+    d = _copy(tl)
+    hit = False
+    for e in d["graphics"]:
+        if e["id"] == id or e["id"].startswith(id + "_"):
+            e["start"] = max(0.0, e["start"] + delta)
+            e["end"] = e["end"] + delta
+            hit = True
+    if not hit:
+        raise P1MError(f"no graphic '{id}'")
+    return Timeline.model_validate(d)

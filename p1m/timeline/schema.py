@@ -244,8 +244,146 @@ class SfxEvent(Model):
     path: str
     at: float = Field(..., ge=0)
     gain_db: float = -8.0
+    pitch: float = Field(0.0, ge=-12, le=12, description="Semitones (varispeed: also changes length)")
+    fade_in: float = Field(0.0, ge=0)
+    fade_out: float = Field(0.0, ge=0)
     tag: Optional[str] = None
     reason: Optional[str] = None
+
+
+# ------------------------------------------------------------------ Phase 2: compositions (graphics) + masks
+Layer = Literal["background", "behind_subject", "foreground", "overlay"]
+MOTION_PRESETS = ("none", "fade", "rise", "drop", "slide_left", "slide_right", "scale", "pop", "blur", "wipe_left",
+                  "wipe_right", "wipe_up", "wipe_down", "mask_reveal", "typewriter", "draw", "grow", "stretch",
+                  "swing", "flip", "zoom_through")
+
+
+class Motion(Model):
+    """Entrance or exit animation. `unit` splits text into words/chars/lines and staggers them."""
+    preset: Literal[MOTION_PRESETS] = "fade"  # type: ignore[valid-type]
+    duration: float = Field(0.45, ge=0, le=10)
+    delay: float = Field(0.0, ge=0, le=10)
+    easing: str = Field("out_cubic", description="named curve (see effects registry: easing), 'bezier(x1,y1,x2,y2)' "
+                        "or 'spring(damping,stiffness,mass)'")
+    unit: Literal["element", "word", "char", "line"] = "element"
+    stagger: float = Field(0.0, ge=0, le=2, description="seconds between consecutive units")
+    distance: float = Field(0.04, description="travel as a fraction of the frame (rise/drop/slide)")
+    blur: float = Field(0.0, ge=0, le=80, description="peak gaussian blur (px at 1080) during the motion")
+    motion_blur: bool = Field(False, description="sample-accumulated motion blur (slower to render)")
+
+
+class Keyframe(Model):
+    t: float = Field(..., ge=0, description="seconds from the element's start")
+    x: Optional[float] = None
+    y: Optional[float] = None
+    scale: Optional[float] = None
+    rotation: Optional[float] = None
+    rotate_x: Optional[float] = None
+    rotate_y: Optional[float] = None
+    opacity: Optional[float] = None
+    value: Optional[float] = Field(None, description="type-specific animated value (counter, progress...)")
+    easing: str = "in_out_cubic"
+
+
+class Track(Model):
+    """Attach an element to something moving in the footage. The engine resolves it per output frame (through the
+    camera transform) at render time."""
+    target: str = Field(..., description="'face' | 'face_top' | 'subject' | 'subject_top' | 'point:<id>' "
+                        "(id of an analysis point track)")
+    offset: Point = Field((0.0, 0.0), description="output-normalised offset from the target")
+    smoothing: float = Field(0.5, ge=0, le=1)
+
+
+class SfxCue(Model):
+    """Sound attached to an element event; expanded into audio events at render time (one source of truth)."""
+    on: str = Field("enter", description="'enter' | 'exit' | seconds from element start (e.g. '0.4')")
+    tag: Optional[str] = Field(None, description="SFX library tag (first match) - or give `path`")
+    path: Optional[str] = None
+    gain_db: float = -14.0
+    pitch: float = 0.0
+    offset: float = Field(0.0, description="seconds relative to the event (negative = anticipate)")
+    fade_in: float = 0.0
+    fade_out: float = 0.0
+
+
+class Element(Model):
+    """A graphic primitive or group in a composition. Types and their props/style are documented in
+    effects/registry.json (category 'primitive'). Children times are relative to the parent's start."""
+    id: str
+    type: Literal["group", "text", "shape", "line", "arc", "counter", "bar", "chart", "media", "icon", "fx"]
+    start: float = Field(..., ge=0)
+    end: float
+    layer: Layer = "foreground"
+    z: int = 0
+    x: float = 0.5
+    y: float = 0.5
+    anchor: Point = (0.5, 0.5)
+    width: Optional[float] = Field(None, description="fraction of output width (type-specific meaning)")
+    height: Optional[float] = Field(None, description="fraction of output height")
+    scale: float = 1.0
+    rotation: float = 0.0
+    rotate_x: float = 0.0
+    rotate_y: float = 0.0
+    perspective: Optional[float] = Field(None, description="CSS perspective in px (3D cards); None = flat")
+    opacity: float = Field(1.0, ge=0, le=1)
+    track: Optional[Track] = None
+    props: dict[str, Any] = Field(default_factory=dict)
+    style: dict[str, Any] = Field(default_factory=dict)
+    enter: Optional[Motion] = None
+    exit: Optional[Motion] = None
+    idle: Optional[dict[str, float]] = Field(None, description="looping drift: {float_y, float_x, period, rotate}")
+    keyframes: list[Keyframe] = Field(default_factory=list)
+    sfx: list[SfxCue] = Field(default_factory=list)
+    children: list["Element"] = Field(default_factory=list)
+    reason: str = Field(..., min_length=3, description="Creative purpose, tied to the dialogue")
+    effect: Optional[str] = Field(None, description="registry effect id that built this element")
+    effect_params: dict[str, Any] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def check(self) -> "Element":
+        if self.end <= self.start:
+            raise ValueError(f"element {self.id}: end must be > start")
+        dur = self.end - self.start
+        for c in self.children:
+            if c.end > dur + 1e-6:
+                raise ValueError(f"element {self.id}: child {c.id} ends after its parent (children use relative time)")
+        return self
+
+    def walk(self):
+        yield self
+        for c in self.children:
+            yield from c.walk()
+
+
+class MaskPrompt(Model):
+    t: float = Field(..., description="SOURCE seconds")
+    box: Optional[list[float]] = Field(None, description="[x0,y0,x1,y1] normalised (display orientation)")
+    points: list[list[float]] = Field(default_factory=list, description="[[x, y, label]] label 1=subject, 0=not")
+
+
+class MaskRefine(Model):
+    temporal: float = Field(0.5, ge=0, le=1, description="neighbour-frame blend (de-flicker)")
+    edge: float = Field(1.0, ge=0, le=3, description="guided-filter edge snap strength (0 = off)")
+    choke: float = Field(0.0, ge=-1, le=1, description=">0 shrink, <0 grow")
+    feather: float = Field(1.0, ge=0, le=20, description="px at 1080 lines")
+
+
+class MaskSpec(Model):
+    """Subject mask for a source range. Usually created automatically for the ranges that depth effects need;
+    add `prompts` to correct it manually (points / boxes at specific source times)."""
+    id: str
+    source: str
+    src_in: float = Field(..., ge=0)
+    src_out: float
+    model: Literal["large", "base_plus"] = "large"
+    prompts: list[MaskPrompt] = Field(default_factory=list, description="empty = automatic from the subject track")
+    refine: MaskRefine = Field(default_factory=MaskRefine)
+
+    @model_validator(mode="after")
+    def check(self) -> "MaskSpec":
+        if self.src_out <= self.src_in:
+            raise ValueError(f"mask {self.id}: src_out must be > src_in")
+        return self
 
 
 class DialogueSettings(Model):
@@ -274,6 +412,8 @@ class ExportSettings(Model):
     loudness_lufs: float = -14.0
     true_peak_db: float = -1.0
     use_proxies: bool = Field(False, description="Draft renders use proxies; finals use originals")
+    renderer: Literal["auto", "engine", "remotion"] = Field(
+        "auto", description="auto = Remotion compositor when the timeline has graphics, else the engine (libass)")
 
 
 class Meta(Model):
@@ -295,8 +435,12 @@ class Timeline(Model):
     captions: CaptionTrack = Field(default_factory=CaptionTrack)
     audio: AudioTrack = Field(default_factory=AudioTrack)
     color: ColorSettings = Field(default_factory=ColorSettings)
-    layers: list[str] = Field(default_factory=lambda: ["video", "graphics_under", "subject", "captions",
-                                                        "graphics_over"])
+    layers: list[str] = Field(default_factory=lambda: ["video", "background", "behind_subject", "subject",
+                                                        "foreground", "captions", "overlay"],
+                              description="Compositing order (documentation of the fixed stack used by the "
+                                          "Remotion compositor; element.layer + element.z place graphics)")
+    graphics: list[Element] = Field(default_factory=list, description="Compositions: graphic elements (timeline s)")
+    masks: list[MaskSpec] = Field(default_factory=list)
     export: ExportSettings = Field(default_factory=ExportSettings)
     meta: Meta = Field(default_factory=Meta)
 
@@ -321,10 +465,19 @@ class Timeline(Model):
         for it in self.captions.items:
             if it.start < -1e-6 or it.end > total + 0.05:
                 raise ValueError(f"caption {it.id} [{it.start},{it.end}] outside timeline 0..{total:.3f}")
-        for coll in (self.camera, self.audio.sfx, self.audio.music, self.captions.items):
+        for coll in (self.camera, self.audio.sfx, self.audio.music, self.captions.items, self.masks):
             eids = [e.id for e in coll]
             if len(eids) != len(set(eids)):
                 raise ValueError("event ids must be unique within each track")
+        gids = [e.id for g in self.graphics for e in g.walk()]
+        if len(gids) != len(set(gids)):
+            raise ValueError("graphic element ids must be unique (including children)")
+        for g in self.graphics:
+            if g.end > total + 0.05:
+                raise ValueError(f"graphic {g.id} ends at {g.end:.2f}s after the timeline ({total:.2f}s)")
+        for m in self.masks:
+            if m.source not in self.sources:
+                raise ValueError(f"mask {m.id} references unknown source '{m.source}'")
         return self
 
     @property

@@ -51,6 +51,12 @@ def render(tl: Timeline, out_path: Path, base_dir: Path, *, mode: str = "draft",
         w, h = tl.output.width, tl.output.height
         crf, preset, codec = tl.export.crf, tl.export.preset, tl.export.codec
     log(f"[render] {mode} {w}x{h}@{tl.output.fps} duration {tl.duration:.2f}s, {len(tl.clips)} clips")
+    from .composite import render_composite, uses_remotion
+    if uses_remotion(tl):  # Phase 2: graphics / depth layers -> Remotion compositor (captions drawn there too)
+        if codec == "prores":
+            raise P1MError("ProRes export is not supported by the Remotion compositor yet (use h264)")
+        return render_composite(tl, out_path, base_dir, mode=mode, w=w, h=h, resolve=resolve,
+                                source_info=source_info, use_proxies=use_proxies, validate=validate, log=log)
 
     log("[render] mixing audio")
     audio = render_audio(tl, resolve, workdir, use_proxies)

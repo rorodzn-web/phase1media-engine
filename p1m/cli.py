@@ -133,6 +133,27 @@ def analyze(project: str, only: tuple[str, ...], force: bool, sheet_frames: int,
                    f"-> analysis/{sid}.report.json")
 
 
+@main.command("track-point")
+@click.argument("project")
+@click.argument("source")
+@click.argument("point_id")
+@click.option("--t", "t", type=float, required=True, help="source seconds where the feature is visible")
+@click.option("--x", type=float, required=True, help="normalised x of the feature at --t")
+@click.option("--y", type=float, required=True, help="normalised y of the feature at --t")
+@click.option("--from", "t0", type=float, default=None, help="track from (source s; default: source start)")
+@click.option("--to", "t1", type=float, default=None, help="track to (source s; default: source end)")
+def track_point_cmd(project, source, point_id, t, x, y, t0, t1) -> None:
+    """Track a feature (for motion-tracked labels/callouts: graphics track target 'point:<POINT_ID>')."""
+    from .analysis.points import save_point, track_point
+    proj = Project.open(project)
+    s = proj.source(source)
+    tr = track_point(Path(s["original"]), t, x, y, t0 if t0 is not None else 0.0,
+                     t1 if t1 is not None else s["duration"])
+    save_point(proj.dir("analysis"), source, point_id, tr)
+    click.echo(f"  tracked '{point_id}' over {len(tr['samples'])} frames, {tr['lost_frames']} lost "
+               f"-> analysis/{source}.points.json (use track target 'point:{point_id}')")
+
+
 @main.command()
 @click.argument("project")
 @click.option("--model", default=None, help="faster-whisper model (default from `p1m doctor`)")
@@ -382,34 +403,11 @@ def remotion_sync(project, version, originals) -> None:
         m["path"] = link(m["path"])
     for e in d["audio"]["sfx"]:
         e["path"] = link(e["path"])
-    # caption layout exactly as the libass renderer computes it (shrink-to-fit + safe-zone position), so the
-    # preview never re-implements layout rules
-    from .captions.ass import _Layout, _merged_style
-    for it_json, it in zip(d["captions"]["items"], tl.captions.items):
-        lay = _Layout(tl.output, _merged_style(tl.captions.style, it), it)
-        it_json["layout"] = lay.export()
-        # resolved per-word typography (role fonts, italics, gradients, case) so the preview never re-derives it
-        it_json["typo"] = [{"text": ty.text, "family": ty.family, "weight": ty.weight, "italic": ty.italic,
-                            "color": ty.color, "gradient": ty.gradient, "scale": ty.scale, "outline": ty.outline,
-                            "role": ty.role} for ty in lay.typo]
-    # the caption font library + each font's libass line height (Fontsize = line height, not the em square)
-    from .captions.fonts import ascent_ratio, index as font_index, line_em
-    fonts_pub = pub / "fonts"
-    _sh.rmtree(fonts_pub, ignore_errors=True)
-    fonts_pub.mkdir(parents=True)
-    d["fonts"] = []
-    for k, f in enumerate(font_index()):
-        src = Path(f["path"])
-        safe = f"{k:03d}_" + re.sub(r"[^A-Za-z0-9._-]+", "_", src.name)  # VF names contain [ , ] -> URL-safe
-        _sh.copy2(src, fonts_pub / safe)  # small files; copying avoids symlink/hardlink edge cases
-        le = line_em(str(src))
-        d["fonts"].append({"family": f["family"], "weight": f["weight"], "italic": f["italic"],
-                           "weight_range": f.get("weight_range"),
-                           "file": f"fonts/{safe}", "line_em": round(le, 4),
-                           # libass line box = win ascent + win descent: the preview overrides the browser's
-                           # metrics with these so its line boxes (and vertical centring) match libass exactly
-                           "ascent_em": round(le * ascent_ratio(str(src)), 4),
-                           "descent_em": round(le * (1 - ascent_ratio(str(src))), 4)})
+    # caption layout + resolved typography exactly as the engine computes them, and the font library with
+    # libass line metrics (shared with the Remotion compositor: p1m/render/composite.py)
+    from .render.composite import export_captions, export_fonts
+    export_captions(tl, d)
+    d["fonts"] = export_fonts(pub)
     write_json(pub / "timeline.json", d)
     click.echo(f"  synced v{tl.version} -> {pub / 'timeline.json'}  (cd remotion && npm run studio)")
 
