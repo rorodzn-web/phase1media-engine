@@ -55,10 +55,11 @@ def editorial_stack(start, end, lines: list[dict], x=0.5, y=0.3, layer="foregrou
 
 
 def text_behind_subject(start, end, text: str, style="hero_serif", size=0.24, gradient=None, color=None, y=0.24,
-                        x=0.5, glow=None, front: list[dict] | None = None, fit_width=0.92, case=None,
-                        reason="hero keyword behind the presenter for depth", **_):
+                        x=0.5, glow=None, front: list[dict] | None = None, front_position="above", fit_width=0.92,
+                        case=None, reason="hero keyword behind the presenter for depth", **_):
     """Oversized hero word on the behind_subject layer (needs a subject mask; falls back to foreground automatically
-    if the mask is flagged). `front`: optional connective lines drawn IN FRONT (editorial_stack lines)."""
+    if the mask is flagged). `front`: optional connective lines drawn IN FRONT (editorial_stack lines), placed
+    'above' the hero by default - below it usually lands on the face (the hero sits behind the head)."""
     sp = {**font(style), "text": text, "size": size}
     if gradient:
         sp["gradient"] = grad(gradient)
@@ -73,7 +74,8 @@ def text_behind_subject(start, end, text: str, style="hero_serif", size=0.24, gr
               enter=M("rise", 0.55, easing="silk", unit="char", stagger=0.025, blur=18, distance=0.02),
               exit=M("blur", 0.3, easing="in_cubic"))]
     if front:
-        out += editorial_stack(start + 0.15, end, front, x=x, y=y + size * 0.42, layer="foreground",
+        fy = y - size * 0.5 if front_position == "above" else y + size * 0.42
+        out += editorial_stack(start + 0.15, end, front, x=x, y=fy, layer="foreground",
                                reason="connective words in front of the presenter")
     return out
 
@@ -347,7 +349,7 @@ def location_label(start, end, place: str, sub: str | None = None, x=0.5, y=0.16
     ]
 
 
-def lower_third(start, end, name: str, title: str, brand="#74468E", y=0.8, layer="foreground",
+def lower_third(start, end, name: str, title: str, brand="#74468E", y=0.72, layer="foreground",
                 reason="identify the speaker", **_):
     kids = [
         el("bar", "shape", 0, end - start, "brand bar", x=0.02, y=0.5, anchor=(0, 0.5), width=0.012, height=0.9,
@@ -540,7 +542,7 @@ META: dict[str, dict[str, Any]] = {
         performance="cheap", example={"start": 0.2, "end": 3.0, "place": "Mooresville", "sub": "North Carolina"}),
     "lower_third": dict(name="Branded lower third", category="real_estate", fn=lower_third,
         description="Brand bar wipes up, serif name slides in, tracked-out title fades.", use_cases=["introduce the agent"],
-        avoid=["bottom 20 % on vertical platforms (default y=0.8 sits above the UI zone? check safe zones)"],
+        avoid=["the bottom ~22 % on vertical platforms (default y=0.72 sits inside the Reels safe area)"],
         default_animation="bar wipe, name slide 0.45 s", sfx=["whoosh"], masking="none", performance="cheap",
         example={"start": 0.2, "end": 3.0, "name": "Jane Doe", "title": "Realtor"}),
     "feature_callout": dict(name="Property feature callout", category="real_estate", fn=feature_callout,

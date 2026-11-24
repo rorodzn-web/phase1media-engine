@@ -94,7 +94,8 @@ def point_at(points: dict, pid: str, src_t: float):
     tr = points.get(pid)
     if not tr:
         return None
-    s = tr["samples"]
+    # lost (occluded) samples are skipped: the position glides between the confirmed ones around the gap
+    s = [q for q in tr["samples"] if q[3]] or tr["samples"]
     if src_t <= s[0][0]:
         return s[0][1], s[0][2]
     if src_t >= s[-1][0]:

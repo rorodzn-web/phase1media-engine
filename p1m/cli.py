@@ -506,6 +506,25 @@ def effects(write) -> None:
         click.echo(f"  {e['id']:<30} {e['category']:<12} {e['status']:<8} {e.get('name', '')}")
 
 
+@main.command()
+@click.option("--project", default="img0088-test", show_default=True)
+@click.option("--source", default=None)
+@click.option("--render/--no-render", default=True, show_default=True)
+@click.option("--only", multiple=True, help="e.g. --only SC04")
+@click.option("--reel", is_flag=True, help="build the 30 s technique reel from the rendered showcase")
+def showcase(project, source, render, only, reel) -> None:
+    """Creative Effects Showcase compositions (Remotion Studio: SC01..SC10) + renders + stills."""
+    from .showcase import build, build_reel
+    if reel:
+        r = build_reel(project, log=click.echo)
+        click.echo(f"  reel -> {r['output']} ({r['seconds']}s)")
+        return
+    for r in build(project, source, render=render, only=list(only) or None, log=click.echo):
+        ok = r.get("validation_ok")
+        click.echo(f"  {r['id']:<30} {'' if ok is None else ('PASSED' if ok else 'FAILED')}  "
+                   f"warnings={len(r['report']['warnings'])} subject_frames={r['report'].get('subject_frames')}")
+
+
 @main.command("sfx-generate")
 def sfx_generate() -> None:
     """(Re)generate the engine's CC0 starter SFX into library/sfx (deterministic)."""

@@ -46,6 +46,16 @@ and save it through `TimelineStore.save` - never overwrite version files.
 - `p1m render <project> --final` for delivery; `p1m captions <project>` for SRT/VTT sidecars.
 - Optional live preview: `p1m remotion-sync <project>` then `cd remotion && npm run studio`.
 
+## 5. Graphics and depth (Phase 2)
+1. `p1m graphics suggest <project>` - data graphics only from what is said (with evidence); `--apply` adds the
+   auto-safe ones. Review the "ask" ones (features need `p1m track-point`, cards need owner media).
+2. Design with the registry (`p1m effects`, effects/registry.json) and the Premium Editorial Reel profile
+   (styles/premium_editorial_reel.json): one hero word (behind the head when the mask is good), connective words in
+   front/above, light running captions below the face.
+3. `p1m timeline apply <p> add_effect '{"effect":..., "params":{...}}'`, then `p1m render <p>` (draft) and LOOK at
+   frames: face not covered, hero occluded correctly, nothing outside safe zones. Read the render report warnings
+   (mask fallbacks, face overlaps) and fix or explain them.
+
 ## Not available yet (say so, offer the alternative)
-Subject masking / text behind subject, face tracking, motion-graphics library (pills, counters, PiP cards),
-reference-video style analysis, colour-grade presets, SFX suggestion engine. Check DEVELOPMENT.md for current status.
+Reference-video analysis is manual (Claude + engine tools; profile in styles/), colour-grade presets, property
+boundary outlines (need verified geometry), the remaining presets. Check DEVELOPMENT.md for current status.

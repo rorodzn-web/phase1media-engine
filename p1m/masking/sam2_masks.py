@@ -78,7 +78,7 @@ def default_prompts(track: dict | None, t0: float, t1: float, reanchor_s: float 
 
 
 def mask_key(fingerprint: str, t0: float, t1: float, fps: float, prompts: list[dict], model: str, max_side: int) -> str:
-    return params_key(fingerprint, round(t0 * fps), round(t1 * fps), fps, prompts, model, max_side, "sam2-v2")
+    return params_key(fingerprint, round(t0 * fps), round(t1 * fps), fps, prompts, model, max_side, "sam2-v3")
 
 
 def generate(src: Path, fingerprint: str, t0: float, t1: float, fps: float, prompts: list[dict], cache_root: Path,
@@ -122,13 +122,26 @@ def generate(src: Path, fingerprint: str, t0: float, t1: float, fps: float, prom
             cv2.imwrite(str(out / f"{fi:05d}.png"), np.clip(pm * 255 + 0.5, 0, 255).astype(np.uint8))
             quality.append(frame_quality(pm, prev))
             prev = pm
-        # soft edges only count together with a temporal jump, relative to this clip's own edge character
-        # (SAM 2 returns softer probabilities on prompted frames without the mask being wrong)
+        # soft edges only count together with a temporal jump, relative to this clip's own edge character.
+        # Prompted (conditioning) frames are anchors: SAM 2 returns softer probabilities there without the mask
+        # being wrong, so the softness test is skipped for them (area / IoU tests still apply).
+        prompt_frames = {min(n - 1, max(0, round((p["t"] - t0) * fps))) for p in prompts}
         med_soft = float(np.median([q["edge_softness"] for q in quality])) or 1.0
-        for q in quality:
+        for i, q in enumerate(quality):
             jump = q["iou_prev"] is not None and q["iou_prev"] < 0.95
-            q["flag"] = bool(q["area"] < 0.002 or (q["iou_prev"] is not None and q["iou_prev"] < 0.8)
-                             or (q["edge_softness"] > 2.5 * med_soft and jump))
+            soft_bad = q["edge_softness"] > 2.5 * med_soft and jump and i not in prompt_frames
+            q["flag"] = bool(q["area"] < 0.002 or (q["iou_prev"] is not None and q["iou_prev"] < 0.8) or soft_bad)
+        # temporal repair: an isolated bad frame between two agreeing neighbours is replaced by their average
+        for i in range(1, n - 1):
+            if quality[i]["flag"] and not quality[i - 1]["flag"] and not quality[i + 1]["flag"]:
+                a = cv2.imread(str(out / f"{i - 1:05d}.png"), cv2.IMREAD_GRAYSCALE).astype(np.float32)
+                b = cv2.imread(str(out / f"{i + 1:05d}.png"), cv2.IMREAD_GRAYSCALE).astype(np.float32)
+                ab, bb = a > 127, b > 127
+                u = np.logical_or(ab, bb).sum()
+                if u and np.logical_and(ab, bb).sum() / u > 0.88:
+                    cv2.imwrite(str(out / f"{i:05d}.png"), ((a + b) / 2 + 0.5).astype(np.uint8))
+                    quality[i]["flag"] = False
+                    quality[i]["repaired"] = True
         flags = [i for i, q in enumerate(quality) if q["flag"]]
         meta = {"source": str(src), "t0": t0, "t1": t1, "fps": fps, "frames": n, "width": w, "height": h,
                 "model": model, "prompts": prompts, "max_side": max_side, "seconds": round(dt, 2),

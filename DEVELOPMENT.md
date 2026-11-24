@@ -5,7 +5,8 @@ is the authoritative status; the older "Phase 1 checklist" further down keeps th
 
 Last update: 2026-11-24 (session 2, local Windows editing machine) — Phase 1 verified on real hardware,
 GPU stack installed, Windows port fixed, render optimised, MASTER_SPEC restored and audited; session 3: first
-real-footage test, HDR→SDR, editorial caption typography. **75/75 tests passing** (`pytest -q`, ~45 s).
+real-footage test, HDR→SDR, editorial caption typography; session 4: Phase 2 creative engine (Remotion compositor,
+SAM 2 depth, typography, motion graphics, showcase + reel, 4K). **107/107 tests passing** (`pytest -q`, ~2.5 min).
 
 ## Session 3 — first real-footage test (IMG_0088.mov, project `img0088-test`)
 Owner's iPhone clip: HEVC 10-bit **HLG / BT.2020**, stored 1920x1080 with a −90° display matrix (portrait), 4.07 s,
@@ -37,6 +38,30 @@ outer call saved a stale registry); test_ingest_folder_registers_every_file.
 Key finding: references use a 3-tier caption system (hero keyword often BEHIND the presenter + connective lockup words
 + tiny running captions), page dissolves, and many motion-graphic devices — see the profile's gap list.
 
+## Session 4 — Phase 2: creative compositor & motion graphics (PHASE2_SPEC.md)
+Architecture (Phase 1 preserved): the engine renders a footage **plate** (decode, HDR/LUT, camera) + an **RGBA
+subject layer** (SAM 2 matte warped with the same per-frame affine) + **tracked positions**; **Remotion
+`P1MComposite`** composes plate → background → behind_subject → subject → foreground → captions → overlay; the
+engine mixes audio (incl. graphics sound cues), muxes and runs the Phase 1 QA. Timelines without graphics still
+render through the Phase 1 engine (libass), unchanged.
+
+### Phase 2 acceptance (brief section → evidence)
+| # | Brief item | Status | Evidence |
+|---|---|---|---|
+| 1 | Reference analysis → "Premium Editorial Reel" profile, observed vs inferred | ✅ | `styles/premium_editorial_reel.json`: typography, hierarchy, layering, masking, measured text colours (hue-filtered pixels), cut-on-beat (91 %/96 % vs 33 % chance on tours), grade Lab stats, timing (1-frame word sync), sound (music bed, cut transients) |
+| 2 | Typography engine: mixed fonts/sizes/weights, serif/sans/italic, oversized, gradients, textures, tracking/line height, layered text, independent word positioning, char/word animation, multi-layer compositions | ✅ | `remotion/src/elements/Text.tsx` (+ style.ts); SC01, SC03, SC09; fit_width via measured fonts |
+| 2 | Font library (10 requested families, OFL) + custom import + verified loading | ✅ | 13 families in `library/fonts/<family>/` with licences; `p1m fonts import`; Remotion cancels the render if any face fails `document.fonts.check`; libass static instances for variable fonts (width test vs libass for Montserrat 800, Bodoni 700, Inter 300) |
+| 3 | Multilayer depth compositing, SAM 2, temporal consistency, edge refinement, feathering, manual correction, alignment through camera moves, RTX 3070 Ti, segment-only + cached | ✅ (manual correction 🔵) | see §6 table; test_subject_occludes_behind_subject_graphics; SC02/SC04/SC07 |
+| 4 | Motion-graphics library as reusable components | ✅ / 🔵 / ❌ per item | §7 table: 32 effects + 11 primitives; split screen, CTA, logo animation, clip transitions, boundary outlines not built |
+| 5 | Composition builder (position, scale, rotation, opacity, layer, anchor, perspective, colour, gradient, font, timing, easing, tracking target, fg/bg; nested; simultaneous) | ✅ | `Element` schema + `ElementView`; nested groups with own box; ops add_graphic/update_graphic; every effect is itself a composition of primitives |
+| 6 | Context-aware graphics from the dialogue, never invented | ✅ | `p1m graphics suggest` (evidence + confidence + auto-safety, sequencing); tests: followers → counter + arc, price + beds/baths/sqft hand-off, % → percentage, no numbers → nothing, features → need a point track; IMG_0088 → "nothing to visualise" |
+| 7 | Animation system: bezier, springs, accel/decel, anticipation, overshoot, stagger, follow-through, motion blur, coordinated in/out, deterministic | ✅ (motion blur 🔵) | `anim/easing.ts` (named beziers incl. anticipate/overshoot/silk, spring(d,s,m), bezier(...)), `anim/motion.ts` (21 presets, unit stagger, reverse-stagger exits); determinism test (two renders identical) |
+| 8 | Event-based sound design (volume, pitch, timing, fades), licensed assets, restraint | ✅ | `element.sfx` cues; 13 CC0 sounds; SC10 placement +3 ms (waveform cross-correlation); registry lists compatible tags per effect |
+| 9 | Effect registry with all fields, used by the editor, new effects available immediately | ✅ | generated `effects/registry.json` (70 entries); spec fields enforced by test; sync-with-code test; status `tested` only with `effects/verified.json` + preview |
+| 10 | Showcase compositions in Remotion Studio (10) + inspected frames | ✅ | `p1m showcase` → Studio compositions SC01–SC10 + `projects/img0088-test/exports/showcase/*.mp4` (all QA PASSED) + stills; inspection notes in `effects/verified.json` |
+| 10 | 30-second demonstration reel | 🟡 | `p1m showcase --reel`: 30 s technique reel (10 × 3 s, numbered labels, flash+whoosh cuts) → `exports/showcase/SC00-reel.mp4`, 30.000 s, QA PASSED (A/V diff 0 ms, −14.2 LUFS, −1.6 dBTP); frames inspected: labels sized from real font metrics (fit their glass pill, never leave the frame), placed in the safe area and moved to the bottom slot automatically when a segment's own text uses the top (SC02); flash peak 0.3 over 0.2 s. A *cohesive client-style* reel needs more owner footage (only one 4 s clip supplied) |
+| 10 | Verify masking consistency, typography, timing, audio sync, safe zones, 4K | ✅ / 🟡 | masks 0 flagged after repair (SC02); typography stills; animation timing frame grids; audio sync +3 ms; safe zones: `safe_zone_issues` warns when a graphic enters the Reels/TikTok UI zones (tested) + face-overlap warning; 4K: SC02 (text behind subject) rendered at 2160×3840 from the HEVC original — QA PASSED (h264 yuv420p 30 fps, A/V diff 0 ms, −14.6 LUFS, −1.7 dBTP), 112 frames, prepare 104 s + Remotion 40 s on the 3070 Ti; crop inspected: hair strands occlude the gradient "LIFETIME" cleanly at 4K, no halo |
+
 ## Master spec checklist (audit of 2026-11-24 against MASTER_SPEC.md)
 Legend: ✅ completed & verified (executed + automated test or inspected render) · 🔵 completed, **not yet verified**
 (code exists, never run on real footage / that format) · 🟡 partially implemented · ❌ missing · 🔮 future requirement.
@@ -49,13 +74,13 @@ reference analysis (§3), colour grading (§9), and 5 of 7 presets (§11).
 ### §1 Technical architecture
 | Requirement | Status | Evidence / gap |
 |---|---|---|
-| Remotion + React/TS for compositions | 🟡 | Preview composition (clips, camera, captions, audio) compiles + renders and matches engine frames; **no motion-graphics compositions yet** (§7) |
+| Remotion + React/TS for compositions | ✅ | `P1MComposite` is the creative compositor for every timeline with graphics (layers, typography, primitives, effects); showcase SC01–SC10 |
 | Official Remotion agent skills | ✅ | 15 skills installed in `remotion/.agents/skills` (junctions in `remotion/.claude/skills`), v4.0.547 |
 | Official Remotion Claude Code plugin | ❌ | Separate user-level install (Claude desktop: Customize → Plugins → "remotion", or `claude plugin install remotion@remotion`) — owner's choice |
 | FFmpeg / FFprobe | ✅ | FFmpeg 9.1 full build; probe, proxies, decode, encode, libass, LUTs, loudness |
 | Faster-Whisper word timestamps | ✅ | large-v3 fp16 CUDA, 30 s in 6.9 s |
-| SAM 2 | 🟡 | Installed, both checkpoints GPU-benchmarked, tracked a subject through 90 frames; **not integrated into the engine** (§6) |
-| OpenCV / MediaPipe tracking | 🟡 | OpenCV used for camera warps/contact sheets; **no face/subject tracking** (MediaPipe not installed) |
+| SAM 2 | ✅ | `p1m/masking` (segment-only, cached, refined, quality-flagged) — §6 |
+| OpenCV / MediaPipe tracking | ✅ | Subject/face tracking with torchvision Keypoint R-CNN (GPU) instead of MediaPipe (one model gives person box + face keypoints); OpenCV LK point tracking |
 | Scene detection (PySceneDetect or equivalent) | ✅ | FFmpeg `scdet` (documented decision); test_scene_cuts |
 | JSON timeline + validated schema | ✅ | pydantic → `schema/timeline.schema.json`; test_schema_* |
 | Inspect OS/GPU/VRAM/CPU/RAM/software/storage | ✅ | `p1m doctor` (verified on this PC incl. real NVENC/CUDA checks) |
@@ -68,8 +93,8 @@ reference analysis (§3), colour grading (§9), and 5 of 7 presets (§11).
 | Resolution, fps, duration, codecs, colour space, audio streams | ✅ | test_probe_10bit |
 | Word-level transcription | ✅ | GPU, verified on a real iPhone recording (IMG_0088: 12/12 words, conf ≥ 0.89) |
 | Pauses, fillers, repeated takes, dialogue cut points | ✅ | test_dialogue_*; real Whisper fillers cut correctly; 🔵 retakes not yet on real speech |
-| Detect subjects, faces, positions | ❌ | Phase 2 (`p1m/analysis/tracking.py` planned) |
-| Track subject movement | ❌ | Phase 2 |
+| Detect subjects, faces, positions | ✅ | `p1m/analysis/tracking.py` (Keypoint R-CNN, GPU) in `p1m analyze`: person box + face (centre, radius) per sample; visualised on IMG_0088 (all correct) |
+| Track subject movement | ✅ | interpolated + smoothed subject/face track; arbitrary feature points via `p1m track-point` (LK, forward-backward checked, < 1 % error vs known trajectory, occlusion flagged) |
 | Shot-change detection | ✅ | test_scene_cuts |
 | Identify usable B-roll | ❌ | Shots are listed, but there's no usability scoring (sharpness, shake, exposure, content) |
 | Audio levels, music beats, transients | ✅ | test_loudness, test_onsets_and_silence, beat grid ±25 ms |
@@ -86,7 +111,7 @@ reference analysis (§3), colour grading (§9), and 5 of 7 presets (§11).
 |---|---|---|
 | Register local reference videos | 🟡 | `p1m ingest --reference` stores them under `references/`; **transcribe/analyze only run on `sources`** (workaround used 2026-11-24: ingest references as sources of an analysis project `ref-analysis`) |
 | Analyse style, pacing, caption position/typography/animation, camera moves, transitions, front/behind text, SFX timing, music sync, grading, motion graphics, hook, hierarchy, B-roll, rhythm | 🟡 | First analysis of the owner's 4 references done by Claude with engine tools (transcripts, cut rate, wpm, timestamped frame grids, 1-frame entry/exit steps, occlusion crops). **No automated analyser**; audio/SFX/music sync not analysed yet |
-| Saved, reusable style profile | 🟡 | `styles/reference_style_v1.json` (hand-built from the analysis; not yet consumed by the planner) |
+| Saved, reusable style profile | ✅ / 🟡 | `styles/premium_editorial_reel.json` ("Premium Editorial Reel": typography, hierarchy, layering, masking, measured colours, cut-on-beat rates, grade stats, timing, sound) feeds the effect design tokens (`p1m/graphics/tokens.py`); not yet consumed automatically by the planner |
 | Observed vs inferred separation | ✅ | Profile keeps `observed` vs `inferred` (e.g. typefaces are inferred matches, not identified) |
 | Extract principles, don't copy | ❌ | Design rule to carry into the profile → preset mapping |
 
@@ -116,8 +141,8 @@ reference analysis (§3), colour grading (§9), and 5 of 7 presets (§11).
 | Oversized emphasis words | ✅ | emphasis scale + font + colour |
 | Pop-in | ✅ | |
 | Scale and bounce | 🟡 | Pop has a fixed overshoot; no configurable bounce/scale animation |
-| Kinetic typography | 🟡 | Word-by-word reveal + blur-to-focus + stacked mixed-size lines ✅; no per-word motion paths yet |
-| Sliding and rotating text | ❌ | — |
+| Kinetic typography | ✅ | Compositor text: per word/char/line staggered motion presets, independent dx/dy/rotate per span, weight/tracking morph (SC09) |
+| Sliding and rotating text | ✅ | motion presets slide_left/right, swing, flip, per-span rotate (compositor) |
 | Blur-to-focus | ✅ | `animation=blur_in` (whole line, or per word in reveal mode); test_captions_typo; real-footage render |
 | Text reveals | ✅ | `mode=reveal` (words appear as spoken, fixed layout); test_reveal_mode_steps_blur_and_bands |
 | Variable font sizes within a sentence | ✅ | per-word `scale`, per-role `scale` |
@@ -128,36 +153,60 @@ reference analysis (§3), colour grading (§9), and 5 of 7 presets (§11).
 | Manual positioning + timing overrides | ✅ | `position`, `shift_caption`, `set_caption_text` |
 | Accurate sync with speech | ✅ | Word timestamps follow cuts; verified on real speech (IMG_0088, reveal mode) |
 | Safe zones (Reels/TikTok/Shorts) | ✅ | Approximate UI regions; tested inside rect |
-| Avoid covering faces (subject tracking) | ❌ | Needs §2 tracking |
+| Avoid covering faces (subject tracking) | 🟡 | Compositor warns when foreground text sits on the tracked face (screen space, through the camera); `text_behind_subject` puts connective words above the face. Automatic re-placement of libass running captions not done yet |
 | Custom-designed feel | 🟡 | Editorial style built from owner's references and tested on real footage; awaiting owner review |
 
 ### §6 Subject masking and depth compositing
 | Requirement | Status | Evidence / gap |
 |---|---|---|
-| Layer stack: footage → graphics → subject → captions/graphics | 🟡 | `timeline.layers` field exists in the schema **but the renderer ignores it** (schema-only) |
-| Person / object segmentation | 🟡 | SAM 2 verified standalone on GPU; no engine module |
-| Temporal tracking, edge refinement, feathering, temporal smoothing, occlusion | ❌ | — |
-| Manual correction (keyframes, points, boxes) | ❌ | SAM 2 supports point/box prompts; not exposed |
-| Cached masks; transparent foreground or mask sequences | ❌ | `masks/` directory exists, nothing writes it |
-| Masks stay aligned through zooms/crops | ❌ | Design: apply the same per-frame affine as the footage (visible-window crop already tracks the offset) |
-| Flag bad masks → foreground-text fallback | ❌ | — |
-| Text behind subject ("LUXURY behind the agent") | ❌ | — |
+| Layer stack: footage → background → behind_subject → subject → foreground → captions → overlay | ✅ | Remotion `P1MComposite`; test_subject_occludes_behind_subject_graphics (pixel-level); showcase SC02/SC04/SC05/SC07 |
+| Person segmentation | ✅ | SAM 2.1 large/base_plus (`p1m/masking`), auto-prompted from the subject tracker; IoU > 0.9 vs analytic geometry (test); real footage IMG_0088 inspected at full res (hair) |
+| Object segmentation | 🟡 | Same module with manual point/box prompts (`masks[].prompts`); not yet exercised on a real object |
+| Temporal tracking, edge refinement, feathering, temporal smoothing, occlusion | ✅ | SAM 2 video propagation; neighbour blend (`refine.temporal`), guided-filter edge snap (r = 8 px @1080, measured), choke, feather; isolated bad frames repaired from agreeing neighbours |
+| Manual correction (keyframes, points, boxes) | 🔵 | `MaskSpec.prompts` (points with labels, boxes, at any source time) feed SAM 2; covered by the synthetic test with a manual box+point; no real correction session yet |
+| Cached masks; mask sequences | ✅ | `projects/<p>/masks/<source>/<key>/%05d.png` + meta.json (quality per frame), keyed by fingerprint+range+prompts+model; cache hit 4 ms |
+| Only masks the segments that need depth | ✅ | `depth_intervals` → `mask_plan` (e.g. 1.35 s of a 3.4 s edit); test_mask_plan_covers_only_depth_ranges |
+| Masks stay aligned through zooms/crops | ✅ | Mask warped with the SAME per-frame affine as the footage (FrameRenderer `with_info`); SC02 (push-in), SC08 (pan+zoom) inspected |
+| Flag bad masks → foreground fallback | ✅ | per-frame quality (area, temporal IoU, edge softness vs clip median, prompt frames exempt); ≥ 3 consecutive bad frames → element moved to foreground + report warning; test_fallback_only_for_sustained_mask_failure |
+| Text behind subject ("LUXURY behind the agent") | ✅ | effect `text_behind_subject`; SC02 on real footage (hair crossing the letters) |
+| Transparent foreground video | 🟡 | Subject is an RGBA PNG sequence per job (consumed by Remotion); no standalone ProRes 4444 export yet |
+| RTX 3070 Ti optimisation | ✅ | bf16 autocast, frames offloaded to RAM, large model 1.4 GB peak VRAM, ~4.3 fps at 1280 px incl. I/O |
 
-### §7 Motion graphics & VFX library — all ❌
-Headlines, lower thirds, callouts, arrows/pointers, underlines, shapes, counters, price displays, property feature
-overlays, location labels, image/B-roll overlays, split screens, floating elements, PiP, light flashes, directional
-blur, mask reveals, swipe / match-cut / whip-pan transitions, logo animations, CTAs: **none built**. The timeline has no
-`graphics` or `transitions` tracks yet.
+### §7 Motion graphics & VFX library (Phase 2, session 4)
+Built as Remotion primitives (text, shape, line, arc, counter, bar, chart, media, icon, fx, group) + 32 parameterised
+effects in `p1m/graphics/effects.py`; every effect example validates (test). Status per spec item:
 | Requirement | Status | Evidence / gap |
 |---|---|---|
-| Effect registry (definitions, params, use cases, limitations, preview examples) | ✅ | `effects/registry.json` (20 entries: camera, captions, audio, colour) with showcase preview times; test_registry. Needs entries for every new effect |
+| Animated headlines / editorial typography | ✅ | `editorial_stack` — SC01 inspected |
+| Lower thirds | 🔵 | `lower_third` built + schema-tested; not rendered in the showcase |
+| Animated callouts, arrows/pointers | ✅ | `feature_callout` (dot, drawn leader, label), line `arrow` option — SC08 |
+| Animated underlines | ✅ | `underline` — SC10 |
+| Graphic shapes (rect/rounded/circle/pill/ring, glass, glow) | ✅ | shape primitive — SC05 pill, SC10 |
+| Animated counters | ✅ | `counter_pill`, counter primitive — SC05 (mid-count frame 5,417 → 6,000) |
+| Price displays / property feature overlays | 🔵 | `price_display`, `property_stats` built + suggestion-tested; not rendered |
+| Animated location labels | 🔵 | `location_label` built; not rendered |
+| Image and B-roll overlays, floating elements, PiP | ✅ / 🔵 | `floating_card`, `card_stack` ✅ SC06; `pip` 🔵 not rendered |
+| Split screens | ❌ | no layout effect yet (achievable with two media primitives; add an effect) |
+| Light flashes | ✅ | `flash` — reel cuts |
+| Directional blur / motion blur | 🟡 | Motion presets `blur` + `motion_blur` (CameraMotionBlur, 6 samples) built; motion_blur not exercised in a render yet |
+| Mask reveals | ✅ | `mask_reveal` / `wipe_*` presets (keyword_reveal SC10) |
+| Swipe / match-cut / whip-pan transitions | ❌ | Only flash + whoosh cut accents; no clip-to-clip transition engine yet (needs multi-clip overlap in the timeline) |
+| Custom logo animations | ❌ | needs the owner's logo files |
+| Calls to action | ❌ | no CTA effect yet (text + shape primitives can build one) |
+| Glow/bloom, animated gradients, glass, soft shadows | ✅ | arc glow SC04/SC05, glow_orb SC04, gradient textures SC03, glass cards (stat_card/pill) |
+| Depth-based blur | 🔵 | `depth_blur` (backdrop-filter graded band) — SC07 |
+| Perspective transforms, parallax, simulated 3D | ✅ | element rotate_x/rotate_y/perspective, `parallax_cards` — SC07 |
+| Motion-tracked labels | ✅ | point tracks (LK, < 1 % error test) + face/subject tracks mapped through the camera — SC04, SC08 |
+| Property boundary outlines (verified geometry) | ❌ | needs verified geometry input (survey/GIS + camera solve); not started |
+| Effect registry (definitions, params, preview, use cases, inappropriate uses, default animation, SFX, masking, performance) | ✅ | generated from code (`p1m effects --write`), spec fields enforced by test_every_entry_documents_the_spec_fields; status `tested` only with a verified preview |
 
 ### §8 Sound design
 | Requirement | Status | Evidence / gap |
 |---|---|---|
 | Whooshes, pops, impacts/bass hits | 🟡 | One self-made CC0 asset each — library is a starter set |
 | Clicks, transition, text-animation, camera-move sounds | 🟡 | Covered only by tags on those 3 assets |
-| Risers | ❌ | No asset, no riser placement logic |
+| Risers, shimmer, digital, ticks, clicks, swipes | ✅ | 10 synthesised CC0 sounds (`p1m sfx-generate`, `p1m/audio_sfx.py`); 13 in the library |
+| Event-based SFX on graphics (volume, pitch, timing, fades) | ✅ | `element.sfx` cues expanded at render; placement verified by waveform cross-correlation in SC10 (+3 ms = AAC priming) and by test_graphics_cues_are_mixed_on_time_with_pitch_and_fades |
 | Ambient audio | ❌ | No ambience track type (music list could carry it, but isn't designed for it) |
 | Background music | ✅ | trim, fades, gain |
 | Beat-synchronised editing | ❌ | Beats detected ✅, but never used to place cuts or effects |
@@ -168,7 +217,7 @@ blur, mask reveals, swipe / match-cut / whip-pan transitions, logo animations, C
 | Peak limiting / clipping prevention | ✅ | QA: TP ≤ −1 dBTP |
 | Searchable SFX library metadata | ✅ | `library/sfx/index.json`, `p1m sfx <tags>` |
 | Assign SFX to timeline events | ✅ | add_sfx / remove_sfx_near |
-| Auto-suggest SFX from visual + emotional context | ❌ | Only rule today: impact on emphasis punch-ins (preset) |
+| Auto-suggest SFX from visual + emotional context | 🟡 | Every registry effect lists compatible SFX tags (validated against the library); cues are added by the editor — no automatic emotional-context selection yet |
 | Sparse sound design | ✅ | min_spacing in presets |
 | Usage rights only | 🟡 | Library licences ✅; music `license` field exists **but isn't enforced** |
 
@@ -188,9 +237,10 @@ blur, mask reveals, swipe / match-cut / whip-pan transitions, logo animations, C
 |---|---|---|
 | Sources + ranges, cuts, captions, camera keyframes, music, SFX, export settings | ✅ | schema + tests |
 | Dialogue segments | 🟡 | In analysis reports; the timeline only keeps the resulting clips (no explicit dialogue-segment track) |
-| Subject masks, motion graphics, transitions | ❌ | No schema tracks yet |
+| Subject masks, motion graphics | ✅ | `timeline.masks` (MaskSpec + prompts + refine), `timeline.graphics` (Element trees); ops add_effect / add_graphic / update_graphic / shift_graphic / remove_graphic |
+| Transitions | ❌ | Only cut accents (flash + whoosh); no clip-overlap transition model yet |
 | Colour grading | 🟡 | LUT fields only |
-| Layer ordering | 🟡 | Schema field, not used by the renderer |
+| Layer ordering | ✅ | element.layer (background / behind_subject / foreground / overlay) + z, rendered by the compositor |
 | Edit via timeline, never engine code | ✅ | 21 ops + `p1m timeline apply` |
 | Separate project + persistent versions | ✅ | test_store_versions_diff_revert |
 | "Make the captions more minimalistic" / "subtle zoom on price" / "remove SFX at 00:08" / "faster pacing" | ✅ | Ops exist + tested |
@@ -217,7 +267,7 @@ blur, mask reveals, swipe / match-cut / whip-pan transitions, logo animations, C
 |---|---|---|
 | Remotion Studio preview | 🔵 | Composition renders and matches engine frames; the Studio UI itself not opened yet |
 | Low-res drafts / full-res finals | ✅ | |
-| Individual effect previews | 🟡 | One showcase video covers camera + caption effects; no per-effect preview command |
+| Individual effect previews | ✅ | Phase 2: `p1m showcase` → one Remotion Studio composition per acceptance effect (SC01–SC10) + renders; registry `preview` stills in `effects/previews/` |
 | 9:16, 4:5, 16:9 | ✅ | Rendered in tests (16:9 at 640×360) |
 | 1:1 | 🔵 | Same code path, never rendered |
 | 1080p | ✅ | |
@@ -233,17 +283,17 @@ blur, mask reveals, swipe / match-cut / whip-pan transitions, logo animations, C
 |---|---|---|
 | Directories: footage, references, proxies, frames, transcripts, masks, fonts, music, SFX, LUTs, presets, timelines, previews, exports | ✅ | project layout + `library/` |
 | CLI: init, analyse, plan, render previews, export | ✅ | test_cli_full_workflow |
-| CLI: generate masks | ❌ | Needs §6 |
+| CLI: generate masks | 🟡 | Masks are generated automatically by `p1m render` for the ranges that need them (cached); no standalone `p1m mask` command yet |
 | Caching: transcription, analysis | ✅ | Cache keys include fingerprint + params |
-| Caching: masking | ❌ | Needs §6 |
+| Caching: masking | ✅ | content-keyed mask cache (fingerprint + range + prompts + model); card media cache |
 
 ### §14 Development requirements
 | Requirement | Status | Evidence / gap |
 |---|---|---|
 | Modular architecture | ✅ | media / analysis / timeline / captions / render / plan modules |
 | Phased, verified stages | ✅ | Phase 1 verified; Phase 4 performance work started early (render 2.2×) |
-| Automated tests + sample compositions per major feature | 🟡 | 62 tests for Phase 1 features; sample compositions only via demo/showcase |
-| Effect showcase video | 🟡 | Covers Phase 1 effects; must grow with each phase |
+| Automated tests + sample compositions per major feature | ✅ | 100+ tests (Phase 1 + compositor, masking, tracking, fonts, sound, suggestions, registry); showcase compositions SC01–SC10 |
+| Effect showcase video | ✅ / 🟡 | Phase 1 `p1m demo` showcase + Phase 2 showcase renders + 30 s technique reel; a client-style reel awaits more footage |
 | Development checklist | ✅ | This section |
 | DEVELOPMENT.md / CLAUDE.md maintained | ✅ | |
 | Git checkpoints per milestone | ✅ | Repo initialised 2026-11-24 (branch `main`, baseline `9662d13`). Commit after every verified milestone. No remote configured |
@@ -254,7 +304,7 @@ blur, mask reveals, swipe / match-cut / whip-pan transitions, logo animations, C
 |---|---|
 | Functional local engine | 🟡 Phase 1 scope |
 | Source + config | ✅ |
-| Reusable effect components | 🟡 camera/caption/audio only |
+| Reusable effect components | ✅ 32 motion-graphics effects + 11 primitives (Remotion) + Phase 1 camera/caption/audio/colour |
 | Effect registry | ✅ |
 | Validated timeline schema | ✅ |
 | Working presets | 🟡 2 of 7 |
@@ -412,16 +462,17 @@ gives the proposed build order.
   prefer static TTFs.
 
 ## Continuation point
-Session 2 finished environment + verification, restored MASTER_SPEC.md and audited it (Master spec checklist above).
-Git repo on `main` (baseline `9662d13`, repo-local author "Phase1Media"); commit after each verified milestone. Next:
-0. Ask the owner for the missing "future web application integration" section (referenced but not in MASTER_SPEC.md).
-   Get owner feedback on the `img0088-test` v11 edit (editorial captions) before tuning `luxury_agent_reel` further.
-1. Run one **real agent clip** through ingest → transcribe → analyze → plan → render (needs user footage), and a real
-   Sony S-Log3 clip through ingest (embedded-XML / heuristic detection still 🔵).
-2. Phase 2 step 1 — face/subject tracking: `p1m/analysis/tracking.py` (MediaPipe Tasks face detector, Apache-2.0
-   model download, or OpenCV YuNet), `tracks` in analysis reports, drive `reframe.focus`, zoom anchors, caption position.
-3. Phase 2 step 2 — SAM 2 masking module `p1m/masking/` (prompt from face track, cached mask sequences in
-   `projects/<p>/masks/`, feather/temporal smoothing, quality flags) → text-behind-subject. SAM 2 is installed and
-   benchmarked; use `ensure_cuda_dlls()` before import, bf16 autocast, `offload_video_to_cpu=True`.
-4. After the NVIDIA driver is ≥ 610: NVENC draft encoder (Phase 4 item), gated by `env.gpu.nvenc_available()`.
-The 7 colour looks, the 7 presets and the full motion-graphics list are now in MASTER_SPEC.md §7, §9 and §11.
+Session 4 built and verified the Phase 2 compositor (see "Phase 2 acceptance"). Git on `main`, commit per milestone.
+Next, in order:
+1. **Owner footage needed**: 30-60 s of real agent footage + property B-roll → a cohesive client-style 30 s reel
+   (the current reel is a technique reel built from one 4 s take), real property feature tracking, card/wall effects
+   with the owner's work. Also still missing: the "future web application integration" section of the master spec.
+2. Not built from the Phase 2 list: split screen, CTA, logo animation (needs logo files), clip-to-clip transitions
+   (swipe / whip-pan / match cut — needs an overlap model in the timeline), property boundary outlines (needs verified
+   geometry). Render-verify lower_third, location_label, price_display, property_stats, pip, stat_bar, bar_chart,
+   stat_card, percentage, motion_blur (built + schema-tested only).
+3. Face-aware placement of libass running captions (the compositor only warns today); `p1m mask` standalone command.
+4. Phase 3: colour grading (7 looks), remaining presets, automatic reference analysis, SFX suggestion by context.
+5. After the NVIDIA driver is ≥ 610: NVENC draft encoder (Phase 4 item), gated by `env.gpu.nvenc_available()`.
+Perf notes: glass/backdrop-filter effects are the slowest Remotion layers (SC07 ~2x the others); SAM 2 large ~4.3 fps
+incl. I/O at 1280 px; a 3.7 s 1080x1920 composite ~35-60 s end to end.

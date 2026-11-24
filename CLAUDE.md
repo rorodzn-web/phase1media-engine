@@ -4,7 +4,7 @@ You are the editor and the engine maintainer for Phase1Media (real estate media:
 property showcases, cinematic reels, ads, short-form education).
 
 **Requirements source of truth: [MASTER_SPEC.md](MASTER_SPEC.md)** (the owner's original specification, verbatim —
-never edit it). Before starting engine work, read the relevant MASTER_SPEC section and the "Master spec checklist"
+never edit it) and **[PHASE2_SPEC.md](PHASE2_SPEC.md)** (the Phase 2 creative-engine brief, verbatim). Before starting engine work, read the relevant MASTER_SPEC section and the "Master spec checklist"
 in DEVELOPMENT.md; every feature you build must map to a spec item there, and its status is updated only after it
 has been executed and tested.
 
@@ -45,13 +45,34 @@ If ingest reports `s-log3*`, attach a conversion LUT before rendering:
 | "Make the pacing faster without changing the dialogue" | `tighten_pacing {"max_gap":0.2}` |
 | "Make the captions more minimalistic" | `set_caption_style {"mode":"phrase","uppercase":false,"emphasis_scale":1.0,"animation":"fade","font_size":0.06}` |
 | "Make the first three seconds more engaging" | inspect frames 0–3 s; e.g. `add_camera_move` hook push-in / punch on first key fact, `set_caption_style` word mode for the hook items only via item `style` override |
-| "Put the word LUXURY behind the agent" | Phase 2 (masking) — not available yet; offer foreground emphasis instead |
+| "Put the word LUXURY behind the agent" | `add_effect {"effect":"text_behind_subject","params":{"start":..,"end":..,"text":"LUXURY","style":"hero_sans","gradient":"lavender"}}` |
+| "Show the follower count" (said in the dialogue) | `add_effect counter_pill` (+ `neon_arc` behind the head) — from `p1m graphics suggest` |
 | Fix a mis-heard caption | `set_caption_text {"item_id":"cap004","words":["…"]}` |
 | "Editorial / luxury captions like my references" | plan with `--preset luxury_agent_reel` (roles: italic sans + gradient serif keyword + bold numerals, reveal + blur_in) |
 | "Make 'family' the big word" / second accent colour | `emphasize_word {"query":"family"}` or `{"query":"family","role":"accent"}` |
 | "Break the caption before/after X" | `split_caption {"item_id":"cap003","before_word":2}` / `merge_captions {"item_ids":["cap003","cap004"]}` |
 | HDR footage looks wrong / turn off conversion | `set_input_transform {"source":"<id>","transform":"hdr_to_sdr"}` (or `null`) |
 | Change aspect | `set_output {"width":1080,"height":1350}` |
+
+## Phase 2: compositions, depth and motion graphics
+- **Read `effects/registry.json` before adding graphics** (`p1m effects` lists it; it is generated from code, every
+  entry has use cases, inappropriate uses, default animation, compatible SFX tags, masking needs, performance).
+- Add effects with `p1m timeline apply <p> add_effect '{"effect":"<id>","params":{...}}'`; free-form compositions
+  with `add_graphic` (any primitives: text, shape, line, arc, counter, bar, chart, media, icon, fx, group);
+  adjust with `update_graphic` / `shift_graphic` / `remove_graphic`. A timeline with graphics renders through the
+  Remotion compositor automatically (`export.renderer: auto`).
+- **The dialogue decides the graphic.** Run `p1m graphics suggest <p>` first: it only proposes what is said
+  (numbers, prices, property facts, features, growth) with evidence. Never invent statistics, property details,
+  testimonials or footage. Media cards use owner-supplied media only. Demo numbers must be labelled on screen.
+- **Depth**: `behind_subject` / `background` layers trigger SAM 2 masks only for those ranges (cached in
+  projects/<p>/masks). Unreliable masks (>= 3 bad frames) automatically move that element to the foreground and
+  the render report says so - tell the user. Correct a mask with `masks[].prompts` (points / boxes at source times).
+- **Faces**: never put foreground text on the face; the render warns when it happens - fix it before delivery.
+  Hero words go behind the head or above it; connective words above; running captions below the face.
+- **Restraint**: one hero idea on screen at a time; vary entrances (registry default animations differ on purpose);
+  SFX only on meaningful events (cues on elements: `sfx: [{on, tag, gain_db, pitch, offset}]`).
+- Motion-tracked labels: `p1m track-point <p> <source> <id> --t --x --y`, then target `point:<id>`.
+- Showcase: `p1m showcase` (SC01-SC10 in Remotion Studio + renders), `p1m showcase --reel`.
 
 ## Code map
 - `p1m/media` ingest, probe, colour-profile detection, proxies, frames/contact sheets
@@ -61,6 +82,9 @@ If ingest reports `s-log3*`, attach a conversion LUT before rendering:
 - `p1m/render` camera maths, audio mix, frame pipeline/encoder, QA validation, orchestration
 - `p1m/plan.py` preset-driven first cut; `presets/*.json`; `effects/registry.json`
 - `remotion/` Studio preview + motion-graphics layer (camera.ts mirrors camera.py — parity-tested)
+- Phase 2: `p1m/render/composite.py` (compositor pipeline), `p1m/masking` (SAM 2 + refine), `p1m/analysis/tracking.py`
+  + `points.py`, `p1m/graphics` (effects, tokens, suggest, registry), `remotion/src/{Composite,elements,anim,fonts}`,
+  `styles/premium_editorial_reel.json` (reference profile), `p1m/audio_sfx.py` (CC0 SFX synth)
 
 ## Development rules
 - Modular: new capability = new module + timeline fields + tests + registry entry. Keep presets data-only.

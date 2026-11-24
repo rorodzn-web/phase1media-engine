@@ -69,3 +69,24 @@ def test_sam2_matches_known_presenter_geometry(media, tmp_path):
     assert min(ious) > 0.9, ious
     assert not ms.meta["flagged_frames"]
     assert generate(src, fingerprint(src), t0, t1, fps, prompts, tmp_path, model="base_plus", max_side=640) == d
+
+
+def test_fallback_only_for_sustained_mask_failure():
+    """One unreliable frame must not cancel a depth effect; a sustained run moves it to the foreground."""
+    from p1m.render.composite import apply_mask_fallbacks
+    from p1m.timeline import ops
+    from p1m.timeline.schema import MaskSpec, Timeline
+    tl = Timeline.model_validate({"project": "t", "sources": {"s": {"path": "x.mp4"}},
+                                  "clips": [{"id": "c", "source": "s", "src_in": 1.0, "src_out": 5.0}]})
+    tl = ops.add_effect(tl, "text_behind_subject", {"start": 0.5, "end": 3.0, "text": "HOME"})
+
+    class Seq:
+        def __init__(self, ranges):
+            self.meta = {"fps": 30.0, "flagged_ranges": ranges}
+    spec = MaskSpec(id="m", source="s", src_in=1.0, src_out=5.0)
+    same, w = apply_mask_fallbacks(tl, [(spec, Seq([[2.0, 2.0]]))])          # isolated frame
+    assert not w and same.graphics[0].layer == "behind_subject"
+    moved, w = apply_mask_fallbacks(tl, [(spec, Seq([[2.0, 2.2]]))])         # 7 frames -> fallback
+    assert w and moved.graphics[0].layer == "foreground"
+    away, w = apply_mask_fallbacks(tl, [(spec, Seq([[4.6, 4.9]]))])          # bad frames after the effect
+    assert not w and away.graphics[0].layer == "behind_subject"

@@ -71,6 +71,25 @@ p1m timeline apply <p> split_caption '{"item_id":"cap000","before_word":4}'     
 p1m timeline apply <p> merge_captions '{"item_ids":["cap004","cap005"]}'
 ```
 
+### Motion graphics, depth and the compositor (Phase 2)
+A timeline with `graphics` renders through the **Remotion compositor**: the engine prepares the footage plate,
+SAM 2 subject mattes (only where something sits behind the presenter) and tracked positions; Remotion composes
+plate -> background -> behind-subject -> presenter -> foreground -> captions -> overlay; the engine mixes audio and runs QA.
+```bash
+p1m analyze <p>                                   # now also tracks the presenter + face (GPU)
+p1m graphics suggest <p>                          # graphics proposed from what is SAID (numbers, prices, facts)
+p1m graphics suggest <p> --apply                  # add the auto-safe ones as a new version
+p1m timeline apply <p> add_effect '{"effect":"text_behind_subject","params":{"start":0.3,"end":3,"text":"LUXURY","style":"hero_sans","gradient":"lavender"}}'
+p1m track-point <p> <source> kitchen --t 2.0 --x 0.62 --y 0.55   # then target "point:kitchen" in a callout
+p1m graphics list <p>
+p1m render <p>                                    # draft; --final for 1080x1920 from the originals
+p1m effects                                       # the effect registry (effects/registry.json)
+p1m fonts | p1m fonts import MyBrand-Bold.otf     # font library (13 OFL families) / add brand fonts
+p1m showcase && p1m showcase --reel               # Creative Effects Showcase (Remotion Studio SC01-SC10) + reel
+```
+Preview any prepared composition in Remotion Studio (`cd remotion && npm run studio`): `P1MComposite` shows the
+last render job, `SC01`-`SC10` the showcase.
+
 ### Phone HDR (HLG / PQ) footage
 iPhone/Android HDR is detected from stream tags and converted to SDR Rec.709 at decode (`input_transform:
 hdr_to_sdr`, libplacebo BT.2390 on the GPU via Vulkan, zscale fallback). Rotation metadata is honoured.

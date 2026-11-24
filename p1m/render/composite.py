@@ -31,6 +31,7 @@ from ..util import P1MError, ffmpeg_base, fingerprint, read_json, run, write_jso
 REMOTION_ROOT = ENGINE_ROOT / "remotion"
 JOBS_DIR = REMOTION_ROOT / "public" / "jobs"
 DEPTH_LAYERS = ("background", "behind_subject")
+MIN_BAD_RUN = 3  # consecutive unreliable mask frames that trigger the foreground fallback
 
 
 def uses_remotion(tl: Timeline) -> bool:
@@ -111,8 +112,11 @@ def apply_mask_fallbacks(tl: Timeline, masks) -> tuple[Timeline, list[str]]:
         for spec, seq in masks:
             if spec.source != c.source:
                 continue
+            fps_m = seq.meta["fps"]
             for a, b in seq.meta["flagged_ranges"]:
-                lo, hi = max(a, c.src_in), min(b + 1 / seq.meta["fps"], c.src_out)
+                if (b - a) * fps_m + 1 < MIN_BAD_RUN:
+                    continue  # isolated glitches are softened by the temporal blend; not worth losing the effect
+                lo, hi = max(a, c.src_in), min(b + 1 / fps_m, c.src_out)
                 if hi > lo:
                     flagged.append([cs + lo - c.src_in, cs + hi - c.src_in])
     warnings = []
@@ -147,6 +151,44 @@ def _track_point(track: dict | None, src_t: float, target: str, points: dict | N
     if target == "subject_top":
         return (x0 + x1) / 2, y0
     return (x0 + x1) / 2, (y0 + y1) / 2
+
+
+def safe_zone_issues(tl: Timeline) -> list[str]:
+    """Foreground/overlay text whose anchor sits in the platform UI zones (same zones as the caption engine)."""
+    from ..captions.ass import safe_rect
+    x0, y0, x1, y1 = safe_rect(tl.output, tl.captions.style.platform)
+    W, H = tl.output.width, tl.output.height
+    out = []
+    for g in tl.graphics:
+        if g.layer not in ("foreground", "overlay") or g.track:
+            continue
+        has_text = any(e.type in ("text", "counter") for e in g.walk())
+        if has_text and not (y0 / H <= g.y <= y1 / H and x0 / W <= g.x <= x1 / W):
+            out.append(f"'{g.id}' at ({g.x:.2f}, {g.y:.2f}) is in the {tl.captions.style.platform} UI zone "
+                       f"(safe area y {y0 / H:.2f}-{y1 / H:.2f}, x {x0 / W:.2f}-{x1 / W:.2f})")
+    return out
+
+
+def face_overlaps(tl: Timeline, face_screen: dict[int, tuple[float, float, float]]) -> list[str]:
+    """Spec: graphics must not cover faces. Foreground/overlay text whose anchor point falls on the tracked face
+    (screen space, through the camera) for more than a few frames is reported."""
+    if not face_screen:
+        return []
+    fps = tl.output.fps
+    out = []
+    for e, a, b, top in abs_walk(tl):
+        if e.type not in ("text", "counter") or top.layer not in ("foreground", "overlay") or e.track or e is not top:
+            continue
+        hits = 0
+        for f, (fx, fy, fr) in face_screen.items():
+            if a <= f / fps < b:
+                ar = 1920 / 1080 if tl.output.height > tl.output.width else 1.0
+                if abs(e.x - fx) < fr * 1.3 and abs(e.y - fy) * ar < fr * 1.1:
+                    hits += 1
+        if hits >= 3:
+            out.append(f"'{e.id}' (y={e.y:.2f}) overlaps the presenter's face for ~{hits * 3 / fps:.1f}s - move it "
+                       f"above/below the face or onto the behind_subject layer")
+    return out
 
 
 # ------------------------------------------------------------------ sound cues
@@ -210,9 +252,47 @@ def export_captions(tl: Timeline, d: dict) -> None:
 
 
 # ------------------------------------------------------------------ the render
+def condition_card_media(src: Path, cache_dir: Path) -> Path:
+    """Owner media for cards gets the same treatment as the plate: HDR (HLG/PQ) -> SDR BT.709, rotation applied,
+    H.264 (browser-decodable), long side <= 1080. Cached per (file fingerprint, chain). Images are returned as-is
+    unless the browser cannot decode them (HEIC/TIFF -> JPEG)."""
+    from ..env.gpu import libplacebo_available
+    from ..media.probe import probe
+    from ..util import params_key
+    from .video import hdr_to_sdr_chain
+    ext = src.suffix.lower()
+    if ext in (".jpg", ".jpeg", ".png", ".webp", ".gif"):
+        return src
+    info = probe(src)
+    v = info.get("video") or {}
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    if not info.get("duration") or ext in (".heic", ".heif", ".tif", ".tiff"):
+        out = cache_dir / f"card_{params_key(fingerprint(src), 'img-v1')}.jpg"
+        if not out.exists():
+            run(ffmpeg_base() + ["-i", str(src), "-frames:v", "1", "-q:v", "2", str(out)])
+        return out
+    trc = (v.get("color_transfer") or "").lower()
+    hdr = None
+    if trc in ("arib-std-b67", "smpte2084"):
+        hdr = "libplacebo" if libplacebo_available() else "zscale"
+    key = params_key(fingerprint(src), "card-v1", hdr)
+    out = cache_dir / f"card_{key}.mp4"
+    if out.exists():
+        return out
+    chain = hdr_to_sdr_chain(v, hdr) if hdr else []
+    long = max(v.get("width") or 1080, v.get("height") or 1920)
+    scale = "scale='if(gt(iw,ih),min(1080,iw),-2)':'if(gt(iw,ih),-2,min(1080,ih))':flags=bicubic"
+    vf = ",".join(chain + [scale, "format=yuv420p", "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv"])
+    pre = ["-init_hw_device", "vulkan"] if hdr == "libplacebo" else []
+    run(ffmpeg_base() + pre + ["-i", str(src), "-an", "-vf", vf, "-c:v", "libx264", "-crf", "16", "-preset", "medium",
+                               "-g", "15", "-movflags", "+faststart", str(out)])
+    _ = long
+    return out
+
+
 def _link_media(tl: Timeline, d: dict, base_dir: Path, job: Path, job_rel: str) -> None:
-    """Media cards reference owner footage/images (project-relative or absolute). Link them into the job folder so
-    Remotion can serve them; originals are never modified."""
+    """Media cards reference owner footage/images (project-relative or absolute). They are conditioned like the plate
+    (condition_card_media) and linked into the job folder so Remotion can serve them; originals are never modified."""
     (job / "media").mkdir(exist_ok=True)
 
     def fix(e: dict):
@@ -221,12 +301,13 @@ def _link_media(tl: Timeline, d: dict, base_dir: Path, job: Path, job_rel: str) 
             src = src if src.is_absolute() else base_dir / src
             if not src.exists():
                 raise P1MError(f"media element {e['id']}: file not found {src}")
-            dst = job / "media" / f"{e['id']}_{src.name}"
+            ready = condition_card_media(src, base_dir / "cache" / "cards")
+            dst = job / "media" / f"{e['id']}_{ready.name}"
             if not dst.exists():
                 try:
-                    os.link(src, dst)
+                    os.link(ready, dst)
                 except OSError:
-                    shutil.copy2(src, dst)
+                    shutil.copy2(ready, dst)
             e["props"]["src"] = f"{job_rel}/media/{dst.name}"
         for ch in e["children"]:
             fix(ch)
@@ -280,10 +361,22 @@ def prepare_job(tl: Timeline, base_dir: Path, *, mode: str, w: int, h: int, reso
     fr = FrameRenderer(tl, resolve, source_info, w, h, use_proxies, quality="final" if mode == "final" else "draft")
     total = round(tl.duration * fps)
 
+    face_screen: dict[int, tuple[float, float, float]] = {}  # frame -> face (x, y, r) in output-normalised coords
+
     def frames():
         smooth: dict[str, tuple[float, float]] = {}
         for gi, frame, info in fr.clip_frames(with_info=True):
             t = gi / fps
+            if gi % 3 == 0:
+                trk = src_tracks.get(info["source"])
+                if trk:
+                    from ..analysis.tracking import subject_at
+                    s = subject_at(trk, info["src_t"])
+                    if s and s.get("face"):
+                        M = info["M"]
+                        fx, fy = s["face"]["x"] * info["dw"], s["face"]["y"] * info["dh"]
+                        face_screen[gi] = ((M[0, 0] * fx + M[0, 2]) / w, (M[1, 1] * fy + M[1, 2]) / h,
+                                           s["face"]["r"] * info["dw"] * M[0, 0] / w)
             if intervals and any(a <= t < b for a, b in intervals):
                 hit = next(((s, q) for s, q in masks if s.source == info["source"] and q.covers(info["src_t"])), None)
                 if hit:
@@ -320,6 +413,9 @@ def prepare_job(tl: Timeline, base_dir: Path, *, mode: str, w: int, h: int, reso
     missing = [k for k, v in tracks_out.items() if not v]
     if missing:
         raise P1MError(f"tracked elements without subject track data: {missing} (run `p1m analyze` with tracking)")
+    for wmsg in face_overlaps(tl, face_screen) + safe_zone_issues(tl):
+        report["warnings"].append(wmsg)
+        log("  ! " + wmsg)
 
     # 4. props for Remotion
     d = tl.model_dump(mode="json")
@@ -341,7 +437,7 @@ def prepare_job(tl: Timeline, base_dir: Path, *, mode: str, w: int, h: int, reso
 
 def render_composite(tl: Timeline, out_path: Path, base_dir: Path, *, mode: str, w: int, h: int, resolve,
                      source_info: dict, use_proxies: bool, validate: bool = True, log=print,
-                     keep_job: bool = False) -> dict:
+                     ) -> dict:
     from .validate import format_checks, validate_output
     t_start = time.time()
     job_id = f"{tl.project}_v{tl.version:04d}_{mode}_{w}x{h}"
@@ -367,10 +463,19 @@ def render_composite(tl: Timeline, out_path: Path, base_dir: Path, *, mode: str,
         result["validation"] = rep
         log("[render] validation " + ("PASSED" if rep["ok"] else "FAILED") + "\n" + format_checks(rep))
     write_json(final_path.with_suffix(".render.json"), result)
-    if not keep_job:
-        for p in (job / "subject", job / "audio_work"):
-            shutil.rmtree(p, ignore_errors=True)
+    shutil.rmtree(job / "audio_work", ignore_errors=True)
+    prune_jobs(keep=6)  # the latest jobs stay intact so Remotion Studio can preview them (jobs/latest.json)
     return result
+
+
+def prune_jobs(keep: int = 6) -> None:
+    """Delete all but the `keep` most recent compositor job folders (engine-generated, reproducible)."""
+    if not JOBS_DIR.exists():
+        return
+    jobs = sorted((p for p in JOBS_DIR.iterdir() if p.is_dir() and not p.name.startswith("showcase_")),
+                  key=lambda p: p.stat().st_mtime, reverse=True)
+    for p in jobs[keep:]:
+        shutil.rmtree(p, ignore_errors=True)
 
 
 def _frame_ranges(frames: list[int]) -> list[list[int]]:

@@ -62,3 +62,11 @@ def test_schema_rejects_bad_compositions():
         ops.add_graphic(_tl(), {"id": "g", "type": "text", "start": 0, "end": 1})
     with pytest.raises(Exception):  # beyond the timeline
         ops.add_graphic(_tl(), {"id": "g", "type": "text", "start": 0, "end": 20, "reason": "too long"})
+
+
+def test_effect_defaults_respect_platform_safe_zones():
+    """No effect's default/example placement may put text in the Reels UI zones (the render would warn)."""
+    from p1m.render.composite import safe_zone_issues
+    for eid, m in META.items():
+        tl = ops.add_effect(_tl(), eid, m["example"])
+        assert not safe_zone_issues(tl), (eid, safe_zone_issues(tl))

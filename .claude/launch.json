@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "remotion-studio",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "cd remotion && npx remotion studio src/index.ts --port 3123 --no-open"],
+      "port": 3123
+    }
+  ]
+}
