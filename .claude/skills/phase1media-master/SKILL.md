@@ -140,5 +140,5 @@ The job's `creative_direction` can always override.
 | `phase1media-editor` | engine ops | p1m CLI workflow, revision ops, batch plans, render/QA, bundles, remux, cloud |
 | `p1m-sound` | execution | SFX library and licence gate, owner sound choices, mixing gains, sound-only revisions |
 | `p1m-motion` | execution | effect registry, primitives, motion presets, depth layers, recipe C effect, moves, light |
-| `p1m-reference-analysis` | execution | how to analyse a reference reel into findings (until `p1m analyze-ref`, P5) |
+| `p1m-reference-analysis` | execution | `p1m analyze-ref` (automatic measurement: text events, colours, placement, motion, timing, SFX) + what to verify by eye |
 | `p1m-cloud-job` | execution | the Lovable `video_edit` job contract: stages, delivery, revisions, failure rules |

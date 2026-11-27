@@ -692,3 +692,34 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
 - Tests: `tests/test_transitions_speed.py` (18). Slow render suite passes.
 - **Remaining P4:** the `@remotion/three` 3D layer, pending an owner decision (new npm deps, WebGL in
   headless Chrome; slow on cloud CPU).
+
+## Integration plan P5: reference analysis (2026-11-27)
+- **`p1m analyze-ref <video>`** (`p1m/analysis/reference.py`) writes `style.json`, `findings.md` and
+  contact sheets.
+  - **Measures:**
+    - cuts;
+    - OCR'd text events (RapidOCR, Apache-2.0, CPU; installed with `--no-deps` to keep
+      opencv-python-headless);
+    - colours (fill, gradient endpoints and middle stop; median over ≤5 frames; fill vs shadow split by
+      lightness so gradients aren't cut in half);
+    - placement vs the face (tracker radius converted from width units);
+    - text **behind the subject**, detected by joining occluded fragments;
+    - entrance/exit motion at the native frame rate (template matching for position, scale and sharpness;
+      stops when the match goes weak or discontinuous);
+    - caption lead/lag against the transcript;
+    - SFX candidates.
+  - **Cleans:** OCR misreads are snapped to the transcript (weak readings only), and one-frame animation
+    fragments are dropped.
+  - Runtime: ~1–3 min for a 30 s reel on the PC.
+- **Acceptance** (`scripts/validate_analyze_ref.py`, against the hand-measured V5119 and V14457): **22/29
+  reproduced.**
+  - Colours: **18/22 within ΔE 10** (most ΔE 0–5).
+  - Timings: 2/2.
+  - Motion: **2/5** (blur-scale-down entrance and drift-up exit right; the smeared 1–2-frame slides and the
+    explode exit are missed).
+  - V5119 colours: 10/12. V14457 (heavily animated skit): 6/10, all misses from OCR recall on
+    flickering / colour-cycling words.
+  - **Status: partial.** Use it as the first pass and verify by eye (the skill lists the blind spots).
+- Tests: `tests/test_analyze_ref.py` (10): event linking, snapping, occlusion join, pixel colour/gradient,
+  placement, caption lead, motion classifier.
+- **Not done:** yt-dlp URL ingest (rights-checked); font identification; blend-mode detection.

@@ -42,7 +42,9 @@ log "python venv (CPU torch)"
 source .venv/bin/activate
 python -m pip install -q --upgrade pip
 python -m pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
-python -m pip install -q -e ".[asr,dev]"
+python -m pip install -q -e ".[asr,dev,ref]"
+# reference analysis OCR (Apache-2.0; models bundled). --no-deps: it would pull the GUI opencv-python
+python -c 'import rapidocr_onnxruntime' 2>/dev/null || python -m pip install -q --no-deps "rapidocr_onnxruntime>=1.4,<2"
 # no build isolation: sam2's build requires torch, and an isolated build would pull the multi-GB CUDA torch;
 # SAM2_BUILD_CUDA=0 skips the optional CUDA extension (CPU host)
 python -m pip install -q setuptools wheel

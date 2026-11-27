@@ -360,6 +360,21 @@ def render(project, final, version, out) -> None:
         sys.exit(2)
 
 
+@main.command("analyze-ref")
+@click.argument("video", type=click.Path(exists=True, dir_okay=False))
+@click.option("--out", "out_dir", type=click.Path(file_okay=False), default=None,
+              help="default: references/_analysis/<video name>")
+@click.option("--ocr-fps", default=4.0, show_default=True)
+@click.option("--no-transcribe", is_flag=True)
+def analyze_ref(video, out_dir, ocr_fps, no_transcribe) -> None:
+    """Analyse a reference reel -> style.json + findings.md + contact sheets (P5). Measured: cuts, OCR'd text
+    events with colours/gradients/size/placement, caption timing vs speech, SFX candidates."""
+    from .analysis.reference import analyze_reference
+    v = Path(video)
+    out = Path(out_dir) if out_dir else ENGINE_ROOT / "references" / "_analysis" / v.stem
+    analyze_reference(v, out, ocr_fps=ocr_fps, transcribe=not no_transcribe, log=click.echo)
+
+
 @main.group("bundle")
 def bundle_cmd() -> None:
     """Portable project bundles: move an edit between the PC and the cloud routine."""

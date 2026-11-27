@@ -1,6 +1,6 @@
 ---
 name: p1m-reference-analysis
-description: Analyse a reference reel (the owner's inspiration videos or a Lovable job's reference clips) into measured editing findings - cut rhythm, caption tiers and timing, fonts, exact colours, blend modes, text placement relative to the face, entrances/exits, depth/masking, UI graphics, transitions, grade and the SFX map - and file them for the style skills. Use when asked to analyse/study/break down/match a reference video, "what techniques does this use", or when a job attaches references. Manual method until `p1m analyze-ref` exists (integration plan P5).
+description: Analyse a reference reel (the owner's inspiration videos or a Lovable job's reference clips) into measured editing findings - cut rhythm, caption tiers and timing, fonts, exact colours, blend modes, text placement relative to the face, entrances/exits, depth/masking, UI graphics, transitions, grade and the SFX map - and file them for the style skills. Use when asked to analyse/study/break down/match a reference video, "what techniques does this use", or when a job attaches references. Start with `p1m analyze-ref <video>` (automatic measurement), then verify and add what it cannot see by eye.
 ---
 
 # Reference analysis (p1m-reference-analysis)
@@ -12,11 +12,39 @@ inspiration: extract *techniques*, never copy a creator's layout or branding one
 The method is the one used for the 11 owner reels (`premium-reel/references/video_findings.md`; per-reel files
 are in `premium-reel/references/videos/V<id>.md`, which is the format to follow).
 
-## Quick mode (cloud job "references" stage, ≤5 min per clip)
-1. Probe: `ffprobe` for duration, size and fps. Make a 2 fps contact sheet:
-   `ffmpeg -i ref.mp4 -vf "fps=2,scale=240:-2,tile=8x4" sheet_%02d.jpg`.
-2. Cuts: `ffmpeg -i ref.mp4 -vf "select='gt(scene,0.3)',showinfo" -f null -` and count the shots per 10 s.
-3. Look at the sheets. Note:
+## Step 1: `p1m analyze-ref <video> [--out dir] [--ocr-fps 4]` (automatic, ~1–3 min per 30 s reel)
+It writes `style.json`, `findings.md` and timestamped contact sheets (default
+`references/_analysis/<name>/`, gitignored). Everything it reports is **measured**:
+- **Cuts and rhythm:** ffmpeg scene detection.
+- **Text events (OCR'd):** start/end, box, height (% H) and the spoken word.
+  - OCR misreads on blurred frames are snapped to the transcript spelling.
+  - One-frame animation fragments are dropped.
+  - Text hidden behind the head is detected: "Fo | us" → "focus", marked *behind subject (depth)*.
+- **Colours:** fill plus gradient endpoints (and a middle stop for 3-stop gradients), as the median over up to 5
+  frames per element.
+- **Placement vs the face:** above head, head top, across the face, chin, chest, beside head.
+- **Entrance / exit motion** at the native frame rate: blur_scale_down_in, rise_from_below, slide_from_*,
+  pop_in, blur_in, fade_*, drift_up_out, explode_out, cut, each with a duration.
+- **Caption lead/lag** against the spoken words.
+- **SFX candidates:** transients that aren't speech, with a type guess.
+
+**Accuracy** (`scripts/validate_analyze_ref.py`, against the hand-measured V5119 and V14457): 22/29.
+- **Colours: 18/22 within ΔE 10**, mostly ΔE 0–5.
+- **Timings: 2/2.**
+- **Motion: 2/5.**
+
+**Known blind spots (check these by eye):**
+- Heavily smeared moves (1–2-frame slides, whips) read as `cut`.
+- Words that flicker, colour-cycle or echo-trail can be missed or matched to another instance of the same word
+  (the V14457 skit).
+- Per-letter staggered builds are reported as one element.
+- Fonts are **not** identified.
+- Blend modes are not detected (check for Difference by eye).
+
+## Step 2: verify and complete by eye (quick mode, cloud job "references" stage, ≤5 min per clip)
+1. Open the contact sheets next to `findings.md`.
+2. Fix anything the blind spots above affected.
+3. Note:
    - the caption tier system and words per page;
    - type families;
    - the 2–3 dominant accent colours (sample hex at 1–2 frames);
