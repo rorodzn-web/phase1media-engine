@@ -566,7 +566,9 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
   - Runs 1-3 failed in setup, on my script bugs (`grep -q` under pipefail; `process.exit(bool)` on Node ≥ 20)
     and on one missing allowed host (`download-r2.pytorch.org`, where download.pytorch.org redirects).
   - **Next (P3):** CPU masking dominates. Options, cheapest first:
-    - Bundle `--footage copy --with-masks`: the fingerprints then match and the PC mask cache is reused.
+    - Reuse PC masks in the cloud: bundle `--footage copy --with-masks`, plus an engine change so that a cached
+      mask from a better model (large) satisfies a small-model request. Today the cache key includes the
+      model.
     - `P1M_SAM2_CPU_MODEL=tiny`, or a lower mask resolution, for drafts.
     - A GPU burst, but only if the owner adds a free tier.
 - **`p1m remux-audio <p> --base N` (`p1m/render/remux.py`):** sound-only revisions with no re-render.
@@ -582,3 +584,33 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
   they pick.
 - Tests: `tests/test_bundle_remux.py` (bundle round trip, corrupt footage, picture diff, remux refusal, soften).
   119 pass.
+
+## Integration plan P2: skills system (2026-11-27)
+- **Skills live in the repo** (`.claude/skills/`) so the cloud routine sees them.
+  - `premium-reel` and `phase1media-style` moved here from the PC workspace. That folder's `.claude/skills` is
+    now a junction to this one.
+  - Premium Reel's 7 per-reel findings were copied into `premium-reel/references/videos/`.
+  - Machine-specific paths were made portable; PC-only sources are labelled as such.
+- **Skills:**
+  - `phase1media-master` is the router: creative-authority order, routing table, Lovable `editing_style`
+    mapping, always-on rules.
+  - New: `p1m-cloud-job` (Lovable job contract, read from the Editor app's code), `p1m-sound`, `p1m-motion`,
+    `p1m-reference-analysis`.
+  - `phase1media-editor` (= plan "p1m-engine-ops", name kept) was extended with batch, remux, bundle and cloud.
+  - `CLAUDE.md` now points to the router.
+  - "My style" triggers now go to premium-reel only; p1m1 and phase1media-style are by name or for property
+    footage.
+- **Recipe C as an effect:** `colorized_difference` (+ tokens `sunset_deep`, `electric_deep`, `kinetic_black`).
+  **Tested:** `tests/test_colorized_difference.py` shows the same element stack as all 7 approved hand-built
+  V2 words, so it renders the same.
+- **Router acceptance:** a blind agent read only the router and the skill front matter and routed 8 sample
+  requests. All 8 matched the expected skills (Lovable job, revision, sound tweak, reference breakdown,
+  counter, P1M1, listing promo, trim/pacing). The 8 ambiguities it flagged were fixed: load vs authority
+  order, references in jobs, mixed revisions, "my style" conflicts, the motion apply step, preference scope,
+  promo routing, delivery target. **Tested.**
+- `tests/test_skills.py` (33 checks) covers front matter, router coverage, no machine paths, every cited
+  `p1m` command and effect existing, and every cited SFX file existing.
+- **Not yet verified:**
+  - the cloud session listing the skills (next step);
+  - the `p1m-cloud-job` end-to-end flow with a real Lovable job (P7).
+  - Moved to P4: CloudAI-X three.js docs (with the `@remotion/three` layer).

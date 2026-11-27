@@ -1,6 +1,6 @@
 ---
 name: p1m1
-description: P1M1 - the owner's "Premium Editorial Reel" style (from their reference videos) for Phase1Media talking-head / agent reels - editorial mixed-font typography, hero keyword behind the presenter, light running captions, spoken-number graphics, floating cards, restrained sound, -14 LUFS. Use when the user says "P1M1" (any case), asks for "my style", "the editorial / premium / luxury look", "like my references", or to apply the Premium Editorial Reel style to a p1m project.
+description: P1M1 - the owner's "Premium Editorial Reel" style (from their reference videos) for Phase1Media talking-head / agent reels - editorial mixed-font typography, hero keyword behind the presenter, light running captions, spoken-number graphics, floating cards, restrained sound, -14 LUFS. Use when the user says "P1M1" (any case) or "Premium Editorial Reel", or asks for that older editorial look by name. For "my style", "make it premium" or "like my references", use premium-reel (the owner's current default; see phase1media-master).
 ---
 
 # P1M1 - Premium Editorial Reel

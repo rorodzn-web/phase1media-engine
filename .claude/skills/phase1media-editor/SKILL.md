@@ -59,6 +59,30 @@ and save it through `TimelineStore.save` - never overwrite version files.
 4. For the owner's reference look end to end, use the **p1m1** skill ("P1M1").
 5. Windows PowerShell: pass op args as `@args.json` (`p1m timeline apply <p> <op> @args.json`).
 
+## 6. Batch plans, sound-only revisions, portability, cloud
+- **Batch plans:** many ops in one version with `p1m timeline batch <p> plan.json [--dry-run]`. Times can be
+  phrase anchors. A plan generator script per project (e.g. `projects/hormozi-dialed/make_plan.py`) keeps big
+  edits reproducible. To rebuild: `p1m timeline revert <p> <base>`, then batch.
+- **Sound-only revision:** `p1m remux-audio <p> -v <new> --base <rendered>`. It reuses the rendered picture
+  (seconds, not minutes) and refuses if the picture changed. See the `p1m-sound` skill.
+- **Move a project PC ↔ cloud:**
+  - `p1m bundle export <p> <dir> [--footage copy|reencode|none] [--with-masks]`.
+  - `p1m bundle import <dir> [--force]`.
+  - The bundle has portable paths, and the footage is sha256-checked.
+  - `--with-masks` ships the mask caches. They are keyed by footage fingerprint **and SAM 2 model**, so PC
+    masks (large) are not yet reused by the cloud's CPU model (small). Making a better cached mask satisfy a
+    request is P3.
+- **Cloud host:**
+  - 4 CPU, 15 GB RAM, no GPU, Ubuntu 24.04, Node 22, Python 3.11.
+  - Setup: `bash scripts/setup_cloud.sh` (idempotent, ~75 s, cached by the environment).
+  - Acceptance test: `scripts/cloud_acceptance.sh`, which writes `cloud_runs/<stamp>/`. Results go to a
+    `claude/…` branch, never `main`.
+  - Speeds measured on the 30 s Premium Reel V2:
+    - SAM 2 small: ~3 s per masked frame (24 min for 4 depth ranges);
+    - Remotion: ~170 s;
+    - full final render: ~29.5 min, against 3.5 min on the owner's PC (RTX 3070 Ti).
+- **Lovable Editor jobs:** follow the `p1m-cloud-job` skill (via `phase1media-master`).
+
 ## Not available yet (say so, offer the alternative)
 Reference-video analysis is manual (Claude + engine tools; profile in styles/), colour-grade presets, property
 boundary outlines (need verified geometry), the remaining presets. Check DEVELOPMENT.md for current status.

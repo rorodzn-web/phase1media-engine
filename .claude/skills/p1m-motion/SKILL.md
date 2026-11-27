@@ -1,0 +1,99 @@
+---
+name: p1m-motion
+description: Motion graphics and kinetic typography with the p1m engine (Remotion compositor) - the effect registry (effects/registry.json, 40+ effects incl. colorized_difference recipe C), free-form add_graphic primitives (text, shape, line, arc, counter, bar, chart, media, icon, fx, group), motion presets and easings, per-word entrance/exit moves, keyframes, layers and depth (behind_subject via SAM 2), CSS blend modes, glow and motion light, tracking-pinned labels, and what is not built yet (3D, flares, speed ramps). Use when adding or changing text animation, graphics, blend modes, glows, counters, charts, listicles, depth text or any on-screen element.
+---
+
+# Phase1Media motion (p1m-motion)
+
+Execution skill: the *look* comes from the style skill (premium-reel by default) and the owner's words. Read
+`CLAUDE.md` § Phase 2 first. **The dialogue decides the graphic.** Never invent numbers, logos, testimonials or
+media.
+
+## 1. Registry first
+- `p1m effects` lists the registry (`effects/registry.json`, generated from `p1m/graphics/effects.py`). Every
+  effect has use cases, `avoid`, default animation, SFX tags, masking needs and cost. **Read the entry before
+  using an effect.**
+- Categories:
+  - **typography:** editorial_stack, text_behind_subject, **colorized_difference**, gradient_text,
+    keyword_reveal, kinetic_words, underline, strike_through, stretch_text;
+  - **data:** counter_pill, neon_arc, stat_bar, bar_chart, stat_card, percentage;
+  - **real_estate:** price_display, property_stats, tracked_label, location_label, lower_third,
+    feature_callout;
+  - **media:** floating_card, card_stack, pip, parallax_cards, background_wall;
+  - **ui:** neon_pill_list, glass_notification, countdown_screen;
+  - **vfx:** hologram_ghost, light_sweep, glow_orb, gradient_wash, flash, vignette, grain, depth_blur.
+- Apply: `p1m timeline apply <p> add_effect '{"effect":"<id>","params":{…}}'`. Adjust with
+  `update_graphic`, `shift_graphic` and `remove_graphic` (by instance id, e.g. `fx003`).
+- `p1m graphics suggest <p>` proposes data graphics **only from what is said**, with evidence.
+
+## 2. Free-form compositions (`add_graphic`)
+- Element = `{id, type, start, end, layer, z, x, y, width?, height?, opacity, props, style, enter, exit,
+  keyframes, sfx, reason}`.
+  - Types: text, shape, line, arc, counter, bar, chart, media, icon, fx, group (children).
+  - Coordinates are fractions of the frame. Text size is a fraction of frame **width**.
+- Text `props.spans[]`: `text, font, weight, size, color | gradient {colors, angle}, italic, tracking, shadow,
+  glow {color, blur}, texture, case`, plus `align`, `line_height`, `fit_width`.
+  - Use `line_height ≥ 1.2` with gradient fills, or descenders clip.
+- **Layers:**
+  - `background`;
+  - `behind_subject` (SAM 2 matte; masks only those time ranges, cached; unreliable masks fall back to the
+    foreground and the render report says so; tell the owner);
+  - `foreground`;
+  - `overlay` (grain, vignette, flashes).
+- **Blend** (`style.blend`, CSS mix-blend-mode): normal, multiply, screen, overlay, soft-light, difference,
+  color, …. CameraMotionBlur isolates blended layers, so set `"motion_blur": false` on any blended element's
+  motions.
+- Batch plans (`p1m timeline batch <p> plan.json`) can hold many `add_graphic`/`add_effect` steps, with time
+  anchors `{"$phrase":"…","edge":"start","offset":-0.05}`. Example generator:
+  `projects/hormozi-dialed/make_plan.py` (+ `v2_graphics.py`). This is the approved Premium Reel V2.
+
+## 3. Motion
+- `enter`/`exit` presets:
+  - none, fade, rise, drop, slide_left, slide_right, scale, pop, blur;
+  - wipe_left, wipe_right, wipe_up, wipe_down;
+  - mask_reveal, typewriter, draw, grow, stretch, swing, flip, zoom_through.
+- Motion fields: `duration`, `delay`, `easing` (out_expo, in_expo, out_cubic, out_back, silk, …), `unit`
+  (element, word, char or line) plus `stagger`, `blur`, `distance`, `motion_blur`.
+- `keyframes[]`: `{t (s from element start), x, y, scale, rotate, opacity, easing}` for paths (diagonals, drifts,
+  punch scales).
+- **Owner rule: every big word gets its own entrance and exit, and consecutive words never share a direction.**
+  Reuse the named moves from `make_plan.py` → `move()`:
+  - entrances: zoom_in, from_left/right/top/bottom, diag_tl/br (a vertical preset plus an x keyframe), stretch,
+    swing;
+  - exits: out_left/right/up/down, fly_out, hold.
+  - Durations: 0.16–0.26 s, blur 16.
+- Camera: `add_camera_move` keyframes with a `reason`. Punch-ins use `ease_out_back`, anchored so the head top
+  stays fixed (`KH()` in make_plan). Hero lockups move *with* the plate.
+
+## 4. Recipe C and light (owner-approved looks)
+- **Front hero words** use `colorized_difference`. Params: `text, gradient (sunset_deep | electric_deep | any),
+  size, x, y, fit_width≈0.58, enter, exit, keyframes, sfx`. It builds the 5-layer stack (difference → color
+  → soft-light → screen 22 % → screen glow 18 %). Keep it on the subject's torso, not over the bright wall.
+  Tested identical to the hand-built V2 words.
+- **Behind-head heroes**: gradient span with a subtle glow (`c1 + "66"`, blur 8) on `behind_subject`.
+- **Motion light / light leak.**
+  - **Status: partial.** The owner said it "isn't how the reference looked".
+  - Current: `glow_light()` in make_plan, a haze, streak and hot spot travelling left → right **behind the
+    subject** at word height (normal blend).
+  - The proper anamorphic flare (streak + starburst + bloom, like the owner's "With Thanksgiving" reference) is
+    integration plan **P4**. Don't present the current one as final.
+- Grain 0.07 and vignette 0.16 are the owner-accepted "minimal texture".
+
+## 5. Not built yet (say so; offer the tested alternative)
+| Ask | Status | Alternative now |
+|---|---|---|
+| 3D objects/cards (three.js) | P4 (`@remotion/three` layer; CloudAI-X three.js skills get vendored then) | `parallax_cards`, `floating_card` tilt |
+| Anamorphic flare / real light leak | P4 | `glow_light`, `light_sweep`, `flash` |
+| Speed ramps, clip-to-clip transitions | P4 | camera punch/whip moves, `flash` on the cut |
+| Beat-synced cutting | P4 (beats are detected, not yet used) | place cuts on `analysis` beat times by hand |
+| Spring morph text (Barty-Bart style) | P4 | presets + keyframes |
+
+## 6. QA (always)
+Render a draft and look at frames at every graphic's entry, middle and exit:
+- no front text on eyes, nose or mouth;
+- the behind-subject word is occluded correctly, and ≥60 % of its letters stay readable;
+- the safe area is respected (top 220, bottom 380, left 75, right 150 px at 1080×1920);
+- the blends hold mid-move.
+
+Fix every face-overlap warning you introduced. The owner's approved front words on the chest are known and
+accepted.

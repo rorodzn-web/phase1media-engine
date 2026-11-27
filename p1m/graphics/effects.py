@@ -139,6 +139,49 @@ def stretch_text(start, end, text: str, style="hero_sans", size=0.14, color="#FF
                enter=M("stretch", 0.6, easing="out_expo"), exit=M("blur", 0.25))]
 
 
+def colorized_difference(start, end, text: str, gradient="sunset_deep", size=0.26, x=0.48, y=0.585,
+                         style="kinetic_black", fit_width=0.58, tracking=-0.02, line_height=1.25, enter=None,
+                         exit=None, keyframes=None, lift=0.22, glow=0.18, glow_blur=22, layer="foreground", z=3,
+                         sfx=None, reason="hero word in front with a colorized-difference texture (recipe C)", **_):
+    """Owner-approved 'recipe C' (Premium Reel, 2026-11-26): the same word stacked five times - white `difference`
+    -> gradient `color` (hue + saturation) -> gradient `soft-light` -> gradient `screen` at `lift` (keeps letter
+    ends coloured over bright walls) -> blurred gradient `screen` glow at `glow`. The plate shows through as
+    texture while the gradient's colour holds. Keep fit_width narrow (~0.58) so the word sits on the subject's
+    torso: over a near-white wall difference goes dark. Motion blur is forced off on the stack (CameraMotionBlur
+    isolates blend modes). Light/glow sources go ABOVE the stack or behind the subject, never under it."""
+    g = grad(gradient)
+    f = font(style)
+
+    def sp(**kw):
+        d = {"text": text, "font": f["font"], "weight": f["weight"], "size": size, "tracking": tracking}
+        if f.get("italic"):
+            d["italic"] = True
+        d.update(kw)
+        return d
+
+    def no_mb(m):
+        return m if (m is None or m.get("preset") == "none") else {**m, "motion_blur": False}
+
+    common = dict(layer=layer, x=x, y=y, enter=no_mb(enter) or M("blur", 0.22, easing="out_expo", blur=16),
+                  exit=no_mb(exit) or M("blur", 0.14, easing="in_cubic", blur=14), keyframes=keyframes)
+
+    def props(spans):
+        return {"spans": spans, "align": "center", "line_height": line_height, "fit_width": fit_width}
+    return [
+        el("diff", "text", start, end, reason + " [C 1/5: white, difference]", z=z, sfx=sfx,
+           props=props([sp(color="#FFFFFF")]), style={"blend": "difference"}, **common),
+        el("color", "text", start, end, "C 2/5: gradient, color (hue + saturation)", z=z + 1,
+           props=props([sp(gradient=g)]), style={"blend": "color"}, **common),
+        el("soft", "text", start, end, "C 3/5: gradient, soft-light (brightens, keeps the colour clean)", z=z + 2,
+           props=props([sp(gradient=g)]), style={"blend": "soft-light"}, **common),
+        el("lift", "text", start, end, "C 4/5: gradient, screen lift (letter ends stay coloured on bright walls)",
+           z=z + 2, opacity=lift, props=props([sp(gradient=g)]), style={"blend": "screen"}, **common),
+        el("glow", "text", start, end, "C 5/5: blurred gradient copy, screen glow over the stack", z=z + 3,
+           opacity=glow, props=props([sp(gradient=g)]), style={"blend": "screen", "blur": glow_blur}, **common),
+    ]
+
+
+
 # ================================================================== data graphics
 def counter_pill(start, end, value_to: float, value_from: float = 0, icon="users", label: str | None = None,
                  x=0.3, y=0.45, prefix="", suffix="", decimals=0, layer="foreground",
@@ -627,6 +670,18 @@ META: dict[str, dict[str, Any]] = {
         avoid=["fast camera whips", "subjects that leave frame", "when the mask is flagged (auto fallback to foreground)"],
         default_animation="char rise + blur, stagger 0.025 s; exit blur", sfx=["whoosh"], masking="required (behind_subject layer)",
         performance="SAM 2 on the needed range only (~4-6 fps, cached) + RGBA subject frames", example={"start": 0.3, "end": 3.2, "text": "LUXURY", "style": "hero_sans", "gradient": "lavender"}),
+    "colorized_difference": dict(name="Colorized difference hero (recipe C)", category="typography", fn=colorized_difference,
+        description="Big bold word IN FRONT of the subject, textured by the plate: white difference + gradient color + "
+                    "soft-light + 22 % screen lift + soft screen glow (owner-approved Premium Reel 'recipe C').",
+        use_cases=["the big bold front words of a Premium Reel (one per beat, on the subject's torso)",
+                   "orange (sunset_deep) / blue (electric_deep) hero pairs"],
+        avoid=["over near-white walls or skies (difference goes dark) - keep fit_width ~0.58 on the torso",
+               "light/glow layers underneath the stack (muddy colour) - put them above or behind the subject",
+               "camera motion blur on the stack (it drops the blend)", "more than one front word at a time"],
+        default_animation="blur in 0.22 s out_expo / blur out 0.14 s; pass enter/exit/keyframes for the word's own move",
+        sfx=["whoosh", "impact"], masking="none (pairs with behind_subject heroes for depth)",
+        performance="5 DOM text layers with CSS blends (cheap)",
+        example={"start": 1.0, "end": 2.4, "text": "dialed.", "gradient": "sunset_deep", "size": 0.34}),
     "gradient_text": dict(name="Gradient typography", category="typography", fn=gradient_text,
         description="Vertical/angled gradient fill with optional texture (shine, foil, metal, noise) and glow.",
         use_cases=["accent words", "brand colour words"], avoid=["long sentences", "low-contrast backgrounds without shadow"],

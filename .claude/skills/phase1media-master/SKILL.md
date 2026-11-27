@@ -1,0 +1,144 @@
+---
+name: phase1media-master
+description: Router for every Phase1Media video task. Decides which Phase1Media skills to load (premium-reel style authority, p1m1, phase1media-style, phase1media-editor engine ops, p1m-sound, p1m-motion, p1m-reference-analysis, p1m-cloud-job) and in what order, and sets the creative-authority order. Use FIRST for any request to edit, revise, caption, animate, sound-design, render, analyse references for, or deliver a Phase1Media video, including a Lovable "video_edit" job in a routine-fire-payload, and whenever it is unclear which Phase1Media skill applies.
+---
+
+# Phase1Media master router
+
+Load this skill first. Its job is to pick the right skills, say which one has the last word, and keep the
+golden rules in front of every task. It does not edit anything itself. Read the repo `CLAUDE.md` before any
+engine work; its golden rules are binding everywhere.
+
+## 1. Creative authority (highest first)
+1. **The owner's direct words** in this conversation or job. A Lovable job's `creative_direction` and
+   `revision.requested_changes` count as the owner's words.
+2. **The owner's Figma "Editing style training board"** (file `3Mcudxf8bCRZyqPyU9K7ZQ`, node `4:2`), transcribed
+   in `premium-reel/references/figma_board.md`.
+3. **`premium-reel`** and its **owner-confirmed preferences**:
+   - recipe C colorized difference;
+   - real iPhone taps on white words;
+   - soft risers;
+   - the chime chosen by audition only (currently none);
+   - a different entrance and exit for every big word;
+   - minimal numbered listicles, not pills.
+4. **`p1m1` / `phase1media-style`**: older house styles.
+   - `p1m1`: only when the owner says "P1M1" or "Premium Editorial Reel".
+   - `phase1media-style`: leads for **property footage** (listing tours, neighbourhood promos, virtual
+     staging), or when named.
+   - **"My style", "like my references" and "make it premium" mean `premium-reel`**, the owner's newest and
+     default style.
+5. **Execution skills** (`phase1media-editor`, `p1m-sound`, `p1m-motion`, `p1m-reference-analysis`): these say
+   *how* to do things and never override the style. Imported or third-party skills are execution-only too.
+
+Reference videos are **inspiration, not templates**. Never copy another creator's exact layout or branding.
+
+## 2. Routing table
+| Request looks like | Load (in order) | Notes |
+|---|---|---|
+| A `routine-fire-payload` with `"job": "video_edit"` (Lovable Editor) | **p1m-cloud-job**, then the style row its `editing_style` maps to, then **phase1media-editor**, **p1m-sound**, **p1m-motion** | Follow the job's `progress_reporting` / `video_delivery` exactly |
+| The same payload with a `revision` block | **p1m-cloud-job** (revision section), **phase1media-editor** | Change only `requested_changes`. Sound-only → `p1m remux-audio`, no re-render |
+| "Premium Reel", "make it premium", "like my Figma/training board", kinetic captions, depth text, UI listicles | **premium-reel**, **phase1media-editor**, **p1m-motion**, **p1m-sound** | The owner's default style for talking-head reels |
+| "P1M1", "my editorial/luxury look", "Premium Editorial Reel" | **p1m1**, **phase1media-editor** | The older editorial style (serif heroes, lavender) |
+| "Phase1Media style/look", property footage: listing or neighbourhood promo, virtual staging, property stats | **phase1media-style**, **phase1media-editor**, **p1m-motion** | Real-estate house style. Property facts come from the dialogue or the owner; ask, never invent |
+| Ingest / transcribe / cut / trim / pacing / captions text / reframe / render / QA / "what changed" | **phase1media-editor** | Engine operations only |
+| Sound effects, risers, chimes, taps, music, loudness, "the sound is…" | **p1m-sound** (+ **phase1media-editor** to apply) | Licence gate. The owner auditions SFX choices |
+| Motion graphics, text animation, blend modes, glow/light leak, counters, charts, behind-the-subject text, 3D | **premium-reel** (look), **p1m-motion**, **phase1media-editor** (apply), + **p1m-sound** if the element has sound cues | Registry first; no invented data |
+| "Analyse this reference / what techniques does this reel use / match this video" | **p1m-reference-analysis** (+ **premium-reel** to file findings) | Measure, don't guess |
+| Run or check the cloud setup, acceptance test, move a project PC ↔ cloud | **phase1media-editor** (cloud section) | `scripts/cloud_acceptance.sh`, `p1m bundle` |
+
+**How to combine rows:**
+- Several rows can apply: load the **union** of their skills.
+- A row's order is the **load order**: the job contract or method first, then the style, then the engine.
+- When two loaded skills disagree, **§1 authority decides**, not load order.
+- **Any change that has to be applied to a timeline also loads `phase1media-editor`**, even if the row
+  doesn't list it.
+- If nothing matches, use **phase1media-editor** and ask the owner one clarifying question.
+
+**Payload specifics:**
+- `references` non-empty → add **p1m-reference-analysis** (quick mode) for the references stage.
+- Revisions: the payload repeats the original `editing_style`, `settings` and `creative_direction`, so keep
+  the original style. Load the rows matching what `requested_changes` touches:
+  - captions/cuts → editor;
+  - sounds → p1m-sound;
+  - graphics/text animation → p1m-motion.
+- A revision is **sound-only** only if every requested change is sound. Then use `p1m remux-audio`.
+  Otherwise re-render.
+
+**Where to deliver:**
+- A routine-fire-payload job → its `video_delivery` upload (never anywhere else).
+- An owner chat (PC or cloud session without a payload) → `projects/<p>/exports/`, then send the file. In a
+  cloud chat, push results to a `claude/…` branch and say so.
+
+**Sound changes:**
+- A level, timing or tone tweak to an *approved* sound ("make the riser softer") → just change it, tell the
+  owner the new value, and offer an A/B.
+- Replacing or choosing a sound the owner rejected or asked alternatives for → audition first (p1m-sound §5).
+
+## 3. Lovable `editing_style` → style mode
+The Editor app sends one of these display names. Map it to Premium Reel intensity modes (premium-reel §1).
+The job's `creative_direction` can always override.
+
+| `editing_style` | Style | Mode / notes |
+|---|---|---|
+| Talking Head | premium-reel | A (bold kinetic). Use B (editorial) if the direction says luxury, calm or authority |
+| Fast-Paced Social | premium-reel | A; hook stack in the first 5 s |
+| High-Energy Brand | premium-reel | A/C; glitch hits only if listed in `settings.transitions` |
+| Cinematic Promo | property footage → **phase1media-style** leads, with premium-reel D for type; talking head → premium-reel D | Slow builds, long holds, light grade |
+| Minimal Clean | premium-reel | D; almost no SFX |
+| Event Recap | premium-reel | A. Speed ramps and beat-synced cuts are **not built yet** (P4): say so in the progress message and use hard cuts on beats from `p1m analyze` |
+| anything else / a saved custom style | premium-reel A + `creative_direction` | Note the assumption in the first progress report |
+
+`settings` (chips from the app):
+- **Aspect:** → `set_output`.
+- **Pacing:** → `tighten_pacing` strength.
+- **Text & captions:** → caption tiers.
+- **Transitions:**
+  - hard and match cuts exist;
+  - whip pan, smooth zoom and glitch exist as camera moves or effects;
+  - **light leak is partial** (motion light only; the anamorphic flare is P4).
+- **Color grade:** natural, or a LUT if the library has one. Never invent a grade the engine can't render.
+- **Music:**
+  - "AI music match" and "Use my track" need a **supplied, licensed track**. None arrives in the payload today,
+    so report it and continue without music.
+  - "Ambient + SFX" → p1m-sound.
+  - "No music" → none.
+
+## 4. Always-on rules (all skills)
+- **Golden rules** (`CLAUDE.md`):
+  - never modify originals;
+  - the timeline is the edit;
+  - change only what was asked;
+  - every camera move needs a reason;
+  - sparse, licensed sound;
+  - don't claim anything works until it's tested;
+  - no paid services without approval.
+- **Which owner preferences apply where:**
+  - The sound decisions (iPhone taps on white captions, soft riser, no chime unless auditioned) apply to every
+    style that uses those sounds.
+  - Recipe C, the varied word moves and the minimal listicles are **Premium Reel looks**. Don't push them into
+    p1m1 or phase1media-style unless asked.
+- **Never invent** numbers, testimonials, logos, footage, or the owner's preferences. Graphics show only what
+  is said, or media the owner supplied.
+- **Look before delivering:** render a draft, inspect frames (face never covered by front text, depth correct,
+  safe area), fix what the render report warns about, or explain it.
+- **SFX/music choices are the owner's.** When a sound was rejected, offer an audition of options instead of
+  assuming (`p1m remux-audio` makes 5 variants in seconds).
+- **Secrets:** never print, log, commit or echo callback tokens, signed URLs, or API keys.
+- **Cloud (CPU only):**
+  - SAM 2 masks cost about 3 s per frame. Keep behind-the-subject ranges purposeful (hook, thesis, payoff),
+    or reuse cached masks.
+  - Tell the owner when a request would be slow.
+- **Status honesty:** features marked pending or partial in `DEVELOPMENT.md` are not available. Say so and offer
+  the closest tested alternative.
+
+## 5. Skill map
+| Skill | Kind | What's in it |
+|---|---|---|
+| `premium-reel` | style (authority) | caption tiers, palette, blends incl. recipe C, placement, animation, hooks, listicles, QA; `references/` = Figma board, 11 reels, engine mapping |
+| `p1m1` | style | Premium Editorial Reel (older), `styles/premium_editorial_reel.json` |
+| `phase1media-style` | style | real-estate house style from 4 reels |
+| `phase1media-editor` | engine ops | p1m CLI workflow, revision ops, batch plans, render/QA, bundles, remux, cloud |
+| `p1m-sound` | execution | SFX library and licence gate, owner sound choices, mixing gains, sound-only revisions |
+| `p1m-motion` | execution | effect registry, primitives, motion presets, depth layers, recipe C effect, moves, light |
+| `p1m-reference-analysis` | execution | how to analyse a reference reel into findings (until `p1m analyze-ref`, P5) |
+| `p1m-cloud-job` | execution | the Lovable `video_edit` job contract: stages, delivery, revisions, failure rules |

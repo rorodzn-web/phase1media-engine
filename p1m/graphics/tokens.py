@@ -11,6 +11,11 @@ GRADIENTS = {
     "olive_gold": ["#D8CA86", "#9C8F55", "#6B5F3D"],    # measured #6B5F3D -> #776D4E, lifted for legibility
     "neon": {"colors": ["#FF5FCF", "#FFB3EC", "#A8FEFC"], "angle": 90},  # pink -> cyan across the word
     "white_silk": ["#FFFFFF", "#F2EEF8", "#D9D2E6"],
+    # owner's Figma board (Premium Reel) + the owner-approved recipe-C variants (a touch deeper than the board)
+    "sunset": {"colors": ["#FF7835", "#FFA500"], "angle": 90},
+    "electric": {"colors": ["#00A8FF", "#00E5FF"], "angle": 90},
+    "sunset_deep": {"colors": ["#FFC61A", "#FF7A3D"], "angle": 90},     # recipe C orange (owner: less bright)
+    "electric_deep": {"colors": ["#00BFFF", "#4A86FF"], "angle": 90},   # recipe C blue
 }
 COLORS = {"white": "#FFFFFF", "purple": "#74468E", "purple_deep": "#662D71", "neon_pink": "#FF4FD8",
           "neon_cyan": "#A8FEFC", "gold": "#F1CB40", "charcoal": "#2B2B2B", "ink": "#151318"}
@@ -25,6 +30,7 @@ FONTS = {
     "bold_italic": {"font": "Inter", "weight": 700, "italic": True},
     "numeric": {"font": "Inter", "weight": 800},
     "grotesk": {"font": "Space Grotesk", "weight": 600},
+    "kinetic_black": {"font": "League Spartan", "weight": 900},          # Premium Reel bold kinetic heroes
 }
 SHADOW_SOFT = {"x": 0, "y": 6, "blur": 22, "color": "rgba(0,0,0,0.35)"}
 

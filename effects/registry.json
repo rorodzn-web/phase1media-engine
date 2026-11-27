@@ -831,6 +831,63 @@
       "performance": "SAM 2 on the needed range only (~4-6 fps, cached) + RGBA subject frames"
     },
     {
+      "id": "graphics.colorized_difference",
+      "name": "Colorized difference hero (recipe C)",
+      "category": "typography",
+      "description": "Big bold word IN FRONT of the subject, textured by the plate: white difference + gradient color + soft-light + 22 % screen lift + soft screen glow (owner-approved Premium Reel 'recipe C').",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='colorized_difference'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "text": "required",
+        "gradient": "'sunset_deep'",
+        "size": "0.26",
+        "x": "0.48",
+        "y": "0.585",
+        "style": "'kinetic_black'",
+        "fit_width": "0.58",
+        "tracking": "-0.02",
+        "line_height": "1.25",
+        "enter": "None",
+        "exit": "None",
+        "keyframes": "None",
+        "lift": "0.22",
+        "glow": "0.18",
+        "glow_blur": "22",
+        "layer": "'foreground'",
+        "z": "3",
+        "sfx": "None",
+        "reason": "'hero word in front with a colorized-difference texture (recipe C)'"
+      },
+      "example": {
+        "start": 1.0,
+        "end": 2.4,
+        "text": "dialed.",
+        "gradient": "sunset_deep",
+        "size": 0.34
+      },
+      "preview": null,
+      "use_cases": [
+        "the big bold front words of a Premium Reel (one per beat, on the subject's torso)",
+        "orange (sunset_deep) / blue (electric_deep) hero pairs"
+      ],
+      "avoid": [
+        "over near-white walls or skies (difference goes dark) - keep fit_width ~0.58 on the torso",
+        "light/glow layers underneath the stack (muddy colour) - put them above or behind the subject",
+        "camera motion blur on the stack (it drops the blend)",
+        "more than one front word at a time"
+      ],
+      "default_animation": "blur in 0.22 s out_expo / blur out 0.14 s; pass enter/exit/keyframes for the word's own move",
+      "sfx": [
+        "whoosh",
+        "impact"
+      ],
+      "masking": "none (pairs with behind_subject heroes for depth)",
+      "performance": "5 DOM text layers with CSS blends (cheap)"
+    },
+    {
       "id": "graphics.gradient_text",
       "name": "Gradient typography",
       "category": "typography",

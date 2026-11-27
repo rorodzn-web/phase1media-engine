@@ -8,6 +8,11 @@ never edit it) and **[PHASE2_SPEC.md](PHASE2_SPEC.md)** (the Phase 2 creative-en
 in DEVELOPMENT.md; every feature you build must map to a spec item there, and its status is updated only after it
 has been executed and tested.
 
+**Skills:** for any video task (editing, revisions, sound, motion graphics, reference analysis, or a Lovable
+`video_edit` job in a routine-fire-payload), load the **`phase1media-master`** skill first
+(`.claude/skills/phase1media-master/SKILL.md`). It routes to the right skills and sets the creative-authority
+order: owner's words > Figma board > premium-reel > older styles > execution skills.
+
 ## Golden rules
 1. **Never modify original footage.** Originals are symlinked/copied into `projects/<p>/footage/` and only read.
 2. **The timeline is the edit.** Creative changes = timeline operations (`p1m timeline apply …` or
@@ -49,7 +54,8 @@ If ingest reports `s-log3*`, attach a conversion LUT before rendering:
 | "Show the follower count" (said in the dialogue) | `add_effect counter_pill` (+ `neon_arc` behind the head) — from `p1m graphics suggest` |
 | Fix a mis-heard caption | `set_caption_text {"item_id":"cap004","words":["…"]}` |
 | "Editorial / luxury captions like my references" | plan with `--preset luxury_agent_reel` (roles: italic sans + gradient serif keyword + bold numerals, reveal + blur_in) |
-| "P1M1" / "Edit this in my style" / "premium editorial reel" | follow the **p1m1** skill (`.claude/skills/p1m1/SKILL.md`): preset → beat sheet → effects → `hide_captions` → draft → frame QA |
+| "Edit this in my style" / "make it premium" | **premium-reel** via the **phase1media-master** router (the owner's current default style) |
+| "P1M1" / "premium editorial reel" | follow the **p1m1** skill (`.claude/skills/p1m1/SKILL.md`): preset → beat sheet → effects → `hide_captions` → draft → frame QA |
 | "Apply my P1M1 plan" (JSON from the cloud skill) | `p1m timeline batch <p> plan.json --dry-run`, then without `--dry-run`; then draft + frame QA |
 | "Make these words one caption page" | `set_caption_page {"start":a,"end":b}` (time-based; plans use `{"$phrase":"..."}` anchors) |
 | "Don't show the caption while the big word is up" | `hide_captions {"start":a,"end":b}` (kept in SRT/VTT; `"show":true` undoes) |
