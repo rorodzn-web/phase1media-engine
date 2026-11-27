@@ -118,7 +118,8 @@ def ensure_masks(tl: Timeline, base_dir: Path, resolve, source_info: dict, plan:
         if not prompts:
             prompts = default_prompts(_report(base_dir, spec.source).get("track"), spec.src_in, spec.src_out)
         d = generate(path, fingerprint(path), spec.src_in, spec.src_out, fps, prompts,
-                     base_dir / "masks" / spec.source, model=spec.model, log=log)
+                     base_dir / "masks" / spec.source, model=spec.model, log=log,
+                     allow_superset=not spec.prompts)  # owner-corrected prompts always get an exact run
         out.append((spec, MaskSequence(d)))
     return out
 
@@ -376,10 +377,73 @@ def prepare_job(tl: Timeline, base_dir: Path, *, mode: str, w: int, h: int, reso
                   for sid in {c.source for c in tl.clips}}
     tracks_out: dict[str, list] = {k: [] for k in tracked}
     subject_frames: list[int] = []
-    fr = FrameRenderer(tl, resolve, source_info, w, h, use_proxies, quality="final" if mode == "final" else "draft")
     total = round(tl.duration * fps)
-
     face_screen: dict[int, tuple[float, float, float]] = {}  # frame -> face (x, y, r) in output-normalised coords
+
+    # P3 plate cache: the pass below depends only on the picture side of the timeline -> content-hashed folder
+    from .segcache import plate_key
+    used = sorted({c.source for c in tl.clips})
+    blobs = [f.read_bytes() for sid in used for f in (base_dir / "analysis" / f"{sid}.report.json",
+                                                      base_dir / "analysis" / f"{sid}.points.json") if f.exists()]
+    pkey = plate_key(tl.model_dump(mode="json"), w=w, h=h, mode=mode, use_proxies=use_proxies, intervals=intervals,
+                     mask_dirs=[f"{s.model_dump_json()}|{q.dir.name}" for s, q in masks],
+                     tracked={k: [v[0].model_dump(mode="json"), v[1], v[2], v[3]] for k, v in tracked.items()},
+                     source_fingerprints={sid: fingerprint(resolve(tl.sources[sid], use_proxies)) for sid in used},
+                     analysis_blobs=blobs)
+    pdir = JOBS_DIR / f"plate_{pkey}"
+    state_f = pdir / "state.json"
+    if state_f.exists() and (pdir / "plate.mp4").exists():
+        st = read_json(state_f)
+        tracks_out, subject_frames = st["tracks"], st["subject_frames"]
+        face_screen = {int(k): tuple(v) for k, v in st["face_screen"].items()}
+        report["plate_cache"] = "hit"
+        os.utime(pdir)  # recently used -> kept by prune_jobs
+        log(f"[composite] plate + subject layer reused from cache (plate_{pkey})")
+    else:
+        report["plate_cache"] = "miss"
+        tmp = JOBS_DIR / f"plate_{pkey}.tmp"
+        shutil.rmtree(tmp, ignore_errors=True)
+        (tmp / "subject").mkdir(parents=True)
+        _plate_pass(tl, tmp, resolve=resolve, source_info=source_info, w=w, h=h, mode=mode, use_proxies=use_proxies,
+                    fps=fps, total=total, intervals=intervals, masks=masks, tracked=tracked, src_tracks=src_tracks,
+                    src_points=src_points, tracks_out=tracks_out, subject_frames=subject_frames,
+                    face_screen=face_screen)
+        write_json(tmp / "state.json", {"tracks": tracks_out, "subject_frames": subject_frames,
+                                        "face_screen": {str(k): list(v) for k, v in face_screen.items()}})
+        shutil.rmtree(pdir, ignore_errors=True)
+        tmp.rename(pdir)
+    missing = [k for k, v in tracks_out.items() if not v and tracked[k][3]]
+    tracks_out = {k: v for k, v in tracks_out.items() if v}
+    if missing:
+        raise P1MError(f"tracked elements without subject track data: {missing} (run `p1m analyze` with tracking)")
+    for wmsg in face_overlaps(tl, face_screen) + safe_zone_issues(tl):
+        report["warnings"].append(wmsg)
+        log("  ! " + wmsg)
+
+    # 4. props for Remotion
+    d = tl.model_dump(mode="json")
+    export_captions(tl, d)
+    pub = REMOTION_ROOT / "public"
+    _link_media(tl, d, base_dir, job, f"jobs/{job_id}")
+    fonts = export_fonts(pub)
+    d["fonts"] = fonts
+    props = {"timeline": d, "job": {
+        "id": job_id, "width": w, "height": h, "fps": fps, "frames": total,
+        "plate": f"jobs/plate_{pkey}/plate.mp4", "subjectDir": f"jobs/plate_{pkey}/subject",
+        "subjectFrames": _frame_ranges(subject_frames), "tracks": tracks_out, "fonts": fonts}}
+    props_path = job / "props.json"
+    props_path.write_text(json.dumps(props), encoding="utf-8")
+    (JOBS_DIR / "latest.json").write_text(json.dumps(props), encoding="utf-8")  # Studio preview of the last job
+    report["subject_frames"] = len(subject_frames)
+    return {"props": props_path, "audio": audio, "report": report, "job": job, "frames": total, "plate_key": pkey}
+
+
+def _plate_pass(tl: Timeline, pdir: Path, *, resolve, source_info, w, h, mode, use_proxies, fps, total, intervals,
+                masks, tracked, src_tracks, src_points, tracks_out, subject_frames, face_screen) -> None:
+    """One pass over every output frame: plate video, subject RGBA frames (depth ranges), tracked positions and
+    face positions (same transform for everything). Fills the passed containers; writes into `pdir`."""
+    from .video import FrameRenderer, encode
+    fr = FrameRenderer(tl, resolve, source_info, w, h, use_proxies, quality="final" if mode == "final" else "draft")
 
     def frames():
         smooth: dict[str, tuple[float, float]] = {}
@@ -407,7 +471,7 @@ def prepare_job(tl: Timeline, base_dir: Path, *, mode: str, w: int, h: int, reso
                     a = refine(warped, frame, edge=spec.refine.edge, choke=spec.refine.choke,
                                feather=spec.refine.feather)
                     rgba = np.dstack([frame, np.clip(a * 255 + 0.5, 0, 255).astype(np.uint8)])
-                    cv2.imwrite(str(job / "subject" / f"{gi:06d}.png"), rgba, [cv2.IMWRITE_PNG_COMPRESSION, 1])
+                    cv2.imwrite(str(pdir / "subject" / f"{gi:06d}.png"), rgba, [cv2.IMWRITE_PNG_COMPRESSION, 1])
                     subject_frames.append(gi)
             for eid, (trk, a, b, _req) in tracked.items():
                 if a - 0.1 <= t <= b + 0.1:
@@ -425,33 +489,8 @@ def prepare_job(tl: Timeline, base_dir: Path, *, mode: str, w: int, h: int, reso
                     smooth[eid] = (nx, ny)
                     tracks_out[eid].append([gi, round(nx, 5), round(ny, 5)])
             yield gi, frame
-    plate = job / "plate.mp4"
-    encode(frames(), total, w, h, fps, None, None, plate, crf=12 if mode == "final" else 20,
+    encode(frames(), total, w, h, fps, None, None, pdir / "plate.mp4", crf=12 if mode == "final" else 20,
            preset="medium" if mode == "final" else "veryfast", audio_bitrate="192k", codec="h264")
-    missing = [k for k, v in tracks_out.items() if not v and tracked[k][3]]
-    tracks_out = {k: v for k, v in tracks_out.items() if v}
-    if missing:
-        raise P1MError(f"tracked elements without subject track data: {missing} (run `p1m analyze` with tracking)")
-    for wmsg in face_overlaps(tl, face_screen) + safe_zone_issues(tl):
-        report["warnings"].append(wmsg)
-        log("  ! " + wmsg)
-
-    # 4. props for Remotion
-    d = tl.model_dump(mode="json")
-    export_captions(tl, d)
-    pub = REMOTION_ROOT / "public"
-    _link_media(tl, d, base_dir, job, f"jobs/{job_id}")
-    fonts = export_fonts(pub)
-    d["fonts"] = fonts
-    props = {"timeline": d, "job": {
-        "id": job_id, "width": w, "height": h, "fps": fps, "frames": total,
-        "plate": f"jobs/{job_id}/plate.mp4", "subjectDir": f"jobs/{job_id}/subject",
-        "subjectFrames": _frame_ranges(subject_frames), "tracks": tracks_out, "fonts": fonts}}
-    props_path = job / "props.json"
-    props_path.write_text(json.dumps(props), encoding="utf-8")
-    (JOBS_DIR / "latest.json").write_text(json.dumps(props), encoding="utf-8")  # Studio preview of the last job
-    report["subject_frames"] = len(subject_frames)
-    return {"props": props_path, "audio": audio, "report": report, "job": job, "frames": total}
 
 
 def render_composite(tl: Timeline, out_path: Path, base_dir: Path, *, mode: str, w: int, h: int, resolve,
@@ -467,7 +506,18 @@ def render_composite(tl: Timeline, out_path: Path, base_dir: Path, *, mode: str,
     log(f"[composite] Remotion: {total} frames at {w}x{h}")
     silent = job / "video.mp4"
     t_r = time.time()
-    run_remotion(prep["props"], silent, crf=14 if mode == "final" else 22)
+    crf = 14 if mode == "final" else 22
+    if os.environ.get("P1M_SEGMENT_CACHE", "1") != "0":
+        # P3: fixed-grid segments, content-keyed; unchanged ranges are reused byte-for-byte
+        from .segcache import prune_dir, render_segments, segment_plan
+        props = json.loads(prep["props"].read_text(encoding="utf-8"))
+        plan = segment_plan(props, tl.output.fps, total)
+        seg_dir = base_dir / "cache" / "segments" / f"{mode}_{w}x{h}"
+        report["segments"] = render_segments(prep["props"], plan, seg_dir, silent, crf=crf,
+                                             concurrency=max(2, (os.cpu_count() or 4) // 2), log=log)
+        prune_dir(seg_dir, int(float(os.environ.get("P1M_SEGMENT_CACHE_GB", "4")) * 2**30))
+    else:
+        run_remotion(prep["props"], silent, crf=crf)
     report["remotion_seconds"] = round(time.time() - t_r, 1)
     final_path = out_path
     final_path.parent.mkdir(parents=True, exist_ok=True)
@@ -487,14 +537,16 @@ def render_composite(tl: Timeline, out_path: Path, base_dir: Path, *, mode: str,
     return result
 
 
-def prune_jobs(keep: int = 6) -> None:
-    """Delete all but the `keep` most recent compositor job folders (engine-generated, reproducible)."""
+def prune_jobs(keep: int = 6, keep_plates: int = 4) -> None:
+    """Delete all but the most recent compositor job folders and plate caches (engine-generated, reproducible).
+    Plate caches (`plate_<key>`, P3) are counted separately; a reused plate is touched so it stays recent."""
     if not JOBS_DIR.exists():
         return
-    jobs = sorted((p for p in JOBS_DIR.iterdir() if p.is_dir() and not p.name.startswith("showcase_")),
-                  key=lambda p: p.stat().st_mtime, reverse=True)
-    for p in jobs[keep:]:
-        shutil.rmtree(p, ignore_errors=True)
+    dirs = [p for p in JOBS_DIR.iterdir() if p.is_dir() and not p.name.startswith("showcase_")]
+    for group, n in (([p for p in dirs if not p.name.startswith("plate_")], keep),
+                     ([p for p in dirs if p.name.startswith("plate_")], keep_plates)):
+        for p in sorted(group, key=lambda p: p.stat().st_mtime, reverse=True)[n:]:
+            shutil.rmtree(p, ignore_errors=True)
 
 
 def _frame_ranges(frames: list[int]) -> list[list[int]]:

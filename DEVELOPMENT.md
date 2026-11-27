@@ -618,3 +618,37 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
     from the placeholder host, no longer a 403 policy block).
 - **Not yet verified:** the `p1m-cloud-job` end-to-end flow with a real Lovable job (P7).
   - Moved to P4: CloudAI-X three.js docs (with the `@remotion/three` layer).
+
+## Integration plan P3: caching and incremental render (2026-11-27)
+- **Mask reuse** (`sam2_masks.find_reusable`):
+  - With automatic prompts, a cached sequence of the same footage (fingerprint, fps, max_side) that covers the
+    requested range, made by an equal or better model, is reused.
+  - Old caches without a stored fingerprint are verified by recomputing their key. New metas store the
+    fingerprint.
+  - Verified on hormozi-dialed: all 4 of v34's depth ranges would be served from the PC's SAM 2 large cache
+    for a cloud "small" request, which removes ~24 min of CPU masking when the bundle carries masks with
+    `--footage copy`.
+- **Plate cache** (`render/segcache.plate_key`, `composite._plate_pass`):
+  - Plate video, subject RGBA frames, tracks and face positions live in `remotion/public/jobs/plate_<key>`.
+    The key covers the picture side of the timeline, depth intervals, masks, tracked elements, analysis
+    tracks, source fingerprints and the Python render code.
+  - `prune_jobs` keeps the 4 most recent plates separately.
+- **Segment cache** (`render/segcache.py` + `remotion/scripts/render-segments.mjs`):
+  - 4 s fixed grid. Each key = global inputs (plate key, output, camera, fonts, caption style, Remotion code
+    hash) + the elements and caption pages visible in that segment ± 3 frames.
+  - Missing segments render in one Node process (one bundle, one browser). All segments are ffmpeg
+    concat-copied. LRU cap 4 GB.
+  - `P1M_SEGMENT_CACHE=0` gives the old monolithic path.
+- **Acceptance (hormozi-dialed v34, PC): tested.**
+  - Cold segmented final: 257 s (old path 209 s), validation PASSED.
+  - **One-word caption change (`set_caption_text cap072`) → 30.4 s**: plate reused, 1 of 8 segments rendered.
+  - **All 632 frames outside segment 384–479 are byte-identical** (framemd5).
+  - Fidelity: the segmented frames match standalone `remotion still` renders (47.6 dB at frames 100/297).
+    The previous monolithic v0034 export differs on 62 word-entrance frames (≈27–30 dB): a render-history
+    effect in long continuous Remotion renders, which segments avoid.
+- Tests: `tests/test_incremental_render.py` covers segment-key locality (caption change → its segment only),
+  boundary/pad cases, global invalidation, job-id independence, plate-key scope and the mask reuse rules.
+- **Not done:**
+  - Cache persistence across cloud sessions (each routine run starts empty), so the cloud only benefits
+    within a session or via bundles. That's P7 (job-state storage).
+  - Bundle per render: ~30 s of cold overhead remains (one webpack bundle plus 8 renderMedia starts).

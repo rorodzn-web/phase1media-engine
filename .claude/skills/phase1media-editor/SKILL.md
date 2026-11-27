@@ -69,9 +69,9 @@ and save it through `TimelineStore.save` - never overwrite version files.
   - `p1m bundle export <p> <dir> [--footage copy|reencode|none] [--with-masks]`.
   - `p1m bundle import <dir> [--force]`.
   - The bundle has portable paths, and the footage is sha256-checked.
-  - `--with-masks` ships the mask caches. They are keyed by footage fingerprint **and SAM 2 model**, so PC
-    masks (large) are not yet reused by the cloud's CPU model (small). Making a better cached mask satisfy a
-    request is P3.
+  - `--footage copy --with-masks` ships the PC's SAM 2 caches with bit-exact footage. The cloud then reuses
+    them: a cached mask from an equal or better model that covers the range satisfies the request (P3). That
+    saves ~3 s per masked frame on CPU. `reencode` changes the fingerprint, so masks are recomputed.
 - **Cloud host:**
   - 4 CPU, 15 GB RAM, no GPU, Ubuntu 24.04, Node 22, Python 3.11.
   - Setup: `bash scripts/setup_cloud.sh` (idempotent, ~75 s, cached by the environment).
@@ -82,6 +82,22 @@ and save it through `TimelineStore.save` - never overwrite version files.
     - Remotion: ~170 s;
     - full final render: ~29.5 min, against 3.5 min on the owner's PC (RTX 3070 Ti).
 - **Lovable Editor jobs:** follow the `p1m-cloud-job` skill (via `phase1media-master`).
+
+## 7. Incremental rendering (P3, automatic)
+- **Masks:** exact cache hit, or any cached mask (same footage, fps and resolution) that covers the range with
+  an equal or better model. Owner-corrected prompts always get an exact run.
+- **Plate + subject pass:** cached under `remotion/public/jobs/plate_<key>`, keyed only by the picture side
+  (sources, clips, camera, colour, output, depth intervals, masks, tracked elements). Caption, graphic and
+  sound edits skip it.
+- **Remotion:** fixed 4 s segments keyed by what's visible in each (± 3 frames). Only changed segments
+  render; the rest are stream-copied byte-for-byte. Cache: `projects/<p>/cache/segments/` (LRU, 4 GB;
+  `P1M_SEGMENT_CACHE_GB`). `P1M_SEGMENT_CACHE=0` falls back to one monolithic Remotion render.
+- Measured on hormozi-dialed V2 (PC):
+  - cold final 257 s (209 s before; segments add ~30 s of startup on a cold render);
+  - **a one-word caption change: 30 s** (plate reused, 1 of 8 segments rendered);
+  - all frames outside that segment byte-identical.
+- Render-report fields: `composite.plate_cache` (hit/miss), `composite.segments` (rendered, reused, frames).
+- Cloud sessions start empty, so the caches only help within a session until P7 persists them.
 
 ## Not available yet (say so, offer the alternative)
 Reference-video analysis is manual (Claude + engine tools; profile in styles/), colour-grade presets, property

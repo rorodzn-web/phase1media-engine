@@ -95,9 +95,43 @@ def mask_key(fingerprint: str, t0: float, t1: float, fps: float, prompts: list[d
     return params_key(fingerprint, round(t0 * fps), round(t1 * fps), fps, prompts, model, max_side, "sam2-v3")
 
 
+MODEL_RANK = {"tiny": 0, "small": 1, "base_plus": 2, "large": 3}
+
+
+def find_reusable(cache_root: Path, fingerprint: str, t0: float, t1: float, fps: float, model: str,
+                  max_side: int) -> Path | None:
+    """P3 mask reuse: a cached sequence of the same footage (fingerprint), frame grid (fps) and resolution that
+    COVERS [t0, t1] and was made by an equal or better model satisfies the request - e.g. the PC's SAM 2 large
+    masks serve the cloud's CPU 'small' request, and a depth word nudged inside an already-masked range costs
+    nothing. Only for automatic prompts (the caller decides): owner-corrected prompts always get an exact run.
+    Picks the best model, then the tightest range."""
+    best = None
+    half = 0.5 / fps
+    for d in Path(cache_root).glob("*/meta.json"):
+        try:
+            m = json.loads(d.read_text())
+        except (OSError, ValueError):
+            continue
+        if (m.get("fps") != fps or m.get("max_side") != max_side or m.get("model") not in MODEL_RANK
+                or MODEL_RANK[m["model"]] < MODEL_RANK.get(model, 0)
+                or m["t0"] > t0 + half or m["t1"] < t1 - half):
+            continue
+        same = m.get("fingerprint") == fingerprint or d.parent.name == mask_key(
+            fingerprint, m["t0"], m["t1"], m["fps"], m["prompts"], m["model"], m["max_side"])
+        if not same:
+            continue
+        rank = (MODEL_RANK[m["model"]], -(m["t1"] - m["t0"]))
+        if best is None or rank > best[0]:
+            best = (rank, d.parent)
+    return best[1] if best else None
+
+
 def generate(src: Path, fingerprint: str, t0: float, t1: float, fps: float, prompts: list[dict], cache_root: Path,
-             model: str = "large", max_side: int = 1280, force: bool = False, log=print) -> Path:
-    """Run SAM 2 on [t0, t1) of `src`; returns the cache dir (PNG per frame + meta.json). Cached by content key."""
+             model: str = "large", max_side: int = 1280, force: bool = False, log=print,
+             allow_superset: bool = False) -> Path:
+    """Run SAM 2 on [t0, t1) of `src`; returns the cache dir (PNG per frame + meta.json). Cached by content key.
+    allow_superset (automatic prompts only): reuse a cached sequence that covers the range with an equal or
+    better model (`find_reusable`)."""
     import torch
     eff = effective_model(model, torch.cuda.is_available())
     if eff != model:
@@ -107,6 +141,12 @@ def generate(src: Path, fingerprint: str, t0: float, t1: float, fps: float, prom
     out = cache_root / key
     if (out / "meta.json").exists() and not force:
         return out
+    if allow_superset and not force:
+        hit = find_reusable(cache_root, fingerprint, t0, t1, fps, model, max_side)
+        if hit is not None:
+            hm = json.loads((hit / "meta.json").read_text())
+            log(f"  [mask] reusing cached {hm['model']} mask {hm['t0']:.2f}-{hm['t1']:.2f}s for {t0:.2f}-{t1:.2f}s")
+            return hit
     import torch
     pred = _predictor(model)
     tmp = Path(tempfile.mkdtemp(prefix="p1m_sam2_"))
@@ -162,7 +202,7 @@ def generate(src: Path, fingerprint: str, t0: float, t1: float, fps: float, prom
                     quality[i]["flag"] = False
                     quality[i]["repaired"] = True
         flags = [i for i, q in enumerate(quality) if q["flag"]]
-        meta = {"source": str(src), "t0": t0, "t1": t1, "fps": fps, "frames": n, "width": w, "height": h,
+        meta = {"source": str(src), "fingerprint": fingerprint, "t0": t0, "t1": t1, "fps": fps, "frames": n, "width": w, "height": h,
                 "model": model, "prompts": prompts, "max_side": max_side, "seconds": round(dt, 2),
                 "quality": quality, "flagged_frames": flags,
                 "flagged_ranges": _ranges([t0 + i / fps for i in flags], 1.5 / fps)}
