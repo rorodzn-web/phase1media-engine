@@ -1,0 +1,7 @@
+stage	seconds	status
+tests	54	ok
+import	0	ok
+plan	0	ok
+revert	1	ok
+batch	0	ok
+render	1781	ok

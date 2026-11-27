@@ -1,0 +1,248 @@
+{
+  "output": "/home/user/phase1media-engine/projects/hormozi-dialed/exports/hormozi-dialed_v0036_final.mp4",
+  "mode": "final",
+  "width": 1080,
+  "height": 1920,
+  "frames": 728,
+  "renderer": "remotion",
+  "seconds": 1768.7,
+  "audio": {
+    "dialogue_measured_lufs": -16.1,
+    "dialogue_gain_db": 0.1,
+    "mix_measured": {
+      "integrated_lufs": -16.0,
+      "lra_lu": 2.3,
+      "true_peak_dbtp": 0.5
+    },
+    "final_gain_db": 2.0,
+    "samples": 1457457
+  },
+  "timeline_version": 36,
+  "composite": {
+    "job": "hormozi-dialed_v0036_final_1080x1920",
+    "warnings": [
+      "'t04' (y=0.34) overlaps the presenter's face for ~0.8s - move it above/below the face or onto the behind_subject layer",
+      "'t15' (y=0.58) overlaps the presenter's face for ~0.6s - move it above/below the face or onto the behind_subject layer",
+      "'t16' (y=0.58) overlaps the presenter's face for ~0.6s - move it above/below the face or onto the behind_subject layer",
+      "'t17' (y=0.58) overlaps the presenter's face for ~0.6s - move it above/below the face or onto the behind_subject layer",
+      "'t18' (y=0.58) overlaps the presenter's face for ~0.6s - move it above/below the face or onto the behind_subject layer",
+      "'t19' (y=0.58) overlaps the presenter's face for ~0.6s - move it above/below the face or onto the behind_subject layer",
+      "'t30' (y=0.58) overlaps the presenter's face for ~0.5s - move it above/below the face or onto the behind_subject layer",
+      "'t31' (y=0.58) overlaps the presenter's face for ~0.5s - move it above/below the face or onto the behind_subject layer",
+      "'t32' (y=0.58) overlaps the presenter's face for ~0.5s - move it above/below the face or onto the behind_subject layer",
+      "'t33' (y=0.58) overlaps the presenter's face for ~0.5s - move it above/below the face or onto the behind_subject layer",
+      "'t34' (y=0.58) overlaps the presenter's face for ~0.5s - move it above/below the face or onto the behind_subject layer",
+      "'t64' (y=0.58) overlaps the presenter's face for ~1.0s - move it above/below the face or onto the behind_subject layer",
+      "'t65' (y=0.58) overlaps the presenter's face for ~1.0s - move it above/below the face or onto the behind_subject layer",
+      "'t66' (y=0.58) overlaps the presenter's face for ~1.0s - move it above/below the face or onto the behind_subject layer",
+      "'t67' (y=0.58) overlaps the presenter's face for ~1.0s - move it above/below the face or onto the behind_subject layer",
+      "'t68' (y=0.58) overlaps the presenter's face for ~1.0s - move it above/below the face or onto the behind_subject layer",
+      "'t75' (y=0.58) overlaps the presenter's face for ~1.4s - move it above/below the face or onto the behind_subject layer",
+      "'t76' (y=0.58) overlaps the presenter's face for ~1.4s - move it above/below the face or onto the behind_subject layer",
+      "'t77' (y=0.58) overlaps the presenter's face for ~1.4s - move it above/below the face or onto the behind_subject layer",
+      "'t78' (y=0.58) overlaps the presenter's face for ~1.4s - move it above/below the face or onto the behind_subject layer",
+      "'t79' (y=0.58) overlaps the presenter's face for ~1.4s - move it above/below the face or onto the behind_subject layer"
+    ],
+    "masks": [
+      {
+        "id": "auto_hormozi_dialed_plate_hold_1.25",
+        "source": "hormozi_dialed_plate_hold",
+        "range": [
+          1.25,
+          5.01
+        ],
+        "flagged_ranges": [],
+        "seconds": 253.26
+      },
+      {
+        "id": "auto_hormozi_dialed_plate_hold_6.27",
+        "source": "hormozi_dialed_plate_hold",
+        "range": [
+          6.27,
+          14.64
+        ],
+        "flagged_ranges": [],
+        "seconds": 605.85
+      },
+      {
+        "id": "auto_hormozi_dialed_plate_hold_21.48",
+        "source": "hormozi_dialed_plate_hold",
+        "range": [
+          21.48,
+          28.84
+        ],
+        "flagged_ranges": [],
+        "seconds": 499.3
+      },
+      {
+        "id": "auto_hormozi_dialed_plate_hold_29.63",
+        "source": "hormozi_dialed_plate_hold",
+        "range": [
+          29.63,
+          31.28
+        ],
+        "flagged_ranges": [],
+        "seconds": 96.45
+      }
+    ],
+    "graphics_sfx": [
+      {
+        "id": "g_t03_0",
+        "path": "/home/user/phase1media-engine/library/sfx/impact_low_01.wav",
+        "at": 1.4,
+        "gain_db": -22.0,
+        "pitch": 0.0,
+        "fade_in": 0.0,
+        "fade_out": 0.0,
+        "tag": "impact",
+        "reason": "graphic t03 enter"
+      },
+      {
+        "id": "g_t15_0",
+        "path": "/home/user/phase1media-engine/library/sfx/impact_low_01.wav",
+        "at": 3.82,
+        "gain_db": -20.0,
+        "pitch": 0.0,
+        "fade_in": 0.0,
+        "fade_out": 0.0,
+        "tag": "impact",
+        "reason": "graphic t15 enter"
+      },
+      {
+        "id": "g_t29_0",
+        "path": "/home/user/phase1media-engine/library/sfx/tick_01.wav",
+        "at": 8.6,
+        "gain_db": -20.0,
+        "pitch": 0.0,
+        "fade_in": 0.0,
+        "fade_out": 0.0,
+        "tag": "tick",
+        "reason": "graphic t29 enter"
+      },
+      {
+        "id": "g_t40_0",
+        "path": "/home/user/phase1media-engine/library/sfx/whoosh_soft_01.wav",
+        "at": 10.44,
+        "gain_db": -22.0,
+        "pitch": 0.0,
+        "fade_in": 0.0,
+        "fade_out": 0.0,
+        "tag": "swipe",
+        "reason": "graphic t40 enter"
+      },
+      {
+        "id": "g_t53_0",
+        "path": "/home/user/phase1media-engine/library/sfx/impact_low_01.wav",
+        "at": 21.09,
+        "gain_db": -18.0,
+        "pitch": 0.0,
+        "fade_in": 0.0,
+        "fade_out": 0.0,
+        "tag": "bass-hit",
+        "reason": "graphic t53 enter"
+      },
+      {
+        "id": "g_t75_0",
+        "path": "/home/user/phase1media-engine/library/sfx/impact_low_01.wav",
+        "at": 29.0,
+        "gain_db": -18.0,
+        "pitch": 0.0,
+        "fade_in": 0.0,
+        "fade_out": 0.0,
+        "tag": "impact",
+        "reason": "graphic t75 enter"
+      },
+      {
+        "id": "g_g83_0",
+        "path": "/home/user/phase1media-engine/library/sfx/riser_01.wav",
+        "at": 1.38,
+        "gain_db": -24.0,
+        "pitch": 0.0,
+        "fade_in": 0.0,
+        "fade_out": 0.0,
+        "tag": "riser",
+        "reason": "graphic g83 enter"
+      }
+    ],
+    "subject_frames": 453,
+    "remotion_seconds": 169.2
+  },
+  "validation": {
+    "ok": true,
+    "file": "/home/user/phase1media-engine/projects/hormozi-dialed/exports/hormozi-dialed_v0036_final.mp4",
+    "checks": [
+      {
+        "name": "video_stream",
+        "ok": true,
+        "severity": "error",
+        "detail": "h264"
+      },
+      {
+        "name": "audio_stream",
+        "ok": true,
+        "severity": "error",
+        "detail": "aac"
+      },
+      {
+        "name": "resolution",
+        "ok": true,
+        "severity": "error",
+        "detail": "1080x1920 (expected 1080x1920)"
+      },
+      {
+        "name": "frame_rate",
+        "ok": true,
+        "severity": "error",
+        "detail": "23.976 (expected 23.976)"
+      },
+      {
+        "name": "pixel_format",
+        "ok": true,
+        "severity": "warn",
+        "detail": "yuv420p"
+      },
+      {
+        "name": "duration",
+        "ok": true,
+        "severity": "error",
+        "detail": "video 30.364s, expected 30.364s"
+      },
+      {
+        "name": "av_sync_duration",
+        "ok": true,
+        "severity": "error",
+        "detail": "video 30.364s vs audio 30.364s (diff 0 ms)"
+      },
+      {
+        "name": "decode_clean",
+        "ok": true,
+        "severity": "error",
+        "detail": "no decode errors"
+      },
+      {
+        "name": "no_blank_frames",
+        "ok": true,
+        "severity": "warn",
+        "detail": "none"
+      },
+      {
+        "name": "loudness",
+        "ok": true,
+        "severity": "warn",
+        "detail": "-14.3 LUFS (target -14.0)"
+      },
+      {
+        "name": "no_clipping",
+        "ok": true,
+        "severity": "error",
+        "detail": "true peak -1.5 dBTP (ceiling -1.0)"
+      },
+      {
+        "name": "caption_timing",
+        "ok": true,
+        "severity": "error",
+        "detail": "52 items ok"
+      }
+    ]
+  }
+}

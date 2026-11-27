@@ -1,0 +1,25 @@
+OS: Ubuntu 24.04.5 LTS (x86_64)
+CPU: Intel(R) Xeon(R) Processor @ 2.10GHz x4
+RAM: 15.7 GB   Free disk: 57.0 GB
+GPU: none detected
+Tools: ffmpeg=yes, ffprobe=yes, node=yes, npm=yes, python=yes, git=yes
+FFmpeg: libx264=y, libx265=y, prores_ks=y, h264_nvenc=y, h264_videotoolbox=n, libass=y, lut3d=y, zscale=y, loudnorm=y, sidechaincompress=y, scdet=y
+Python: numpy=y, cv2=y, scipy=y, PIL=y, pydantic=y, jsonschema=y, click=y, faster_whisper=y, ctranslate2=y, torch=y, mediapipe=n, scenedetect=n, sam2=y, pytest=y
+Remotion installed: True   NVENC usable: False   CUDA for Whisper: False
+Recommendations: {
+  "whisper": {
+    "model": "small.en",
+    "device": "cpu",
+    "compute_type": "int8"
+  },
+  "sam2": {
+    "checkpoint": "sam2.1_hiera_small",
+    "device": "cpu",
+    "fallback": "sam2.1_hiera_tiny",
+    "note": "CPU (cloud routine) default; masks only the ranges depth effects need and are cached, so revisions reuse them. P1M_SAM2_CPU_MODEL=tiny for faster drafts"
+  },
+  "draft_encoder": "libx264 (preset veryfast)",
+  "final_encoder": "libx264 (preset slow, CRF 17)",
+  "proxy_height": 720,
+  "render_workers": 2
+}
