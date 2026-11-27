@@ -4,3 +4,5 @@
 *.wav binary
 *.mp4 binary
 *.cube text
+*.sh text eol=lf
+*.py text eol=lf
