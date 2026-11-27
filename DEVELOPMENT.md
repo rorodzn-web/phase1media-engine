@@ -610,7 +610,11 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
   promo routing, delivery target. **Tested.**
 - `tests/test_skills.py` (33 checks) covers front matter, router coverage, no machine paths, every cited
   `p1m` command and effect existing, and every cited SFX file existing.
-- **Not yet verified:**
-  - the cloud session listing the skills (next step);
-  - the `p1m-cloud-job` end-to-end flow with a real Lovable job (P7).
+- **Cloud check (session cse_011Fp5zhQPHNu3h3a7NNcpnB, 2026-11-27): tested.**
+  - All 9 skills load in the routine. CLAUDE.md led it to load phase1media-master first.
+  - The router routed a Fast-Paced Social job with a reference, and a whoosh-level tweak, correctly.
+  - Network: the Lovable callback host is reachable (app-level 403 on `/`). **`*.supabase.co` is blocked by
+    the environment's network policy**, so job footage downloads and output uploads would fail until the
+    owner allows it.
+- **Not yet verified:** the `p1m-cloud-job` end-to-end flow with a real Lovable job (P7).
   - Moved to P4: CloudAI-X three.js docs (with the `@remotion/three` layer).
