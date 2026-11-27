@@ -32,7 +32,9 @@ fi
 FILTERS=$(ffmpeg -hide_banner -filters 2>/dev/null || true)
 grep -q " ass " <<<"$FILTERS" || { echo "ERROR: ffmpeg lacks libass"; exit 1; }
 python3 -c 'import sys; assert sys.version_info >= (3, 10), sys.version' || { echo "ERROR: need Python 3.10+"; exit 1; }
-node -e 'process.exit(+process.versions.node.split(".")[0] < 18)' 2>/dev/null || { echo "ERROR: need Node 18+"; exit 1; }
+# process.exit needs a number (Node >= 20 throws on a boolean)
+node -e 'process.exit(Number(process.versions.node.split(".")[0]) < 18 ? 1 : 0)' \
+  || { echo "ERROR: need Node 18+ (found $(node --version 2>&1))"; exit 1; }
 
 log "python venv (CPU torch)"
 [ -d .venv ] || python3 -m venv .venv
@@ -41,7 +43,11 @@ source .venv/bin/activate
 python -m pip install -q --upgrade pip
 python -m pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -q -e ".[asr,dev]"
-python -c 'import sam2' 2>/dev/null || python -m pip install -q "git+https://github.com/facebookresearch/sam2.git"
+# no build isolation: sam2's build requires torch, and an isolated build would pull the multi-GB CUDA torch;
+# SAM2_BUILD_CUDA=0 skips the optional CUDA extension (CPU host)
+python -m pip install -q setuptools wheel
+python -c 'import sam2' 2>/dev/null || SAM2_BUILD_CUDA=0 python -m pip install -q --no-build-isolation \
+  "git+https://github.com/facebookresearch/sam2.git"
 
 log "SAM 2.1 small checkpoint (CPU default)"
 mkdir -p models/sam2
