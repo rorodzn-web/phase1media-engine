@@ -98,3 +98,14 @@ def test_mask_reuse_covering_range_and_better_model(tmp_path):
     tight = _mask(tmp_path, "fp2", 1.5, 6.0, "small")
     assert find_reusable(tmp_path, "fp2", 2.0, 5.0, FPS, "small", 1280) == tight
     assert tiny.exists()
+
+
+def test_plate_key_follows_lut_file_contents(tmp_path):
+    lut = tmp_path / "look.cube"
+    lut.write_text("LUT_3D_SIZE 2\n0 0 0\n", encoding="utf-8")
+    tl = {"project": "p", "clips": [{"id": "c"}], "camera": [], "color": {"lut": str(lut)}, "sources": {}}
+    kw = dict(w=1080, h=1920, mode="final", use_proxies=False, intervals=[], mask_dirs=[], tracked={},
+              source_fingerprints={}, analysis_blobs=[])
+    k = plate_key(tl, **kw)
+    lut.write_text("LUT_3D_SIZE 2\n0.1 0 0\n", encoding="utf-8")     # same path, re-tuned grade
+    assert plate_key(tl, **kw) != k

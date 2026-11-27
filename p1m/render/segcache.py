@@ -65,7 +65,20 @@ def plate_key(tl_dump: dict, *, w: int, h: int, mode: str, use_proxies: bool, in
     d["export"] = {k: v for k, v in (d.get("export") or {}).items()
                    if not any(a in k for a in ("loudness", "peak", "audio"))}
     return params_key("plate-v1", plate_code_hash(), d, w, h, mode, use_proxies, intervals, sorted(mask_dirs),
-                      tracked, source_fingerprints, [hashlib.sha256(b).hexdigest() for b in analysis_blobs])
+                      tracked, source_fingerprints, [hashlib.sha256(b).hexdigest() for b in analysis_blobs],
+                      lut_hashes(tl_dump))
+
+
+def lut_hashes(tl_dump: dict) -> dict:
+    """Content hashes of the look LUT and the sources' input LUTs: the timeline only stores their PATHS, so a LUT
+    edited in place (a re-tuned grade) must still invalidate the plate."""
+    paths = [(tl_dump.get("color") or {}).get("lut")]
+    paths += [(s or {}).get("input_lut") for s in (tl_dump.get("sources") or {}).values()]
+    out = {}
+    for p in paths:
+        if p and Path(p).is_file():
+            out[str(p)] = hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    return out
 
 
 def _norm(obj, job_id: str):
