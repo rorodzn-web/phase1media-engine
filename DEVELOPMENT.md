@@ -537,3 +537,32 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
   now skips full source recordings, which are never cued directly. 113 pass (`-m "not slow"`).
 - Owner audition: `scripts/sfx_audition.py` → `exports_sfx/SFX_AUDITION_real_recordings.mp4` (gitignored).
   **Status: partial** until the owner picks the tap and chime by ear. Then wire the picks into the V2 reel.
+
+## Integration plan P0 (cloud) and a P3 precursor (2026-11-26)
+- **Routine:** the Phase1Media-Editor routine (trig_01G2DVaPvnFrre1DmMDxZVss) now clones this repo. Its prompt,
+  tools, connectors and environment are unchanged.
+- **`scripts/setup_cloud.sh`:** the env setup for the CPU-only cloud. pytest was moved out so the setup stays
+  short enough to cache.
+- **`p1m bundle export|import` (`p1m/bundle.py`):** portable project bundles.
+  - Footage originals become `footage/<file>`, engine paths become `${P1M_ENGINE}/…`, and backslash-relative
+    paths are normalised.
+  - Footage can be copied or re-encoded for transport. On import the footage is sha256-checked and re-probed.
+  - Masks, renders and caches are rebuilt on the target.
+  - `fixtures/hormozi-dialed/` (37 MB, private, third-party footage; see fixtures/README.md) is the acceptance
+    edit.
+- **`scripts/cloud_acceptance.sh`:** setup if needed, then tests, import, plan (`P1M_CHIME`), revert v3, batch
+  and the final render. It writes `cloud_runs/<stamp>/` (report, timings, preview, QA frames). **Status:
+  pending** until it has run in the cloud.
+- **`p1m remux-audio <p> --base N` (`p1m/render/remux.py`):** sound-only revisions with no re-render.
+  - It checks that the picture is identical (timeline minus audio, sfx cues and export audio keys), remixes the
+    audio and stream-copies the video.
+  - About 5.5 s for the 30 s V2 reel, against about 209 s for a full render. Validation passes.
+  - Picture changes are refused. **Tested.**
+- **`p1m sfx-source soften`:** makes a softer derivative of a riser or whoosh (band-limit, cosine ease-out ending
+  on the hit, synthetic reverb tail) that inherits the source's licence entry.
+  - `real/riser_rizzard_soft.wav` replaces the riser in V2, at −20 dB.
+  - `real/glass_ding_counter_01.wav` is a single ding cut from the 10 s take.
+- **Chime:** the owner is auditioning A–E (`exports_sfx/chime_audition/`, gitignored). **Status: partial** until
+  they pick.
+- Tests: `tests/test_bundle_remux.py` (bundle round trip, corrupt footage, picture diff, remux refusal, soften).
+  119 pass.

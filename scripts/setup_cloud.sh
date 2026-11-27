@@ -53,6 +53,6 @@ log "remotion (node deps + pinned headless Chrome)"
 log "verify"
 p1m schema >/dev/null
 p1m doctor
-python -m pytest -q -m "not slow" 2>&1 | tail -3
+# (tests run in scripts/cloud_acceptance.sh, not here: keeps the env setup short enough to be cached)
 echo
 echo "Cloud setup OK. Activate with: source .venv/bin/activate"

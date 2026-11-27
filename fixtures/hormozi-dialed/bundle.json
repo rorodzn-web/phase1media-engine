@@ -1,0 +1,16 @@
+{
+  "format": "p1m-bundle/1",
+  "project": "hormozi-dialed",
+  "exported": "2026-11-27T01:24:10+00:00",
+  "footage_mode": "reencode",
+  "sources": {
+    "hormozi_dialed_plate_hold": {
+      "file": "footage/hormozi_dialed_plate_hold.mp4",
+      "original_fingerprint": "9012beea2afcbda86f0a",
+      "reencoded": true,
+      "crf": 18,
+      "sha256": "74cc1ffbca6556da71f570df8bc6cf49412be2d9667b70fe14975b925ce08874"
+    }
+  },
+  "warnings": []
+}

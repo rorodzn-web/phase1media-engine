@@ -196,3 +196,50 @@ def slice_hits(path: Path, out_dir: Path, slug: str, n: int = 6, length: float =
             w.writeframes((seg * 32767).astype("<i2").tobytes())
         out.append(p)
     return out
+
+
+def soften(x: np.ndarray, sr: int = 48000, *, lowpass_hz: float = 5000.0, highpass_hz: float = 120.0,
+           fade_start: float | None = None, fade_end: float | None = None, fade_floor: float = 0.0,
+           reverb_s: float = 1.4, wet: float = 0.45, dry: float = 0.75, seed: int = 7) -> np.ndarray:
+    """Tame a harsh build (riser/whoosh): band-limit it (4th-order Butterworth), ease it out with a cosine fade
+    ending at `fade_end` (the hit) instead of slamming into it, and add a soft synthetic-room reverb tail
+    (decaying, low-passed, decorrelated stereo noise IR). x: (n, ch) float. Returns (n + tail, ch), peak -3 dBFS."""
+    from scipy.signal import butter, fftconvolve, sosfilt
+    x = np.asarray(x, np.float32)
+    if x.ndim == 1:
+        x = x[:, None]
+    x = x.mean(axis=1, keepdims=True).repeat(2, axis=1) if x.shape[1] == 1 else x[:, :2]
+    sos = butter(4, [highpass_hz, lowpass_hz], btype="bandpass", fs=sr, output="sos")
+    y = sosfilt(sos, x, axis=0).astype(np.float32)
+    n = len(y)
+    fe = n / sr if fade_end is None else fade_end
+    fs = max(0.0, fe - 0.5) if fade_start is None else fade_start
+    t = np.arange(n) / sr
+    k = np.clip((t - fs) / max(fe - fs, 1e-3), 0, 1)
+    env = fade_floor + (1 - fade_floor) * 0.5 * (1 + np.cos(np.pi * k))
+    env[t > fe] = fade_floor
+    y *= env[:, None].astype(np.float32)
+    tail = int(reverb_s * sr)
+    rng = np.random.default_rng(seed)
+    ti = np.arange(tail) / sr
+    decay = np.exp(-ti / (reverb_s / 6.9))  # ~-60 dB at reverb_s
+    ir = rng.standard_normal((tail, 2)) * decay[:, None]
+    ir = sosfilt(butter(2, 4000.0, fs=sr, output="sos"), ir, axis=0)
+    ir[: int(0.012 * sr)] = 0  # 12 ms pre-delay keeps the dry transient clean
+    ir /= np.sqrt((ir ** 2).sum(axis=0, keepdims=True)) + 1e-9
+    padded = np.vstack([y, np.zeros((tail, 2), np.float32)])
+    w = np.stack([fftconvolve(padded[:, c], ir[:, c])[: len(padded)] for c in range(2)], axis=1)
+    out = dry * padded + wet * w * (np.abs(padded).max() / (np.abs(w).max() + 1e-9))
+    end_fade = int(min(0.3, reverb_s / 3) * sr)
+    out[-end_fade:] *= np.linspace(1, 0, end_fade)[:, None]
+    return (out / (np.abs(out).max() + 1e-9) * 10 ** (-3 / 20)).astype(np.float32)
+
+
+def write_wav16(path: Path, x: np.ndarray, sr: int = 48000) -> Path:
+    import wave
+    x = np.asarray(x, np.float32)
+    x = x[:, None] if x.ndim == 1 else x
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(x.shape[1]); w.setsampwidth(2); w.setframerate(sr)
+        w.writeframes((np.clip(x, -1, 1) * 32767).astype("<i2").tobytes())
+    return path

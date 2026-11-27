@@ -755,5 +755,37 @@
     "attribution": "\"Swoosh 15 Windy\" by qubodup is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
     "sha256": "260384a6be7c4fc4c7fe5277439a2c470d86c96c81326077a26bccedbd358dfb",
     "manifest": "real/manifest/swoosh_windy_qubodup.json"
+  },
+  {
+    "tags": [
+      "build",
+      "reveal",
+      "riser",
+      "soft"
+    ],
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/Rizzard/sounds/561207",
+    "creator": "Rizzard",
+    "attribution": "\"Riser\" by Rizzard is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "manifest": "real/manifest/riser_rizzard.json",
+    "file": "real/riser_rizzard_soft.wav",
+    "description": "softened riser_rizzard.mp3: band 120-5000 Hz, cosine ease-out to 1.95 s, 1.4 s reverb tail (wet 0.45)",
+    "derived_from": "real/riser_rizzard.mp3"
+  },
+  {
+    "file": "real/glass_ding_counter_01.wav",
+    "tags": [
+      "chime",
+      "ding",
+      "glass",
+      "attention"
+    ],
+    "description": "single ding (first of three) cut from real/glass_ding_counter.mp3 at 0.59 s, 1.3 s with fade",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/Counter-gamer/sounds/404104",
+    "creator": "Counter-gamer",
+    "attribution": "\"Glass ding\" by Counter-gamer is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "manifest": "real/manifest/glass_ding_counter.json",
+    "derived_from": "real/glass_ding_counter.mp3"
   }
 ]

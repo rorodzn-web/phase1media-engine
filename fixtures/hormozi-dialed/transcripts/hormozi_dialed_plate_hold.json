@@ -1,0 +1,811 @@
+{
+  "language": "en",
+  "duration": 31.26,
+  "segments": [
+    {
+      "id": 0,
+      "start": 0.0,
+      "end": 29.88,
+      "text": "I feel like we have finally tuned this thing to, like, it works. Like, this crushes, and oftentimes, they're, like, if you were to copy what somebody's doing, and then they're changing it again, you talk to them six months later, the whole system they told you isn't what they're doing anymore. This is what we do, and we've been doing this for a while, and it's because, fundamentally, humans that are being persuaded haven't changed, and how people learn hasn't changed, and so there is a better way to do this that is permanent. The technology that we use, that's always going to be changing, but the strategy itself about how to approach this, I feel very confident in showing this to you now, because, like, this is",
+      "words": [
+        {
+          "text": "I",
+          "start": 0.0,
+          "end": 0.16,
+          "prob": 0.159
+        },
+        {
+          "text": "feel",
+          "start": 0.16,
+          "end": 0.82,
+          "prob": 0.965
+        },
+        {
+          "text": "like",
+          "start": 0.82,
+          "end": 0.98,
+          "prob": 0.979
+        },
+        {
+          "text": "we",
+          "start": 0.98,
+          "end": 1.12,
+          "prob": 0.991
+        },
+        {
+          "text": "have",
+          "start": 1.12,
+          "end": 1.18,
+          "prob": 0.701
+        },
+        {
+          "text": "finally",
+          "start": 1.18,
+          "end": 1.48,
+          "prob": 0.985
+        },
+        {
+          "text": "tuned",
+          "start": 1.48,
+          "end": 1.82,
+          "prob": 0.988
+        },
+        {
+          "text": "this",
+          "start": 1.82,
+          "end": 2.02,
+          "prob": 0.996
+        },
+        {
+          "text": "thing",
+          "start": 2.02,
+          "end": 2.26,
+          "prob": 0.998
+        },
+        {
+          "text": "to,",
+          "start": 2.26,
+          "end": 2.5,
+          "prob": 0.958
+        },
+        {
+          "text": "like,",
+          "start": 2.52,
+          "end": 2.6,
+          "prob": 0.468
+        },
+        {
+          "text": "it",
+          "start": 2.64,
+          "end": 2.82,
+          "prob": 0.826
+        },
+        {
+          "text": "works.",
+          "start": 2.82,
+          "end": 3.28,
+          "prob": 0.995
+        },
+        {
+          "text": "Like,",
+          "start": 3.7,
+          "end": 4.02,
+          "prob": 0.913
+        },
+        {
+          "text": "this",
+          "start": 4.02,
+          "end": 4.16,
+          "prob": 0.997
+        },
+        {
+          "text": "crushes,",
+          "start": 4.16,
+          "end": 4.64,
+          "prob": 0.997
+        },
+        {
+          "text": "and",
+          "start": 4.66,
+          "end": 5.02,
+          "prob": 0.995
+        },
+        {
+          "text": "oftentimes,",
+          "start": 5.02,
+          "end": 5.28,
+          "prob": 0.85
+        },
+        {
+          "text": "they're,",
+          "start": 5.42,
+          "end": 5.6,
+          "prob": 0.98
+        },
+        {
+          "text": "like,",
+          "start": 5.66,
+          "end": 5.78,
+          "prob": 0.997
+        },
+        {
+          "text": "if",
+          "start": 5.8,
+          "end": 6.2,
+          "prob": 0.977
+        },
+        {
+          "text": "you",
+          "start": 6.2,
+          "end": 6.32,
+          "prob": 1.0
+        },
+        {
+          "text": "were",
+          "start": 6.32,
+          "end": 6.36,
+          "prob": 0.995
+        },
+        {
+          "text": "to",
+          "start": 6.36,
+          "end": 6.44,
+          "prob": 0.998
+        },
+        {
+          "text": "copy",
+          "start": 6.44,
+          "end": 6.66,
+          "prob": 1.0
+        },
+        {
+          "text": "what",
+          "start": 6.66,
+          "end": 6.8,
+          "prob": 0.998
+        },
+        {
+          "text": "somebody's",
+          "start": 6.8,
+          "end": 7.1,
+          "prob": 0.937
+        },
+        {
+          "text": "doing,",
+          "start": 7.1,
+          "end": 7.34,
+          "prob": 1.0
+        },
+        {
+          "text": "and",
+          "start": 7.38,
+          "end": 7.58,
+          "prob": 0.997
+        },
+        {
+          "text": "then",
+          "start": 7.58,
+          "end": 7.7,
+          "prob": 0.987
+        },
+        {
+          "text": "they're",
+          "start": 7.7,
+          "end": 7.8,
+          "prob": 0.979
+        },
+        {
+          "text": "changing",
+          "start": 7.8,
+          "end": 8.06,
+          "prob": 1.0
+        },
+        {
+          "text": "it",
+          "start": 8.06,
+          "end": 8.22,
+          "prob": 0.993
+        },
+        {
+          "text": "again,",
+          "start": 8.22,
+          "end": 8.4,
+          "prob": 0.995
+        },
+        {
+          "text": "you",
+          "start": 8.48,
+          "end": 8.52,
+          "prob": 0.474
+        },
+        {
+          "text": "talk",
+          "start": 8.52,
+          "end": 8.7,
+          "prob": 0.969
+        },
+        {
+          "text": "to",
+          "start": 8.7,
+          "end": 8.82,
+          "prob": 0.996
+        },
+        {
+          "text": "them",
+          "start": 8.82,
+          "end": 8.92,
+          "prob": 0.999
+        },
+        {
+          "text": "six",
+          "start": 8.92,
+          "end": 9.06,
+          "prob": 0.983
+        },
+        {
+          "text": "months",
+          "start": 9.06,
+          "end": 9.2,
+          "prob": 1.0
+        },
+        {
+          "text": "later,",
+          "start": 9.2,
+          "end": 9.46,
+          "prob": 0.999
+        },
+        {
+          "text": "the",
+          "start": 9.58,
+          "end": 9.84,
+          "prob": 0.997
+        },
+        {
+          "text": "whole",
+          "start": 9.84,
+          "end": 9.98,
+          "prob": 1.0
+        },
+        {
+          "text": "system",
+          "start": 9.98,
+          "end": 10.26,
+          "prob": 1.0
+        },
+        {
+          "text": "they",
+          "start": 10.26,
+          "end": 10.36,
+          "prob": 0.961
+        },
+        {
+          "text": "told",
+          "start": 10.36,
+          "end": 10.54,
+          "prob": 0.999
+        },
+        {
+          "text": "you",
+          "start": 10.54,
+          "end": 10.76,
+          "prob": 1.0
+        },
+        {
+          "text": "isn't",
+          "start": 10.76,
+          "end": 11.2,
+          "prob": 0.993
+        },
+        {
+          "text": "what",
+          "start": 11.2,
+          "end": 11.3,
+          "prob": 0.999
+        },
+        {
+          "text": "they're",
+          "start": 11.3,
+          "end": 11.42,
+          "prob": 0.998
+        },
+        {
+          "text": "doing",
+          "start": 11.42,
+          "end": 11.56,
+          "prob": 1.0
+        },
+        {
+          "text": "anymore.",
+          "start": 11.56,
+          "end": 11.78,
+          "prob": 0.986
+        },
+        {
+          "text": "This",
+          "start": 12.14,
+          "end": 12.46,
+          "prob": 0.998
+        },
+        {
+          "text": "is",
+          "start": 12.46,
+          "end": 12.66,
+          "prob": 0.999
+        },
+        {
+          "text": "what",
+          "start": 12.66,
+          "end": 12.82,
+          "prob": 1.0
+        },
+        {
+          "text": "we",
+          "start": 12.82,
+          "end": 13.0,
+          "prob": 1.0
+        },
+        {
+          "text": "do,",
+          "start": 13.0,
+          "end": 13.2,
+          "prob": 0.997
+        },
+        {
+          "text": "and",
+          "start": 13.26,
+          "end": 13.34,
+          "prob": 0.99
+        },
+        {
+          "text": "we've",
+          "start": 13.34,
+          "end": 13.42,
+          "prob": 0.999
+        },
+        {
+          "text": "been",
+          "start": 13.42,
+          "end": 13.52,
+          "prob": 0.999
+        },
+        {
+          "text": "doing",
+          "start": 13.52,
+          "end": 13.68,
+          "prob": 0.999
+        },
+        {
+          "text": "this",
+          "start": 13.68,
+          "end": 13.84,
+          "prob": 0.999
+        },
+        {
+          "text": "for",
+          "start": 13.84,
+          "end": 14.0,
+          "prob": 0.999
+        },
+        {
+          "text": "a",
+          "start": 14.0,
+          "end": 14.14,
+          "prob": 0.977
+        },
+        {
+          "text": "while,",
+          "start": 14.14,
+          "end": 14.42,
+          "prob": 1.0
+        },
+        {
+          "text": "and",
+          "start": 14.54,
+          "end": 14.84,
+          "prob": 1.0
+        },
+        {
+          "text": "it's",
+          "start": 14.84,
+          "end": 15.0,
+          "prob": 0.999
+        },
+        {
+          "text": "because,",
+          "start": 15.0,
+          "end": 15.08,
+          "prob": 0.997
+        },
+        {
+          "text": "fundamentally,",
+          "start": 15.16,
+          "end": 15.48,
+          "prob": 0.999
+        },
+        {
+          "text": "humans",
+          "start": 15.68,
+          "end": 16.18,
+          "prob": 0.999
+        },
+        {
+          "text": "that",
+          "start": 16.18,
+          "end": 16.42,
+          "prob": 0.999
+        },
+        {
+          "text": "are",
+          "start": 16.42,
+          "end": 16.48,
+          "prob": 0.999
+        },
+        {
+          "text": "being",
+          "start": 16.48,
+          "end": 16.6,
+          "prob": 0.997
+        },
+        {
+          "text": "persuaded",
+          "start": 16.6,
+          "end": 16.9,
+          "prob": 0.999
+        },
+        {
+          "text": "haven't",
+          "start": 16.9,
+          "end": 17.28,
+          "prob": 0.998
+        },
+        {
+          "text": "changed,",
+          "start": 17.28,
+          "end": 17.54,
+          "prob": 1.0
+        },
+        {
+          "text": "and",
+          "start": 17.62,
+          "end": 17.74,
+          "prob": 1.0
+        },
+        {
+          "text": "how",
+          "start": 17.74,
+          "end": 17.84,
+          "prob": 1.0
+        },
+        {
+          "text": "people",
+          "start": 17.84,
+          "end": 18.08,
+          "prob": 1.0
+        },
+        {
+          "text": "learn",
+          "start": 18.08,
+          "end": 18.48,
+          "prob": 1.0
+        },
+        {
+          "text": "hasn't",
+          "start": 18.48,
+          "end": 19.06,
+          "prob": 0.999
+        },
+        {
+          "text": "changed,",
+          "start": 19.06,
+          "end": 19.38,
+          "prob": 1.0
+        },
+        {
+          "text": "and",
+          "start": 19.5,
+          "end": 19.58,
+          "prob": 0.999
+        },
+        {
+          "text": "so",
+          "start": 19.58,
+          "end": 19.68,
+          "prob": 0.998
+        },
+        {
+          "text": "there",
+          "start": 19.68,
+          "end": 19.84,
+          "prob": 0.949
+        },
+        {
+          "text": "is",
+          "start": 19.84,
+          "end": 20.06,
+          "prob": 1.0
+        },
+        {
+          "text": "a",
+          "start": 20.06,
+          "end": 20.18,
+          "prob": 1.0
+        },
+        {
+          "text": "better",
+          "start": 20.18,
+          "end": 20.42,
+          "prob": 1.0
+        },
+        {
+          "text": "way",
+          "start": 20.42,
+          "end": 20.56,
+          "prob": 1.0
+        },
+        {
+          "text": "to",
+          "start": 20.56,
+          "end": 20.66,
+          "prob": 1.0
+        },
+        {
+          "text": "do",
+          "start": 20.66,
+          "end": 20.82,
+          "prob": 1.0
+        },
+        {
+          "text": "this",
+          "start": 20.82,
+          "end": 21.06,
+          "prob": 1.0
+        },
+        {
+          "text": "that",
+          "start": 21.06,
+          "end": 21.48,
+          "prob": 0.991
+        },
+        {
+          "text": "is",
+          "start": 21.48,
+          "end": 21.66,
+          "prob": 1.0
+        },
+        {
+          "text": "permanent.",
+          "start": 21.66,
+          "end": 22.1,
+          "prob": 1.0
+        },
+        {
+          "text": "The",
+          "start": 22.46,
+          "end": 22.78,
+          "prob": 1.0
+        },
+        {
+          "text": "technology",
+          "start": 22.78,
+          "end": 23.22,
+          "prob": 1.0
+        },
+        {
+          "text": "that",
+          "start": 23.22,
+          "end": 23.42,
+          "prob": 1.0
+        },
+        {
+          "text": "we",
+          "start": 23.42,
+          "end": 23.54,
+          "prob": 1.0
+        },
+        {
+          "text": "use,",
+          "start": 23.54,
+          "end": 23.76,
+          "prob": 1.0
+        },
+        {
+          "text": "that's",
+          "start": 23.78,
+          "end": 24.0,
+          "prob": 1.0
+        },
+        {
+          "text": "always",
+          "start": 24.0,
+          "end": 24.14,
+          "prob": 1.0
+        },
+        {
+          "text": "going",
+          "start": 24.14,
+          "end": 24.28,
+          "prob": 0.629
+        },
+        {
+          "text": "to",
+          "start": 24.28,
+          "end": 24.34,
+          "prob": 1.0
+        },
+        {
+          "text": "be",
+          "start": 24.34,
+          "end": 24.4,
+          "prob": 1.0
+        },
+        {
+          "text": "changing,",
+          "start": 24.4,
+          "end": 24.68,
+          "prob": 1.0
+        },
+        {
+          "text": "but",
+          "start": 24.76,
+          "end": 24.84,
+          "prob": 1.0
+        },
+        {
+          "text": "the",
+          "start": 24.84,
+          "end": 24.94,
+          "prob": 0.999
+        },
+        {
+          "text": "strategy",
+          "start": 24.94,
+          "end": 25.26,
+          "prob": 0.99
+        },
+        {
+          "text": "itself",
+          "start": 25.26,
+          "end": 25.56,
+          "prob": 0.423
+        },
+        {
+          "text": "about",
+          "start": 25.56,
+          "end": 25.76,
+          "prob": 0.993
+        },
+        {
+          "text": "how",
+          "start": 25.76,
+          "end": 25.86,
+          "prob": 1.0
+        },
+        {
+          "text": "to",
+          "start": 25.86,
+          "end": 25.96,
+          "prob": 1.0
+        },
+        {
+          "text": "approach",
+          "start": 25.96,
+          "end": 26.22,
+          "prob": 1.0
+        },
+        {
+          "text": "this,",
+          "start": 26.22,
+          "end": 26.5,
+          "prob": 1.0
+        },
+        {
+          "text": "I",
+          "start": 26.62,
+          "end": 26.94,
+          "prob": 0.999
+        },
+        {
+          "text": "feel",
+          "start": 26.94,
+          "end": 27.2,
+          "prob": 1.0
+        },
+        {
+          "text": "very",
+          "start": 27.2,
+          "end": 27.34,
+          "prob": 1.0
+        },
+        {
+          "text": "confident",
+          "start": 27.34,
+          "end": 27.76,
+          "prob": 1.0
+        },
+        {
+          "text": "in",
+          "start": 27.76,
+          "end": 27.98,
+          "prob": 1.0
+        },
+        {
+          "text": "showing",
+          "start": 27.98,
+          "end": 28.14,
+          "prob": 1.0
+        },
+        {
+          "text": "this",
+          "start": 28.14,
+          "end": 28.34,
+          "prob": 1.0
+        },
+        {
+          "text": "to",
+          "start": 28.34,
+          "end": 28.46,
+          "prob": 1.0
+        },
+        {
+          "text": "you",
+          "start": 28.46,
+          "end": 28.52,
+          "prob": 1.0
+        },
+        {
+          "text": "now,",
+          "start": 28.52,
+          "end": 28.68,
+          "prob": 0.998
+        },
+        {
+          "text": "because,",
+          "start": 28.74,
+          "end": 28.9,
+          "prob": 1.0
+        },
+        {
+          "text": "like,",
+          "start": 28.98,
+          "end": 29.2,
+          "prob": 1.0
+        },
+        {
+          "text": "this",
+          "start": 29.24,
+          "end": 29.74,
+          "prob": 0.999
+        },
+        {
+          "text": "is",
+          "start": 29.74,
+          "end": 29.88,
+          "prob": 0.745
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "start": 29.88,
+      "end": 30.3,
+      "text": "is dialed.",
+      "words": [
+        {
+          "text": "is",
+          "start": 29.88,
+          "end": 29.96,
+          "prob": 0.124
+        },
+        {
+          "text": "dialed.",
+          "start": 29.96,
+          "end": 30.3,
+          "prob": 0.948
+        }
+      ]
+    }
+  ],
+  "backend": "faster-whisper",
+  "model": "large-v3",
+  "source": "hormozi_dialed_plate_hold"
+}

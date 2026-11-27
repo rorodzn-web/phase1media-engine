@@ -1,0 +1,1769 @@
+{
+ "schema_version": "1.0",
+ "project": "hormozi-dialed",
+ "version": 1,
+ "output": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "background": "#000000"
+ },
+ "sources": {
+  "hormozi_dialed_plate_hold": {
+   "path": "footage/hormozi_dialed_plate_hold.mp4",
+   "proxy": "proxies/hormozi_dialed_plate_hold_720p.mp4",
+   "duration": 31.28125,
+   "fps": 23.976,
+   "has_audio": true,
+   "color_profile": "rec709",
+   "input_lut": null,
+   "input_transform": null
+  }
+ },
+ "clips": [
+  {
+   "id": "c001",
+   "source": "hormozi_dialed_plate_hold",
+   "src_in": 0.0,
+   "src_out": 29.74,
+   "reframe": {
+    "mode": "cover",
+    "focus": [
+     0.5,
+     0.5
+    ]
+   },
+   "label": null
+  },
+  {
+   "id": "c002",
+   "source": "hormozi_dialed_plate_hold",
+   "src_in": 29.88,
+   "src_out": 30.42,
+   "reframe": {
+    "mode": "cover",
+    "focus": [
+     0.5,
+     0.5
+    ]
+   },
+   "label": null
+  }
+ ],
+ "camera": [
+  {
+   "id": "cam001",
+   "kind": "progressive",
+   "start": 0.0,
+   "end": 4.0,
+   "from_scale": 1.0,
+   "to_scale": 1.04,
+   "anchor": [
+    0.5,
+    0.4
+   ],
+   "easing": "ease_in_out",
+   "ramp": null,
+   "keys": null,
+   "reason": "hook: slow push-in draws the viewer into the opening line"
+  }
+ ],
+ "captions": {
+  "enabled": true,
+  "style": {
+   "mode": "phrase",
+   "animation": "fade",
+   "font_family": "Poppins",
+   "font_weight": 500,
+   "italic": false,
+   "lowercase": false,
+   "roles": {},
+   "line_spacing": 0.9,
+   "font_size": 0.036,
+   "uppercase": false,
+   "letter_spacing": 0.0,
+   "primary_color": "#FFFFFF",
+   "highlight_color": "#FFFFFF",
+   "emphasis_color": "#FFFFFF",
+   "emphasis_scale": 1.0,
+   "emphasis_font_family": null,
+   "outline_color": "#000000",
+   "outline_width": 0.0,
+   "shadow": 0.0,
+   "background": {
+    "color": "#000000",
+    "opacity": 0.55,
+    "padding": 14
+   },
+   "position_y": 0.86,
+   "max_words": 8,
+   "max_chars": 42,
+   "end_page_on_emphasis": false,
+   "platform": "generic"
+  },
+  "items": [
+   {
+    "id": "cap000",
+    "start": 0.0,
+    "end": 2.02,
+    "words": [
+     {
+      "text": "I",
+      "start": 0.0,
+      "end": 0.16,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "feel",
+      "start": 0.16,
+      "end": 0.82,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "like",
+      "start": 0.82,
+      "end": 0.98,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "we",
+      "start": 0.98,
+      "end": 1.12,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "have",
+      "start": 1.12,
+      "end": 1.18,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "finally",
+      "start": 1.18,
+      "end": 1.48,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "tuned",
+      "start": 1.48,
+      "end": 1.82,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "this",
+      "start": 1.82,
+      "end": 2.02,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap001",
+    "start": 2.02,
+    "end": 2.52,
+    "words": [
+     {
+      "text": "thing",
+      "start": 2.02,
+      "end": 2.26,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "to",
+      "start": 2.26,
+      "end": 2.5,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap002",
+    "start": 2.52,
+    "end": 2.64,
+    "words": [
+     {
+      "text": "like",
+      "start": 2.52,
+      "end": 2.6,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap003",
+    "start": 2.64,
+    "end": 3.53,
+    "words": [
+     {
+      "text": "it",
+      "start": 2.64,
+      "end": 2.82,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "works",
+      "start": 2.82,
+      "end": 3.28,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap004",
+    "start": 3.7,
+    "end": 4.02,
+    "words": [
+     {
+      "text": "Like",
+      "start": 3.7,
+      "end": 4.02,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap005",
+    "start": 4.02,
+    "end": 4.66,
+    "words": [
+     {
+      "text": "this",
+      "start": 4.02,
+      "end": 4.16,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "crushes",
+      "start": 4.16,
+      "end": 4.64,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap006",
+    "start": 4.66,
+    "end": 5.42,
+    "words": [
+     {
+      "text": "and",
+      "start": 4.66,
+      "end": 5.02,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "oftentimes",
+      "start": 5.02,
+      "end": 5.28,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap007",
+    "start": 5.42,
+    "end": 5.66,
+    "words": [
+     {
+      "text": "they're",
+      "start": 5.42,
+      "end": 5.6,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap008",
+    "start": 5.66,
+    "end": 5.8,
+    "words": [
+     {
+      "text": "like",
+      "start": 5.66,
+      "end": 5.78,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap009",
+    "start": 5.8,
+    "end": 7.38,
+    "words": [
+     {
+      "text": "if",
+      "start": 5.8,
+      "end": 6.2,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "you",
+      "start": 6.2,
+      "end": 6.32,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "were",
+      "start": 6.32,
+      "end": 6.36,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "to",
+      "start": 6.36,
+      "end": 6.44,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "copy",
+      "start": 6.44,
+      "end": 6.66,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "what",
+      "start": 6.66,
+      "end": 6.8,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "somebody's",
+      "start": 6.8,
+      "end": 7.1,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "doing",
+      "start": 7.1,
+      "end": 7.34,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap010",
+    "start": 7.38,
+    "end": 8.48,
+    "words": [
+     {
+      "text": "and",
+      "start": 7.38,
+      "end": 7.58,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "then",
+      "start": 7.58,
+      "end": 7.7,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "they're",
+      "start": 7.7,
+      "end": 7.8,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "changing",
+      "start": 7.8,
+      "end": 8.06,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "it",
+      "start": 8.06,
+      "end": 8.22,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "again",
+      "start": 8.22,
+      "end": 8.4,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap011",
+    "start": 8.48,
+    "end": 9.58,
+    "words": [
+     {
+      "text": "you",
+      "start": 8.48,
+      "end": 8.52,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "talk",
+      "start": 8.52,
+      "end": 8.7,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "to",
+      "start": 8.7,
+      "end": 8.82,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "them",
+      "start": 8.82,
+      "end": 8.92,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "six",
+      "start": 8.92,
+      "end": 9.06,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "months",
+      "start": 9.06,
+      "end": 9.2,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "later",
+      "start": 9.2,
+      "end": 9.46,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap012",
+    "start": 9.58,
+    "end": 11.3,
+    "words": [
+     {
+      "text": "the",
+      "start": 9.58,
+      "end": 9.84,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "whole",
+      "start": 9.84,
+      "end": 9.98,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "system",
+      "start": 9.98,
+      "end": 10.26,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "they",
+      "start": 10.26,
+      "end": 10.36,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "told",
+      "start": 10.36,
+      "end": 10.54,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "you",
+      "start": 10.54,
+      "end": 10.76,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "isn't",
+      "start": 10.76,
+      "end": 11.2,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "what",
+      "start": 11.2,
+      "end": 11.3,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap013",
+    "start": 11.3,
+    "end": 12.03,
+    "words": [
+     {
+      "text": "they're",
+      "start": 11.3,
+      "end": 11.42,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "doing",
+      "start": 11.42,
+      "end": 11.56,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "anymore",
+      "start": 11.56,
+      "end": 11.78,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap014",
+    "start": 12.14,
+    "end": 13.26,
+    "words": [
+     {
+      "text": "This",
+      "start": 12.14,
+      "end": 12.46,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "is",
+      "start": 12.46,
+      "end": 12.66,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "what",
+      "start": 12.66,
+      "end": 12.82,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "we",
+      "start": 12.82,
+      "end": 13.0,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "do",
+      "start": 13.0,
+      "end": 13.2,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap015",
+    "start": 13.26,
+    "end": 14.54,
+    "words": [
+     {
+      "text": "and",
+      "start": 13.26,
+      "end": 13.34,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "we've",
+      "start": 13.34,
+      "end": 13.42,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "been",
+      "start": 13.42,
+      "end": 13.52,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "doing",
+      "start": 13.52,
+      "end": 13.68,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "this",
+      "start": 13.68,
+      "end": 13.84,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "for",
+      "start": 13.84,
+      "end": 14.0,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "a",
+      "start": 14.0,
+      "end": 14.14,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "while",
+      "start": 14.14,
+      "end": 14.42,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap016",
+    "start": 14.54,
+    "end": 15.16,
+    "words": [
+     {
+      "text": "and",
+      "start": 14.54,
+      "end": 14.84,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "it's",
+      "start": 14.84,
+      "end": 15.0,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "because",
+      "start": 15.0,
+      "end": 15.08,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap017",
+    "start": 15.16,
+    "end": 15.68,
+    "words": [
+     {
+      "text": "fundamentally",
+      "start": 15.16,
+      "end": 15.48,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap018",
+    "start": 15.68,
+    "end": 17.28,
+    "words": [
+     {
+      "text": "humans",
+      "start": 15.68,
+      "end": 16.18,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "that",
+      "start": 16.18,
+      "end": 16.42,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "are",
+      "start": 16.42,
+      "end": 16.48,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "being",
+      "start": 16.48,
+      "end": 16.6,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "persuaded",
+      "start": 16.6,
+      "end": 16.9,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "haven't",
+      "start": 16.9,
+      "end": 17.28,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap019",
+    "start": 17.28,
+    "end": 17.62,
+    "words": [
+     {
+      "text": "changed",
+      "start": 17.28,
+      "end": 17.54,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap020",
+    "start": 17.62,
+    "end": 19.5,
+    "words": [
+     {
+      "text": "and",
+      "start": 17.62,
+      "end": 17.74,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "how",
+      "start": 17.74,
+      "end": 17.84,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "people",
+      "start": 17.84,
+      "end": 18.08,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "learn",
+      "start": 18.08,
+      "end": 18.48,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "hasn't",
+      "start": 18.48,
+      "end": 19.06,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "changed",
+      "start": 19.06,
+      "end": 19.38,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap021",
+    "start": 19.5,
+    "end": 20.66,
+    "words": [
+     {
+      "text": "and",
+      "start": 19.5,
+      "end": 19.58,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "so",
+      "start": 19.58,
+      "end": 19.68,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "there",
+      "start": 19.68,
+      "end": 19.84,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "is",
+      "start": 19.84,
+      "end": 20.06,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "a",
+      "start": 20.06,
+      "end": 20.18,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "better",
+      "start": 20.18,
+      "end": 20.42,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "way",
+      "start": 20.42,
+      "end": 20.56,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "to",
+      "start": 20.56,
+      "end": 20.66,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap022",
+    "start": 20.66,
+    "end": 22.35,
+    "words": [
+     {
+      "text": "do",
+      "start": 20.66,
+      "end": 20.82,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "this",
+      "start": 20.82,
+      "end": 21.06,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "that",
+      "start": 21.06,
+      "end": 21.48,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "is",
+      "start": 21.48,
+      "end": 21.66,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "permanent",
+      "start": 21.66,
+      "end": 22.1,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap023",
+    "start": 22.46,
+    "end": 23.78,
+    "words": [
+     {
+      "text": "The",
+      "start": 22.46,
+      "end": 22.78,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "technology",
+      "start": 22.78,
+      "end": 23.22,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "that",
+      "start": 23.22,
+      "end": 23.42,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "we",
+      "start": 23.42,
+      "end": 23.54,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "use",
+      "start": 23.54,
+      "end": 23.76,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap024",
+    "start": 23.78,
+    "end": 24.76,
+    "words": [
+     {
+      "text": "that's",
+      "start": 23.78,
+      "end": 24.0,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "always",
+      "start": 24.0,
+      "end": 24.14,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "going",
+      "start": 24.14,
+      "end": 24.28,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "to",
+      "start": 24.28,
+      "end": 24.34,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "be",
+      "start": 24.34,
+      "end": 24.4,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "changing",
+      "start": 24.4,
+      "end": 24.68,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap025",
+    "start": 24.76,
+    "end": 25.96,
+    "words": [
+     {
+      "text": "but",
+      "start": 24.76,
+      "end": 24.84,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "the",
+      "start": 24.84,
+      "end": 24.94,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "strategy",
+      "start": 24.94,
+      "end": 25.26,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "itself",
+      "start": 25.26,
+      "end": 25.56,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "about",
+      "start": 25.56,
+      "end": 25.76,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "how",
+      "start": 25.76,
+      "end": 25.86,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "to",
+      "start": 25.86,
+      "end": 25.96,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap026",
+    "start": 25.96,
+    "end": 26.62,
+    "words": [
+     {
+      "text": "approach",
+      "start": 25.96,
+      "end": 26.22,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "this",
+      "start": 26.22,
+      "end": 26.5,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap027",
+    "start": 26.62,
+    "end": 28.46,
+    "words": [
+     {
+      "text": "I",
+      "start": 26.62,
+      "end": 26.94,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "feel",
+      "start": 26.94,
+      "end": 27.2,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "very",
+      "start": 27.2,
+      "end": 27.34,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "confident",
+      "start": 27.34,
+      "end": 27.76,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "in",
+      "start": 27.76,
+      "end": 27.98,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "showing",
+      "start": 27.98,
+      "end": 28.14,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "this",
+      "start": 28.14,
+      "end": 28.34,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "to",
+      "start": 28.34,
+      "end": 28.46,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap028",
+    "start": 28.46,
+    "end": 28.74,
+    "words": [
+     {
+      "text": "you",
+      "start": 28.46,
+      "end": 28.52,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "now",
+      "start": 28.52,
+      "end": 28.68,
+      "emphasis": true,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap029",
+    "start": 28.74,
+    "end": 28.98,
+    "words": [
+     {
+      "text": "because",
+      "start": 28.74,
+      "end": 28.9,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap030",
+    "start": 28.98,
+    "end": 29.24,
+    "words": [
+     {
+      "text": "like",
+      "start": 28.98,
+      "end": 29.2,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   },
+   {
+    "id": "cap031",
+    "start": 29.24,
+    "end": 30.28,
+    "words": [
+     {
+      "text": "this",
+      "start": 29.24,
+      "end": 29.74,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "is",
+      "start": 29.74,
+      "end": 29.82,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     },
+     {
+      "text": "dialed",
+      "start": 29.82,
+      "end": 30.16,
+      "emphasis": false,
+      "color": null,
+      "scale": null,
+      "role": null,
+      "break_before": false
+     }
+    ],
+    "position": null,
+    "style": {},
+    "burn_in": true
+   }
+  ]
+ },
+ "audio": {
+  "dialogue": {
+   "gain_db": 0.0,
+   "normalize_lufs": -16.0,
+   "cut_fade_ms": 12.0,
+   "highpass_hz": 80.0
+  },
+  "music": [],
+  "sfx": []
+ },
+ "color": {
+  "apply_input_transforms": true,
+  "lut": null
+ },
+ "layers": [
+  "video",
+  "background",
+  "behind_subject",
+  "subject",
+  "foreground",
+  "captions",
+  "overlay"
+ ],
+ "graphics": [],
+ "masks": [],
+ "export": {
+  "codec": "h264",
+  "crf": 17,
+  "preset": "medium",
+  "audio_bitrate": "192k",
+  "loudness_lufs": -14.0,
+  "true_peak_db": -1.0,
+  "use_proxies": false,
+  "renderer": "auto"
+ },
+ "meta": {
+  "created": "2026-11-26T17:32:11",
+  "message": "auto plan with preset clean_professional_interview",
+  "parent_version": null,
+  "preset": "clean_professional_interview",
+  "notes": []
+ }
+}

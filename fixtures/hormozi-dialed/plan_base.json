@@ -1,0 +1,30 @@
+{
+ "name": "premium-reel base: 9:16 output, held ending, tight pauses",
+ "steps": [
+  {
+   "op": "set_output",
+   "args": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 23.976
+   },
+   "why": "vertical reel at the source frame rate (no 24->30 judder)"
+  },
+  {
+   "op": "trim_clip",
+   "args": {
+    "clip_id": "c002",
+    "src_out": 31.28
+   },
+   "why": "keep the 0.9 s held frame after 'dialed' so the payoff word can land"
+  },
+  {
+   "op": "remove_camera_moves",
+   "args": {
+    "start": 0.0,
+    "end": 32.0
+   },
+   "why": "replace planner moves with premium-reel framing"
+  }
+ ]
+}

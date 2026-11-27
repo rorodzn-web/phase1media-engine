@@ -1,0 +1,49 @@
+{
+ "probe": {
+  "path": "footage/hormozi_dialed_plate_hold.mp4",
+  "container": "mov,mp4,m4a,3gp,3g2,mj2",
+  "duration": 31.28125,
+  "size_bytes": 60545656,
+  "timecode": null,
+  "video": {
+   "codec": "h264",
+   "profile": "High",
+   "width": 1080,
+   "height": 1920,
+   "rotation": 0,
+   "fps": 23.976,
+   "fps_fraction": "24000/1001",
+   "variable_frame_rate": false,
+   "pix_fmt": "yuv420p",
+   "bit_depth": 8,
+   "color_space": null,
+   "color_transfer": null,
+   "color_primaries": null,
+   "color_range": null,
+   "frames": 750,
+   "bitrate": 15231231
+  },
+  "audio": [
+   {
+    "index": 1,
+    "codec": "aac",
+    "sample_rate": 44100,
+    "channels": 2,
+    "layout": "stereo"
+   }
+  ]
+ },
+ "color": {
+  "profile": "rec709",
+  "gamut": null,
+  "source": "default",
+  "confidence": 0.5,
+  "evidence": [],
+  "luma": {
+   "p01": 0.10196078568696976,
+   "p50": 0.9921568632125854,
+   "p99": 1.0,
+   "mean": 0.7025250792503357
+  }
+ }
+}

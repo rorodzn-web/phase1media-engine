@@ -360,6 +360,53 @@ def render(project, final, version, out) -> None:
         sys.exit(2)
 
 
+@main.group("bundle")
+def bundle_cmd() -> None:
+    """Portable project bundles: move an edit between the PC and the cloud routine."""
+
+
+@bundle_cmd.command("export")
+@click.argument("project")
+@click.argument("out_dir", type=click.Path(file_okay=False))
+@click.option("--footage", "footage_mode", type=click.Choice(["copy", "reencode", "none"]), default="copy",
+              show_default=True)
+@click.option("--crf", default=16, show_default=True, help="x264 CRF when --footage reencode")
+@click.option("--with-masks", is_flag=True, help="ship SAM 2 mask caches (default: target regenerates them)")
+def bundle_export(project, out_dir, footage_mode, crf, with_masks) -> None:
+    from .bundle import export_bundle
+    dest = export_bundle(Project.open(project), Path(out_dir), footage_mode, crf, with_masks, log=click.echo)
+    click.echo(f"  -> {dest}")
+
+
+@bundle_cmd.command("import")
+@click.argument("bundle_dir", type=click.Path(exists=True, file_okay=False))
+@click.option("--force", is_flag=True, help="replace an existing project of the same name")
+def bundle_import(bundle_dir, force) -> None:
+    from .bundle import import_bundle
+    proj = import_bundle(Path(bundle_dir), force=force, log=click.echo)
+    click.echo(f"  -> {proj.root}")
+
+
+@main.command("remux-audio")
+@click.argument("project")
+@click.option("--version", "-v", type=int, help="timeline with the new sound (default: latest)")
+@click.option("--base", "base_version", type=int, required=True, help="version whose final export has the picture")
+@click.option("--out", type=click.Path())
+def remux_audio_cmd(project, version, base_version, out) -> None:
+    """Sound-only revision: remix audio for --version and reuse --base's rendered picture (no re-render)."""
+    from .render.remux import remux_audio
+    from .timeline.store import TimelineStore
+    proj = Project.open(project)
+    st = TimelineStore(proj)
+    tl, base_tl = st.load(version), st.load(base_version)
+    base_video = proj.dir("exports") / f"{proj.root.name}_v{base_tl.version:04d}_final.mp4"
+    target = Path(out) if out else proj.dir("exports") / f"{proj.root.name}_v{tl.version:04d}_final.mp4"
+    res = remux_audio(tl, base_tl, base_video, target, proj.root)
+    click.echo(f"  -> {res['output']} ({res['seconds']}s, picture from v{base_tl.version})")
+    if not res["validation"]["ok"]:
+        sys.exit(2)
+
+
 @main.command()
 @click.argument("project")
 @click.option("--version", "-v", type=int)
@@ -603,6 +650,37 @@ def sfx_source_fetch(openverse_id, slug, tags, description, n_slices, slice_tags
                                  "attribution": m["attribution"], "derived_from": m["file"],
                                  "manifest": f"real/manifest/{slug}.json"})
             click.echo(f"    slice {p.name}")
+
+
+@sfx_source_cmd.command("soften")
+@click.argument("file")
+@click.option("--slug", required=True, help="output name: real/<slug>.wav")
+@click.option("--lowpass", "lowpass_hz", default=5000.0, show_default=True)
+@click.option("--fade-start", type=float, default=None, help="s; default fade_end - 0.5")
+@click.option("--fade-end", type=float, default=None, help="s; where the hit lands (default: end of file)")
+@click.option("--reverb", "reverb_s", default=1.4, show_default=True)
+@click.option("--wet", default=0.45, show_default=True)
+def sfx_source_soften(file, slug, lowpass_hz, fade_start, fade_end, reverb_s, wet) -> None:
+    """Make a softer derivative of a library sound (band-limit, ease out into the hit, reverb tail); it inherits
+    the source's licence entry with derived_from."""
+    import json as _json
+    from .render.audio import decode
+    from .sfx_source import _index_upsert, soften, write_wav16
+    root = LIBRARY_ROOT / "sfx"
+    idx = _json.loads((root / "index.json").read_text())
+    src = next((e for e in idx if e["file"] == file), None)
+    if src is None or src.get("source") == "self-generated":
+        raise click.ClickException(f"{file}: not a licensed library recording in index.json")
+    y = soften(decode(root / file), lowpass_hz=lowpass_hz, fade_start=fade_start, fade_end=fade_end,
+               reverb_s=reverb_s, wet=wet)
+    out = write_wav16(root / "real" / f"{slug}.wav", y)
+    desc = (f"softened {Path(file).name}: band 120-{lowpass_hz:.0f} Hz, cosine ease-out"
+            f"{f' to {fade_end:.2f} s' if fade_end else ''}, {reverb_s:.1f} s reverb tail (wet {wet})")
+    entry = {k: v for k, v in src.items() if k not in ("sha256", "file", "description", "derived_from")}
+    entry.update(file=f"real/{out.name}", description=desc, derived_from=file,
+                 tags=sorted(set(src["tags"]) | {"soft"}))
+    _index_upsert(root, entry)
+    click.echo(f"  wrote {out} ({len(y) / 48000:.2f} s)")
 
 
 @sfx_source_cmd.command("credits")

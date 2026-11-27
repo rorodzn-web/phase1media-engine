@@ -1,0 +1,3619 @@
+{
+ "name": "premium reel v1",
+ "steps": [
+  {
+   "op": "add_camera_move",
+   "args": {
+    "kind": "keyframes",
+    "start": 0.0,
+    "end": 3.34,
+    "keys": [
+     {
+      "t": 0.0,
+      "scale": 1.0,
+      "anchor": [
+       0.5,
+       0.36
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 1.38,
+      "scale": 1.04,
+      "anchor": [
+       0.5,
+       0.307
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 1.58,
+      "scale": 1.18,
+      "anchor": [
+       0.5,
+       0.2681
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 2.74,
+      "scale": 1.2,
+      "anchor": [
+       0.5,
+       0.267
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 2.94,
+      "scale": 1.32,
+      "anchor": [
+       0.5,
+       0.2633
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 3.34,
+      "scale": 1.33,
+      "anchor": [
+       0.5,
+       0.2631
+      ],
+      "easing": "ease_in_out"
+     }
+    ],
+    "reason": "SH1 hook: slow push, punch on 'tuned', second punch on 'works.'"
+   },
+   "why": "SH1 hook: slow push, punch on 'tuned', second punch on 'works.'"
+  },
+  {
+   "op": "add_camera_move",
+   "args": {
+    "kind": "keyframes",
+    "start": 3.34,
+    "end": 11.54,
+    "keys": [
+     {
+      "t": 3.34,
+      "scale": 1.22,
+      "anchor": [
+       0.5,
+       0.1615
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 3.78,
+      "scale": 1.22,
+      "anchor": [
+       0.5,
+       0.1615
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 3.98,
+      "scale": 1.36,
+      "anchor": [
+       0.5,
+       0.1987
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 4.96,
+      "scale": 1.26,
+      "anchor": [
+       0.5,
+       0.1762
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 6.08,
+      "scale": 1.26,
+      "anchor": [
+       0.5,
+       0.1762
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 6.28,
+      "scale": 1.4,
+      "anchor": [
+       0.5,
+       0.2045
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 7.4,
+      "scale": 1.4,
+      "anchor": [
+       0.5,
+       0.2045
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 7.58,
+      "scale": 1.23,
+      "anchor": [
+       0.5,
+       0.1657
+      ],
+      "easing": "ease_out"
+     },
+     {
+      "t": 8.56,
+      "scale": 1.24,
+      "anchor": [
+       0.5,
+       0.1695
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 8.76,
+      "scale": 1.42,
+      "anchor": [
+       0.5,
+       0.207
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 9.48,
+      "scale": 1.42,
+      "anchor": [
+       0.5,
+       0.207
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 9.93,
+      "scale": 1.28,
+      "anchor": [
+       0.5,
+       0.182
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 10.4,
+      "scale": 1.29,
+      "anchor": [
+       0.5,
+       0.1846
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 10.58,
+      "scale": 1.44,
+      "anchor": [
+       0.5,
+       0.2093
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 11.54,
+      "scale": 1.46,
+      "anchor": [
+       0.5,
+       0.2113
+      ],
+      "easing": "ease_in_out"
+     }
+    ],
+    "reason": "SH2: medium on the cut; punches on crushes / copy / six / isn't, punch-OUT on 'changing'"
+   },
+   "why": "SH2: medium on the cut; punches on crushes / copy / six / isn't, punch-OUT on 'changing'"
+  },
+  {
+   "op": "add_camera_move",
+   "args": {
+    "kind": "keyframes",
+    "start": 11.54,
+    "end": 21.62,
+    "keys": [
+     {
+      "t": 11.54,
+      "scale": 1.0,
+      "anchor": [
+       0.5,
+       0.36
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 12.2,
+      "scale": 1.02,
+      "anchor": [
+       0.5,
+       0.257
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 12.4,
+      "scale": 1.16,
+      "anchor": [
+       0.5,
+       0.257
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 14.54,
+      "scale": 1.18,
+      "anchor": [
+       0.5,
+       0.257
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 14.72,
+      "scale": 1.3,
+      "anchor": [
+       0.5,
+       0.257
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 15.04,
+      "scale": 1.3,
+      "anchor": [
+       0.5,
+       0.257
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 15.44,
+      "scale": 1.1,
+      "anchor": [
+       0.5,
+       0.257
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 21.04,
+      "scale": 1.15,
+      "anchor": [
+       0.5,
+       0.257
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 21.24,
+      "scale": 1.34,
+      "anchor": [
+       0.5,
+       0.257
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 21.62,
+      "scale": 1.35,
+      "anchor": [
+       0.5,
+       0.257
+      ],
+      "easing": "ease_in_out"
+     }
+    ],
+    "reason": "SH3: wide; punches on 'we do' and 'fundamentally', ease out for the pills, snap on 'permanent'"
+   },
+   "why": "SH3: wide; punches on 'we do' and 'fundamentally', ease out for the pills, snap on 'permanent'"
+  },
+  {
+   "op": "add_camera_move",
+   "args": {
+    "kind": "keyframes",
+    "start": 21.62,
+    "end": 28.96,
+    "keys": [
+     {
+      "t": 21.62,
+      "scale": 1.18,
+      "anchor": [
+       0.5,
+       0.1403
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 21.92,
+      "scale": 1.18,
+      "anchor": [
+       0.5,
+       0.1403
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 22.12,
+      "scale": 1.3,
+      "anchor": [
+       0.5,
+       0.187
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 23.56,
+      "scale": 1.31,
+      "anchor": [
+       0.5,
+       0.1893
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 23.72,
+      "scale": 1.18,
+      "anchor": [
+       0.5,
+       0.1403
+      ],
+      "easing": "ease_out"
+     },
+     {
+      "t": 24.08,
+      "scale": 1.18,
+      "anchor": [
+       0.5,
+       0.1403
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 24.28,
+      "scale": 1.36,
+      "anchor": [
+       0.5,
+       0.1987
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 25.84,
+      "scale": 1.26,
+      "anchor": [
+       0.5,
+       0.1762
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 26.48,
+      "scale": 1.26,
+      "anchor": [
+       0.5,
+       0.1762
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 26.68,
+      "scale": 1.38,
+      "anchor": [
+       0.5,
+       0.2017
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 27.96,
+      "scale": 1.38,
+      "anchor": [
+       0.5,
+       0.2017
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 28.96,
+      "scale": 1.3,
+      "anchor": [
+       0.5,
+       0.187
+      ],
+      "easing": "ease_in_out"
+     }
+    ],
+    "reason": "SH4: medium; punch on 'technology', punch-OUT on 'changing', punches on 'strategy' and 'confident'"
+   },
+   "why": "SH4: medium; punch on 'technology', punch-OUT on 'changing', punches on 'strategy' and 'confident'"
+  },
+  {
+   "op": "add_camera_move",
+   "args": {
+    "kind": "keyframes",
+    "start": 28.96,
+    "end": 30.36,
+    "keys": [
+     {
+      "t": 28.96,
+      "scale": 1.38,
+      "anchor": [
+       0.5,
+       0.2544
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 28.98,
+      "scale": 1.38,
+      "anchor": [
+       0.5,
+       0.2544
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 29.18,
+      "scale": 1.52,
+      "anchor": [
+       0.5,
+       0.2551
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 30.36,
+      "scale": 1.56,
+      "anchor": [
+       0.5,
+       0.2552
+      ],
+      "easing": "ease_out"
+     }
+    ],
+    "reason": "SH5: tight on the payoff; hardest punch on 'dialed.', keeps pushing through the held frame"
+   },
+   "why": "SH5: tight on the payoff; hardest punch on 'dialed.', keeps pushing through the held frame"
+  },
+  {
+   "op": "set_caption_style",
+   "args": {
+    "mode": "reveal",
+    "animation": "blur_in",
+    "font_family": "Poppins",
+    "font_weight": 700,
+    "italic": false,
+    "lowercase": false,
+    "uppercase": false,
+    "font_size": 0.085,
+    "position_y": 0.63,
+    "max_words": 3,
+    "primary_color": "#FFFFFF",
+    "highlight_color": "#FFFFFF",
+    "emphasis_color": "#FFFFFF",
+    "emphasis_scale": 1.0,
+    "outline_width": 0.0,
+    "shadow": 0.004,
+    "background": {
+     "color": "#000000",
+     "opacity": 0.0,
+     "padding": 0
+    },
+    "platform": "reels"
+   },
+   "why": "micro-captions: white Poppins Bold on the dark plaid shirt, reveal word by word, no box"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": -0.01,
+    "end": 3.39
+   },
+   "why": "page 0: I feel like we have finally tuned this thing to like it works"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 3.39,
+    "end": 4.35
+   },
+   "why": "page 1: Like this crushes"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 4.35,
+    "end": 5.11
+   },
+   "why": "page 2: and oftentimes"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 5.11,
+    "end": 5.49
+   },
+   "why": "page 3: they're like"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 5.49,
+    "end": 6.01
+   },
+   "why": "page 4: if you"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 6.01,
+    "end": 6.13
+   },
+   "why": "page 5: were to"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 6.13,
+    "end": 6.35
+   },
+   "why": "page 6: copy"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 6.35,
+    "end": 7.07
+   },
+   "why": "page 7: what somebody's doing"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 7.07,
+    "end": 7.49
+   },
+   "why": "page 8: and then they're"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 7.49,
+    "end": 7.75
+   },
+   "why": "page 9: changing"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 7.75,
+    "end": 8.17
+   },
+   "why": "page 10: it again"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 8.17,
+    "end": 8.39
+   },
+   "why": "page 11: you talk"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 8.39,
+    "end": 8.61
+   },
+   "why": "page 12: to them"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 8.61,
+    "end": 9.27
+   },
+   "why": "page 13: six months later"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 9.27,
+    "end": 9.95
+   },
+   "why": "page 14: the whole system"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 9.95,
+    "end": 10.45
+   },
+   "why": "page 15: they told you"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 10.45,
+    "end": 10.89
+   },
+   "why": "page 16: isn't"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 10.89,
+    "end": 11.11
+   },
+   "why": "page 17: what they're"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 11.11,
+    "end": 11.59
+   },
+   "why": "page 18: doing anymore"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 11.59,
+    "end": 12.71
+   },
+   "why": "page 19: This is what we do"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 12.71,
+    "end": 12.97
+   },
+   "why": "page 20: and we've been"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 12.97,
+    "end": 13.29
+   },
+   "why": "page 21: doing this"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 13.29,
+    "end": 13.99
+   },
+   "why": "page 22: for a while"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 13.99,
+    "end": 14.61
+   },
+   "why": "page 23: and it's because"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 14.61,
+    "end": 15.13
+   },
+   "why": "page 24: fundamentally"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 15.13,
+    "end": 16.35
+   },
+   "why": "page 25: humans that are being persuaded"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 16.35,
+    "end": 17.07
+   },
+   "why": "page 26: haven't changed"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 17.07,
+    "end": 17.19
+   },
+   "why": "page 27: and"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 17.19,
+    "end": 17.93
+   },
+   "why": "page 28: how people learn"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 17.93,
+    "end": 18.95
+   },
+   "why": "page 29: hasn't changed"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 18.95,
+    "end": 19.13
+   },
+   "why": "page 30: and so"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 19.13,
+    "end": 19.63
+   },
+   "why": "page 31: there is a"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 19.63,
+    "end": 20.01
+   },
+   "why": "page 32: better way"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 20.01,
+    "end": 20.51
+   },
+   "why": "page 33: to do this"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 20.51,
+    "end": 21.11
+   },
+   "why": "page 34: that is"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 21.11,
+    "end": 21.67
+   },
+   "why": "page 35: permanent"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 21.67,
+    "end": 22.43
+   },
+   "why": "page 36: The technology"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 22.43,
+    "end": 22.99
+   },
+   "why": "page 37: that we use"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 22.99,
+    "end": 23.35
+   },
+   "why": "page 38: that's always"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 23.35,
+    "end": 23.61
+   },
+   "why": "page 39: going to be"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 23.61,
+    "end": 23.97
+   },
+   "why": "page 40: changing"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 23.97,
+    "end": 24.47
+   },
+   "why": "page 41: but the strategy"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 24.47,
+    "end": 24.97
+   },
+   "why": "page 42: itself about"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 24.97,
+    "end": 25.17
+   },
+   "why": "page 43: how to"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 25.17,
+    "end": 25.83
+   },
+   "why": "page 44: approach this"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 25.83,
+    "end": 26.41
+   },
+   "why": "page 45: I feel"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 26.41,
+    "end": 26.97
+   },
+   "why": "page 46: very confident"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 26.97,
+    "end": 27.35
+   },
+   "why": "page 47: in showing"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 27.35,
+    "end": 27.67
+   },
+   "why": "page 48: this to"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 27.67,
+    "end": 27.95
+   },
+   "why": "page 49: you now"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 27.95,
+    "end": 28.45
+   },
+   "why": "page 50: because like"
+  },
+  {
+   "op": "set_caption_page",
+   "args": {
+    "start": 28.45,
+    "end": 30.35
+   },
+   "why": "page 51: this is dialed"
+  },
+  {
+   "op": "hide_captions",
+   "args": {
+    "start": 0.01,
+    "end": 3.27
+   },
+   "why": "hero/graphic carries: I feel like we have finally tuned this thing to like it works"
+  },
+  {
+   "op": "hide_captions",
+   "args": {
+    "start": 3.41,
+    "end": 4.33
+   },
+   "why": "hero/graphic carries: Like this crushes"
+  },
+  {
+   "op": "hide_captions",
+   "args": {
+    "start": 6.15,
+    "end": 6.35
+   },
+   "why": "hero/graphic carries: copy"
+  },
+  {
+   "op": "hide_captions",
+   "args": {
+    "start": 7.51,
+    "end": 7.75
+   },
+   "why": "hero/graphic carries: changing"
+  },
+  {
+   "op": "hide_captions",
+   "args": {
+    "start": 8.63,
+    "end": 9.15
+   },
+   "why": "hero/graphic carries: six months later"
+  },
+  {
+   "op": "hide_captions",
+   "args": {
+    "start": 9.29,
+    "end": 9.95
+   },
+   "why": "hero/graphic carries: the whole system"
+  },
+  {
+   "op": "hide_captions",
+   "args": {
+    "start": 11.61,
+    "end": 12.65
+   },
+   "why": "hero/graphic carries: This is what we do"
+  },
+  {
+   "op": "hide_captions",
+   "args": {
+    "start": 14.63,
+    "end": 14.93
+   },
+   "why": "hero/graphic carries: fundamentally"
+  },
+  {
+   "op": "hide_captions",
+   "args": {
+    "start": 15.15,
+    "end": 16.35
+   },
+   "why": "hero/graphic carries: humans that are being persuaded"
+  },
+  {
+   "op": "hide_captions",
+   "args": {
+    "start": 17.21,
+    "end": 17.93
+   },
+   "why": "hero/graphic carries: how people learn"
+  },
+  {
+   "op": "hide_captions",
+   "args": {
+    "start": 21.13,
+    "end": 21.55
+   },
+   "why": "hero/graphic carries: permanent"
+  },
+  {
+   "op": "hide_captions",
+   "args": {
+    "start": 21.69,
+    "end": 22.43
+   },
+   "why": "hero/graphic carries: The technology"
+  },
+  {
+   "op": "hide_captions",
+   "args": {
+    "start": 23.99,
+    "end": 24.47
+   },
+   "why": "hero/graphic carries: but the strategy"
+  },
+  {
+   "op": "hide_captions",
+   "args": {
+    "start": 26.43,
+    "end": 26.97
+   },
+   "why": "hero/graphic carries: very confident"
+  },
+  {
+   "op": "hide_captions",
+   "args": {
+    "start": 28.47,
+    "end": 29.37
+   },
+   "why": "hero/graphic carries: this is dialed"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 4.36,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: and oftentimes"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 5.12,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: they're like"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 5.5,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: if you"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 6.02,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: were to"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 6.36,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: what somebody's doing"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 7.08,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: and then they're"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 7.76,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: it again"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 8.18,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: you talk"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 8.4,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: to them"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 9.96,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: they told you"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 10.9,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: what they're"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 11.12,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: doing anymore"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 12.72,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: and we've been"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 12.98,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: doing this"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 13.3,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: for a while"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 14.0,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: and it's because"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 16.36,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: haven't changed"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 17.94,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: hasn't changed"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 18.96,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: and so"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 19.14,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: there is a"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 19.64,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: better way"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 20.02,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: to do this"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 20.52,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: that is"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 22.44,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: that we use"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 23.0,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: that's always"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 23.36,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: going to be"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 23.62,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: changing"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 24.48,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: itself about"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 24.98,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: how to"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 25.18,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: approach this"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 25.84,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: I feel"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 26.98,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: in showing"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 27.36,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: this to"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 27.68,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: you now"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "${P1M_ENGINE}/library/sfx/pop_soft_01.wav",
+    "at": 27.96,
+    "gain_db": -14.0,
+    "tag": "pop"
+   },
+   "why": "caption pop: because like"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t01",
+     "type": "text",
+     "start": 0.0,
+     "end": 2.6,
+     "layer": "foreground",
+     "x": 0.48,
+     "y": 0.125,
+     "opacity": 1.0,
+     "reason": "hook line 1 (support, ink) - type on frame 1",
+     "props": {
+      "spans": [
+       {
+        "text": "I feel like",
+        "font": "League Spartan",
+        "weight": 700,
+        "size": 0.07,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "color": "#121214"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "word",
+      "stagger": 0.12
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.14,
+      "blur": 14,
+      "easing": "in_cubic"
+     }
+    }
+   },
+   "why": "hook line 1 (support, ink) - type on frame 1"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t02",
+     "type": "text",
+     "start": 0.96,
+     "end": 2.6,
+     "layer": "foreground",
+     "x": 0.48,
+     "y": 0.165,
+     "opacity": 1.0,
+     "reason": "hook line 2: 'we have' ink + 'finally' Electric accent, word by word",
+     "props": {
+      "spans": [
+       {
+        "text": "we have ",
+        "font": "League Spartan",
+        "weight": 700,
+        "size": 0.07,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "color": "#121214"
+       },
+       {
+        "text": "finally",
+        "font": "League Spartan",
+        "weight": 800,
+        "size": 0.07,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "gradient": {
+         "colors": [
+          "#00A8FF",
+          "#0A6CFF"
+         ],
+         "angle": 90
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "word",
+      "stagger": 0.1
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.14,
+      "blur": 14,
+      "easing": "in_cubic"
+     }
+    }
+   },
+   "why": "hook line 2: 'we have' ink + 'finally' Electric accent, word by word"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t03",
+     "type": "text",
+     "start": 1.4,
+     "end": 2.6,
+     "layer": "behind_subject",
+     "x": 0.48,
+     "y": 0.232,
+     "opacity": 1.0,
+     "reason": "hook hero 'tuned' (Sunset, oversized) behind his head - the cap cuts the letters",
+     "props": {
+      "spans": [
+       {
+        "text": "tuned",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.3,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "gradient": {
+         "colors": [
+          "#FF7835",
+          "#FFA500"
+         ],
+         "angle": 90
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "element",
+      "stagger": 0.0
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.14,
+      "blur": 14,
+      "easing": "in_cubic"
+     },
+     "keyframes": [
+      {
+       "t": 0,
+       "scale": 1.12
+      },
+      {
+       "t": 0.24,
+       "scale": 1.0
+      }
+     ],
+     "sfx": [
+      {
+       "on": "enter",
+       "tag": "impact",
+       "gain_db": -22
+      }
+     ]
+    }
+   },
+   "why": "hook hero 'tuned' (Sunset, oversized) behind his head - the cap cuts the letters"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t04",
+     "type": "text",
+     "start": 1.8,
+     "end": 2.6,
+     "layer": "foreground",
+     "x": 0.2,
+     "y": 0.345,
+     "opacity": 1.0,
+     "reason": "connector beside the head (left), not over the face",
+     "props": {
+      "spans": [
+       {
+        "text": "this thing",
+        "font": "League Spartan",
+        "weight": 700,
+        "size": 0.05,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "color": "#121214"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "word",
+      "stagger": 0.2
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.14,
+      "blur": 14,
+      "easing": "in_cubic"
+     }
+    }
+   },
+   "why": "connector beside the head (left), not over the face"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t05",
+     "type": "text",
+     "start": 2.62,
+     "end": 3.34,
+     "layer": "foreground",
+     "x": 0.48,
+     "y": 0.165,
+     "opacity": 1.0,
+     "reason": "'it' small ink above the hero",
+     "props": {
+      "spans": [
+       {
+        "text": "it",
+        "font": "League Spartan",
+        "weight": 700,
+        "size": 0.06,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "color": "#121214"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "element",
+      "stagger": 0.0
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.14,
+      "blur": 14,
+      "easing": "in_cubic"
+     }
+    }
+   },
+   "why": "'it' small ink above the hero"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t06",
+     "type": "text",
+     "start": 2.76,
+     "end": 3.34,
+     "layer": "behind_subject",
+     "x": 0.48,
+     "y": 0.232,
+     "opacity": 1.0,
+     "reason": "'works.' Electric hero, holds to the cut",
+     "props": {
+      "spans": [
+       {
+        "text": "works.",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.27,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "gradient": {
+         "colors": [
+          "#00A8FF",
+          "#0A6CFF"
+         ],
+         "angle": 90
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "element",
+      "stagger": 0.0
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.14,
+      "blur": 14,
+      "easing": "in_cubic"
+     },
+     "keyframes": [
+      {
+       "t": 0,
+       "scale": 1.12
+      },
+      {
+       "t": 0.24,
+       "scale": 1.0
+      }
+     ]
+    }
+   },
+   "why": "'works.' Electric hero, holds to the cut"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t07",
+     "type": "text",
+     "start": 3.7,
+     "end": 4.56,
+     "layer": "foreground",
+     "x": 0.48,
+     "y": 0.165,
+     "opacity": 1.0,
+     "reason": "support 'this' over the punch-in",
+     "props": {
+      "spans": [
+       {
+        "text": "this",
+        "font": "League Spartan",
+        "weight": 700,
+        "size": 0.065,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "color": "#121214"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "element",
+      "stagger": 0.0
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.14,
+      "blur": 14,
+      "easing": "in_cubic"
+     }
+    }
+   },
+   "why": "support 'this' over the punch-in"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t08",
+     "type": "text",
+     "start": 3.82,
+     "end": 4.56,
+     "layer": "behind_subject",
+     "x": 0.48,
+     "y": 0.242,
+     "opacity": 1.0,
+     "reason": "'crushes' Sunset hero behind the head - lands with the punch-in",
+     "props": {
+      "spans": [
+       {
+        "text": "crushes,",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.3,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "gradient": {
+         "colors": [
+          "#FF7835",
+          "#FFA500"
+         ],
+         "angle": 90
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "element",
+      "stagger": 0.0
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.14,
+      "blur": 14,
+      "easing": "in_cubic"
+     },
+     "keyframes": [
+      {
+       "t": 0,
+       "scale": 1.12
+      },
+      {
+       "t": 0.24,
+       "scale": 1.0
+      }
+     ],
+     "sfx": [
+      {
+       "on": "enter",
+       "tag": "impact",
+       "gain_db": -20
+      }
+     ]
+    }
+   },
+   "why": "'crushes' Sunset hero behind the head - lands with the punch-in"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t09",
+     "type": "text",
+     "start": 6.12,
+     "end": 6.42,
+     "layer": "behind_subject",
+     "x": 0.48,
+     "y": 0.192,
+     "opacity": 0.22,
+     "reason": "echo ghost of 'copy' (falls into place, then vanishes)",
+     "props": {
+      "spans": [
+       {
+        "text": "copy",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.28,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "gradient": {
+         "colors": [
+          "#00A8FF",
+          "#0A6CFF"
+         ],
+         "angle": 90
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "drop",
+      "duration": 0.18,
+      "distance": 0.03,
+      "easing": "out_cubic"
+     },
+     "exit": {
+      "preset": "fade",
+      "duration": 0.12
+     }
+    }
+   },
+   "why": "echo ghost of 'copy' (falls into place, then vanishes)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t10",
+     "type": "text",
+     "start": 6.12,
+     "end": 6.42,
+     "layer": "behind_subject",
+     "x": 0.48,
+     "y": 0.217,
+     "opacity": 0.38,
+     "reason": "echo ghost of 'copy' (falls into place, then vanishes)",
+     "props": {
+      "spans": [
+       {
+        "text": "copy",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.28,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "gradient": {
+         "colors": [
+          "#00A8FF",
+          "#0A6CFF"
+         ],
+         "angle": 90
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "drop",
+      "duration": 0.18,
+      "distance": 0.03,
+      "easing": "out_cubic"
+     },
+     "exit": {
+      "preset": "fade",
+      "duration": 0.12
+     }
+    }
+   },
+   "why": "echo ghost of 'copy' (falls into place, then vanishes)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t11",
+     "type": "text",
+     "start": 6.12,
+     "end": 7.05,
+     "layer": "behind_subject",
+     "x": 0.48,
+     "y": 0.242,
+     "opacity": 1.0,
+     "reason": "'copy' Electric hero with an echo drop",
+     "props": {
+      "spans": [
+       {
+        "text": "copy",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.28,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "gradient": {
+         "colors": [
+          "#00A8FF",
+          "#0A6CFF"
+         ],
+         "angle": 90
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "drop",
+      "duration": 0.2,
+      "distance": 0.03,
+      "easing": "out_cubic",
+      "blur": 10
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.14,
+      "blur": 14,
+      "easing": "in_cubic"
+     },
+     "keyframes": [
+      {
+       "t": 0,
+       "scale": 1.12
+      },
+      {
+       "t": 0.24,
+       "scale": 1.0
+      }
+     ]
+    }
+   },
+   "why": "'copy' Electric hero with an echo drop"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t12",
+     "type": "text",
+     "start": 7.48,
+     "end": 7.6,
+     "layer": "behind_subject",
+     "x": 0.48,
+     "y": 0.242,
+     "opacity": 1.0,
+     "reason": "'changing' colour cycle step 1",
+     "props": {
+      "spans": [
+       {
+        "text": "changing",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.27,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "color": "#121214"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "element",
+      "stagger": 0.0
+     },
+     "exit": {
+      "preset": "none",
+      "duration": 0
+     },
+     "keyframes": [
+      {
+       "t": 0,
+       "scale": 1.12
+      },
+      {
+       "t": 0.24,
+       "scale": 1.0
+      }
+     ]
+    }
+   },
+   "why": "'changing' colour cycle step 1"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t13",
+     "type": "text",
+     "start": 7.59,
+     "end": 7.71,
+     "layer": "behind_subject",
+     "x": 0.48,
+     "y": 0.242,
+     "opacity": 1.0,
+     "reason": "'changing' colour cycle step 2",
+     "props": {
+      "spans": [
+       {
+        "text": "changing",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.27,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "gradient": {
+         "colors": [
+          "#FF7835",
+          "#FFA500"
+         ],
+         "angle": 90
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "none",
+      "duration": 0
+     },
+     "exit": {
+      "preset": "none",
+      "duration": 0
+     }
+    }
+   },
+   "why": "'changing' colour cycle step 2"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t14",
+     "type": "text",
+     "start": 7.7,
+     "end": 7.82,
+     "layer": "behind_subject",
+     "x": 0.48,
+     "y": 0.242,
+     "opacity": 1.0,
+     "reason": "'changing' colour cycle step 3",
+     "props": {
+      "spans": [
+       {
+        "text": "changing",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.27,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "gradient": {
+         "colors": [
+          "#00A8FF",
+          "#0A6CFF"
+         ],
+         "angle": 90
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "none",
+      "duration": 0
+     },
+     "exit": {
+      "preset": "none",
+      "duration": 0
+     }
+    }
+   },
+   "why": "'changing' colour cycle step 3"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t15",
+     "type": "text",
+     "start": 7.81,
+     "end": 7.93,
+     "layer": "behind_subject",
+     "x": 0.48,
+     "y": 0.242,
+     "opacity": 1.0,
+     "reason": "'changing' colour cycle step 4",
+     "props": {
+      "spans": [
+       {
+        "text": "changing",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.27,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "color": "#121214"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "none",
+      "duration": 0
+     },
+     "exit": {
+      "preset": "none",
+      "duration": 0
+     }
+    }
+   },
+   "why": "'changing' colour cycle step 4"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t16",
+     "type": "text",
+     "start": 7.92,
+     "end": 8.22,
+     "layer": "behind_subject",
+     "x": 0.48,
+     "y": 0.242,
+     "opacity": 1.0,
+     "reason": "'changing' colour cycle step 5",
+     "props": {
+      "spans": [
+       {
+        "text": "changing",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.27,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "gradient": {
+         "colors": [
+          "#FF7835",
+          "#FFA500"
+         ],
+         "angle": 90
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "none",
+      "duration": 0
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.14,
+      "blur": 14,
+      "easing": "in_cubic"
+     }
+    }
+   },
+   "why": "'changing' colour cycle step 5"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t17",
+     "type": "text",
+     "start": 8.6,
+     "end": 9.24,
+     "layer": "behind_subject",
+     "x": 0.48,
+     "y": 0.205,
+     "opacity": 1.0,
+     "reason": "spoken 'six months later' -> giant numeral (said, not invented)",
+     "props": {
+      "spans": [
+       {
+        "text": "6",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.34,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "gradient": {
+         "colors": [
+          "#00A8FF",
+          "#0A6CFF"
+         ],
+         "angle": 90
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "element",
+      "stagger": 0.0
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.14,
+      "blur": 14,
+      "easing": "in_cubic"
+     },
+     "keyframes": [
+      {
+       "t": 0,
+       "scale": 1.12
+      },
+      {
+       "t": 0.24,
+       "scale": 1.0
+      }
+     ]
+    }
+   },
+   "why": "spoken 'six months later' -> giant numeral (said, not invented)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t18",
+     "type": "text",
+     "start": 8.74,
+     "end": 9.24,
+     "layer": "foreground",
+     "x": 0.755,
+     "y": 0.31,
+     "opacity": 1.0,
+     "reason": "label tucked beside the numeral (right of the head)",
+     "props": {
+      "spans": [
+       {
+        "text": "months later",
+        "font": "League Spartan",
+        "weight": 700,
+        "size": 0.05,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "color": "#121214"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "element",
+      "stagger": 0.0
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.14,
+      "blur": 14,
+      "easing": "in_cubic"
+     }
+    }
+   },
+   "why": "label tucked beside the numeral (right of the head)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t19",
+     "type": "text",
+     "start": 9.26,
+     "end": 11.54,
+     "layer": "foreground",
+     "x": 0.48,
+     "y": 0.165,
+     "opacity": 1.0,
+     "reason": "support 'the whole'",
+     "props": {
+      "spans": [
+       {
+        "text": "the whole",
+        "font": "League Spartan",
+        "weight": 700,
+        "size": 0.065,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "color": "#121214"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "element",
+      "stagger": 0.0
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.14,
+      "blur": 14,
+      "easing": "in_cubic"
+     }
+    }
+   },
+   "why": "support 'the whole'"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t20",
+     "type": "text",
+     "start": 9.64,
+     "end": 11.54,
+     "layer": "behind_subject",
+     "x": 0.48,
+     "y": 0.242,
+     "opacity": 1.0,
+     "reason": "'system' ink hero behind the head",
+     "props": {
+      "spans": [
+       {
+        "text": "system",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.28,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "color": "#121214"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "element",
+      "stagger": 0.0
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.14,
+      "blur": 14,
+      "easing": "in_cubic"
+     },
+     "keyframes": [
+      {
+       "t": 0,
+       "scale": 1.12
+      },
+      {
+       "t": 0.24,
+       "scale": 1.0
+      }
+     ]
+    }
+   },
+   "why": "'system' ink hero behind the head"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t21",
+     "type": "line",
+     "start": 10.44,
+     "end": 11.54,
+     "layer": "behind_subject",
+     "x": 0.16,
+     "y": 0.247,
+     "anchor": [
+      0,
+      0
+     ],
+     "reason": "strike-through on isn't",
+     "props": {
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0.64,
+        0
+       ]
+      ]
+     },
+     "style": {
+      "color": "#EE2620",
+      "width": 14,
+      "cap": "butt"
+     },
+     "enter": {
+      "preset": "draw",
+      "duration": 0.3,
+      "easing": "in_out_cubic"
+     },
+     "sfx": [
+      {
+       "on": "enter",
+       "tag": "swipe",
+       "gain_db": -22
+      }
+     ]
+    }
+   },
+   "why": "red strike-through drawn on 'isn't' (negation) - behind the head like the word it strikes"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t22",
+     "type": "text",
+     "start": 11.58,
+     "end": 13.95,
+     "layer": "foreground",
+     "x": 0.48,
+     "y": 0.155,
+     "opacity": 1.0,
+     "reason": "support 'This is what', builds on the words",
+     "props": {
+      "spans": [
+       {
+        "text": "This is what",
+        "font": "League Spartan",
+        "weight": 700,
+        "size": 0.065,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "color": "#121214"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "word",
+      "stagger": 0.26
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.14,
+      "blur": 14,
+      "easing": "in_cubic"
+     }
+    }
+   },
+   "why": "support 'This is what', builds on the words"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t23",
+     "type": "text",
+     "start": 12.24,
+     "end": 13.95,
+     "layer": "behind_subject",
+     "x": 0.48,
+     "y": 0.228,
+     "opacity": 1.0,
+     "reason": "anchor hero 'we do.' holds while the micro-captions run (2.4 s)",
+     "props": {
+      "spans": [
+       {
+        "text": "we do.",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.28,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "gradient": {
+         "colors": [
+          "#FF7835",
+          "#FFA500"
+         ],
+         "angle": 90
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "element",
+      "stagger": 0.0
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.14,
+      "blur": 14,
+      "easing": "in_cubic"
+     },
+     "keyframes": [
+      {
+       "t": 0,
+       "scale": 1.12
+      },
+      {
+       "t": 0.24,
+       "scale": 1.0
+      }
+     ]
+    }
+   },
+   "why": "anchor hero 'we do.' holds while the micro-captions run (2.4 s)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t24",
+     "type": "text",
+     "start": 14.6,
+     "end": 15.08,
+     "layer": "foreground",
+     "x": 0.48,
+     "y": 0.19,
+     "opacity": 1.0,
+     "reason": "serif-italic accent for 'fundamentally' (editorial contrast inside mode A)",
+     "props": {
+      "spans": [
+       {
+        "text": "fundamentally,",
+        "font": "DM Serif Display",
+        "weight": 400,
+        "size": 0.105,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": 0,
+        "color": "#121214",
+        "italic": true
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "element",
+      "stagger": 0.0
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.14,
+      "blur": 14,
+      "easing": "in_cubic"
+     }
+    }
+   },
+   "why": "serif-italic accent for 'fundamentally' (editorial contrast inside mode A)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "p25",
+     "type": "group",
+     "start": 15.09,
+     "end": 21.06,
+     "layer": "foreground",
+     "x": 0.5,
+     "y": 0.15,
+     "width": 0.66,
+     "height": 0.046,
+     "reason": "listicle item 1 (spoken: 'humans that are being persuaded') builds on 'humans'",
+     "children": [
+      {
+       "id": "p25_ring",
+       "type": "shape",
+       "start": 0,
+       "end": 0.16,
+       "x": 0.5,
+       "y": 0.5,
+       "width": 0.075,
+       "height": 1.0,
+       "reason": "ring",
+       "props": {
+        "kind": "ring"
+       },
+       "style": {
+        "stroke": {
+         "width": 3,
+         "color": "#00A8FF"
+        },
+        "glow": {
+         "color": "#0A6CFF",
+         "blur": 12
+        }
+       },
+       "enter": {
+        "preset": "pop",
+        "duration": 0.12,
+        "easing": "out_back"
+       }
+      },
+      {
+       "id": "p25_body",
+       "type": "shape",
+       "start": 0.12,
+       "end": 5.970000000000002,
+       "x": 0.5,
+       "y": 0.5,
+       "width": 1.0,
+       "height": 1.0,
+       "reason": "pill body grows from a dot",
+       "props": {
+        "kind": "pill"
+       },
+       "style": {
+        "fill": "#0B0B0F",
+        "stroke": {
+         "width": 3,
+         "color": "#00A8FF"
+        },
+        "glow": {
+         "color": "#0A6CFF",
+         "blur": 14
+        }
+       },
+       "enter": {
+        "preset": "grow",
+        "duration": 0.28,
+        "easing": "out_expo"
+       }
+      },
+      {
+       "id": "p25_label",
+       "type": "text",
+       "start": 0.32,
+       "end": 5.970000000000002,
+       "x": 0.5,
+       "y": 0.52,
+       "reason": "pill label",
+       "props": {
+        "spans": [
+         {
+          "text": "humans being persuaded",
+          "font": "League Spartan",
+          "weight": 700,
+          "size": 0.042,
+          "color": "#FFFFFF",
+          "tracking": -0.01
+         }
+        ],
+        "align": "center"
+       },
+       "enter": {
+        "preset": "blur",
+        "duration": 0.18,
+        "blur": 10,
+        "easing": "out_expo"
+       }
+      }
+     ],
+     "exit": {
+      "preset": "scale",
+      "duration": 0.2,
+      "easing": "in_cubic"
+     },
+     "sfx": [
+      {
+       "on": "enter",
+       "tag": "pill",
+       "gain_db": -22
+      }
+     ],
+     "keyframes": [
+      {
+       "t": 0,
+       "opacity": 1.0
+      },
+      {
+       "t": 2.06,
+       "opacity": 1.0
+      },
+      {
+       "t": 2.26,
+       "opacity": 0.55
+      }
+     ]
+    }
+   },
+   "why": "listicle item 1 (spoken: 'humans that are being persuaded') builds on 'humans'"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "p26",
+     "type": "group",
+     "start": 17.15,
+     "end": 21.06,
+     "layer": "foreground",
+     "x": 0.5,
+     "y": 0.205,
+     "width": 0.52,
+     "height": 0.046,
+     "reason": "listicle item 2 ('how people learn') builds on 'how'; item 1 dims to 55 %",
+     "children": [
+      {
+       "id": "p26_ring",
+       "type": "shape",
+       "start": 0,
+       "end": 0.16,
+       "x": 0.5,
+       "y": 0.5,
+       "width": 0.075,
+       "height": 1.0,
+       "reason": "ring",
+       "props": {
+        "kind": "ring"
+       },
+       "style": {
+        "stroke": {
+         "width": 3,
+         "color": "#00A8FF"
+        },
+        "glow": {
+         "color": "#0A6CFF",
+         "blur": 12
+        }
+       },
+       "enter": {
+        "preset": "pop",
+        "duration": 0.12,
+        "easing": "out_back"
+       }
+      },
+      {
+       "id": "p26_body",
+       "type": "shape",
+       "start": 0.12,
+       "end": 3.9100000000000037,
+       "x": 0.5,
+       "y": 0.5,
+       "width": 1.0,
+       "height": 1.0,
+       "reason": "pill body grows from a dot",
+       "props": {
+        "kind": "pill"
+       },
+       "style": {
+        "fill": "#0B0B0F",
+        "stroke": {
+         "width": 3,
+         "color": "#00A8FF"
+        },
+        "glow": {
+         "color": "#0A6CFF",
+         "blur": 14
+        }
+       },
+       "enter": {
+        "preset": "grow",
+        "duration": 0.28,
+        "easing": "out_expo"
+       }
+      },
+      {
+       "id": "p26_label",
+       "type": "text",
+       "start": 0.32,
+       "end": 3.9100000000000037,
+       "x": 0.5,
+       "y": 0.52,
+       "reason": "pill label",
+       "props": {
+        "spans": [
+         {
+          "text": "how people learn",
+          "font": "League Spartan",
+          "weight": 700,
+          "size": 0.042,
+          "color": "#FFFFFF",
+          "tracking": -0.01
+         }
+        ],
+        "align": "center"
+       },
+       "enter": {
+        "preset": "blur",
+        "duration": 0.18,
+        "blur": 10,
+        "easing": "out_expo"
+       }
+      }
+     ],
+     "exit": {
+      "preset": "scale",
+      "duration": 0.2,
+      "easing": "in_cubic"
+     },
+     "sfx": [
+      {
+       "on": "enter",
+       "tag": "pill",
+       "gain_db": -22
+      }
+     ]
+    }
+   },
+   "why": "listicle item 2 ('how people learn') builds on 'how'; item 1 dims to 55 %"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t27",
+     "type": "text",
+     "start": 21.09,
+     "end": 21.93,
+     "layer": "behind_subject",
+     "x": 0.48,
+     "y": 0.238,
+     "opacity": 1.0,
+     "reason": "thesis 'permanent.' lands with the snap punch-in, carries across the cut",
+     "props": {
+      "spans": [
+       {
+        "text": "permanent.",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.3,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "gradient": {
+         "colors": [
+          "#00A8FF",
+          "#0A6CFF"
+         ],
+         "angle": 90
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "element",
+      "stagger": 0.0
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.14,
+      "blur": 14,
+      "easing": "in_cubic"
+     },
+     "keyframes": [
+      {
+       "t": 0,
+       "scale": 1.12
+      },
+      {
+       "t": 0.24,
+       "scale": 1.0
+      }
+     ],
+     "sfx": [
+      {
+       "on": "enter",
+       "tag": "bass-hit",
+       "gain_db": -18
+      }
+     ]
+    }
+   },
+   "why": "thesis 'permanent.' lands with the snap punch-in, carries across the cut"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t28",
+     "type": "text",
+     "start": 21.92,
+     "end": 23.93,
+     "layer": "foreground",
+     "x": 0.48,
+     "y": 0.15,
+     "opacity": 1.0,
+     "reason": "support 'The'",
+     "props": {
+      "spans": [
+       {
+        "text": "The",
+        "font": "League Spartan",
+        "weight": 700,
+        "size": 0.065,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "color": "#121214"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "element",
+      "stagger": 0.0
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.14,
+      "blur": 14,
+      "easing": "in_cubic"
+     }
+    }
+   },
+   "why": "support 'The'"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t29",
+     "type": "text",
+     "start": 21.96,
+     "end": 23.96,
+     "layer": "behind_subject",
+     "x": 0.48,
+     "y": 0.222,
+     "opacity": 1.0,
+     "reason": "'technology' in grey; it flickers on 'changing' (the thing that keeps changing)",
+     "props": {
+      "spans": [
+       {
+        "text": "technology",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.3,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "color": "#8E939C"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "element",
+      "stagger": 0.0
+     },
+     "exit": {
+      "preset": "slide_left",
+      "duration": 0.14,
+      "distance": 0.06,
+      "blur": 16,
+      "easing": "in_cubic"
+     },
+     "keyframes": [
+      {
+       "t": 0,
+       "scale": 1.12
+      },
+      {
+       "t": 0.24,
+       "scale": 1.0
+      },
+      {
+       "t": 1.66,
+       "opacity": 1.0
+      },
+      {
+       "t": 1.7,
+       "opacity": 0.15
+      },
+      {
+       "t": 1.76,
+       "opacity": 1.0
+      },
+      {
+       "t": 1.82,
+       "opacity": 0.25
+      },
+      {
+       "t": 1.88,
+       "opacity": 0.55
+      }
+     ]
+    }
+   },
+   "why": "'technology' in grey; it flickers on 'changing' (the thing that keeps changing)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t30",
+     "type": "text",
+     "start": 23.96,
+     "end": 25.79,
+     "layer": "foreground",
+     "x": 0.48,
+     "y": 0.15,
+     "opacity": 1.0,
+     "reason": "support 'but the'",
+     "props": {
+      "spans": [
+       {
+        "text": "but the",
+        "font": "League Spartan",
+        "weight": 700,
+        "size": 0.065,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "color": "#121214"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "element",
+      "stagger": 0.0
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.14,
+      "blur": 14,
+      "easing": "in_cubic"
+     }
+    }
+   },
+   "why": "support 'but the'"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t31",
+     "type": "text",
+     "start": 24.12,
+     "end": 25.79,
+     "layer": "behind_subject",
+     "x": 0.48,
+     "y": 0.222,
+     "opacity": 1.0,
+     "reason": "contrast: 'strategy' in solid Sunset smears in as 'technology' smears out",
+     "props": {
+      "spans": [
+       {
+        "text": "strategy",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.3,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "gradient": {
+         "colors": [
+          "#FF7835",
+          "#FFA500"
+         ],
+         "angle": 90
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "slide_left",
+      "duration": 0.16,
+      "distance": 0.06,
+      "blur": 16,
+      "easing": "out_expo"
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.14,
+      "blur": 14,
+      "easing": "in_cubic"
+     },
+     "keyframes": [
+      {
+       "t": 0,
+       "scale": 1.12
+      },
+      {
+       "t": 0.24,
+       "scale": 1.0
+      }
+     ]
+    }
+   },
+   "why": "contrast: 'strategy' in solid Sunset smears in as 'technology' smears out"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t32",
+     "type": "text",
+     "start": 26.4,
+     "end": 27.91,
+     "layer": "foreground",
+     "x": 0.48,
+     "y": 0.165,
+     "opacity": 1.0,
+     "reason": "support 'very'",
+     "props": {
+      "spans": [
+       {
+        "text": "very",
+        "font": "League Spartan",
+        "weight": 700,
+        "size": 0.065,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "color": "#121214"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "element",
+      "stagger": 0.0
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.14,
+      "blur": 14,
+      "easing": "in_cubic"
+     }
+    }
+   },
+   "why": "support 'very'"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t33",
+     "type": "text",
+     "start": 26.52,
+     "end": 27.91,
+     "layer": "behind_subject",
+     "x": 0.48,
+     "y": 0.242,
+     "opacity": 1.0,
+     "reason": "'confident' Electric hero behind the head",
+     "props": {
+      "spans": [
+       {
+        "text": "confident",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.27,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "gradient": {
+         "colors": [
+          "#00A8FF",
+          "#0A6CFF"
+         ],
+         "angle": 90
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "element",
+      "stagger": 0.0
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.14,
+      "blur": 14,
+      "easing": "in_cubic"
+     },
+     "keyframes": [
+      {
+       "t": 0,
+       "scale": 1.12
+      },
+      {
+       "t": 0.24,
+       "scale": 1.0
+      }
+     ]
+    }
+   },
+   "why": "'confident' Electric hero behind the head"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t34",
+     "type": "text",
+     "start": 28.44,
+     "end": 30.36,
+     "layer": "foreground",
+     "x": 0.48,
+     "y": 0.122,
+     "opacity": 1.0,
+     "reason": "payoff support 'this is' (builds on each word)",
+     "props": {
+      "spans": [
+       {
+        "text": "this is",
+        "font": "League Spartan",
+        "weight": 700,
+        "size": 0.07,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "color": "#121214"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "word",
+      "stagger": 0.5
+     },
+     "exit": {
+      "preset": "none",
+      "duration": 0
+     }
+    }
+   },
+   "why": "payoff support 'this is' (builds on each word)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "t35",
+     "type": "text",
+     "start": 29.0,
+     "end": 30.36,
+     "layer": "behind_subject",
+     "x": 0.48,
+     "y": 0.205,
+     "opacity": 1.0,
+     "reason": "payoff 'dialed.' - biggest word of the reel, holds through the held frame",
+     "props": {
+      "spans": [
+       {
+        "text": "dialed.",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.34,
+        "shadow": {
+         "x": 0,
+         "y": 5,
+         "blur": 16,
+         "color": "rgba(0,0,0,0.16)"
+        },
+        "tracking": -0.02,
+        "gradient": {
+         "colors": [
+          "#FF7835",
+          "#FFA500"
+         ],
+         "angle": 90
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25,
+      "fit_width": 0.78
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.22,
+      "blur": 16,
+      "easing": "out_expo",
+      "unit": "element",
+      "stagger": 0.0
+     },
+     "exit": {
+      "preset": "none",
+      "duration": 0
+     },
+     "keyframes": [
+      {
+       "t": 0,
+       "scale": 1.12
+      },
+      {
+       "t": 0.24,
+       "scale": 1.0
+      }
+     ],
+     "sfx": [
+      {
+       "on": "enter",
+       "tag": "impact",
+       "gain_db": -18
+      }
+     ]
+    }
+   },
+   "why": "payoff 'dialed.' - biggest word of the reel, holds through the held frame"
+  }
+ ]
+}
