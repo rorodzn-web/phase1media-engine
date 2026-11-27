@@ -34,6 +34,11 @@ FONTS = {
 }
 SHADOW_SOFT = {"x": 0, "y": 6, "blur": 22, "color": "rgba(0,0,0,0.35)"}
 
+# Volumetric light rays (P4, owner ref: Pixel Film Studios ProRays). OWNER-APPROVED intensity 2026-11-27
+# ("i think that intensity is perfect") on flare-ref-test v7. Rendered by RaysView (remotion/src/elements/ElementView.tsx).
+LIGHT_RAYS = {"length": 1.6, "steps": 64, "color": "#FF8A1E", "intensity": 1.0, "blur": 4, "decay": 1.5,
+              "delay": 0.12, "ramp": 0.45}
+
 
 def grad(name_or_list):
     if isinstance(name_or_list, str):

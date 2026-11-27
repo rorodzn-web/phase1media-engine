@@ -147,9 +147,10 @@ Lime #C5FF36 · Purple #A855F7 · Black #000000.
     `p1m timeline apply <p> add_effect '{"effect":"colorized_difference","params":{"start":..,"end":..,"text":"dialed.","gradient":"sunset_deep","size":0.34}}'`
     Tested to produce the same element stack as the approved hand-built V2 words
     (`tests/test_colorized_difference.py`).
-- **Motion light** (owner ref "With Thanksgiving"): a thin anamorphic streak + soft haze + a hot spot that
-  travels left → right BEHIND the subject at word height (normal blend on light walls). Keep it subtle and never
-  over the letters. Text glow stays subtle (≈40 % alpha, small blur).
+- **Motion light = volumetric light rays** (owner pick 2026-11-27, after the ProRays reference): rays stream out
+  of the hero word's glyphs from a light behind it that travels left → right. The intensity is owner-approved:
+  use `set_light_rays` defaults (p1m-motion §4). Use it on 1–3 hero words per reel. Text glow stays subtle
+  (≈40 % alpha, small blur).
 - **Reduced opacity (≈40–75 %) / Soft Light:** ghost or echo words, older lines in a build, translucent heroes
   (V8 "STUMBLE"), muted slate heroes (V11 ~85–90 %).
 - **Colour animation (animate the colour, not the position):**

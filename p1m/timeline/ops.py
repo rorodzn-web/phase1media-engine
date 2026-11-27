@@ -485,6 +485,39 @@ def update_graphic(tl: Timeline, id: str, changes: dict) -> Timeline:
     return Timeline.model_validate(d)
 
 
+def set_light_rays(tl: Timeline, id: str, rays: dict | None = None, *, origin: list | None = None,
+                   origin_to: list | None = None, off: bool = False) -> Timeline:
+    """Volumetric light rays streaming out of an element's glyphs (ProRays look; owner-approved defaults in
+    graphics/tokens.LIGHT_RAYS). origin/origin_to: the light behind the element in frame fractions; the light
+    travels from origin to origin_to over the element's life (default: from the left third of the element to the
+    right, slightly below its centre). Put rays on ONE element of a stack (e.g. the 'color' layer of a
+    colorized_difference instance), never on every layer. off=True removes them."""
+    from ..graphics.tokens import LIGHT_RAYS
+    d = _copy(tl)
+
+    def find(es: list):
+        for e in es:
+            if e["id"] == id:
+                return e
+            hit = find(e.get("children", []))
+            if hit:
+                return hit
+        return None
+    e = find(d["graphics"])
+    if e is None:
+        raise P1MError(f"no graphic '{id}'")
+    style = e.setdefault("style", {})
+    if off:
+        style.pop("rays", None)
+        return Timeline.model_validate(d)
+    spec = {**LIGHT_RAYS, **(rays or {})}
+    x, y = e.get("x", 0.5), e.get("y", 0.5)
+    spec["origin"] = list(origin) if origin else [round(x - 0.2, 4), round(y + 0.01, 4)]
+    spec["origin_to"] = list(origin_to) if origin_to else [round(x + 0.22, 4), round(y + 0.01, 4)]
+    style["rays"] = spec
+    return Timeline.model_validate(d)
+
+
 def shift_graphic(tl: Timeline, id: str, delta: float) -> Timeline:
     """Move an element (or a whole effect instance) in time."""
     d = _copy(tl)

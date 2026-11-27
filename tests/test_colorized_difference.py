@@ -48,3 +48,19 @@ def test_effect_matches_hand_built_recipe_c(stack):
 
 def test_hand_stacks_found():
     assert len(_hand_stacks()) == 7  # works, crushes, months later, we do, permanent, strategy, dialed
+
+
+def test_set_light_rays_uses_owner_defaults_and_can_be_removed():
+    from p1m.graphics.tokens import LIGHT_RAYS
+    base = Timeline.model_validate({"project": "t", "sources": {"s": {"path": "x.mp4"}},
+                                    "clips": [{"id": "c", "source": "s", "src_in": 0, "src_out": 31}]})
+    tl = ops.add_graphic(base, {"id": "w", "type": "text", "start": 1, "end": 2, "x": 0.5, "y": 0.26,
+                                "reason": "test", "props": {"spans": [{"text": "Thanksgiving"}]}})
+    tl = ops.set_light_rays(tl, "w")
+    r = tl.graphics[0].style["rays"]
+    assert {k: r[k] for k in LIGHT_RAYS} == LIGHT_RAYS and r["origin"] == [0.3, 0.27] and r["origin_to"] == [0.72, 0.27]
+    tl = ops.set_light_rays(tl, "w", {"color": "#00A8FF"}, origin=[0.5, 0.3])
+    assert tl.graphics[0].style["rays"]["color"] == "#00A8FF" and tl.graphics[0].style["rays"]["origin"] == [0.5, 0.3]
+    assert "rays" not in ops.set_light_rays(tl, "w", off=True).graphics[0].style
+    with pytest.raises(Exception):
+        ops.set_light_rays(tl, "nope")

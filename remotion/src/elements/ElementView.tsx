@@ -59,7 +59,72 @@ const trackAt = (pts: [number, number, number][] | undefined, frame: number): [n
   return [lerp(pts[lo][1], pts[hi][1], f), lerp(pts[lo][2], pts[hi][2], f)];
 };
 
-export const ElementView: React.FC<{el: ElementT; base: number; boxW: number; boxH: number}> = ({el, base, boxW, boxH}) => {
+// ------------------------------------------------------------------ volumetric light rays (P4, owner ref: ProRays)
+// style.rays = {origin: [x, y] (frame fractions; the light behind the element), origin_to?: [x, y] (light moves
+// there over the element's life), length (extra scale of the last copy, e.g. 0.6), steps (copies, default 28),
+// color, intensity, blur (px @1080 at the far end), decay, blend (default screen), delay (s before rays start),
+// ramp (s to full strength)}. The element is drawn `steps` times, recoloured as light, each copy scaled further away
+// from the light origin with falling opacity and rising blur -> a zoom blur of the glyphs = light streaming out of
+// the letters. Copies reuse the element's own keyframes/motion, so rays follow every move automatically.
+type RaysSpec = {origin?: [number, number]; origin_to?: [number, number]; length?: number; steps?: number;
+  color?: string; intensity?: number; blur?: number; decay?: number; blend?: string; delay?: number; ramp?: number};
+const asLight = (el: ElementT, color: string): ElementT => {
+  const {rays: _r, glow: _g, shadow: _s, ...style} = el.style as Record<string, any>;
+  const props = el.type === 'text' && Array.isArray(el.props.spans)
+    ? {...el.props, spans: el.props.spans.map((sp: any) => ({...sp, color, gradient: undefined, glow: undefined,
+        shadow: undefined, texture: undefined}))}
+    : el.props;
+  return {...el, style: {...style, blend: undefined}, props,
+    children: (el.children ?? []).map((ch) => asLight(ch, color))} as ElementT;
+};
+const RaysView: React.FC<{el: ElementT; base: number; boxW: number; boxH: number; spec: RaysSpec}> = ({el, base, boxW, boxH, spec}) => {
+  const frame = useCurrentFrame();
+  const {fps, width: W, height: H} = useVideoConfig();
+  const t = frame / fps - (base + el.start), dur = el.end - el.start;
+  if (t < 0 || t >= dur) return null;
+  const n = Math.max(3, Math.round(spec.steps ?? 64));
+  const o0 = spec.origin ?? [el.x, el.y + 0.06];
+  const o1 = spec.origin_to ?? o0;
+  const f = Math.max(0, Math.min(1, t / Math.max(0.01, dur)));
+  const ox = lerp(o0[0], o1[0], f) * W, oy = lerp(o0[1], o1[1], f) * H;
+  const ramp = Math.max(0, Math.min(1, (t - (spec.delay ?? 0)) / Math.max(0.01, spec.ramp ?? 0.35)));
+  if (ramp <= 0) return null;
+  const light = asLight(el, spec.color ?? '#FF9A2E');
+  const L = spec.length ?? 1.6, I = (spec.intensity ?? 1) * ramp, B = spec.blur ?? 4, decay = spec.decay ?? 1.5;
+  const k = W / 1080;
+  // copies add up (plus-lighter = additive light) inside 3 distance tiers; each tier is blurred ONCE, more blur
+  // further out so far copies merge into smooth streaks instead of separate lines. The tiers are screen-blended
+  // onto the scene. (A filter per copy cost ~5 s/frame.)
+  const tiers = [[0, 0.3, 1], [0.3, 0.65, 2.2], [0.65, 1.0001, 4.5]] as const;
+  return (
+    <>
+      {tiers.map(([lo, hi, bm], ti) => (
+        <div key={ti} style={{position: 'absolute', inset: 0, filter: `blur(${B * bm * k}px)`,
+          mixBlendMode: (spec.blend ?? 'screen') as React.CSSProperties['mixBlendMode'], pointerEvents: 'none'}}>
+          {Array.from({length: n}, (_, j) => j + 1).filter((i) => i / n > lo && i / n <= hi).map((i) => {
+            const u = i / n;
+            const sc = 1 + L * Math.pow(u, 1.25);
+            const op = Math.max(0, I) * (7 / n) * Math.pow(1 - i / (n + 1), decay);
+            return (
+              <div key={i} style={{position: 'absolute', inset: 0, transformOrigin: `${ox}px ${oy}px`,
+                transform: `scale(${sc})`, opacity: Math.min(1, op), mixBlendMode: 'plus-lighter'}}>
+                <ElementBase el={light} base={base} boxW={boxW} boxH={boxH} />
+              </div>
+            );
+          })}
+        </div>
+      ))}
+    </>
+  );
+};
+
+export const ElementView: React.FC<{el: ElementT; base: number; boxW: number; boxH: number}> = (p) => {
+  const rays = (p.el.style as Record<string, any>)?.rays as RaysSpec | undefined;
+  if (!rays) return <ElementBase {...p} />;
+  return <><RaysView {...p} spec={rays} /><ElementBase {...p} /></>;
+};
+
+const ElementBase: React.FC<{el: ElementT; base: number; boxW: number; boxH: number}> = ({el, base, boxW, boxH}) => {
   const frame = useCurrentFrame();
   const {fps, width: W, height: H} = useVideoConfig();
   const {job} = useComp();

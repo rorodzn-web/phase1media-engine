@@ -71,12 +71,20 @@ media.
   → soft-light → screen 22 % → screen glow 18 %). Keep it on the subject's torso, not over the bright wall.
   Tested identical to the hand-built V2 words.
 - **Behind-head heroes**: gradient span with a subtle glow (`c1 + "66"`, blur 8) on `behind_subject`.
-- **Motion light / light leak.**
-  - **Status: partial.** The owner said it "isn't how the reference looked".
-  - Current: `glow_light()` in make_plan, a haze, streak and hot spot travelling left → right **behind the
-    subject** at word height (normal blend).
-  - The proper anamorphic flare (streak + starburst + bloom, like the owner's "With Thanksgiving" reference) is
-    integration plan **P4**. Don't present the current one as final.
+- **Light rays (owner-approved look, 2026-11-27).** Volumetric rays stream out of the letters themselves,
+  ProRays-style, from a light behind the word that travels left → right.
+  - `p1m timeline apply <p> set_light_rays '{"id":"<element id>"}'` uses the owner-approved defaults
+    (`tokens.LIGHT_RAYS`: length 1.6, 64 copies, #FF8A1E, intensity 1.0). Override with `rays`, `origin` and
+    `origin_to`; `"off":true` removes them.
+  - Owner: "i think that intensity is perfect". Don't change the intensity without being asked.
+  - Put it on **one** element of a stack, e.g. the `color` layer of a `colorized_difference` instance.
+  - Rays are screen-blended, so on near-white walls they barely show; pass `{"rays":{"blend":"normal"}}` there
+    and check frames.
+  - Cost: about 1 s per frame per rayed element on the PC, and much slower on cloud CPU. Use rays on 1–3 hero
+    words, not every word.
+- `anamorphic_flare` (registry): a band + starburst light from the "With Thanksgiving" reference. Built and
+  matched, but **not the owner's pick**; the rays above replaced it. Use it only when asked.
+- `glow_light()` in `make_plan.py` is the older haze/streak; it was superseded by the rays.
 - Grain 0.07 and vignette 0.16 are the owner-accepted "minimal texture".
 
 ## 5. Not built yet (say so; offer the tested alternative)

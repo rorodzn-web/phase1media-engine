@@ -652,3 +652,22 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
   - Cache persistence across cloud sessions (each routine run starts empty), so the cloud only benefits
     within a session or via bundles. That's P7 (job-state storage).
   - Bundle per render: ~30 s of cold overhead remains (one webpack bundle plus 8 renderMedia starts).
+
+## Integration plan P4: light (2026-11-27)
+- **Volumetric light rays: tested, owner-approved intensity.**
+  - What it is: ProRays look, built after the owner's Pixel Film Studios ProRays reference. The plugin is Final
+    Cut Pro only and can't run in the engine; we rebuilt the technique.
+  - How it renders: `style.rays` on any element → `RaysView` in `remotion/src/elements/ElementView.tsx`. It
+    draws 64 light-coloured copies scaled outward from a moving light origin (zoom blur of the glyphs), adds
+    them up with `plus-lighter` inside 3 distance tiers (one blur each: sharp near, soft far), and
+    screen-blends them. The copies reuse the element's own motion.
+  - Op: `set_light_rays {"id": …}` with defaults in `graphics/tokens.LIGHT_RAYS`, locked at owner sign-off
+    ("i think that intensity is perfect", flare-ref-test v7).
+  - Performance went from ~4.8 s/frame (a filter per copy) to ~1.1 s/frame (one container) to ~2 s/frame
+    (3 tiers, 64 copies, 2 rayed words): use rays on 1–3 hero words.
+- **`anamorphic_flare` (registry vfx + fx renderer):** band + starburst measured from the "With Thanksgiving"
+  reference (Video-32959 @ 39.3 s), five matching iterations. Working, but not the owner's pick; kept as an
+  alternative.
+- **Disk-safety fix:** see `p1m.cli.use_engine_tmp` and `render-segments.mjs`. Segment bundles had filled C:.
+- **Remaining P4:** transitions + speed ramps (overlap model), beat-snapped cuts, spring morph moves,
+  `@remotion/three` layer.
