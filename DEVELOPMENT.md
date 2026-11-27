@@ -551,8 +551,24 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
   - `fixtures/hormozi-dialed/` (37 MB, private, third-party footage; see fixtures/README.md) is the acceptance
     edit.
 - **`scripts/cloud_acceptance.sh`:** setup if needed, then tests, import, plan (`P1M_CHIME`), revert v3, batch
-  and the final render. It writes `cloud_runs/<stamp>/` (report, timings, preview, QA frames). **Status:
-  pending** until it has run in the cloud.
+  and the final render. It writes `cloud_runs/<stamp>/` (report, timings, preview, QA frames).
+  **Status: tested. PASS on run 20261127-0146** (branch `claude/cloud-acceptance-20261127-0146`).
+  - Host: 4 CPU, 15 GB RAM, Ubuntu 24.04.
+  - Setup: the env setup script took about 75 s (apt, CPU torch 2.15, sam2, the small checkpoint, npm,
+    Chrome) and is cached afterwards.
+  - Tests: 118 passed, 1 skipped.
+  - Import, plan, revert and batch: about 2 s in total.
+  - Final render: 1769 s, against 209 s on the PC (RTX 3070 Ti).
+    - SAM 2 small masks on CPU: 1455 s (82 %, about 3 s per frame).
+    - Remotion: 169 s.
+  - Validation passed. Frames match the PC render (PSNR 41.5-42.5 dB at 1.6/12/21.2/29.5 s).
+  - The 21 face-overlap warnings are the same as on the PC: the owner-approved front words across the chest.
+  - Runs 1-3 failed in setup, on my script bugs (`grep -q` under pipefail; `process.exit(bool)` on Node ≥ 20)
+    and on one missing allowed host (`download-r2.pytorch.org`, where download.pytorch.org redirects).
+  - **Next (P3):** CPU masking dominates. Options, cheapest first:
+    - Bundle `--footage copy --with-masks`: the fingerprints then match and the PC mask cache is reused.
+    - `P1M_SAM2_CPU_MODEL=tiny`, or a lower mask resolution, for drafts.
+    - A GPU burst, but only if the owner adds a free tier.
 - **`p1m remux-audio <p> --base N` (`p1m/render/remux.py`):** sound-only revisions with no re-render.
   - It checks that the picture is identical (timeline minus audio, sfx cues and export audio keys), remixes the
     audio and stream-copies the video.
