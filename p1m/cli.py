@@ -700,7 +700,23 @@ def demo(name, final) -> None:
     run_demo(name, final)
 
 
+def use_engine_tmp() -> Path:
+    """Temp files (Python tempfile, Remotion/Chrome, ffmpeg, SAM 2 frame extraction) go to <engine>/.tmp on the
+    engine's own drive, not the OS temp dir: renders create GB-sized intermediates and filled C: on the owner's PC
+    (2026-11-27). P1M_TMP overrides the location; P1M_KEEP_SYSTEM_TMP=1 disables this."""
+    import os
+    import tempfile
+    d = Path(os.environ.get("P1M_TMP") or (ENGINE_ROOT / ".tmp"))
+    if not os.environ.get("P1M_KEEP_SYSTEM_TMP"):
+        d.mkdir(parents=True, exist_ok=True)
+        for k in ("TEMP", "TMP", "TMPDIR"):
+            os.environ[k] = str(d)
+        tempfile.tempdir = None  # re-read on next use
+    return d
+
+
 def run() -> None:
+    use_engine_tmp()
     try:
         main(standalone_mode=True)
     except P1MError as e:

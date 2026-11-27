@@ -441,6 +441,38 @@ def light_sweep(start, end, x=0.5, y=0.5, w=1.0, h=1.0, angle=105, layer="overla
                props={"kind": "light_sweep", "duration": min(1.0, end - start), "angle": angle}, style={"blend": "screen"})]
 
 
+def anamorphic_flare(start, end, x=0.7, y=0.24, color="#FF2A1A", core="#FF6A2A", hot="#FFB27A",
+                     band_height=0.065, rays=36, ray_len=0.22, grow=0.9, star_delay=0.35, drift=0.05,
+                     intensity=1.0, alpha=0.8, bloom=0.045, blend="screen", layer="behind_subject", z=1, seed=7,
+                     reason="anamorphic light behind the hero word (owner ref 'With Thanksgiving')", **_):
+    """Lens-flare light behind a hero word, measured from the owner's reference (Video-32959 @ 39.3 s): a soft
+    red->orange horizontal band ~5 % H tall centred on the word that GROWS outward from a hot spot to the frame
+    edges (~0.9 s), a thin bright core streak, a hot-spot bloom and a starburst of thin tapered rays (mostly up/down)
+    that draws out ~0.35 s after the word lands. During the hold the hot spot drifts left -> right by `drift` (W)
+    and the light breathes. Rendered by the compositor's `anamorphic_flare` fx (remotion/src/elements/Graphics.tsx).
+    `blend`: screen for mid/dark backgrounds (reference); on near-white walls screen is invisible - use normal with
+    a lower alpha. Default layer behind_subject keeps it off the presenter. Never put it UNDER a
+    colorized_difference stack (muddy colour)."""
+    import random
+    rng = random.Random(seed)
+    # ray_len (W): rays must reach well past the word (reference: ~2x the text height beyond the letters) -
+    # scale it with the hero size. Fine (1.5-3.5 px), many, a fan mostly up/down like the reference.
+    ray_list = []
+    for i in range(rays):
+        up = i % 3 != 2                       # reference: more rays above the word than below
+        ray_list.append({"a": round((90 if up else 270) + rng.uniform(-55, 55), 1),
+                         "len": round(ray_len * rng.uniform(0.4, 1.0), 4), "w": round(rng.uniform(1.5, 3.5), 1),
+                         "o": round(rng.uniform(0.45, 0.9), 2), "d": round(i * 0.006, 3)})
+    streaks = [{"dy": round(rng.uniform(-0.45, 0.45), 3), "h": round(rng.uniform(0.03, 0.07), 3),
+                "rx": round(rng.uniform(0.55, 1.0), 3), "o": round(rng.uniform(0.35, 0.7), 2)} for _ in range(6)]
+    return [el("flare", "fx", start, end, reason, layer=layer, z=z, x=0.5, y=0.5, width=1, height=1,
+               props={"kind": "anamorphic_flare", "x": x, "y": y, "color": color, "core": core, "hot": hot,
+                      "band_height": band_height, "grow": grow, "star_delay": star_delay, "drift": drift,
+                      "intensity": intensity, "alpha": alpha, "bloom": bloom, "rays": ray_list,
+                      "streaks": streaks},
+               style={"blend": blend}, enter=M("fade", 0.12), exit=M("fade", 0.22, easing="in_cubic"))]
+
+
 def glow_orb(start, end, color="rgba(255,79,216,0.55)", x=0.5, y=0.3, radius=0.35, layer="behind_subject",
              reason="soft glow behind the presenter", **_):
     return [el("orb", "fx", start, end, reason, layer=layer, x=x, y=y, props={"kind": "glow", "radius": radius, "pulse": True},
@@ -824,6 +856,19 @@ META: dict[str, dict[str, Any]] = {
     "light_sweep": dict(name="Light sweep", category="vfx", fn=light_sweep, description="Diagonal light band sweeping across (screen blend).",
         use_cases=["reveal accents", "on luxury words"], avoid=["repeating on every element"], default_animation="one pass, in_out_cubic",
         sfx=["shimmer"], masking="none", performance="cheap", example={"start": 0.2, "end": 1.2}),
+    "anamorphic_flare": dict(name="Anamorphic flare / light leak (owner 'With Thanksgiving' ref)", category="vfx",
+        fn=anamorphic_flare,
+        description="Red->orange horizontal light band that grows from a hot spot to the frame edges, thin core streak, "
+                    "bloom and a starburst of thin rays, drifting left->right during the hold - light 'behind the text "
+                    "shining through' (measured from the owner's reference).",
+        use_cases=["behind a hook / hero word in the headroom", "warm attention beats (one or two per reel)"],
+        avoid=["under a colorized_difference stack (muddy colour) - use layer behind_subject",
+               "screen blend over near-white walls (invisible) - use blend normal there",
+               "more than ~2 per reel", "over the face"],
+        default_animation="band grows outward from the hot spot 0.9 s, rays draw out at +0.35 s, drift + breathe during the hold, fade 0.22 s; ray_len scales with the hero size (rays must clear the letters)",
+        sfx=["riser", "shimmer"], masking="recommended (behind_subject keeps it off the presenter)",
+        performance="one fx element: CSS radial gradients + an SVG ray fan (cheap)",
+        example={"start": 0.5, "end": 2.6, "x": 0.7, "y": 0.24}),
     "glow_orb": dict(name="Glow / bloom orb", category="vfx", fn=glow_orb, description="Soft pulsing radial glow, behind the presenter.",
         use_cases=["mood behind a speaker", "with neon graphics"], avoid=["over faces"], default_animation="fade 0.6 s, slow pulse",
         sfx=[], masking="recommended", performance="cheap", example={"start": 0.2, "end": 3.0}),

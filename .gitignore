@@ -27,3 +27,6 @@ dist/
 
 # owner audition renders
 exports_sfx/
+
+# engine temp (renders, bundles) - kept on the engine's drive, see p1m.cli.use_engine_tmp
+.tmp/

@@ -2185,6 +2185,62 @@
       "performance": "cheap"
     },
     {
+      "id": "graphics.anamorphic_flare",
+      "name": "Anamorphic flare / light leak (owner 'With Thanksgiving' ref)",
+      "category": "vfx",
+      "description": "Red->orange horizontal light band that grows from a hot spot to the frame edges, thin core streak, bloom and a starburst of thin rays, drifting left->right during the hold - light 'behind the text shining through' (measured from the owner's reference).",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='anamorphic_flare'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "x": "0.7",
+        "y": "0.24",
+        "color": "'#FF2A1A'",
+        "core": "'#FF6A2A'",
+        "hot": "'#FFB27A'",
+        "band_height": "0.065",
+        "rays": "36",
+        "ray_len": "0.22",
+        "grow": "0.9",
+        "star_delay": "0.35",
+        "drift": "0.05",
+        "intensity": "1.0",
+        "alpha": "0.8",
+        "bloom": "0.045",
+        "blend": "'screen'",
+        "layer": "'behind_subject'",
+        "z": "1",
+        "seed": "7",
+        "reason": "\"anamorphic light behind the hero word (owner ref 'With Thanksgiving')\""
+      },
+      "example": {
+        "start": 0.5,
+        "end": 2.6,
+        "x": 0.7,
+        "y": 0.24
+      },
+      "preview": null,
+      "use_cases": [
+        "behind a hook / hero word in the headroom",
+        "warm attention beats (one or two per reel)"
+      ],
+      "avoid": [
+        "under a colorized_difference stack (muddy colour) - use layer behind_subject",
+        "screen blend over near-white walls (invisible) - use blend normal there",
+        "more than ~2 per reel",
+        "over the face"
+      ],
+      "default_animation": "band grows outward from the hot spot 0.9 s, rays draw out at +0.35 s, drift + breathe during the hold, fade 0.22 s; ray_len scales with the hero size (rays must clear the letters)",
+      "sfx": [
+        "riser",
+        "shimmer"
+      ],
+      "masking": "recommended (behind_subject keeps it off the presenter)",
+      "performance": "one fx element: CSS radial gradients + an SVG ray fan (cheap)"
+    },
+    {
       "id": "graphics.glow_orb",
       "name": "Glow / bloom orb",
       "category": "vfx",

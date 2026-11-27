@@ -252,6 +252,75 @@ export const FxEl: React.FC<{c: ElCtx}> = ({c}) => {
       return <div style={{position: 'absolute', left: 0, top: 0, width: w, height: h, backdropFilter: `blur(${b}px)`,
         WebkitMaskImage: `linear-gradient(${p.angle ?? 180}deg, black 0%, transparent ${(p.focus ?? 0.5) * 100 - 15}%, transparent ${(p.focus ?? 0.5) * 100 + 15}%, black 100%)`}} />;
     }
+    case 'anamorphic_flare': return <AnamorphicFlare c={c} />;
     default: throw new Error(`unknown fx kind '${p.kind}'`);
   }
+};
+
+// ------------------------------------------------------------------ anamorphic flare (P4, owner ref "With Thanksgiving")
+// Full-frame light: a soft horizontal band that grows outward from a hot spot, a thin core streak, a bloom and a
+// starburst of tapered rays; the hot spot drifts by `drift` (W) over the element and the band breathes.
+type Ray = {a: number; len: number; w: number; o: number; d: number};
+const rgbaOf = (hex: string, a: number) => {
+  const h = hex.replace('#', '');
+  const n = (i: number) => parseInt(h.slice(i, i + 2), 16);
+  return `rgba(${n(0)},${n(2)},${n(4)},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
+};
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+const AnamorphicFlare: React.FC<{c: ElCtx}> = ({c}) => {
+  const p = c.el.props;
+  const {W, H, t, dur} = c;
+  const color: string = p.color ?? '#FF3B22', core: string = p.core ?? '#FFA24A', hot: string = p.hot ?? '#FFE2B8';
+  const I = p.intensity ?? 1;
+  const grow = ease('out_cubic')(clamp01(t / (p.grow ?? 0.9)));
+  const hx = ((p.x ?? 0.7) + (p.drift ?? 0) * clamp01(t / Math.max(0.01, dur))) * W, hy = (p.y ?? 0.24) * H;
+  const bandH = (p.band_height ?? 0.05) * H;
+  const breathe = 1 - 0.12 * (0.5 + 0.5 * Math.sin((2 * Math.PI * t) / (p.breathe_period ?? 1.1))) * clamp01(t / (p.grow ?? 0.9));
+  const a = (p.alpha ?? 0.75) * I * breathe;
+  const rx = Math.max(1, grow * Math.max(hx, W - hx) * (p.reach ?? 1.7)); // band stays strong to the far edge (ref)
+  const layer = (rxx: number, ryy: number, stops: string) =>
+    `radial-gradient(ellipse ${rxx.toFixed(1)}px ${ryy.toFixed(1)}px at ${hx.toFixed(1)}px ${hy.toFixed(1)}px, ${stops})`;
+  const band = [
+    // core streak (thin, hot)
+    layer(rx * 0.75, Math.max(2, bandH * 0.08), `${rgbaOf(hot, 0.7 * I * grow)} 0%, ${rgbaOf(core, 0.45 * I)} 40%, transparent 100%`),
+    // thin anamorphic streak lines (texture inside the band, reference close-up)
+    ...((p.streaks ?? []) as {dy: number; h: number; rx: number; o: number}[]).map((s) =>
+      `radial-gradient(ellipse ${(rx * s.rx).toFixed(1)}px ${Math.max(1.5, bandH * s.h).toFixed(1)}px at ${hx.toFixed(1)}px ${(hy + s.dy * bandH).toFixed(1)}px, ${rgbaOf(color, a * s.o)} 0%, ${rgbaOf(color, a * s.o * 0.5)} 50%, transparent 100%)`),
+    // main band (red, orange at the hot spot), gaussian-like vertical falloff (no flat slab)
+    layer(rx, bandH * 0.7, `${rgbaOf(core, a * 0.7)} 0%, ${rgbaOf(color, a * 0.62)} 18%, ${rgbaOf(color, a * 0.42)} 42%, ${rgbaOf(color, a * 0.18)} 68%, ${rgbaOf(color, a * 0.05)} 88%, transparent 100%`),
+    // wide haze
+    layer(rx * 1.1, bandH * 1.5, `${rgbaOf(color, a * 0.45)} 0%, ${rgbaOf(color, a * 0.18)} 60%, transparent 100%`),
+  ].join(', ');
+  const sd = p.star_delay ?? 0.35;
+  const bloomK = ease('out_back')(clamp01((t - sd * 0.6) / 0.3));
+  const bloomR = (p.bloom ?? 0.075) * W * bloomK;
+  const rays: Ray[] = p.rays ?? [];
+  const k = W / 1080;
+  return (
+    <div style={{position: 'absolute', inset: 0, pointerEvents: 'none'}}>
+      <div style={{position: 'absolute', inset: 0, backgroundImage: band}} />
+      {bloomR > 0.5 ? <div style={{position: 'absolute', left: hx - bloomR, top: hy - bloomR, width: 2 * bloomR, height: 2 * bloomR,
+        borderRadius: '50%', backgroundImage: `radial-gradient(circle, ${rgbaOf(core, 0.6 * I)} 0%, ${rgbaOf(color, 0.4 * I)} 35%, ${rgbaOf(color, 0.15 * I)} 65%, transparent 100%)`}} /> : null}
+      <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0, overflow: 'visible', filter: `blur(${(p.ray_blur ?? 1.2) * k}px)`}}>
+        <defs>
+          {rays.map((r, i) => {
+            const rad = (r.a * Math.PI) / 180;
+            const L = r.len * W;
+            return <linearGradient key={i} id={`fl${c.el.id}_${i}`} gradientUnits="userSpaceOnUse" x1={hx} y1={hy}
+              x2={hx + Math.cos(rad) * L} y2={hy - Math.sin(rad) * L}>
+              <stop offset="0%" stopColor={rgbaOf(core, 0.9)} /><stop offset="25%" stopColor={rgbaOf(color, 0.95)} />
+              <stop offset="100%" stopColor={rgbaOf(color, 0)} /></linearGradient>;
+          })}
+        </defs>
+        {rays.map((r, i) => {
+          const rp = ease('out_cubic')(clamp01((t - sd - r.d) / 0.32));
+          if (rp <= 0) return null;
+          const rad = (r.a * Math.PI) / 180;
+          const L = r.len * W * rp;
+          return <line key={i} x1={hx} y1={hy} x2={hx + Math.cos(rad) * L} y2={hy - Math.sin(rad) * L}
+            stroke={`url(#fl${c.el.id}_${i})`} strokeWidth={r.w * k} strokeLinecap="round" opacity={r.o * I * breathe} />;
+        })}
+      </svg>
+    </div>
+  );
 };
