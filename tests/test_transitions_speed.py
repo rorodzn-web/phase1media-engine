@@ -103,3 +103,34 @@ def test_constant_speed_dialogue_keeps_length(media):
     import pathlib
     bus = dialogue_bus(tl, lambda src, p: pathlib.Path(src.path))
     assert abs(len(bus) / SR - 2.0) < 0.05 and np.abs(bus).max() > 0.01
+
+
+def test_snap_cuts_to_beats_never_clips_dialogue(media):
+    tl = _tl(media, [{"id": "a", "source": "s", "src_in": 0.0, "src_out": 2.0},
+                     {"id": "b", "source": "s", "src_in": 4.0, "src_out": 6.0},
+                     {"id": "c", "source": "s", "src_in": 8.0, "src_out": 10.0}])
+    snapped, note = ops.snap_to_beats(tl, transcripts={}, beats=[2.08, 3.97], tolerance=0.12)
+    st = snapped.clip_starts()
+    assert abs(st[1] - 2.08) < 1e-6 and abs(st[2] - 3.97) < 1e-6 and "2.00s -> 2.08s" in note
+    # a word spanning the gained source range blocks that cut
+    tr = {"s": {"segments": [{"words": [{"text": "hey", "start": 1.98, "end": 2.3}]}]}}
+    kept, note2 = ops.snap_to_beats(tl, transcripts=tr, beats=[2.08], tolerance=0.12)
+    assert kept.clip_starts()[1] == 2.0 and "clip dialogue" in note2
+    # beyond tolerance: untouched
+    assert ops.snap_to_beats(tl, transcripts={}, beats=[2.5], tolerance=0.12)[0].clip_starts() == tl.clip_starts()
+
+
+def test_snap_sfx_peaks_to_beats(media):
+    tl = _tl(media, [{"id": "a", "source": "s", "src_in": 0.0, "src_out": 6.0}])
+    tl = ops.add_sfx(tl, str(media["whoosh"]), at=3.0, tag="whoosh")
+    out, _ = ops.snap_to_beats(tl, beats=[3.2], cuts=False, sfx_tags=["whoosh"])
+    assert abs(out.audio.sfx[0].at - 3.1) < 1e-6        # whoosh peak (at + 0.10) lands on the beat
+
+
+def test_music_beats_from_track(media):
+    tl = _tl(media, [{"id": "a", "source": "s", "src_in": 0.0, "src_out": 10.0}])
+    d = tl.model_dump()
+    d["audio"]["music"] = [{"id": "m", "path": str(media["music"]), "start": 0.5, "license": "test fixture"}]
+    beats = ops.music_beats(Timeline.model_validate(d))
+    gaps = np.diff(beats)
+    assert len(beats) >= 8 and beats[0] >= 0.5 and gaps.std() < 0.02 * gaps.mean() + 1e-3

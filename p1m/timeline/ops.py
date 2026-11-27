@@ -516,7 +516,79 @@ def set_clip_speed(tl: Timeline, clip_id: str, speed: float = 1.0, ramp: list | 
         raise P1MError(f"no clip '{clip_id}'")
     c["speed"] = speed
     c["speed_ramp"] = ramp or []
-    return Timeline.model_validate(d)
+    return Timeline.model_validate(remap_events(tl, d))  # later captions / camera / sfx follow the new timing
+
+
+SFX_HIT_OFFSET = {"whoosh": 0.10, "riser": 1.95, "impact": 0.0, "pop": 0.0, "click": 0.0}  # peak after `at` (s)
+
+
+def music_beats(tl: Timeline, music_id: str | None = None) -> list[float]:
+    """Beat grid of a music track on the TIMELINE (track start + beat - src_in)."""
+    from ..analysis.audio import load_audio, tempo_and_beats
+    if not tl.audio.music:
+        raise P1MError("no music track: add one first (p1m plan --music ... --music-license ...)")
+    mc = next((m for m in tl.audio.music if m.id == music_id), None) if music_id else tl.audio.music[0]
+    if mc is None:
+        raise P1MError(f"no music track '{music_id}'")
+    dur = mc.duration or (tl.duration - mc.start)
+    sr = 22050
+    x = load_audio(mc.path, sr=sr, start=mc.src_in, duration=dur + 1.0)
+    res = tempo_and_beats(x, sr)
+    return [round(mc.start + b, 3) for b in res["beats"] if 0 <= mc.start + b <= tl.duration]
+
+
+def snap_to_beats(tl: Timeline, transcripts: dict | None = None, beats: list[float] | None = None,
+                  tolerance: float = 0.12, cuts: bool = True, sfx_tags: list[str] | None = None,
+                  music_id: str | None = None) -> tuple[Timeline, str]:
+    """Beat-synced editing (P4): move each cut onto the nearest music beat within `tolerance` s by trimming or
+    extending the outgoing clip - ONLY where the source range gained or lost contains no spoken word (dialogue
+    is never clipped; such cuts are reported and left alone). sfx_tags (e.g. ["whoosh","impact"]): also move
+    those sound effects so their peak lands on the nearest beat. Beats default to the timeline's music track."""
+    from ..captions.build import words_on_timeline  # noqa: F401  (transcript format reference)
+    beats = sorted(beats if beats is not None else music_beats(tl, music_id))
+    if not beats:
+        raise P1MError("no beats found")
+
+    def nearest(t: float) -> float | None:
+        b = min(beats, key=lambda x: abs(x - t))
+        return b if abs(b - t) <= tolerance else None
+    notes, cur = [], tl
+    if cuts:
+        for k in range(len(cur.clips) - 1):
+            c = cur.clips[k]
+            cut = cur.clip_starts()[k + 1]
+            b = nearest(cut)
+            if b is None or abs(b - cut) < 1 / cur.output.fps / 2:
+                continue
+            if c.speed_ramp:
+                notes.append(f"cut {cut:.2f}s: clip {c.id} is speed-ramped, left alone")
+                continue
+            delta_src = (b - cut) * c.speed
+            new_out = round(c.src_out + delta_src, 3)
+            lo, hi = sorted((c.src_out, new_out))
+            words = [w for seg in ((transcripts or {}).get(c.source) or {}).get("segments", [])
+                     for w in seg.get("words", [])]
+            if any(w["start"] < hi and w["end"] > lo for w in words):
+                notes.append(f"cut {cut:.2f}s -> beat {b:.2f}s skipped: would clip dialogue in {c.id}")
+                continue
+            if new_out - c.src_in < 0.2:
+                notes.append(f"cut {cut:.2f}s skipped: clip {c.id} would get too short")
+                continue
+            cur = trim_clip(cur, c.id, src_out=new_out)
+            notes.append(f"cut {cut:.2f}s -> {b:.2f}s ({b - cut:+.3f}s)")
+    if sfx_tags:
+        d = _copy(cur)
+        moved = 0
+        for e in d["audio"]["sfx"]:
+            if e.get("tag") in sfx_tags:
+                hit = e["at"] + SFX_HIT_OFFSET.get(e["tag"], 0.0)
+                b = nearest(hit)
+                if b is not None:
+                    e["at"] = round(max(0.0, e["at"] + b - hit), 3)
+                    moved += 1
+        cur = Timeline.model_validate(d)
+        notes.append(f"{moved} sfx ({', '.join(sfx_tags)}) quantised to beats")
+    return cur, "; ".join(notes) or "nothing within tolerance"
 
 
 def set_light_rays(tl: Timeline, id: str, rays: dict | None = None, *, origin: list | None = None,

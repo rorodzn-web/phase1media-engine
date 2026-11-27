@@ -97,7 +97,7 @@ media.
 | 3D objects/cards (three.js) | P4 (`@remotion/three` layer; CloudAI-X three.js skills get vendored then) | `parallax_cards`, `floating_card` tilt |
 | Anamorphic flare / real light leak | P4 | `glow_light`, `light_sweep`, `flash` |
 | ~~Speed ramps, clip-to-clip transitions~~ | **built (P4)**: `set_transition`, `set_clip_speed` (see §7) | — |
-| Beat-synced cutting | P4 (beats are detected, not yet used) | place cuts on `analysis` beat times by hand |
+| ~~Beat-synced cutting~~ | **built (P4)**: `snap_to_beats` (see §7) | — |
 | Spring morph text (Barty-Bart style) | P4 | presets + keyframes |
 
 ## 7. Transitions and speed (P4)
@@ -116,6 +116,12 @@ media.
 - Editor-app chips: Whip pan → `whip_*`, Smooth zoom → `zoom`, Light leak → `light_leak`, Glitch → `glitch`;
   Hard and Match cut → no transition.
 - Demo: `projects/p4-transitions-demo` (6 transitions + a ramp on the Hormozi plate).
+- **Beat sync:** `snap_to_beats {"tolerance": 0.12, "sfx_tags": ["whoosh","impact"]}` (needs a licensed music
+  track, or pass `"beats": [...]`).
+  - It moves each cut onto the nearest beat by trimming or extending the outgoing clip, **only where no
+    spoken word is gained or lost**. Blocked cuts are reported.
+  - It optionally moves SFX peaks onto beats (whoosh +0.10 s, riser +1.95 s).
+  - Read the note it prints and check the diff.
 
 ## 6. QA (always)
 Render a draft and look at frames at every graphic's entry, middle and exit:

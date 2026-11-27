@@ -295,7 +295,7 @@ def tl_apply(project, op, args_json, message) -> None:
     if args_json.startswith("@"):
         args_json = Path(args_json[1:]).read_text(encoding="utf-8-sig")
     kwargs = json.loads(args_json)
-    if op in ("zoom_on_word", "tighten_pacing"):
+    if op in ("zoom_on_word", "tighten_pacing", "snap_to_beats"):
         kwargs["transcripts"] = _transcripts(proj)
     res = fn(tl, **kwargs)
     if isinstance(res, tuple):

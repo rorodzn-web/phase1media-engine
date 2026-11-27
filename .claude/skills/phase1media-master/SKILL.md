@@ -85,7 +85,7 @@ The job's `creative_direction` can always override.
 | High-Energy Brand | premium-reel | A/C; glitch hits only if listed in `settings.transitions` |
 | Cinematic Promo | property footage → **phase1media-style** leads, with premium-reel D for type; talking head → premium-reel D | Slow builds, long holds, light grade |
 | Minimal Clean | premium-reel | D; almost no SFX |
-| Event Recap | premium-reel | A. Speed ramps (`set_clip_speed` ramp) and transitions are available. Beat-synced cuts are **not built yet** (P4): use hard cuts on beats from `p1m analyze` and say so |
+| Event Recap | premium-reel | A. Speed ramps (`set_clip_speed` ramp), transitions and beat-snapped cuts (`snap_to_beats`, needs a licensed music track) |
 | anything else / a saved custom style | premium-reel A + `creative_direction` | Note the assumption in the first progress report |
 
 `settings` (chips from the app):

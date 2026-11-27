@@ -14,7 +14,7 @@ from ..util import P1MError
 from . import ops
 from .schema import Timeline
 
-NEEDS_TRANSCRIPTS = {"zoom_on_word", "tighten_pacing"}
+NEEDS_TRANSCRIPTS = {"zoom_on_word", "tighten_pacing", "snap_to_beats"}
 FORBIDDEN = {"find_words", "timeline_to_source", "source_to_timeline", "remap_events", "words_on_timeline"}
 
 
