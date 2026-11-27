@@ -14,7 +14,7 @@ media.
   effect has use cases, `avoid`, default animation, SFX tags, masking needs and cost. **Read the entry before
   using an effect.**
 - Categories:
-  - **typography:** editorial_stack, text_behind_subject, **colorized_difference**, gradient_text,
+  - **typography:** editorial_stack, text_behind_subject, **colorized_difference**, word_morph, gradient_text,
     keyword_reveal, kinetic_words, underline, strike_through, stretch_text;
   - **data:** counter_pill, neon_arc, stat_bar, bar_chart, stat_card, percentage;
   - **real_estate:** price_display, property_stats, tracked_label, location_label, lower_third,
@@ -98,7 +98,7 @@ media.
 | Anamorphic flare / real light leak | P4 | `glow_light`, `light_sweep`, `flash` |
 | ~~Speed ramps, clip-to-clip transitions~~ | **built (P4)**: `set_transition`, `set_clip_speed` (see §7) | — |
 | ~~Beat-synced cutting~~ | **built (P4)**: `snap_to_beats` (see §7) | — |
-| Spring morph text (Barty-Bart style) | P4 | presets + keyframes |
+| ~~Spring morph text~~ | **built (P4)**: `word_morph` effect (shared letters spring to new positions; vertical gradients only) | — |
 
 ## 7. Transitions and speed (P4)
 - `set_transition {"kind": …, "clip_id": "<clip before the cut>" | "at": <timeline s>, "duration": 0.3}`.

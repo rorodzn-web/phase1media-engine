@@ -115,6 +115,28 @@ def kinetic_words(start, end, words: list[str], style="bold_italic", size=0.09, 
                enter=M("swing", 0.45, easing="overshoot", unit="word", stagger=0.12, distance=0.03),
                exit=M("blur", 0.3, unit="word", stagger=0.04))]
 
+def word_morph(start, end, words: list, times: list | None = None, x=0.5, y=0.3, size=0.16, style="kinetic_black",
+               color="#FFFFFF", gradient=None, duration=0.55, easing="spring", glow=None, layer="foreground",
+               enter=None, exit=None, reason="spring morph between spoken keywords", **_):
+    """One word that MORPHS into the next (P4, spring morph): shared letters spring to their new positions,
+    the others drop out / pop in. `words` are spoken keywords (from the dialogue); `times` = timeline seconds
+    when each word appears (default: evenly spread from start). Use a vertical gradient (angle 180) - each letter
+    is painted separately, so a left->right gradient restarts per letter."""
+    f = font(style)
+    ts = times or [start + i * (end - start) / max(1, len(words)) for i in range(len(words))]
+    sp = {**f, "text": words[0], "size": size}
+    if gradient:
+        sp["gradient"] = grad(gradient)
+    else:
+        sp["color"] = color
+    if glow:
+        sp["glow"] = glow
+    return [el("morph", "text", start, end, reason, layer=layer, x=x, y=y,
+               props={"spans": [sp], "morph_words": [{"t": round(t - start, 3), "text": w} for t, w in zip(ts, words)],
+                      "morph_duration": duration, "morph_easing": easing},
+               enter=enter or M("pop", 0.3, easing="out_back"), exit=exit or M("blur", 0.2, easing="in_cubic", blur=12))]
+
+
 
 def underline(start, end, x0=0.25, x1=0.75, y=0.4, color="#FFFFFF", width=8, glow=None, layer="foreground",
               reason="underline a key word", **_):
@@ -714,6 +736,13 @@ META: dict[str, dict[str, Any]] = {
         sfx=["whoosh", "impact"], masking="none (pairs with behind_subject heroes for depth)",
         performance="5 DOM text layers with CSS blends (cheap)",
         example={"start": 1.0, "end": 2.4, "text": "dialed.", "gradient": "sunset_deep", "size": 0.34}),
+    "word_morph": dict(name="Spring word morph", category="typography", fn=word_morph,
+        description="One keyword morphs into the next: shared letters spring to new positions, others drop out / pop in.",
+        use_cases=["lists of spoken keywords (buy -> sell -> invest)", "before/after word pairs", "counting words"],
+        avoid=["long phrases (one word at a time)", "left->right gradients (painted per letter)", "invented words"],
+        default_animation="pop in; spring morph 0.55 s per change; blur out", sfx=["click", "whoosh"],
+        masking="none", performance="cheap (per-letter DOM)",
+        example={"start": 0.2, "end": 3.0, "words": ["tuned", "dialed"], "times": [0.2, 1.6]}),
     "gradient_text": dict(name="Gradient typography", category="typography", fn=gradient_text,
         description="Vertical/angled gradient fill with optional texture (shine, foil, metal, noise) and glow.",
         use_cases=["accent words", "brand colour words"], avoid=["long sentences", "low-contrast backgrounds without shadow"],

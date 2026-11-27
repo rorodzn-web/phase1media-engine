@@ -888,6 +888,64 @@
       "performance": "5 DOM text layers with CSS blends (cheap)"
     },
     {
+      "id": "graphics.word_morph",
+      "name": "Spring word morph",
+      "category": "typography",
+      "description": "One keyword morphs into the next: shared letters spring to new positions, others drop out / pop in.",
+      "status": "built",
+      "verified": null,
+      "timeline_path": "graphics[] via ops.add_effect effect='word_morph'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "words": "required",
+        "times": "None",
+        "x": "0.5",
+        "y": "0.3",
+        "size": "0.16",
+        "style": "'kinetic_black'",
+        "color": "'#FFFFFF'",
+        "gradient": "None",
+        "duration": "0.55",
+        "easing": "'spring'",
+        "glow": "None",
+        "layer": "'foreground'",
+        "enter": "None",
+        "exit": "None",
+        "reason": "'spring morph between spoken keywords'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 3.0,
+        "words": [
+          "tuned",
+          "dialed"
+        ],
+        "times": [
+          0.2,
+          1.6
+        ]
+      },
+      "preview": null,
+      "use_cases": [
+        "lists of spoken keywords (buy -> sell -> invest)",
+        "before/after word pairs",
+        "counting words"
+      ],
+      "avoid": [
+        "long phrases (one word at a time)",
+        "left->right gradients (painted per letter)",
+        "invented words"
+      ],
+      "default_animation": "pop in; spring morph 0.55 s per change; blur out",
+      "sfx": [
+        "click",
+        "whoosh"
+      ],
+      "masking": "none",
+      "performance": "cheap (per-letter DOM)"
+    },
+    {
       "id": "graphics.gradient_text",
       "name": "Gradient typography",
       "category": "typography",

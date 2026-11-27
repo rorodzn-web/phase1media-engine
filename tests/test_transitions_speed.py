@@ -134,3 +134,10 @@ def test_music_beats_from_track(media):
     beats = ops.music_beats(Timeline.model_validate(d))
     gaps = np.diff(beats)
     assert len(beats) >= 8 and beats[0] >= 0.5 and gaps.std() < 0.02 * gaps.mean() + 1e-3
+
+
+def test_word_morph_effect_times_are_element_relative():
+    from p1m.graphics.effects import build
+    e = build("word_morph", {"start": 2.0, "end": 6.0, "words": ["buy", "sell", "invest"], "times": [2.0, 3.0, 4.5]})[0]
+    assert e["type"] == "text" and [w["t"] for w in e["props"]["morph_words"]] == [0.0, 1.0, 2.5]
+    assert e["props"]["morph_easing"] == "spring" and e["props"]["spans"][0]["text"] == "buy"

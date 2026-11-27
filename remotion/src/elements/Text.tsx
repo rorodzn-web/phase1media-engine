@@ -15,7 +15,71 @@ type Span = Record<string, any> & {text: string};
 
 const caseOf = (s: string, c?: string) => (c === 'upper' ? s.toUpperCase() : c === 'lower' ? s.toLowerCase() : s);
 
+// ------------------------------------------------------------------ word morph (P4, spring morph)
+// props.morph_words = [{t (s from element start), text}], props.morph_duration (s), props.morph_easing (spring...).
+// At each change the shared letters (longest common subsequence) spring from their old to their new position,
+// departing letters drop + fade, arriving letters rise + pop with a small stagger. Styled by the first span.
+const lcsPairs = (a: string, b: string): [number, number][] => {
+  const n = a.length, m = b.length;
+  const L = Array.from({length: n + 1}, () => new Array<number>(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out: [number, number][] = [];
+  let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) { out.push([i, j]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+  }
+  return out;
+};
+const MorphText: React.FC<{c: ElCtx}> = ({c}) => {
+  const {el, t, W} = c;
+  const s: Span = {...(el.style ?? {}), ...((el.props.spans ?? [{}])[0] ?? {})};
+  const words: {t: number; text: string}[] = el.props.morph_words ?? [];
+  if (!words.length) return null;
+  const md = el.props.morph_duration ?? 0.55;
+  const spring = ease(el.props.morph_easing ?? 'spring');
+  const fontPx = (s.size ?? 0.12) * W;
+  const font = {fontFamily: s.font ?? 'Inter', fontSize: fontPx, fontWeight: String(s.weight ?? 800),
+    letterSpacing: `${s.tracking ?? 0}em`};
+  const layout = (txt: string) => {
+    const total = measureText({text: txt, ...font}).width;
+    return Array.from(txt).map((ch, i) => ({ch, x: measureText({text: txt.slice(0, i), ...font}).width - total / 2}));
+  };
+  let k = 0;
+  while (k + 1 < words.length && t >= words[k + 1].t) k++;
+  const cur = layout(caseOf(words[k].text, s.case));
+  const changing = k > 0 && t - words[k].t < md * 1.6;
+  const p = k > 0 ? Math.min(1.2, spring((t - words[k].t) / md)) : 1;     // spring may overshoot past 1
+  const prev = k > 0 ? layout(caseOf(words[k - 1].text, s.case)) : [];
+  const pairs = k > 0 ? lcsPairs(prev.map((g) => g.ch).join(''), cur.map((g) => g.ch).join('')) : [];
+  const fromOld = new Map<number, number>(pairs.map(([i, j]) => [j, i]));
+  const kept = new Set(pairs.map(([i]) => i));
+  const glyph = (key: string, ch: string, x: number, y: number, sc: number, op: number) => (
+    <span key={key} style={{position: 'absolute', left: '50%', top: 0, whiteSpace: 'pre', display: 'inline-block',
+      fontFamily: `"${font.fontFamily}"`, fontSize: fontPx, fontWeight: s.weight ?? 800, letterSpacing: font.letterSpacing,
+      fontStyle: s.italic ? 'italic' : 'normal', lineHeight: 1.2, opacity: Math.max(0, Math.min(1, op)),
+      transform: `translate(${x}px, ${y}px) scale(${sc})`, transformOrigin: '0% 70%', ...textPaint(s, W, t)}}>{ch}</span>
+  );
+  const out: React.ReactNode[] = [];
+  cur.forEach((g, j) => {
+    const i = fromOld.get(j);
+    if (!changing || k === 0) { out.push(glyph(`n${j}`, g.ch, g.x, 0, 1, 1)); return; }
+    if (i !== undefined) out.push(glyph(`n${j}`, g.ch, lerp(prev[i].x, g.x, p), 0, 1, 1));
+    else {
+      const q = Math.max(0, Math.min(1.2, spring((t - words[k].t - j * 0.018) / md)));
+      out.push(glyph(`n${j}`, g.ch, g.x, (1 - q) * fontPx * 0.45, 0.4 + 0.6 * q, Math.min(1, q * 1.6)));
+    }
+  });
+  if (changing) prev.forEach((g, i) => {
+    if (kept.has(i)) return;
+    const q = Math.max(0, Math.min(1, (t - words[k].t) / (md * 0.6)));
+    out.push(glyph(`o${i}`, g.ch, g.x, -q * fontPx * 0.35, 1 - 0.4 * q, 1 - q));
+  });
+  return <div style={{position: 'relative', width: '100%', height: fontPx * 1.2}}>{out}</div>;
+};
+
 export const TextEl: React.FC<{c: ElCtx}> = ({c}) => {
+  if (Array.isArray(c.el.props.morph_words) && c.el.props.morph_words.length) return <MorphText c={c} />;
   const {el, t, dur, W, H} = c;
   const base = el.style ?? {};
   const spans: Span[] = (el.props.spans ?? [{text: el.props.text ?? ''}]).map((s: Span) => ({...base, ...s}));
