@@ -1,0 +1,26 @@
+== [setup] bash scripts/setup_cloud.sh
+
+== system packages
+
+== python venv (CPU torch)
+  WARNING: Retrying (Retry(total=4, connect=None, read=None, redirect=None, status=None)) after connection broken by 'OSError('Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)')': /whl/cpu/torch-2.15.0%2Bcpu-cp311-cp311-manylinux_2_28_x86_64.whl.metadata
+  WARNING: Retrying (Retry(total=3, connect=None, read=None, redirect=None, status=None)) after connection broken by 'OSError('Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)')': /whl/cpu/torch-2.15.0%2Bcpu-cp311-cp311-manylinux_2_28_x86_64.whl.metadata
+  WARNING: Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'OSError('Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)')': /whl/cpu/torch-2.15.0%2Bcpu-cp311-cp311-manylinux_2_28_x86_64.whl.metadata
+  WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'OSError('Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)')': /whl/cpu/torch-2.15.0%2Bcpu-cp311-cp311-manylinux_2_28_x86_64.whl.metadata
+  WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'OSError('Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)')': /whl/cpu/torch-2.15.0%2Bcpu-cp311-cp311-manylinux_2_28_x86_64.whl.metadata
+error: proxy-connection-failed
+
+× Failed to connect to proxy http://127.0.0.1:44571 while fetching https://download-r2.pytorch.org/whl/cpu/torch-2.15.0%2Bcpu-cp311-cp311-manylinux_2_28_x86_64.whl.metadata
+╰─> ('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)'))
+
+hint: This is likely a proxy configuration issue.
+!! stage setup failed (1)
+# Cloud acceptance 20261127-0142
+
+- commit: 34148d5  chime: none  SAM 2 CPU model: small
+- host: 4 CPU, 15 GB RAM, Ubuntu 24.04.5 LTS
+- result: FAIL
+
+| stage | seconds | status |
+|---|---|---|
+| setup | 21 | FAIL(1) |
