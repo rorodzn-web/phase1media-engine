@@ -669,5 +669,26 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
   reference (Video-32959 @ 39.3 s), five matching iterations. Working, but not the owner's pick; kept as an
   alternative.
 - **Disk-safety fix:** see `p1m.cli.use_engine_tmp` and `render-segments.mjs`. Segment bundles had filled C:.
-- **Remaining P4:** transitions + speed ramps (overlap model), beat-snapped cuts, spring morph moves,
-  `@remotion/three` layer.
+- **Light rays on V2:** v41, all 7 front words, `knockout` keeps recipe C colours. Delivered as
+  `HORMOZI_DIALED_V2_light_rays.mp4`.
+- **Transitions: tested.**
+  - `Clip.transition` kinds: dissolve, flash, dip_black, whip_left, whip_right, zoom, glitch, light_leak.
+  - Centred on the cut using handles, so the timeline, captions and dialogue never move.
+  - Op: `set_transition`.
+  - Regression: V2's 728 frames are pixel-identical to the previous renderer.
+  - Demo: `projects/p4-transitions-demo` v1.
+- **Speed: tested.**
+  - `Clip.speed` and `Clip.speed_ramp` with an exact `src_at` / `tau_at` mapping, used by captions, ops, masks
+    and frames.
+  - Retimed clips decode at the source rate, and slow motion blends neighbouring frames.
+  - Constant-speed dialogue is tempo-corrected (atempo chain); ramps mute dialogue.
+  - Op: `set_clip_speed`, which remaps events.
+- **Beat sync: tested.**
+  - `snap_to_beats` moves cuts onto music beats within a tolerance, only where no spoken word is
+    gained or lost, and optionally quantises SFX peaks.
+  - `music_beats` reads the beat grid from the music track.
+- **Spring word morph: tested.** The `word_morph` effect and the MorphText renderer (letters matched by
+  longest common subsequence, spring easing). Demo: `p4-transitions-demo` v2.
+- Tests: `tests/test_transitions_speed.py` (18). Slow render suite passes.
+- **Remaining P4:** the `@remotion/three` 3D layer, pending an owner decision (new npm deps, WebGL in
+  headless Chrome; slow on cloud CPU).
