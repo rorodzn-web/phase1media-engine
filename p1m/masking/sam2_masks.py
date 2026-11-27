@@ -26,8 +26,22 @@ from ..project import ENGINE_ROOT
 from ..util import P1MError, params_key, require_tool, write_json
 
 CHECKPOINTS = {"large": ("configs/sam2.1/sam2.1_hiera_l.yaml", "sam2.1_hiera_large.pt"),
-               "base_plus": ("configs/sam2.1/sam2.1_hiera_b+.yaml", "sam2.1_hiera_base_plus.pt")}
+               "base_plus": ("configs/sam2.1/sam2.1_hiera_b+.yaml", "sam2.1_hiera_base_plus.pt"),
+               "small": ("configs/sam2.1/sam2.1_hiera_s.yaml", "sam2.1_hiera_small.pt"),     # CPU / cloud default
+               "tiny": ("configs/sam2.1/sam2.1_hiera_t.yaml", "sam2.1_hiera_tiny.pt")}
 _PRED: dict = {}
+
+
+def effective_model(model: str, cuda: bool) -> str:
+    """GPU: as requested. CPU-only hosts (the cloud routine): large/base_plus are far too slow, so they fall back to
+    P1M_SAM2_CPU_MODEL (default 'small'). The effective model is part of the mask cache key."""
+    import os
+    if cuda or model in ("small", "tiny"):
+        return model
+    m = os.environ.get("P1M_SAM2_CPU_MODEL", "small")
+    if m not in CHECKPOINTS:
+        raise P1MError(f"P1M_SAM2_CPU_MODEL={m!r}: expected one of {sorted(CHECKPOINTS)}")
+    return m
 
 
 def _predictor(model: str):
@@ -84,6 +98,11 @@ def mask_key(fingerprint: str, t0: float, t1: float, fps: float, prompts: list[d
 def generate(src: Path, fingerprint: str, t0: float, t1: float, fps: float, prompts: list[dict], cache_root: Path,
              model: str = "large", max_side: int = 1280, force: bool = False, log=print) -> Path:
     """Run SAM 2 on [t0, t1) of `src`; returns the cache dir (PNG per frame + meta.json). Cached by content key."""
+    import torch
+    eff = effective_model(model, torch.cuda.is_available())
+    if eff != model:
+        log(f"  [mask] no CUDA: using SAM 2.1 '{eff}' instead of '{model}' (set P1M_SAM2_CPU_MODEL to change)")
+        model = eff
     key = mask_key(fingerprint, t0, t1, fps, prompts, model, max_side)
     out = cache_root / key
     if (out / "meta.json").exists() and not force:

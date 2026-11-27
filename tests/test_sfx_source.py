@@ -68,3 +68,17 @@ def test_find_hits_locates_synthetic_taps():
         x[i:i + 480] += (rng.standard_normal(480) * np.exp(-np.arange(480) / 60)).astype(np.float32)
     hits = [h / sr for h in S.find_hits(x, sr)]
     assert len(hits) == 4 and all(abs(a - b) < 0.01 for a, b in zip(hits, (0.2, 0.55, 0.9, 1.4)))
+
+
+def test_sam2_cpu_fallback_model(monkeypatch):
+    """P0 cloud: CPU-only hosts never try SAM 2 large/base_plus; override via P1M_SAM2_CPU_MODEL."""
+    from p1m.masking.sam2_masks import effective_model
+    monkeypatch.delenv("P1M_SAM2_CPU_MODEL", raising=False)
+    assert effective_model("large", cuda=True) == "large"
+    assert effective_model("large", cuda=False) == "small"
+    assert effective_model("tiny", cuda=False) == "tiny"
+    monkeypatch.setenv("P1M_SAM2_CPU_MODEL", "tiny")
+    assert effective_model("base_plus", cuda=False) == "tiny"
+    monkeypatch.setenv("P1M_SAM2_CPU_MODEL", "huge")
+    with pytest.raises(P1MError):
+        effective_model("large", cuda=False)

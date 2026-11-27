@@ -144,8 +144,9 @@ def recommend(r: dict) -> dict:
     elif apple:
         rec["sam2"] = {"checkpoint": "sam2.1_hiera_small", "device": "mps"}
     else:
-        rec["sam2"] = {"checkpoint": "sam2.1_hiera_tiny", "device": "cpu",
-                       "note": "CPU masking is slow; use short segments and cached masks"}
+        rec["sam2"] = {"checkpoint": "sam2.1_hiera_small", "device": "cpu", "fallback": "sam2.1_hiera_tiny",
+                       "note": "CPU (cloud routine) default; masks only the ranges depth effects need and are "
+                               "cached, so revisions reuse them. P1M_SAM2_CPU_MODEL=tiny for faster drafts"}
     if r["ffmpeg_features"].get("h264_nvenc") and nv and not r.get("nvenc_usable"):
         rec["warning_nvenc"] = ("FFmpeg has NVENC but cannot open an encoder session - usually the NVIDIA driver "
                                 "is older than this FFmpeg's NVENC API needs (FFmpeg 9.x needs driver >= 610). "

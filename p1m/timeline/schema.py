@@ -402,7 +402,7 @@ class MaskSpec(Model):
     source: str
     src_in: float = Field(..., ge=0)
     src_out: float
-    model: Literal["large", "base_plus"] = "large"
+    model: Literal["large", "base_plus", "small", "tiny"] = "large"
     prompts: list[MaskPrompt] = Field(default_factory=list, description="empty = automatic from the subject track")
     refine: MaskRefine = Field(default_factory=MaskRefine)
 

@@ -1282,7 +1282,9 @@
           "default": "large",
           "enum": [
             "large",
-            "base_plus"
+            "base_plus",
+            "small",
+            "tiny"
           ],
           "title": "Model",
           "type": "string"

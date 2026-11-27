@@ -185,7 +185,15 @@ cloud.
 
 ---
 
-## 8. Decisions needed from the owner
+## 8. Decisions (answered 2026-11-26)
+- **Repo:** private `github.com/rorodzn-web/phase1media-engine`, branch `main`.
+- **Remotion licence:** the owner is a solo operator ("only me"), so the free Remotion licence applies (≤3 people).
+  Remotion stays the compositor, and P8 (HyperFrames) is an optional comparison, not a licence requirement.
+  Re-check this if the team grows past 3.
+- **Plan approved,** P1 started; the real tap is approved and the chime/riser still need another pass
+  (see memory: premium-reel-owner-preferences).
+
+### Original decision list
 1. **GitHub:** `gh` isn't installed here, so either create an empty private repo and send me its URL, or install
    GitHub CLI and sign in yourself. Sign-in is yours to do.
 2. **Remotion licence:** does Phase1Media have more than 3 employees? If so, Remotion needs a paid company licence
