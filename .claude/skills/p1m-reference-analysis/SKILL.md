@@ -12,7 +12,7 @@ inspiration: extract *techniques*, never copy a creator's layout or branding one
 The method is the one used for the 11 owner reels (`premium-reel/references/video_findings.md`; per-reel files
 are in `premium-reel/references/videos/V<id>.md`, which is the format to follow).
 
-## Step 1: `p1m analyze-ref <video> [--out dir] [--ocr-fps 4]` (automatic, ~1–3 min per 30 s reel)
+## Step 1: `p1m analyze-ref <video> [--out dir] [--ocr-fps 4]` (automatic, ~3–6 min per reel on the PC)
 It writes `style.json`, `findings.md` and timestamped contact sheets (default
 `references/_analysis/<name>/`, gitignored). Everything it reports is **measured**:
 - **Cuts and rhythm:** ffmpeg scene detection.
@@ -24,17 +24,37 @@ It writes `style.json`, `findings.md` and timestamped contact sheets (default
   frames per element.
 - **Placement vs the face:** above head, head top, across the face, chin, chest, beside head.
 - **Entrance / exit motion** at the native frame rate: blur_scale_down_in, rise_from_below, slide_from_*,
-  pop_in, blur_in, fade_*, drift_up_out, explode_out, cut, each with a duration.
+  pop_in, blur_in, fade_*, drift_up_out, explode_out, cut, each with a duration and the start / end state
+  (`from` / `to`: offset, scale, sharpness). It also reports:
+  - `visible`: the element's real on-screen span, refined from OCR;
+  - `smear`: motion blur, e.g. `h0.14` is a horizontal smear 14 % of the frame width;
+  - `method: colour_mass`: read from the word's own colour, used when its shape was unreadable;
+  - `from_group`: the exit was taken from its lockup;
+  - `swap` / `swap_from` / `swap_to`: a running-caption word replaced in place;
+  - `at_cut`: the move rides a shot transition.
+  How it works: the element is tracked frame by frame on a colour projection that separates the text from its
+  background. Templates are masked to the glyphs, blurred copies are tried for smeared frames, and the frame
+  is padded so half-off-screen positions match.
+  Re-measure only the motion of an existing analysis with `p1m analyze-ref <video> --out <dir> --motion-only`.
 - **Caption lead/lag** against the spoken words.
 - **SFX candidates:** transients that aren't speech, with a type guess.
 
-**Accuracy** (`scripts/validate_analyze_ref.py`, against the hand-measured V5119 and V14457): 22/29.
+**Accuracy** (`scripts/validate_analyze_ref.py`, against the hand-measured V5119 and V14457): 34/38.
 - **Colours: 18/22 within ΔE 10**, mostly ΔE 0–5.
 - **Timings: 2/2.**
-- **Motion: 2/5.**
+- **Motion: 14/14.**
+  - The original 5 hand-measured moves all pass, including the smeared slides and the explode exit.
+  - The other 9 were checked by eye while building the reader. They are regression checks, not blind.
+  - A blind random spot-check got about **7 of 10** readings right.
+- **Trust the motion *kind* more than the numbers:** offsets late in a fast exit can overshoot.
 
 **Known blind spots (check these by eye):**
-- Heavily smeared moves (1–2-frame slides, whips) read as `cut`.
+- **Running-caption swaps can be missed.** When one word replaces another in place and OCR never caught the
+  outgoing word, the swap can read as a small slide / shrink instead of `cut`.
+- **Early exits for drifting elements.** An element that keeps drifting slowly (a long ease-out) can get its
+  `visible` end too early; its exit is then wrong. Check exits of anchor words by eye.
+- **Zoom / whip transitions.** Scene detection misses them, so text riding one reads as explode / slide
+  without `at_cut`.
 - Words that flicker, colour-cycle or echo-trail can be missed or matched to another instance of the same word
   (the V14457 skit).
 - Per-letter staggered builds are reported as one element.

@@ -366,12 +366,18 @@ def render(project, final, version, out) -> None:
               help="default: references/_analysis/<video name>")
 @click.option("--ocr-fps", default=4.0, show_default=True)
 @click.option("--no-transcribe", is_flag=True)
-def analyze_ref(video, out_dir, ocr_fps, no_transcribe) -> None:
+@click.option("--motion-only", is_flag=True,
+              help="re-measure entrances / exits on an existing style.json (keeps OCR, colours, timing)")
+def analyze_ref(video, out_dir, ocr_fps, no_transcribe, motion_only) -> None:
     """Analyse a reference reel -> style.json + findings.md + contact sheets (P5). Measured: cuts, OCR'd text
-    events with colours/gradients/size/placement, caption timing vs speech, SFX candidates."""
-    from .analysis.reference import analyze_reference
+    events with colours/gradients/size/placement, entrance / exit motion, caption timing vs speech, SFX
+    candidates."""
+    from .analysis.reference import analyze_reference, remeasure_motion
     v = Path(video)
     out = Path(out_dir) if out_dir else ENGINE_ROOT / "references" / "_analysis" / v.stem
+    if motion_only:
+        remeasure_motion(v, out, log=click.echo)
+        return
     analyze_reference(v, out, ocr_fps=ocr_fps, transcribe=not no_transcribe, log=click.echo)
 
 

@@ -478,7 +478,7 @@ def analyze_reference(path: Path, out_dir: Path, ocr_fps: float = 4.0, transcrib
             log(f"  (no transcript: {e})")
     events, dropped = clean_events(events, words)
     log(f"  after transcript snapping: {len(events)} events ({dropped} one-frame animation fragments dropped)")
-    motion_profiles(path, events, log=log)
+    motion_profiles(path, events, log=log, cuts=[c["t"] for c in cuts])
     timing = caption_timing(events, words)
     sfx = sfx_candidates(path, words)
     heights = sorted(e["height_frac"] for e in events)
@@ -506,10 +506,30 @@ def analyze_reference(path: Path, out_dir: Path, ocr_fps: float = 4.0, transcrib
     return style
 
 
+def remeasure_motion(path: Path, out_dir: Path, log=print) -> dict:
+    """Re-run only the motion pass on an existing analysis (after the motion reader improves)."""
+    out_dir = Path(out_dir)
+    style = json.loads((out_dir / "style.json").read_text(encoding="utf-8"))
+    for e in style["text_events"]:
+        for k in ("enter", "exit", "visible"):
+            e.pop(k, None)
+    motion_profiles(Path(path), style["text_events"], log=log, cuts=style.get("cuts"))
+    write_json(out_dir / "style.json", style)
+    (out_dir / "findings.md").write_text(findings_md(style), encoding="utf-8")
+    log(f"  -> {out_dir / 'style.json'} (motion re-measured)")
+    return style
+
+
 def _mv(m: dict | None) -> str:
     if not m:
         return ""
-    return m["kind"] + (f" {m['duration_s']:.2f}s" if m.get("duration_s") and m["kind"] != "cut" else "")
+    return (m["kind"] + (f" {m['duration_s']:.2f}s" if m.get("duration_s") and m["kind"] != "cut" else "")
+            + (" smeared" if m.get("smear", "").startswith("h0.1") or m.get("smear", "").startswith("h0.3")
+               or m.get("method") == "colour_mass" else "")
+            + (f" (with '{m['from_group']}')" if m.get("from_group") else "")
+            + (" at cut" if m.get("at_cut") else "")
+            + (f" (swap from '{m['swap_from']}')" if m.get("swap_from") else "")
+            + (f" (swap to '{m['swap_to']}')" if m.get("swap_to") else ""))
 
 
 def findings_md(s: dict) -> str:
@@ -546,7 +566,8 @@ def _gray(frame: np.ndarray, width: int) -> np.ndarray:
                         cv2.COLOR_BGR2GRAY)
 
 
-def _read_window(cap, fps: float, t0: float, t1: float, width: int) -> list[tuple[float, np.ndarray]]:
+def _read_window(cap, fps: float, t0: float, t1: float, width: int,
+                 colour: bool = False) -> list[tuple[float, np.ndarray]]:
     i0 = max(0, int(round(t0 * fps)))
     cap.set(cv2.CAP_PROP_POS_FRAMES, i0)
     out = []
@@ -554,7 +575,11 @@ def _read_window(cap, fps: float, t0: float, t1: float, width: int) -> list[tupl
         ok, fr = cap.read()
         if not ok:
             break
-        out.append((i / fps, _gray(fr, width)))
+        if colour:
+            h, w = fr.shape[:2]
+            out.append((i / fps, cv2.resize(fr, (width, int(h * width / w)), interpolation=cv2.INTER_AREA)))
+        else:
+            out.append((i / fps, _gray(fr, width)))
     return out
 
 
@@ -562,48 +587,168 @@ def _sharp(img: np.ndarray) -> float:
     return float(cv2.Laplacian(img, cv2.CV_32F).var())
 
 
-def _locate(gray: np.ndarray, tmpl: np.ndarray, box_px: tuple, scales) -> dict:
-    """Best (score, dx, dy, scale) of the settled text appearance inside a search window around its box."""
+_SMEAR = (("h", 0.06), ("h", 0.14), ("h", 0.3), ("v", 0.03), ("v", 0.07), ("v", 0.15))  # kernel / frame size
+
+
+def _pad(gray: np.ndarray) -> tuple[np.ndarray, int, int]:
+    """Frame padded with its median grey, so text that is partly OFF-SCREEN (slides in from the edge) can match."""
     H, W = gray.shape
+    px, py = W // 2, H // 6
+    return cv2.copyMakeBorder(gray, py, py, px, px, cv2.BORDER_CONSTANT, value=int(np.median(gray))), px, py
+
+
+def _smear(t: np.ndarray, d: str, n: int) -> np.ndarray:
+    """Template with directional motion blur of n px (grown by n so the streaks are not cut off)."""
+    bg = int(np.median(t))
+    if d == "h":
+        t = cv2.copyMakeBorder(t, 0, 0, n // 2, n // 2, cv2.BORDER_CONSTANT, value=bg)
+        k = np.ones((1, n), np.float32) / n
+    else:
+        t = cv2.copyMakeBorder(t, n // 2, n // 2, 0, 0, cv2.BORDER_CONSTANT, value=bg)
+        k = np.ones((n, 1), np.float32) / n
+    return cv2.filter2D(t, -1, k, borderType=cv2.BORDER_REPLICATE)
+
+
+def _locate(gray: np.ndarray, tmpl: np.ndarray, box_px: tuple, scales, smear: bool = False,
+            padded: tuple | None = None, prior: dict | None = None, mask: np.ndarray | None = None,
+            reach: tuple | None = None) -> dict:
+    """Best (score, dx, dy, scale, smear) of the settled text appearance inside a search window around its box.
+    smear=True also tries motion-blurred templates (fast slides / whips smear the word over 1-2 frames, which a
+    sharp template cannot match). The frame is padded so half-off-screen positions are found too. With a
+    `prior` (the previous frame's match) candidates far from it in position / scale are penalised, so a small
+    word is not swapped for a look-alike elsewhere in the frame; `score` stays the raw correlation. `mask` (the
+    glyph pixels) keeps busy background inside the box - hair, a hand - from dominating the match. `reach`
+    (frame fractions) limits the search to that far from the prior - the speed-up that makes native-fps
+    tracking affordable."""
+    H, W = gray.shape
+    P, px, py = padded if padded is not None else _pad(gray)
     x, y, w, h = box_px
-    sx0, sy0 = max(0, int(x - 0.35 * W)), max(0, int(y - 0.25 * H))
-    sx1, sy1 = min(W, int(x + w + 0.35 * W)), min(H, int(y + h + 0.25 * H))
-    region = gray[sy0:sy1, sx0:sx1]
-    best = {"score": -1.0}
+    if prior is not None and "dx" in prior:
+        near = sorted((s for s in scales if abs(np.log(s / prior["scale"])) <= 0.4),
+                      key=lambda s: abs(np.log(s / prior["scale"])))[:7]
+        scales = sorted(near) or list(scales)
+    if prior is not None and "dx" in prior and reach:
+        cx, cy = px + x + w / 2 + prior["dx"] * W, py + y + h / 2 + prior["dy"] * H
+        smax = max(scales)
+        hw = tmpl.shape[1] * smax / 2 + reach[0] * W + (0.16 * W if smear else 0) + 2
+        hh = tmpl.shape[0] * smax / 2 + reach[1] * H + (0.08 * H if smear else 0) + 2
+        sx0, sx1 = max(0, int(cx - hw)), min(P.shape[1], int(cx + hw))
+        sy0, sy1 = max(0, int(cy - hh)), min(P.shape[0], int(cy + hh))
+    else:
+        sx0, sy0 = max(0, int(px + x - 0.45 * W)), max(0, int(py + y - 0.25 * H))
+        sx1, sy1 = min(P.shape[1], int(px + x + w + 0.45 * W)), min(P.shape[0], int(py + y + h + 0.25 * H))
+    region = P[sy0:sy1, sx0:sx1]
+
+    def match(t, s, sm, mk=None):
+        tw, th = t.shape[1], t.shape[0]
+        if tw < 8 or th < 6 or tw >= region.shape[1] or th >= region.shape[0]:
+            return None
+        res = np.nan_to_num(cv2.matchTemplate(region, t, cv2.TM_CCOEFF_NORMED, mask=mk), nan=-1.0,
+                            posinf=-1.0, neginf=-1.0)
+        eff = res
+        if prior is not None and "dx" in prior:
+            gx = (sx0 - px + np.arange(res.shape[1]) + tw / 2 - (x + w / 2)) / W - prior["dx"]
+            gy = (sy0 - py + np.arange(res.shape[0]) + th / 2 - (y + h / 2)) / H - prior["dy"]
+            eff = (res - 0.3 * np.sqrt(gx[None, :] ** 2 + gy[:, None] ** 2)
+                   - 0.25 * abs(np.log(s / prior["scale"]))).astype(np.float32)
+        _, mx, _, loc = cv2.minMaxLoc(eff)
+        cx, cy = sx0 - px + loc[0] + tw / 2, sy0 - py + loc[1] + th / 2
+        return {"score": float(res[loc[1], loc[0]]), "_eff": float(mx), "dx": (cx - (x + w / 2)) / W,
+                "dy": (cy - (y + h / 2)) / H, "scale": float(s), "smear": sm, "_loc": (loc, tw, th)}
+
+    best = {"score": -1.0, "_eff": -9.0}
+    sized = {}
     for s in scales:
         tw, th = int(tmpl.shape[1] * s), int(tmpl.shape[0] * s)
-        if tw < 8 or th < 6 or tw >= region.shape[1] or th >= region.shape[0]:
+        if tw < 8 or th < 6:
             continue
-        t = cv2.resize(tmpl, (tw, th), interpolation=cv2.INTER_AREA)
-        res = cv2.matchTemplate(region, t, cv2.TM_CCOEFF_NORMED)
-        _, mx, _, loc = cv2.minMaxLoc(res)
-        if mx > best["score"]:
-            cx, cy = sx0 + loc[0] + tw / 2, sy0 + loc[1] + th / 2
-            crop = region[loc[1]:loc[1] + th, loc[0]:loc[0] + tw]
-            best = {"score": float(mx), "dx": (cx - (x + w / 2)) / W, "dy": (cy - (y + h / 2)) / H, "scale": s,
-                    "sharp": _sharp(cv2.resize(crop, (tmpl.shape[1], tmpl.shape[0])))}
+        mk = None if mask is None else cv2.resize(mask, (tw, th), interpolation=cv2.INTER_NEAREST)
+        sized[s] = (cv2.resize(tmpl, (tw, th), interpolation=cv2.INTER_AREA), mk)
+        m = match(sized[s][0], s, None, mk)
+        if m and m["_eff"] > best["_eff"]:
+            best = m
+    if smear and best["score"] < 0.8 and sized:
+        near = [best["scale"]] if best.get("scale") in sized else sorted(sized, key=lambda s: abs(s - 1.0))[:1]
+        plain = best["_eff"]
+        for s in near:
+            for d, frac in _SMEAR:
+                n = max(3, int(frac * (W if d == "h" else H)))
+                t, mk = sized[s]
+                if mk is not None:
+                    mk = (_smear(mk, d, n) > 0.05).astype(np.float32)
+                m = match(_smear(t, d, n), s, f"{d}{n / (W if d == 'h' else H):.2f}", mk)
+                # a blurred template correlates with any smooth area a little, so it must beat the sharp one clearly
+                if m and m["_eff"] > max(best["_eff"], plain + 0.08):
+                    best = m
+    best.pop("_eff", None)
+    if "_loc" in best:
+        (lx, ly), tw, th = best.pop("_loc")
+        crop = region[ly:ly + th, lx:lx + tw]
+        best["sharp"] = _sharp(cv2.resize(crop, (tmpl.shape[1], tmpl.shape[0])))
     return best
+
+
+def _is_settled(m: dict) -> bool:
+    return (m.get("score", -1) >= 0.6 and abs(m["scale"] - 1) < 0.06 and abs(m["dx"]) < 0.012
+            and abs(m["dy"]) < 0.012)
+
+
+def _continuous(m: dict, prev: dict, prev2: dict | None) -> bool:
+    """Is m the same element one frame on? Fast moves (slides, whips, explodes) travel far per frame, so a step
+    may exceed the base limit when it continues the previous frame's velocity in the same direction."""
+    for k, base in (("dx", 0.08), ("dy", 0.06), ("scale", 0.2)):
+        step = m[k] - prev[k]
+        lim = base
+        if prev2 is not None:
+            v = prev[k] - prev2[k]
+            if v * step > 0:
+                lim = max(base, 2.5 * abs(v) + base / 2)
+        if abs(step) > lim:
+            return False
+    return True
+
+
+def _keeps_going(m: dict, prev: dict | None, prev2: dict | None) -> bool:
+    """Does m continue the motion prev2 -> prev? No component with a clear velocity reverses, at least one
+    carries on, and the step is not wildly larger (moves accelerate, latching onto something else jumps)."""
+    if prev is None or prev2 is None or "dx" not in prev2:
+        return False
+    v = np.array([prev["dx"] - prev2["dx"], prev["dy"] - prev2["dy"], np.log(prev["scale"] / prev2["scale"])])
+    st = np.array([m["dx"] - prev["dx"], m["dy"] - prev["dy"], np.log(m["scale"] / prev["scale"])])
+    nv, ns = np.linalg.norm(v), np.linalg.norm(st)
+    if nv < 0.004 or ns > 4 * nv + 0.06:
+        return False
+    clear = np.abs(v) > 0.008             # ~1.4 px at the lowest analysis width: below that is jitter
+    return bool(np.all(v[clear] * st[clear] >= 0) and np.any(v[clear] * st[clear] > 0))
 
 
 def _classify(track: list[dict], phase: str, fps: float, sharp_ref: float) -> dict:
     """track: per-frame _locate results ordered AWAY from the settled state (entrance: reversed time)."""
     if not track:
         return {"kind": "unknown"}
-    def is_settled(m):
-        return (m.get("score", -1) >= 0.6 and abs(m["scale"] - 1) < 0.06 and abs(m["dx"]) < 0.012
-                and abs(m["dy"]) < 0.012)
-    n_settle = next((i for i, m in enumerate(track) if not is_settled(m)), len(track))
+    n_settle = next((i for i, m in enumerate(track) if not _is_settled(m)), len(track))
     # follow the element away from its settled state while it stays a confident, CONTINUOUS match; once it is
     # gone the matcher latches onto background texture (weak score, jumps in place / scale) - stop there
-    moving, prev = [], track[n_settle - 1] if n_settle > 0 else None
+    moving = []
+    prev = track[n_settle - 1] if n_settle > 0 else None
+    prev2 = track[n_settle - 2] if n_settle > 1 else None
     for m in track[n_settle:]:
-        if m.get("score", -1) < 0.5:
+        if m.get("score", -1) < 0.35:
             break
-        if prev is not None and (abs(m["scale"] - prev["scale"]) > 0.2 or abs(m["dx"] - prev["dx"]) > 0.08
-                                 or abs(m["dy"] - prev["dy"]) > 0.06):
+        if prev is not None and not _continuous(m, prev, prev2):
+            break
+        # motion blur lowers the match score; a weaker match (0.35-0.5) still counts when it CONTINUES the
+        # established trajectory (same direction, similar speed), never as the first moving frame
+        if m["score"] < 0.5 and not _keeps_going(m, prev, prev2):
+            break
+        # once the element has clearly moved away, a jump BACK toward the held state means the matcher has
+        # latched onto something else (the element itself does not reverse mid-move)
+        disp = np.hypot(m["dx"], m["dy"]) + 0.5 * abs(np.log(m["scale"]))
+        peak = max((np.hypot(q["dx"], q["dy"]) + 0.5 * abs(np.log(q["scale"])) for q in moving), default=0.0)
+        if peak > 0.03 and disp < 0.6 * peak:
             break
         moving.append(m)
-        prev = m
+        prev2, prev = prev, m
     dur = round(len(moving) / fps, 3)
     if not moving:
         return {"kind": "cut", "duration_s": round(1 / fps, 3)}
@@ -612,7 +757,9 @@ def _classify(track: list[dict], phase: str, fps: float, sharp_ref: float) -> di
     ds = far["scale"] - 1
     over = any(m["scale"] > 1.03 for m in moving) and ds < 0      # popped past 100 % on the way
     blur = sr < 0.45
-    if abs(ds) >= 0.08:
+    smear = next((m["smear"] for m in reversed(moving) if m.get("smear")), None)
+    pos = max(abs(far["dx"]), abs(far["dy"]))
+    if abs(ds) >= 0.08 and not (pos >= 0.06 and pos >= 1.2 * abs(ds)):     # a big travel with some scale = a move
         if phase == "in":
             kind = ("blur_" if blur else "") + ("scale_down_in" if ds > 0 else ("pop_in" if over else "scale_up_in"))
         else:
@@ -629,44 +776,396 @@ def _classify(track: list[dict], phase: str, fps: float, sharp_ref: float) -> di
         kind = "blur_in" if phase == "in" else "blur_out"
     else:
         kind = "fade_in" if phase == "in" else "fade_out"
-    return {"kind": kind, "duration_s": dur, "from" if phase == "in" else "to": {
+    out = {"kind": kind, "duration_s": dur, "from" if phase == "in" else "to": {
         "dx": round(far["dx"], 3), "dy": round(far["dy"], 3), "scale": round(far["scale"], 2),
         "sharpness": round(min(sr, 2.0), 2)}}
+    if smear:
+        out["smear"] = smear            # e.g. "h0.14": horizontal motion blur 14 % of frame width (smear slide)
+    return out
 
 
-def motion_profiles(path: Path, events: list[dict], min_height: float = 0.035, log=print) -> None:
+HOLD_DRIFT = 0.035    # max total drift of a held element from its reference frame
+HOLD_STEP = 0.012     # max per-frame drift of a held element (frame fraction); ease-out tails move more
+
+
+def _held(m: dict, prev: dict, frames_apart: int = 1) -> bool:
+    """Element still held on screen: confident, near 100 %, and at most a slow drift from the previous frame
+    (anchor words often float or ride a slow push-in while they hold)."""
+    lim = HOLD_STEP * frames_apart
+    return (m.get("score", -1) >= 0.6 and abs(m["scale"] - 1) < 0.12 and abs(m["dx"] - prev["dx"]) < lim
+            and abs(m["dy"] - prev["dy"]) < lim and abs(m["scale"] - prev["scale"]) <= 0.051)
+
+
+def _settled_span(frames: list, tmpl: np.ndarray, bx: tuple, mid: int, max_gap: int = 2,
+                  mask: np.ndarray | None = None, cuts: list[float] | None = None) -> tuple[int, int, dict]:
+    """Indices of the first / last frame where the element is HELD (tracked from `mid` outwards) plus the matches.
+    OCR samples at 4 fps and drops small or low-contrast words, so its start / end can be off by 0.3 s or more;
+    a brief occlusion (a hand passing) of <= max_gap frames does not end the span. Strides never cross a cut
+    (the next shot can have look-alike text in the same place)."""
+    times = [f[0] for f in getattr(frames, "raw", frames)]
+    cuts = cuts or []
+    sc = [0.9, 0.95, 1.0, 1.05, 1.1]
+    got = {mid: _locate(frames[mid][1], tmpl, bx, sc, mask=mask)}
+    stride = 3
+
+    def at(j, prev):
+        if j not in got:
+            near = [s for s in sc if abs(s - prev["scale"]) <= 0.051] or sc
+            got[j] = _locate(frames[j][1], tmpl, bx, near, prior=prev, mask=mask, reach=(0.04 * stride, 0.04 * stride))
+        return got[j]
+
+    home = got[mid]
+
+    def stays(m):              # cumulative drift from the reference frame: a hold floats, it does not travel
+        return abs(m["dx"] - home["dx"]) <= HOLD_DRIFT and abs(m["dy"] - home["dy"]) <= HOLD_DRIFT
+
+    def walk(step):
+        cur = mid
+        while 0 <= cur + step < len(frames):
+            # long holds: skip ahead `stride` frames while the element stays put; frame by frame near the edge
+            far = cur + step * stride
+            lo_t, hi_t = sorted((times[cur], times[far])) if 0 <= far < len(frames) else (0, 0)
+            if (0 <= far < len(frames) and not any(lo_t - 0.02 <= c <= hi_t + 0.02 for c in cuts)
+                    and _held(at(far, got[cur]), got[cur], stride) and got[far]["score"] >= 0.7
+                    and stays(got[far])):
+                cur = far
+                continue
+            nxt = None
+            for j in range(cur + step, cur + step * (2 + max_gap), step):
+                if not 0 <= j < len(frames):
+                    break
+                if _held(at(j, got[cur]), got[cur], abs(j - cur)) and stays(got[j]):
+                    nxt = j
+                    break
+            if nxt is None:
+                break
+            cur = nxt
+        return cur
+    return walk(-1), walk(1), got
+
+
+class _Lazy:
+    """Frames converted on first use (a long hold is walked in strides, so most frames are never needed)."""
+
+    def __init__(self, raw: list, fn):
+        self.raw, self.fn, self.cache = raw, fn, {}
+
+    def __len__(self):
+        return len(self.raw)
+
+    def __getitem__(self, i):
+        if i not in self.cache:
+            self.cache[i] = (self.raw[i][0], self.fn(self.raw[i][1]))
+        return self.cache[i]
+
+
+def _swapped(frame: np.ndarray, ref_frame: np.ndarray, tmpl: np.ndarray, crop: tuple, sref: float,
+             mask: np.ndarray | None) -> bool:
+    """The element's box in `frame` holds other sharp content (same shot, unlike the element)."""
+    x0, y0, x1, y1 = crop
+    c = frame[y0:y1, x0:x1]
+    if c.shape != tmpl.shape or c.size < 64:
+        return False
+    sim = float(np.nan_to_num(cv2.matchTemplate(c, tmpl, cv2.TM_CCOEFF_NORMED, mask=mask)[0, 0], nan=-1.0))
+
+    def border(a):
+        return np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
+    same_shot = float(np.nan_to_num(np.corrcoef(border(c), border(ref_frame[y0:y1, x0:x1]))[0, 1])) > 0.5
+    return same_shot and sim < 0.35 and _sharp(c) >= 0.5 * sref
+
+
+def _rebase(track: list[dict], a: dict) -> list[dict]:
+    """Positions / scale relative to the anchor (the element's last held state)."""
+    return [{**m, "dx": m["dx"] - a["dx"], "dy": m["dy"] - a["dy"], "scale": m["scale"] / a["scale"]}
+            if "dx" in m else m for m in track]
+
+
+def _crop_box(ev: dict, W: int, H: int):
+    x, y, w, h = ev["box"]
+    bx = (x * W, y * H, w * W, h * H)
+    pad = int(0.06 * h * H) + 2
+    return bx, (max(0, int(bx[0]) - pad), max(0, int(bx[1]) - pad), int(bx[0] + bx[2]) + pad,
+                int(bx[1] + bx[3]) + pad)
+
+
+def _template(frames: list, ev: dict, W: int, H: int, k: int = 5):
+    """Index of the element's cleanest look: of k frames across its OCR span, the one most similar to the others
+    (a frame with a hand or a passing word over the text is the odd one out)."""
+    _, (x0, y0, x1, y1) = _crop_box(ev, W, H)
+    span = ev["end"] - ev["start"]
+    ts = np.linspace(ev["start"] + 0.1 * span, ev["end"] - 0.1 * span, k)
+    times = [f[0] for f in getattr(frames, "raw", frames)]          # without converting every lazy frame
+    idx = sorted({min(range(len(times)), key=lambda i: abs(times[i] - t)) for t in ts})
+    crops = [frames[i][1][y0:y1, x0:x1].astype(np.float32) for i in idx]
+    if not crops or crops[0].size < 64:
+        return None
+
+    def ncc(a, b):
+        a, b = a - a.mean(), b - b.mean()
+        return float((a * b).sum() / (np.sqrt((a * a).sum() * (b * b).sum()) + 1e-6))
+    score = [sum(ncc(c, d) for d in crops) for c in crops]
+    return idx[int(np.argmax(score))]
+
+
+def _cielab(bgr: np.ndarray) -> np.ndarray:
+    return cv2.cvtColor(bgr, cv2.COLOR_BGR2LAB).astype(np.float32) * np.float32([100 / 255, 1, 1]) - \
+        np.float32([0, 128, 128])
+
+
+def _ink_colours(ev: dict) -> list[np.ndarray] | None:
+    """The element's text colours (fill + gradient stops) as Lab, or None when they are too close to the
+    background to separate, or not chromatic (white / grey text)."""
+    c = ev.get("colour") or {}
+    hexes = [c.get("fill")] + [h for k in ("gradient_lr", "gradient_tb") for h in (c.get(k) or [])[:2]] + \
+        [c.get("gradient_lr_mid"), c.get("gradient_tb_mid")]
+    hexes = [h for h in hexes if isinstance(h, str) and h.startswith("#")]
+    if not hexes or not c.get("background") or min(delta_e(h, c["background"]) for h in hexes) < 30:
+        return None
+    # white / grey stops are everywhere (walls, lights, shirts): only the chromatic stops are used, and white /
+    # grey text gets no mass reading at all
+    labs = [l for l in (_lab(_hex_to_bgr(h)) for h in hexes) if float(np.hypot(l[1], l[2])) >= 20]
+    return labs or None
+
+
+def _extent(lab: np.ndarray, cols: list, rect: tuple) -> dict | None:
+    """Where the element's own colour sits inside rect (x0, y0, x1, y1): mass-weighted 5th / 95th percentile
+    edges. A smeared slide or a half-transparent frame is unreadable for a template but its colour is there."""
+    x0, y0, x1, y1 = rect
+    sub = lab[y0:y1, x0:x1]
+    d = np.min(np.stack([np.linalg.norm(sub - c, axis=-1) for c in cols]), axis=0)
+    ink = np.clip(1 - d / 22.0, 0, 1)
+    m = float(ink.sum())
+    if m < 1:
+        return {"mass": 0.0}
+
+    def edges(p, off):
+        c = np.cumsum(p) / p.sum()
+        return off + float(np.searchsorted(c, 0.05)), off + float(np.searchsorted(c, 0.95))
+    l, r = edges(ink.sum(0), x0)
+    t, b = edges(ink.sum(1), y0)
+    return {"mass": m, "l": l, "r": r, "t": t, "b": b}
+
+
+def _mass_motion(labs: list, cols: list, rect: tuple, held: int, step: int, lead: int, fps: float, phase: str,
+                 W: int, H: int) -> dict | None:
+    """Entrance / exit read from the colour-mass edges, walking away from the held frame while >= 10 % of the
+    held colour mass is visible. Returns None when nothing geometric is measurable."""
+    ref = _extent(labs[held][1], cols, rect)
+    if not ref or ref["mass"] < 20:
+        return None
+    seq, gone = [], False
+    for i in range(held + step, held + step * (lead + 1), step):
+        if not 0 <= i < len(labs):
+            break
+        e = _extent(labs[i][1], cols, rect)
+        if e["mass"] < 0.1 * ref["mass"]:
+            gone = True
+            break
+        seq.append(e)
+    # text that really enters / leaves goes from present to GONE inside the window; colour that never
+    # disappears is background (neon, lights, a shirt) and says nothing about the element
+    if len(seq) < 2 or not gone:
+        return None
+    far = seq[-1]
+    wd, hd = max(ref["r"] - ref["l"], 1.0), max(ref["b"] - ref["t"], 1.0)
+    dl, dr = (far["l"] - ref["l"]) / W, (far["r"] - ref["r"]) / W
+    dt, db = (far["t"] - ref["t"]) / H, (far["b"] - ref["b"]) / H
+    sx, sy = (dl + dr) / 2, (dt + db) / 2
+    grow = ((far["r"] - far["l"]) - wd) / wd
+    if phase == "out" and (grow > 0.4 or (grow > 0.2 and sy < -0.02)):
+        kind = "explode_out"
+    elif abs(sx) >= 0.04 and abs(sx) * W > abs(sy) * H:
+        side = "left" if sx < 0 else "right"
+        kind = f"slide_from_{side}" if phase == "in" else f"slide_out_{side}"
+    elif abs(sy) >= 0.02:
+        kind = (("rise_from_below" if sy > 0 else "drop_from_above") if phase == "in"
+                else ("drift_up_out" if sy < 0 else "drop_out"))
+    elif abs(grow) >= 0.12:
+        kind = (("scale_down_in" if grow > 0 else "scale_up_in") if phase == "in"
+                else ("scale_up_out" if grow > 0 else "shrink_out"))
+    else:
+        return None
+    return {"kind": kind, "duration_s": round(len(seq) / fps, 3), "method": "colour_mass",
+            "from" if phase == "in" else "to": {"dx": round(sx, 3), "dy": round(sy, 3),
+                                                 "width": round(1 + grow, 2), "height": round(
+                                                     ((far["b"] - far["t"]) - hd) / hd + 1, 2)}}
+
+
+def _glyph_mask(lab_crop: np.ndarray, proj_crop: np.ndarray, cols: list | None) -> np.ndarray | None:
+    """Pixels of the text itself inside its box (by its measured colours, else by contrast to the box border),
+    dilated a little so edges count. None when no sensible mask comes out."""
+    if cols:
+        d = np.min(np.stack([np.linalg.norm(lab_crop - c, axis=-1) for c in cols]), axis=0)
+        m = (d < 16).astype(np.uint8)
+    else:
+        border = np.concatenate([proj_crop[0], proj_crop[-1], proj_crop[:, 0], proj_crop[:, -1]])
+        dev = np.abs(proj_crop - np.median(border))
+        dev8 = cv2.normalize(dev, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
+        _, m = cv2.threshold(dev8, 0, 1, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    m = cv2.dilate(m, np.ones((3, 3), np.uint8))
+    frac = float(m.mean())
+    return m.astype(np.float32) if 0.04 <= frac <= 0.85 else None
+
+
+def _near(a: list, b: list) -> bool:
+    """Boxes of one lockup: the gap between them (both axes) is at most the taller box's height."""
+    lim = max(a[3], b[3])
+    gx = max(0.0, max(a[0], b[0]) - min(a[0] + a[2], b[0] + b[2]))
+    gy = max(0.0, max(a[1], b[1]) - min(a[1] + a[3], b[1] + b[3]))
+    return gx <= lim and gy <= lim
+
+
+def group_exits(events: list[dict], fps: float, window: float = 0.3) -> int:
+    """A lockup ("who / can / buy / from you") leaves as one: when a member's own exit reads as cut / fade (it
+    was small, occluded or overlapped and the tracker lost it) but a neighbour that left at the same time or
+    later was measured moving, the member takes that exit, marked from_group. Returns how many were filled."""
+    n = 0
+    for e in events:
+        if (e.get("exit") or {}).get("kind") not in _GEOMETRIC_FREE or "visible" not in e:
+            continue
+        end = e["visible"][1]
+        cands = [o for o in events if o is not e and "visible" in o and (o.get("exit") or {}).get("kind")
+                 not in _GEOMETRIC_FREE and -1.0 / fps <= o["visible"][1] - end <= window
+                 and abs(o["end"] - e["end"]) <= window + 0.25 and _near(e["box"], o["box"])]
+        if cands:
+            src = max(cands, key=lambda o: o["exit"].get("duration_s", 0))
+            e["exit"] = {**src["exit"], "from_group": src["text"]}
+            n += 1
+    return n
+
+
+def _overlap(a: list, b: list) -> float:
+    """Intersection area over the smaller box."""
+    ix = max(0.0, min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0]))
+    iy = max(0.0, min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1]))
+    return ix * iy / max(1e-9, min(a[2] * a[3], b[2] * b[3]))
+
+
+def _small_move(m: dict) -> bool:
+    g = m.get("from") or m.get("to") or {}
+    sc = g.get("scale", g.get("width", 1.0))
+    return abs(g.get("dx", 0)) < 0.06 and abs(g.get("dy", 0)) < 0.06 and abs(sc - 1) < 0.15
+
+
+def word_swaps(events: list[dict], fps: float, window: float = 0.12) -> int:
+    """Running captions swap words IN PLACE on a hard cut ("Please," -> "do"). Both readers can mistake the
+    outgoing word for the incoming one moving a little; when an element appears (or leaves) exactly where
+    another one leaves (or appears) and its measured move is small, it is a swap: kind cut, with swap_from /
+    swap_to naming the other word. Large moves (one word pushing another out) are kept."""
+    n = 0
+    vis = [e for e in events if "visible" in e]
+    for e in vis:
+        for key, mine, theirs, tag in (("enter", 0, 1, "swap_from"), ("exit", 1, 0, "swap_to")):
+            m = e.get(key) or {}
+            if not m or m.get("kind") in ("cut", "unknown") or not _small_move(m) or m.get("from_group"):
+                continue
+            # neighbours that were too small / short to be motion-measured only have OCR times (4 fps: wider window)
+            other = next((o for o in events if o is not e and _overlap(o["box"], e["box"]) >= 0.3
+                          and abs((o["visible"][theirs] if "visible" in o else (o["start"], o["end"])[theirs])
+                                  - e["visible"][mine]) <= (window if "visible" in o else 0.3)
+                          and norm_text(o["text"]) != norm_text(e["text"])
+                          # words of one lockup share the screen; a swapped pair never does
+                          and min(o["end"], e["end"]) - max(o["start"], e["start"]) < 0.15), None)
+            if other:
+                e[key] = {"kind": "cut", "duration_s": round(1 / fps, 3), tag: other["text"]}
+                n += 1
+    return n
+
+
+_GEOMETRIC_FREE = ("cut", "fade_in", "fade_out", "blur_in", "blur_out", "unknown")
+
+
+def motion_profiles(path: Path, events: list[dict], min_height: float = 0.035, log=print,
+                    cuts: list[float] | None = None) -> None:
     """Adds ev["enter"] / ev["exit"]: kind (blur_scale_down_in, slide_from_left, rise_from_below, pop_in,
-    explode_out, drift_up_out, blur_out, fade_*, cut, ...) and duration, measured at the NATIVE frame rate
-    around each entrance / exit against the element's settled appearance."""
+    explode_out, drift_up_out, blur_out, fade_*, cut, ...), duration and smear, measured at the NATIVE frame rate
+    around the element's real on-screen span (ev["visible"], refined from the OCR start / end).
+
+    Two readers: (1) a template tracker on a colour projection that separates this element's text from its
+    background (follows sharp and moderately smeared moves frame to frame from the last held state); (2) the
+    colour-mass edges of the element's own fill colour, used when the tracker loses a heavily smeared or
+    half-transparent move (the result then says method: colour_mass)."""
     cap = cv2.VideoCapture(str(path))
     fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
     width = 360
-    scales = [round(s, 2) for s in np.arange(0.6, 1.65, 0.05)]
+    scales_in = [round(float(s), 2) for s in np.arange(0.6, 1.65, 0.05)]
+    scales_out = [round(float(s), 2) for s in np.arange(0.6, 2.05, 0.05)]     # explode exits reach 130-200 %
+    lead = int(round(0.5 * fps))
     done = 0
     for ev in events:
         if ev["height_frac"] < min_height or ev["end"] - ev["start"] < 0.3:
             continue
-        mid = (ev["start"] + ev["end"]) / 2
-        ref = _read_window(cap, fps, mid, mid, width)
-        if not ref:
+        # analysis width per element: templates ~110 px wide (wide hero words are tracked at lower resolution;
+        # every threshold is a frame fraction, so results stay comparable and tracking cost stays flat)
+        ew = int(np.clip(110 / max(ev["box"][2], 1e-3), 160, width))
+        raw = _read_window(cap, fps, max(0.0, ev["start"] - 1.3), ev["end"] + 2.0, ew, colour=True)
+        if not raw:
             continue
-        g = ref[0][1]
-        H, W = g.shape
-        x, y, w, h = ev["box"]
-        bx = (x * W, y * H, w * W, h * H)
-        pad = int(0.06 * h * H) + 2
-        x0, y0 = max(0, int(bx[0]) - pad), max(0, int(bx[1]) - pad)
-        tmpl = g[y0:int(bx[1] + bx[3]) + pad, x0:int(bx[0] + bx[2]) + pad]
-        if tmpl.size < 64:
+        H, W = raw[0][1].shape[:2]
+        labs = _Lazy(raw, _cielab)
+        mid = _template(_Lazy(raw, lambda f: cv2.cvtColor(f, cv2.COLOR_BGR2GRAY)), ev, W, H)
+        if mid is None:
             continue
+        bx, (x0, y0, x1, y1) = _crop_box(ev, W, H)
+        # project Lab onto the direction of greatest contrast inside the element's box (orange text on a white
+        # shirt is low-contrast in grey but high-contrast along b*)
+        px = labs[mid][1][y0:y1, x0:x1].reshape(-1, 3)
+        v = np.linalg.svd(px - px.mean(0), full_matrices=False)[2][0].astype(np.float32)
+        frames = _Lazy(raw, lambda f, v=v: (_cielab(f) @ v).astype(np.float32))
+        tmpl = frames[mid][1][y0:y1, x0:x1].copy()
         sref = _sharp(tmpl)
-        win_in = _read_window(cap, fps, ev["start"] - 0.35, ev["start"] + 0.6, width)
-        win_out = _read_window(cap, fps, ev["end"] - 0.6, ev["end"] + 0.35, width)
-        tin = [_locate(f, tmpl, bx, scales) for _, f in reversed(win_in)]   # settled -> appearing
-        tout = [_locate(f, tmpl, bx, scales) for _, f in win_out]            # settled -> leaving
+        cols = _ink_colours(ev)
+        mask = _glyph_mask(labs[mid][1][y0:y1, x0:x1], tmpl, cols)
+        lo, hi, held = _settled_span(frames, tmpl, bx, mid, mask=mask, cuts=cuts)
+        ev["visible"] = [round(frames[lo][0], 3), round(frames[hi][0], 3)]
+
+        def track(idxs, anchor, scales):
+            out, prior = [], anchor
+            for i in idxs:
+                if len(out) >= 2 and all(q.get("score", -1) < 0.4 for q in out[-2:]):
+                    break                                    # element gone: no need to keep searching
+                m = held[i] if i in held and _held(held[i], prior) else None
+                m = m or _locate(frames[i][1], tmpl, bx, scales, smear=True, prior=prior, mask=mask,
+                                 reach=(0.2, 0.12))
+                out.append(m)
+                if m.get("score", -1) >= 0.5:
+                    prior = m
+            return _rebase(out, anchor)
+        tin = track(range(lo, max(-1, lo - lead - 1), -1), held[lo], scales_in)       # held -> appearing
+        tout = track(range(hi, min(len(frames), hi + lead + 1)), held[hi], scales_out)  # held -> leaving
         ev["enter"] = _classify(tin, "in", fps, sref)
         ev["exit"] = _classify(tout, "out", fps, sref)
+        # in-place swap (running captions: "color" -> "grading."): a SMALL, SHARP "move" whose neighbouring frame
+        # holds other sharp content in the element's box was the previous / next word, not this one moving
+        for key, j in (("enter", lo - 1), ("exit", hi + 1)):
+            m = ev[key]
+            if (m["kind"] not in ("cut", "unknown") and _small_move(m) and 0 <= j < len(frames)
+                    and _swapped(frames[j][1], frames[mid][1], tmpl, (x0, y0, x1, y1), sref, mask)):
+                ev[key] = {"kind": "cut", "duration_s": round(1 / fps, 3), "swap": True}
+        if cols:
+            rect = (max(0, int(bx[0] - 0.45 * W)), max(0, int(bx[1] - 0.25 * H)),
+                    min(W, int(bx[0] + bx[2] + 0.45 * W)), min(H, int(bx[1] + bx[3] + 0.25 * H)))
+            for key, idx, step, phase in (("enter", lo, -1, "in"), ("exit", hi, 1, "out")):
+                if ev[key]["kind"] in _GEOMETRIC_FREE:
+                    mm = _mass_motion(labs, cols, rect, idx, step, lead, fps, phase, W, H)
+                    if mm:
+                        ev[key] = mm
         done += 1
     cap.release()
+    grouped = group_exits(events, fps)
+    swaps = word_swaps(events, fps)
+    for ev in events:
+        for key, t in (("enter", (ev.get("visible") or [None])[0]), ("exit", (ev.get("visible") or [0, None])[1])):
+            m = ev.get(key)
+            if t is None or not m:
+                continue
+            d = m.get("duration_s", 0) or 0
+            span = (t - d, t - 0.5 / fps) if key == "enter" else (t + 0.5 / fps, t + d)
+            if m["kind"] != "cut" and not m.get("from_group") and any(span[0] < c < span[1] for c in cuts or []):
+                # the measured "move" crosses a hard cut: frames of another shot, not motion of this element
+                ev[key] = {"kind": "cut", "duration_s": round(1 / fps, 3), "at_cut": True}
+            elif any(abs(c - t) <= 0.25 for c in cuts or []):
+                m["at_cut"] = True       # the move ends / starts on a cut: it rides the shot transition
     if log:
-        log(f"  motion: {done} element(s) classified")
+        log(f"  motion: {done} element(s) classified ({grouped} exit(s) taken from their lockup, "
+            f"{swaps} in-place word swap(s))")

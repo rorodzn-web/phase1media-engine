@@ -715,11 +715,53 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
   reproduced.**
   - Colours: **18/22 within ΔE 10** (most ΔE 0–5).
   - Timings: 2/2.
-  - Motion: **2/5** (blur-scale-down entrance and drift-up exit right; the smeared 1–2-frame slides and the
-    explode exit are missed).
+  - Motion: **2/5** at first (blur-scale-down entrance and drift-up exit right; the smeared 1–2-frame slides
+    and the explode exit were missed). See P5b below.
   - V5119 colours: 10/12. V14457 (heavily animated skit): 6/10, all misses from OCR recall on
     flickering / colour-cycling words.
   - **Status: partial.** Use it as the first pass and verify by eye (the skill lists the blind spots).
 - Tests: `tests/test_analyze_ref.py` (10): event linking, snapping, occlusion join, pixel colour/gradient,
   placement, caption lead, motion classifier.
 - **Not done:** yt-dlp URL ingest (rights-checked); font identification; blend-mode detection.
+
+### P5b — motion reading (2026-11-27)
+- **Why:** the owner cares about styling, animation and motion from references. The first version read only
+  2/5 hand-measured moves.
+- **Tracker** (`p1m/analysis/reference.py` `motion_profiles`), at the native frame rate:
+  - **Colour projection:** each element is tracked on a projection of Lab colour onto its own box's main
+    contrast direction. Orange text on a white shirt is weak in grey but strong along b*.
+  - **Template:** the medoid of 5 frames (avoids a hand or another word over the text), masked to the glyphs.
+  - **Matching:** the frame is padded so half-off-screen positions match. Motion-blurred copies of the
+    template are tried (horizontal and vertical smears, 3–30 % of the frame) for smeared slides and whips.
+  - **Tracking:** frame to frame from the last held state, penalising jumps away from the previous position
+    or scale. Weak matches continue a trajectory but never start one. A reversal ends the move.
+- **Held span (`visible`):** the element's real on-screen span, refined from the 4 fps OCR start/end.
+  - Per-frame drift ≤ 1.2 %, total drift ≤ 3.5 %.
+  - Long holds are walked in 3-frame strides that never cross a detected cut.
+- **Colour-mass fallback:** for chromatic text, used when the tracker sees no geometry. It reads the edges
+  of the word's own colour, and only if that colour vanishes inside the 0.5 s window (otherwise it is
+  background neon or lights).
+- **Post-passes:**
+  - lockup exits are shared (`from_group`);
+  - in-place running-caption swaps become `cut`: from neighbouring OCR events, or a pixel test for small,
+    sharp "moves";
+  - a move across a detected cut becomes `cut`, and moves ending on one are marked `at_cut`.
+- **Speed:** the analysis width per element is chosen so templates are ~110 px. The motion pass takes 86 s
+  (V5119) and 175 s (V14457) on the PC, versus 4–5 min before optimising.
+- **CLI:** `p1m analyze-ref <video> --out <dir> --motion-only` re-measures motion on an existing analysis.
+- **Acceptance:** `scripts/validate_analyze_ref.py` **34/38**.
+  - Motion **14/14**: the 5 hand-measured moves plus 9 checked by eye during the work (regression, not
+    blind).
+  - Colours 18/22 and timings 2/2, unchanged.
+  - Blind random spot-check (12 readings): **7 of the 10 checkable were right**.
+  - **Misses:** in-place caption swaps whose outgoing word OCR never caught, and exits of slowly drifting
+    elements (hold end detected too early).
+  - **Status: partial (much improved).**
+- **Tests:** `tests/test_analyze_ref.py` has 17 tests, adding:
+  - smeared and half-off-screen matching;
+  - the colour-mass slide;
+  - weak-match continuation;
+  - lockup exits;
+  - word swaps vs pushes;
+  - lockup neighbours not counted as swaps;
+  - slide vs scale priority.

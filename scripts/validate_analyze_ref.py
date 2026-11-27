@@ -29,11 +29,19 @@ GT = {
         # "if you want to learn" floats up and fades
         "motion": [("you're", 0.0, "enter", "blur_scale_down_in"), ("want", 25.0, "exit", "drift_up_out"),
                    ("camera", 5.5, "enter", "slide_from_left"), ("realtor", 8.25, "enter", "slide_from_left"),
-                   ("who", 17.0, "exit", "explode_out")]},
+                   ("who", 17.0, "exit", "explode_out"),
+                   # checked frame by frame during the P5b motion work (regression checks, NOT blind)
+                   ("realtor", 22.75, "enter", "slide_from_left"), ("realtor", 22.75, "exit", "slide_out_right"),
+                   ("most", 11.0, "exit", "shrink_out"), ("business", 10.0, "enter", "slide_from_left"),
+                   ("videographers", 11.0, "enter", "blur_scale_down_in")]},
     "V14457": {"colours": {
         "cannot": "#5F87F9", "release": "#F467FA", "city": "#F6AC08", "captions": "#F48F08", "most": "#F06706",
         "don't": "#9180F8", "waitlist": "#F151F8", "secrets": "#F47BFA", "bounce": "#F6BA09",
-        "course": "#F38C0B"}, "timing": {}},
+        "course": "#F38C0B"}, "timing": {},
+        # checked frame by frame during the P5b motion work (regression checks, NOT blind); the two cuts are
+        # running-caption words swapped in place ("color" -> "grading.", "I'm" -> "tired")
+        "motion": [("city", 3.0, "enter", "slide_from_left"), ("cannot", 0.4, "enter", "rise_from_below"),
+                   ("grading", 17.3, "enter", "cut"), ("tired", 26.7, "enter", "cut")]},
 }
 TOL = 10.0
 
