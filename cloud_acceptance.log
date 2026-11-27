@@ -1,0 +1,5 @@
+== [setup] bash scripts/setup_cloud.sh
+
+== system packages
+ERROR: ffmpeg lacks libass
+!! stage setup failed (1)
