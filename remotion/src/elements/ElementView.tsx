@@ -67,7 +67,8 @@ const trackAt = (pts: [number, number, number][] | undefined, frame: number): [n
 // from the light origin with falling opacity and rising blur -> a zoom blur of the glyphs = light streaming out of
 // the letters. Copies reuse the element's own keyframes/motion, so rays follow every move automatically.
 type RaysSpec = {origin?: [number, number]; origin_to?: [number, number]; length?: number; steps?: number;
-  color?: string; intensity?: number; blur?: number; decay?: number; blend?: string; delay?: number; ramp?: number};
+  color?: string; intensity?: number; blur?: number; decay?: number; blend?: string; delay?: number; ramp?: number;
+  knockout?: boolean};
 const asLight = (el: ElementT, color: string): ElementT => {
   const {rays: _r, glow: _g, shadow: _s, ...style} = el.style as Record<string, any>;
   const props = el.type === 'text' && Array.isArray(el.props.spans)
@@ -112,6 +113,10 @@ const RaysView: React.FC<{el: ElementT; base: number; boxW: number; boxH: number
               </div>
             );
           })}
+          {/* knockout: the glyphs in black on top of the rays. Under screen, black is neutral, so the element's own
+              pixels (e.g. a colorized_difference stack) are left exactly as they render - rays only around them. */}
+          {spec.knockout && (spec.blend ?? 'screen') === 'screen'
+            ? <ElementBase el={asLight(el, '#000000')} base={base} boxW={boxW} boxH={boxH} /> : null}
         </div>
       ))}
     </>

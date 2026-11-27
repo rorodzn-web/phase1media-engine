@@ -77,7 +77,11 @@ media.
     (`tokens.LIGHT_RAYS`: length 1.6, 64 copies, #FF8A1E, intensity 1.0). Override with `rays`, `origin` and
     `origin_to`; `"off":true` removes them.
   - Owner: "i think that intensity is perfect". Don't change the intensity without being asked.
-  - Put it on **one** element of a stack, e.g. the `color` layer of a `colorized_difference` instance.
+  - Put it on **one** element of a stack, e.g. the `color` layer of a `colorized_difference` instance, **with
+    `{"rays":{"knockout":true}}`**. Without the knockout the rays wash recipe C letters to pale cream; with it the
+    letters keep their exact colour and the rays stream out around them. Used on all 7 front words of V2 v41
+    (blue words use `#1E7BFF` rays). Plain text (the approved Thanksgiving test) uses no knockout: the letters
+    themselves glow.
   - Rays are screen-blended, so on near-white walls they barely show; pass `{"rays":{"blend":"normal"}}` there
     and check frames.
   - Cost: about 1 s per frame per rayed element on the PC, and much slower on cloud CPU. Use rays on 1–3 hero
