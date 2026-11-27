@@ -70,6 +70,23 @@ class Reframe(Model):
     _v = field_validator("focus")(lambda cls, v: _norm_point(v))
 
 
+TRANSITION_KINDS = ("dissolve", "flash", "dip_black", "whip_left", "whip_right", "zoom", "glitch", "light_leak")
+
+
+class Transition(Model):
+    """Visual transition from this clip into the NEXT one, centred on the cut (P4). It borrows `duration/2` of
+    handle from each side (the outgoing clip runs past src_out, the incoming one starts before src_in), so the
+    timeline, captions and dialogue timing never change; missing handle frames hold the edge frame."""
+    kind: Literal[TRANSITION_KINDS] = "dissolve"  # type: ignore[valid-type]
+    duration: float = Field(0.3, gt=0.0, le=2.0)
+    color: Optional[str] = Field(None, description="flash / light_leak tint (default white / warm orange)")
+
+
+class SpeedKey(Model):
+    u: float = Field(..., ge=0.0, le=1.0, description="position in the clip's OUTPUT duration (0..1)")
+    speed: float = Field(..., gt=0.05, le=8.0)
+
+
 class Clip(Model):
     id: str
     source: str
@@ -77,16 +94,68 @@ class Clip(Model):
     src_out: float
     reframe: Reframe = Field(default_factory=Reframe)
     label: Optional[str] = None
+    speed: float = Field(1.0, gt=0.05, le=8.0, description="constant playback speed (2 = twice as fast)")
+    speed_ramp: list[SpeedKey] = Field(default_factory=list, description=(
+        "speed curve over the clip (piecewise linear in output time; overrides `speed`); e.g. "
+        "[{u:0,speed:1},{u:0.4,speed:4},{u:0.6,speed:4},{u:1,speed:1}]. Dialogue of ramped clips is muted."))
+    transition: Optional[Transition] = Field(None, description="transition into the next clip")
 
     @model_validator(mode="after")
     def check_range(self) -> "Clip":
         if self.src_out <= self.src_in:
             raise ValueError(f"clip {self.id}: src_out must be > src_in")
+        if self.speed_ramp and (len(self.speed_ramp) < 2 or self.speed_ramp[0].u != 0 or self.speed_ramp[-1].u != 1
+                                or any(b.u <= a.u for a, b in zip(self.speed_ramp, self.speed_ramp[1:]))):
+            raise ValueError(f"clip {self.id}: speed_ramp needs increasing u from 0 to 1")
         return self
 
     @property
-    def duration(self) -> float:
+    def src_duration(self) -> float:
         return self.src_out - self.src_in
+
+    def _mean_speed(self) -> float:
+        k = self.speed_ramp
+        if not k:
+            return self.speed
+        return sum((b.u - a.u) * (a.speed + b.speed) / 2 for a, b in zip(k, k[1:]))
+
+    @property
+    def duration(self) -> float:
+        """OUTPUT (timeline) duration."""
+        return self.src_duration / self._mean_speed()
+
+    @property
+    def retimed(self) -> bool:
+        return bool(self.speed_ramp) or abs(self.speed - 1.0) > 1e-9
+
+    def src_at(self, tau: float) -> float:
+        """Source time shown at output offset tau (seconds from the clip's start)."""
+        tau = min(max(tau, 0.0), self.duration)
+        if not self.speed_ramp:
+            return self.src_in + tau * self.speed
+        d, k, acc = self.duration, self.speed_ramp, 0.0
+        u = tau / d
+        for a, b in zip(k, k[1:]):
+            if u <= b.u or b is k[-1]:
+                du = min(u, b.u) - a.u
+                v_end = a.speed + (b.speed - a.speed) * du / (b.u - a.u)
+                return self.src_in + (acc + du * (a.speed + v_end) / 2) * d
+            acc += (b.u - a.u) * (a.speed + b.speed) / 2
+        return self.src_out
+
+    def tau_at(self, src_t: float) -> float:
+        """Inverse of src_at (output offset where source time src_t plays)."""
+        src_t = min(max(src_t, self.src_in), self.src_out)
+        if not self.speed_ramp:
+            return (src_t - self.src_in) / self.speed
+        lo, hi = 0.0, self.duration
+        for _ in range(48):
+            mid = (lo + hi) / 2
+            if self.src_at(mid) < src_t:
+                lo = mid
+            else:
+                hi = mid
+        return (lo + hi) / 2
 
 
 class CameraKey(Model):

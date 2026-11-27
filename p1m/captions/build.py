@@ -30,8 +30,8 @@ def words_on_timeline(tl: Timeline, transcripts: dict[str, dict]) -> list[dict]:
             for w in seg["words"]:
                 mid = (w["start"] + w["end"]) / 2
                 if clip.src_in <= mid < clip.src_out:
-                    s = cstart + max(w["start"], clip.src_in) - clip.src_in
-                    e = cstart + min(w["end"], clip.src_out) - clip.src_in
+                    s = cstart + clip.tau_at(max(w["start"], clip.src_in))   # speed-aware (P4)
+                    e = cstart + clip.tau_at(min(w["end"], clip.src_out))
                     out.append({"text": w["text"], "start": round(s, 3), "end": round(max(e, s + 0.04), 3),
                                 "source": clip.source, "src_start": w["start"], "src_end": w["end"],
                                 "clip": clip.id})

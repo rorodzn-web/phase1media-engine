@@ -85,7 +85,7 @@ The job's `creative_direction` can always override.
 | High-Energy Brand | premium-reel | A/C; glitch hits only if listed in `settings.transitions` |
 | Cinematic Promo | property footage → **phase1media-style** leads, with premium-reel D for type; talking head → premium-reel D | Slow builds, long holds, light grade |
 | Minimal Clean | premium-reel | D; almost no SFX |
-| Event Recap | premium-reel | A. Speed ramps and beat-synced cuts are **not built yet** (P4): say so in the progress message and use hard cuts on beats from `p1m analyze` |
+| Event Recap | premium-reel | A. Speed ramps (`set_clip_speed` ramp) and transitions are available. Beat-synced cuts are **not built yet** (P4): use hard cuts on beats from `p1m analyze` and say so |
 | anything else / a saved custom style | premium-reel A + `creative_direction` | Note the assumption in the first progress report |
 
 `settings` (chips from the app):
@@ -94,8 +94,8 @@ The job's `creative_direction` can always override.
 - **Text & captions:** → caption tiers.
 - **Transitions:**
   - hard and match cuts exist;
-  - whip pan, smooth zoom and glitch exist as camera moves or effects;
-  - **light leak is partial** (motion light only; the anamorphic flare is P4).
+  - whip pan, smooth zoom, light leak and glitch are clip transitions (`set_transition`, p1m-motion §7);
+  - light rays (`set_light_rays`) are the owner-approved light for hero words.
 - **Color grade:** natural, or a LUT if the library has one. Never invent a grade the engine can't render.
 - **Music:**
   - "AI music match" and "Use my track" need a **supplied, licensed track**. None arrives in the payload today,

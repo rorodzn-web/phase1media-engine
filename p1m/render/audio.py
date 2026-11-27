@@ -16,7 +16,8 @@ from ..util import P1MError, ffmpeg_base, require_tool, run
 SR = 48000
 
 
-def decode(path: str | Path, start: float = 0.0, duration: float | None = None, highpass: float | None = None) -> np.ndarray:
+def decode(path: str | Path, start: float = 0.0, duration: float | None = None, highpass: float | None = None,
+           tempo: float | None = None) -> np.ndarray:
     """Decode to (n, 2) float32 at 48 kHz. Missing audio stream -> P1MError."""
     cmd = [require_tool("ffmpeg"), "-hide_banner", "-nostdin", "-loglevel", "error"]
     if start > 0:
@@ -27,6 +28,14 @@ def decode(path: str | Path, start: float = 0.0, duration: float | None = None, 
     af = [f"aresample={SR}"]
     if highpass:
         af.insert(0, f"highpass=f={highpass}")
+    if tempo and abs(tempo - 1.0) > 1e-9:  # atempo accepts 0.5..2 per stage: chain stages for larger factors
+        stages, r = [], tempo
+        while r > 2.0:
+            stages.append(2.0); r /= 2.0
+        while r < 0.5:
+            stages.append(0.5); r /= 0.5
+        stages.append(r)
+        af = [f"atempo={x:.6f}" for x in stages] + af
     cmd += ["-vn", "-map", "0:a:0", "-af", ",".join(af), "-ac", "2", "-f", "f32le", "-"]
     proc = run(cmd, check=False)
     if proc.returncode != 0:
@@ -82,7 +91,13 @@ def dialogue_bus(tl: Timeline, resolve, use_proxies: bool = False) -> np.ndarray
         n = s1 - s0
         if not src.has_audio or n <= 0:
             continue
-        x = _fit(decode(resolve(src, use_proxies), clip.src_in, n / SR + 0.05, ds.highpass_hz), n)
+        if clip.speed_ramp:
+            continue  # ramped clips (b-roll speed ramps) carry no dialogue: their sound would warble
+        if abs(clip.speed - 1.0) > 1e-9:  # constant speed: pitch-preserving tempo change (atempo 0.5-2 per stage)
+            x = _fit(decode(resolve(src, use_proxies), clip.src_in, clip.src_duration + 0.05, ds.highpass_hz,
+                            tempo=clip.speed), n)
+        else:
+            x = _fit(decode(resolve(src, use_proxies), clip.src_in, n / SR + 0.05, ds.highpass_hz), n)
         bus[s0:s1] = _fade(x, ds.cut_fade_ms / 1000, ds.cut_fade_ms / 1000)
     return bus
 

@@ -613,6 +613,34 @@
           ],
           "default": null,
           "title": "Label"
+        },
+        "speed": {
+          "default": 1.0,
+          "description": "constant playback speed (2 = twice as fast)",
+          "exclusiveMinimum": 0.05,
+          "maximum": 8.0,
+          "title": "Speed",
+          "type": "number"
+        },
+        "speed_ramp": {
+          "description": "speed curve over the clip (piecewise linear in output time; overrides `speed`); e.g. [{u:0,speed:1},{u:0.4,speed:4},{u:0.6,speed:4},{u:1,speed:1}]. Dialogue of ramped clips is muted.",
+          "items": {
+            "$ref": "#/$defs/SpeedKey"
+          },
+          "title": "Speed Ramp",
+          "type": "array"
+        },
+        "transition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Transition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "transition into the next clip"
         }
       },
       "required": [
@@ -1892,6 +1920,30 @@
       "title": "SourceRef",
       "type": "object"
     },
+    "SpeedKey": {
+      "additionalProperties": false,
+      "properties": {
+        "u": {
+          "description": "position in the clip's OUTPUT duration (0..1)",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "U",
+          "type": "number"
+        },
+        "speed": {
+          "exclusiveMinimum": 0.05,
+          "maximum": 8.0,
+          "title": "Speed",
+          "type": "number"
+        }
+      },
+      "required": [
+        "u",
+        "speed"
+      ],
+      "title": "SpeedKey",
+      "type": "object"
+    },
     "Track": {
       "additionalProperties": false,
       "description": "Attach an element to something moving in the footage. The engine resolves it per output frame (through the\ncamera transform) at render time.",
@@ -1932,6 +1984,49 @@
         "target"
       ],
       "title": "Track",
+      "type": "object"
+    },
+    "Transition": {
+      "additionalProperties": false,
+      "description": "Visual transition from this clip into the NEXT one, centred on the cut (P4). It borrows `duration/2` of\nhandle from each side (the outgoing clip runs past src_out, the incoming one starts before src_in), so the\ntimeline, captions and dialogue timing never change; missing handle frames hold the edge frame.",
+      "properties": {
+        "kind": {
+          "default": "dissolve",
+          "enum": [
+            "dissolve",
+            "flash",
+            "dip_black",
+            "whip_left",
+            "whip_right",
+            "zoom",
+            "glitch",
+            "light_leak"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "duration": {
+          "default": 0.3,
+          "exclusiveMinimum": 0.0,
+          "maximum": 2.0,
+          "title": "Duration",
+          "type": "number"
+        },
+        "color": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "flash / light_leak tint (default white / warm orange)",
+          "title": "Color"
+        }
+      },
+      "title": "Transition",
       "type": "object"
     },
     "WordRole": {

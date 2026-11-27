@@ -140,73 +140,148 @@ class FrameRenderer:
         self.interp = cv2.INTER_CUBIC if quality == "final" else cv2.INTER_LINEAR
         self.bg = _hex_bgr(tl.output.background)
 
+    def _src_time(self, clip, tau: float) -> float:
+        """Source time for output offset tau; outside [0, duration] (transition handles) it continues at the
+        edge speed (the caller clamps it to the source)."""
+        if tau < 0:
+            return clip.src_in + tau * (clip.speed_ramp[0].speed if clip.speed_ramp else clip.speed)
+        if tau > clip.duration:
+            return clip.src_out + (tau - clip.duration) * (clip.speed_ramp[-1].speed if clip.speed_ramp else clip.speed)
+        return clip.src_at(tau)
+
+    def _clip_stream(self, clip, f0: int, n: int, pre: int, post: int, t0: float):
+        """Yield (global_frame, BGR frame, info) for global frames [f0 - pre, f0 + n + post): the clip's own frames
+        plus transition handles. Retimed clips (speed / speed_ramp) decode at the source rate and pick (slow motion:
+        blend) the source frames each output frame needs."""
+        tl, fps = self.tl, self.tl.output.fps
+        src = tl.sources[clip.source]
+        path = self.resolve(src, self.use_proxies)
+        pv = (self.info.get(clip.source) or {}).get("video") or {}
+        sw, sh = pv.get("width"), pv.get("height")
+        if not sw:
+            raise P1MError(f"Source {clip.source} has no video stream")
+        src_dur = (self.info.get(clip.source) or {}).get("duration") or float("inf")
+        gs = list(range(f0 - pre, f0 + n + post))
+        times = [min(max(self._src_time(clip, (g - f0) / fps), 0.0), max(0.0, src_dur - 1.0 / fps)) for g in gs]
+        b = max(self.w / sw, self.h / sh) if clip.reframe.mode == "cover" else min(self.w / sw, self.h / sh)
+        zmax = max_zoom_in_range(tl, max(0.0, t0 - pre / fps), t0 + clip.duration + post / fps, fps)
+        f = min(1.0, b * zmax * 1.02)
+        dw, dh = max(2, int(round(sw * f / 2)) * 2), max(2, int(round(sh * f / 2)) * 2)
+        lut = src.input_lut if (tl.color.apply_input_transforms and src.input_lut) else None
+        last_frame = max(0, round(tl.duration * fps) - 1)
+        mats = []
+        for g in gs:
+            zoom, anchor = camera_at(tl, min(max(g, 0), last_frame) / fps)
+            mats.append(affine_for(dw, dh, self.w, self.h, clip.reframe.focus, zoom, anchor, clip.reframe.mode))
+        cx, cy, cw, ch = visible_window(mats, self.w, self.h, dw, dh) if self.crop else (0, 0, dw, dh)
+        hdr = None
+        if tl.color.apply_input_transforms and src.input_transform == "hdr_to_sdr" and not lut:
+            hdr = "libplacebo" if libplacebo_available() else "zscale"
+        retimed = clip.retimed
+        lo = min(times)
+        # retimed: decode at the source rate and index by source time; normal: 1:1 at the output rate (as before)
+        dec_fps = (pv.get("fps") or fps) if retimed else fps
+        span = (max(times) - lo) if retimed else len(gs) / fps
+        vf = decode_filter(dw, dh, dec_fps, pv, lut, (cx, cy, cw, ch), tl.color.lut, hdr)
+        cmd = [require_tool("ffmpeg"), "-hide_banner", "-nostdin", "-loglevel", "error",
+               *(["-init_hw_device", "vulkan"] if hdr == "libplacebo" else []),
+               "-ss", f"{lo:.6f}", "-i", str(path), "-t", f"{span + 2.0 / dec_fps + 0.5:.6f}",
+               "-an", "-vf", vf, "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
+        n_dec = int(span * dec_fps) + 4 if retimed else len(gs)
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
+        reader = _FramePipe(proc, cw * ch * 3, n_dec)
+        frames = iter(reader)
+        shift = np.array([cx, cy], dtype=np.float64)
+        buf: list = []                    # recent decoded frames (times are monotonic: a short window suffices)
+        state = {"base": 0}               # decoded index of buf[0]
+
+        def decoded(i: int):
+            while state["base"] + len(buf) <= i:
+                raw = next(frames, None)
+                if raw is None:
+                    return buf[-1] if buf else None
+                buf.append(np.frombuffer(raw, dtype=np.uint8).reshape(ch, cw, 3))
+                if len(buf) > 6:
+                    buf.pop(0)
+                    state["base"] += 1
+            return buf[max(0, i - state["base"])] if buf else None
+        try:
+            last = None
+            for j, g in enumerate(gs):
+                if retimed:
+                    pos = (times[j] - lo) * dec_fps
+                    i0 = int(np.floor(pos))
+                    cur = decoded(i0)
+                    frac = pos - i0
+                    if cur is not None and frac > 0.15:          # slow motion: blend the two source frames
+                        nxt = decoded(i0 + 1)
+                        if nxt is not None and nxt is not cur:
+                            cur = cv2.addWeighted(cur, 1 - frac, nxt, frac, 0)
+                else:
+                    cur = decoded(j)
+                if cur is None:
+                    if last is None:
+                        err = proc.stderr.read().decode(errors="replace")[-400:]
+                        raise P1MError(f"Could not decode {path} at {lo:.2f}s: {err}")
+                    cur = last
+                last = cur
+                M = mats[j].copy()
+                M[:, 2] += M[:, :2] @ shift  # crop offset: window pixel (u, v) = decoded (u + cx, v + cy)
+                out = cv2.warpAffine(cur, M, (self.w, self.h), flags=self.interp,
+                                     borderMode=cv2.BORDER_CONSTANT, borderValue=self.bg)
+                yield g, out, {"clip": clip.id, "source": clip.source, "src_t": times[j], "M": mats[j],
+                               "dw": dw, "dh": dh}
+        finally:
+            proc.kill()
+            proc.wait()
+            reader.close()
+
     def clip_frames(self, with_info: bool = False):
         """Yield (global_frame_index, BGR frame) for the whole timeline; with_info=True yields a third item:
         {clip, source, src_t, M (2x3, decoded-frame px -> output px), dw, dh} - the exact transform used for this
-        frame, so masks and tracked graphics can be mapped into the same output space."""
+        frame, so masks and tracked graphics can be mapped into the same output space.
+        P4: clip transitions are blended inside a window centred on each cut (handles from both clips; the
+        timeline does not change); during a transition the info of the dominant clip is reported."""
+        from .transitions import apply as apply_transition
         tl, fps = self.tl, self.tl.output.fps
-        t = 0.0
+        starts, t = [], 0.0
         for clip in tl.clips:
-            f0, f1 = round(t * fps), round((t + clip.duration) * fps)
-            n = f1 - f0
-            t0 = t
+            starts.append((round(t * fps), round((t + clip.duration) * fps), t))
             t += clip.duration
+        halves = []                       # frames on each side of the cut after clip k
+        for k, clip in enumerate(tl.clips):
+            tr = clip.transition
+            if tr is None or k == len(tl.clips) - 1:
+                halves.append(0)
+                continue
+            na = starts[k][1] - starts[k][0]
+            nb = starts[k + 1][1] - starts[k + 1][0]
+            halves.append(max(0, min(round(tr.duration * fps / 2), na // 2, nb // 2)))
+        pending: dict = {}                # outgoing-window frames of the previous clip, by global frame
+        win = None                        # (window start, length, transition)
+        for k, clip in enumerate(tl.clips):
+            f0, f1, t0 = starts[k]
+            n = f1 - f0
             if n <= 0:
                 continue
-            src = tl.sources[clip.source]
-            path = self.resolve(src, self.use_proxies)
-            pv = (self.info.get(clip.source) or {}).get("video") or {}
-            sw, sh = pv.get("width"), pv.get("height")
-            if not sw:
-                raise P1MError(f"Source {clip.source} has no video stream")
-            # decode only the pixels we need: enough for the max zoom of this clip at output resolution
-            b = max(self.w / sw, self.h / sh) if clip.reframe.mode == "cover" else min(self.w / sw, self.h / sh)
-            zmax = max_zoom_in_range(tl, t0, t0 + clip.duration, fps)
-            f = min(1.0, b * zmax * 1.02)
-            dw, dh = max(2, int(round(sw * f / 2)) * 2), max(2, int(round(sh * f / 2)) * 2)
-            lut = None
-            if tl.color.apply_input_transforms and src.input_lut:
-                lut = src.input_lut
-            mats = []
-            for j in range(n):
-                zoom, anchor = camera_at(tl, (f0 + j) / fps)
-                mats.append(affine_for(dw, dh, self.w, self.h, clip.reframe.focus, zoom, anchor, clip.reframe.mode))
-            cx, cy, cw, ch = visible_window(mats, self.w, self.h, dw, dh) if self.crop else (0, 0, dw, dh)
-            hdr = None
-            if tl.color.apply_input_transforms and src.input_transform == "hdr_to_sdr" and not lut:
-                hdr = "libplacebo" if libplacebo_available() else "zscale"
-            # proxies are scaled YUV->YUV, so they keep the original matrix/range: same decode settings
-            vf = decode_filter(dw, dh, fps, pv, lut, (cx, cy, cw, ch), tl.color.lut, hdr)
-            cmd = [require_tool("ffmpeg"), "-hide_banner", "-nostdin", "-loglevel", "error",
-                   *(["-init_hw_device", "vulkan"] if hdr == "libplacebo" else []),
-                   "-ss", f"{clip.src_in:.6f}", "-i", str(path), "-t", f"{n / fps + 0.5:.6f}",
-                   "-an", "-vf", vf, "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
-            proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
-            reader = _FramePipe(proc, cw * ch * 3, n)
-            frames = iter(reader)
-            shift = np.array([cx, cy], dtype=np.float64)
-            last = None
-            try:
-                for j in range(n):
-                    buf = next(frames, None)
-                    if buf is not None:
-                        last = np.frombuffer(buf, dtype=np.uint8).reshape(ch, cw, 3)
-                    elif last is None:
-                        err = proc.stderr.read().decode(errors="replace")[-400:]
-                        raise P1MError(f"Could not decode {path} at {clip.src_in:.2f}s: {err}")
-                    M = mats[j].copy()
-                    M[:, 2] += M[:, :2] @ shift  # crop offset: window pixel (u, v) = decoded (u + cx, v + cy)
-                    out = cv2.warpAffine(last, M, (self.w, self.h), flags=self.interp,
-                                         borderMode=cv2.BORDER_CONSTANT, borderValue=self.bg)
-                    if with_info:
-                        yield f0 + j, out, {"clip": clip.id, "source": clip.source, "src_t": clip.src_in + j / fps,
-                                            "M": mats[j], "dw": dw, "dh": dh}
-                    else:
-                        yield f0 + j, out
-            finally:
-                proc.kill()
-                proc.wait()
-                reader.close()
+            pre = halves[k - 1] if k > 0 else 0
+            post = halves[k]
+            for g, frame, info in self._clip_stream(clip, f0, n, pre, post, t0):
+                if win is not None and g in pending:
+                    a_frame, a_info = pending.pop(g)
+                    ws, wl, tr = win
+                    w = (g - ws + 0.5) / wl
+                    frame = apply_transition(tr.kind, a_frame, frame, w, step=g - ws, color=tr.color)
+                    info = a_info if w < 0.5 else info
+                elif post and g >= f1 - post:
+                    pending[g] = (frame, info)
+                    continue
+                yield (g, frame, info) if with_info else (g, frame)
+            if post:
+                win = (f1 - post, 2 * post, clip.transition)
+            else:
+                pending.clear()
+                win = None
 
 
 def encode(frames, total_frames: int, out_w: int, out_h: int, fps: float, audio_wav: Path | None,

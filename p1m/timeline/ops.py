@@ -24,7 +24,7 @@ def timeline_to_source(tl: Timeline, t: float) -> tuple[str, str, float]:
     """(clip_id, source_id, source_time) for a timeline time."""
     for c, s in zip(tl.clips, tl.clip_starts()):
         if s <= t < s + c.duration or c is tl.clips[-1]:
-            return c.id, c.source, c.src_in + min(max(t - s, 0.0), c.duration)
+            return c.id, c.source, c.src_at(t - s)  # speed-aware (P4)
     raise P1MError("empty timeline")
 
 
@@ -36,7 +36,7 @@ def source_to_timeline(tl: Timeline, source: str, src_t: float, snap: bool = Tru
         if c.source != source:
             continue
         if c.src_in <= src_t <= c.src_out:
-            return s + src_t - c.src_in
+            return s + c.tau_at(src_t)
         if snap:
             for edge_src, edge_tl in ((c.src_in, s), (c.src_out, s + c.duration)):
                 d = abs(src_t - edge_src)
@@ -482,6 +482,40 @@ def update_graphic(tl: Timeline, id: str, changes: dict) -> Timeline:
         return False
     if not find(d["graphics"]):
         raise P1MError(f"no graphic '{id}'")
+    return Timeline.model_validate(d)
+
+
+def set_transition(tl: Timeline, kind: str | None, *, clip_id: str | None = None, at: float | None = None,
+                   duration: float = 0.3, color: str | None = None) -> Timeline:
+    """Transition at a cut (P4): into the clip after `clip_id`, or at the cut nearest timeline time `at`.
+    kind: dissolve | flash | dip_black | whip_left | whip_right | zoom | glitch | light_leak; None removes it.
+    Centred on the cut using handles, so the timeline, captions and dialogue timing don't change."""
+    d = _copy(tl)
+    cuts = list(zip(tl.clips[:-1], tl.clip_starts()[1:]))
+    if not cuts:
+        raise P1MError("no cuts: a transition needs at least two clips")
+    if clip_id is None:
+        if at is None:
+            raise P1MError("give clip_id or at")
+        clip_id = min(cuts, key=lambda c: abs(c[1] - at))[0].id
+    idx = next((i for i, (c, _) in enumerate(cuts) if c.id == clip_id), None)
+    if idx is None:
+        raise P1MError(f"clip '{clip_id}' is not followed by a cut")
+    d["clips"][idx]["transition"] = None if kind is None else {"kind": kind, "duration": duration, "color": color}
+    return Timeline.model_validate(d)
+
+
+def set_clip_speed(tl: Timeline, clip_id: str, speed: float = 1.0, ramp: list | None = None) -> Timeline:
+    """Constant speed (2 = twice as fast, 0.5 = slow motion) or a speed ramp: [{u, speed}] over the clip's output
+    time (u 0..1), e.g. [{"u":0,"speed":1},{"u":0.4,"speed":4},{"u":0.6,"speed":4},{"u":1,"speed":1}]. The clip's
+    timeline duration changes accordingly (later clips move). Ramped clips mute their dialogue (b-roll);
+    constant-speed clips keep pitch-corrected dialogue."""
+    d = _copy(tl)
+    c = next((c for c in d["clips"] if c["id"] == clip_id), None)
+    if c is None:
+        raise P1MError(f"no clip '{clip_id}'")
+    c["speed"] = speed
+    c["speed_ramp"] = ramp or []
     return Timeline.model_validate(d)
 
 

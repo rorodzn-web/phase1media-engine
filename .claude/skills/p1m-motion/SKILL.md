@@ -96,9 +96,26 @@ media.
 |---|---|---|
 | 3D objects/cards (three.js) | P4 (`@remotion/three` layer; CloudAI-X three.js skills get vendored then) | `parallax_cards`, `floating_card` tilt |
 | Anamorphic flare / real light leak | P4 | `glow_light`, `light_sweep`, `flash` |
-| Speed ramps, clip-to-clip transitions | P4 | camera punch/whip moves, `flash` on the cut |
+| ~~Speed ramps, clip-to-clip transitions~~ | **built (P4)**: `set_transition`, `set_clip_speed` (see §7) | — |
 | Beat-synced cutting | P4 (beats are detected, not yet used) | place cuts on `analysis` beat times by hand |
 | Spring morph text (Barty-Bart style) | P4 | presets + keyframes |
+
+## 7. Transitions and speed (P4)
+- `set_transition {"kind": …, "clip_id": "<clip before the cut>" | "at": <timeline s>, "duration": 0.3}`.
+  `"kind": null` removes it.
+  - Kinds: `dissolve`, `flash` (dip to white; `color` to tint), `dip_black`, `whip_left`, `whip_right`
+    (motion-blurred pan), `zoom` (push-through), `glitch` (RGB split + slices; keep it 0.2–0.3 s),
+    `light_leak` (dissolve + warm light sweep).
+  - Centred on the cut with handles, so the timeline, captions and dialogue never move.
+  - Talking-head jump cuts usually stay hard cuts, with a whoosh. Use transitions between scenes or b-roll,
+    or where the owner asks.
+- `set_clip_speed {"clip_id": …, "speed": 2}` (constant; dialogue is tempo-corrected) or
+  `{"clip_id": …, "ramp": [{"u":0,"speed":1},{"u":0.4,"speed":4},{"u":0.6,"speed":4},{"u":1,"speed":1}]}`.
+  - A ramp mutes that clip's dialogue, so use it for b-roll or "Event Recap" energy.
+  - Slow motion (<1) blends neighbouring frames.
+- Editor-app chips: Whip pan → `whip_*`, Smooth zoom → `zoom`, Light leak → `light_leak`, Glitch → `glitch`;
+  Hard and Match cut → no transition.
+- Demo: `projects/p4-transitions-demo` (6 transitions + a ramp on the Hormozi plate).
 
 ## 6. QA (always)
 Render a draft and look at frames at every graphic's entry, middle and exit:

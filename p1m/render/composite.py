@@ -91,7 +91,7 @@ def mask_plan(tl: Timeline, intervals: list[list[float]]) -> list[MaskSpec]:
         for a, b in intervals:
             lo, hi = max(a, cs), min(b, cs + c.duration)
             if hi > lo:
-                need.setdefault(c.source, []).append([c.src_in + lo - cs, c.src_in + hi - cs])
+                need.setdefault(c.source, []).append([c.src_at(lo - cs), c.src_at(hi - cs)])
     plan: list[MaskSpec] = []
     for sid, ranges in need.items():
         for a, b in _merge(ranges, gap=0.5):
@@ -137,7 +137,7 @@ def apply_mask_fallbacks(tl: Timeline, masks) -> tuple[Timeline, list[str]]:
                     continue  # isolated glitches are softened by the temporal blend; not worth losing the effect
                 lo, hi = max(a, c.src_in), min(b + 1 / fps_m, c.src_out)
                 if hi > lo:
-                    flagged.append([cs + lo - c.src_in, cs + hi - c.src_in])
+                    flagged.append([cs + c.tau_at(lo), cs + c.tau_at(hi)])
     warnings = []
     if not flagged:
         return tl, warnings
