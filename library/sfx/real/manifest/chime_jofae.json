@@ -1,0 +1,26 @@
+{
+  "slug": "chime_jofae",
+  "file": "real/chime_jofae.mp3",
+  "title": "Chime Notification",
+  "creator": "Jofae",
+  "creator_url": "https://freesound.org/people/Jofae",
+  "provider": "freesound",
+  "openverse_id": "adb6e260-e493-43fd-a56e-8ceb4f477fe2",
+  "page_url": "https://freesound.org/people/Jofae/sounds/380482",
+  "download_url": "https://cdn.freesound.org/previews/380/380482_6512973-hq.mp3",
+  "licence": "CC0-1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "\"Chime Notification\" by Jofae is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+  "licence_seen": "creativecommons.org/publicdomain/zero/1.0",
+  "licence_confirmed": true,
+  "checked_at": "2026-11-27T00:22:07+00:00",
+  "bytes": 8453,
+  "sha256": "31e06d1c9339980fa31c4cdec89811846576b69499218964efbc77c8f9eab83e",
+  "tags": [
+    "chime",
+    "notification",
+    "ding",
+    "attention"
+  ],
+  "description": "Chime Notification"
+}

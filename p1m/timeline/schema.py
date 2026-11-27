@@ -296,6 +296,28 @@ class Track(Model):
     smoothing: float = Field(0.5, ge=0, le=1)
 
 
+class Quad(Model):
+    """Pin an element's box to a four-corner quadrilateral (screen replacement, signs, framed photos): the box
+    (x/y/anchor ignored) is drawn at its own width x height and warped with a perspective transform so its corners
+    land on the quad. Corner order: top-left, top-right, bottom-right, bottom-left.
+    `targets` = four track targets (normally 'point:<id>' from `p1m track-point`, one per screen corner) resolved
+    per output frame through the camera transform, like `track`; `corners` = static output-normalised corners, used
+    on their own or as the fallback where a target has no data (Studio preview without a prepared job)."""
+    corners: Optional[list[Point]] = Field(None, description="[[x,y] x4] TL, TR, BR, BL (output-normalised)")
+    targets: Optional[list[str]] = Field(None, description="four track targets, same order as corners")
+    smoothing: float = Field(0.3, ge=0, le=1)
+
+    @model_validator(mode="after")
+    def check(self) -> "Quad":
+        if not self.corners and not self.targets:
+            raise ValueError("quad needs corners and/or targets")
+        for name in ("corners", "targets"):
+            v = getattr(self, name)
+            if v is not None and len(v) != 4:
+                raise ValueError(f"quad.{name} needs exactly 4 entries (TL, TR, BR, BL)")
+        return self
+
+
 class SfxCue(Model):
     """Sound attached to an element event; expanded into audio events at render time (one source of truth)."""
     on: str = Field("enter", description="'enter' | 'exit' | seconds from element start (e.g. '0.4')")
@@ -329,6 +351,7 @@ class Element(Model):
     perspective: Optional[float] = Field(None, description="CSS perspective in px (3D cards); None = flat")
     opacity: float = Field(1.0, ge=0, le=1)
     track: Optional[Track] = None
+    quad: Optional[Quad] = Field(None, description="warp the box onto a (tracked) four-corner quad")
     props: dict[str, Any] = Field(default_factory=dict)
     style: dict[str, Any] = Field(default_factory=dict)
     enter: Optional[Motion] = None
@@ -345,6 +368,8 @@ class Element(Model):
     def check(self) -> "Element":
         if self.end <= self.start:
             raise ValueError(f"element {self.id}: end must be > start")
+        if self.quad and (self.width is None or self.height is None):
+            raise ValueError(f"element {self.id}: a quad element needs width and height (its unwarped box)")
         dur = self.end - self.start
         for c in self.children:
             if c.end > dur + 1e-6:

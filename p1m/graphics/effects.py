@@ -430,6 +430,187 @@ def depth_blur(start, end, focus=0.45, blur=10, layer="background", reason="simu
                props={"kind": "depth_blur", "focus": focus, "blur": blur}, enter=M("fade", 0.4), exit=M("fade", 0.4))]
 
 
+# ================================================================== UI listicles (Premium Reel, V9 / board)
+_HW = 16 / 9  # frame H / W (vertical 9:16): converts heights (fractions of H) into widths (fractions of W)
+
+
+def _text_w(text: str, family: str, weight: int, size: float) -> float:
+    """Rendered width of `text` as a fraction of frame width (size = fraction of frame width), from the real font
+    metrics when the font is installed, else a conservative estimate."""
+    try:
+        from ..captions.fonts import _pil_font, resolve
+        f = resolve(family, weight, False)
+        if f:
+            pil = _pil_font(f["path"], 200, weight if f["variable"] else None)
+            return pil.getlength(text) / 200 * size
+    except Exception:  # noqa: BLE001 - measuring is best-effort; the estimate below is safe
+        pass
+    return len(text) * size * 0.6
+
+
+def neon_pill_list(end, items: list[dict], start=None, height=0.05, label_size=0.034, fill="#080808",
+                   border="#FF35BE", border_width=2.5, glow="#D600FF", label_color="#FFFFFF", font_family="Inter",
+                   weight=700, build=0.5, exit_stagger=0.0, layer="foreground",
+                   reason="list items the speaker names, built as neon pills", **_):
+    """One neon pill per item: items [{text, start, x, y}] (start = the item's spoken word; x/y = pill centre in
+    the free space around the subject). Build per pill over `build` s: thin ring -> filled dark dot -> capsule
+    stretching out horizontally -> label wipes in. The whole group leaves together at `end` with the reverse build
+    (label -> capsule shrinks to a dot -> dot out); `exit_stagger` (<= 0.05) spreads the exits within ~0.1 s."""
+    if not items:
+        raise ValueError("neon_pill_list needs at least one item")
+    st = build / 3.0
+    out = []
+    for i, it in enumerate(items):
+        s0 = it.get("start", start if start is not None else None)
+        if s0 is None:
+            raise ValueError(f"neon_pill_list item {i} has no start (tie it to the spoken word)")
+        e0 = it.get("end", end) - exit_stagger * (len(items) - 1 - i)
+        dur = e0 - s0
+        if dur < build * 2:
+            raise ValueError(f"neon_pill_list item {i} '{it['text']}' is on screen {dur:.2f} s (< 2 x build)")
+        pad = height * _HW * 0.62
+        pw = round(_text_w(it["text"], font_family, weight, label_size) + 2 * pad, 4)
+        dot = round(height * _HW / pw, 4)  # dot diameter as a fraction of the pill width
+        edge = {"width": border_width, "color": border}
+        halo = {"color": glow, "blur": 12}
+        kids = [
+            el(f"p{i}_ring", "shape", 0, dur, "build 1: thin neon ring", x=0.5, y=0.5, width=dot, height=1, z=0,
+               props={"kind": "circle"}, style={"fill": "rgba(30,30,34,0.28)", "stroke": edge, "glow": halo},
+               enter=M("pop", min(0.12, st), easing="out_back"), exit=M("pop", st, easing="in_cubic")),
+            el(f"p{i}_dot", "shape", 0.6 * st, dur, "build 2: ring fills to a dark dot", x=0.5, y=0.5, width=dot, height=1,
+               z=1, props={"kind": "circle"}, style={"fill": fill, "stroke": edge, "glow": halo},
+               enter=M("fade", 0.4 * st, easing="out_cubic"), exit=M("pop", st, easing="in_cubic")),
+            el(f"p{i}_capsule", "shape", st, dur, "build 3: dot stretches into a capsule", x=0.5, y=0.5, width=1, height=1,
+               z=2, props={"kind": "pill"}, style={"fill": fill, "stroke": edge, "glow": halo},
+               enter=M("grow", st, easing="out_cubic"), exit=M("grow", st, delay=st, easing="in_cubic")),
+            el(f"p{i}_label", "text", 2 * st, dur, "build 4: label", x=0.5, y=0.5, z=3,
+               props={"spans": [{"font": font_family, "weight": weight, "text": it["text"], "size": label_size,
+                                 "color": label_color}]},
+               enter=M("wipe_right", st, easing="out_cubic", blur=6), exit=M("fade", 0.8 * st, delay=2 * st)),
+        ]
+        out.append(el(f"pill{i}", "group", s0, e0, it.get("reason", reason), layer=layer, x=it["x"], y=it["y"],
+                      width=pw, height=height, children=kids))
+    return out
+
+
+def glass_notification(start, end, name: str, body: str, avatar: str | None = None, avatar_kind="image",
+                       avatar_start_from=0.0, x=0.5, y=0.32, width=0.70, height=0.065, drift=-0.04,
+                       tint="rgba(54,63,63,0.62)", blur=26, max_chars=40, font_family="Inter", layer="foreground",
+                       reason="the tip as a phone notification in the speaker's own words", **_):
+    """iOS-style frosted banner: avatar (owner media; an initial tile when none is given) + bold name + one-line
+    body (the creator's own words, truncated with an ellipsis after `max_chars`). Pops from a small pill to full
+    width in ~0.2 s (Dynamic-Island style), drifts slowly sideways (`drift` x over its life), collapses to exit."""
+    dur = end - start
+    if dur < 0.6:
+        raise ValueError("glass_notification needs at least 0.6 s on screen")
+    text = body
+    if len(body) > max_chars:  # cut on a word boundary, like iOS
+        cut = body[: max_chars - 1]
+        text = (cut.rsplit(" ", 1)[0] if " " in cut else cut).rstrip(" ,.;:") + "…"
+    a_h = 0.70  # avatar height as a fraction of the banner
+    a_w = round(a_h * height * _HW / width, 4)
+    pad = round((1 - a_h) / 2 * height * _HW / width, 4)  # same inset on the left as top/bottom
+    c0 = 0.12  # content appears once the banner has popped open
+    kids = [
+        el("bg", "shape", 0, dur, "frosted banner", x=0.5, y=0.5, width=1, height=1, z=0, props={"kind": "pill"},
+           style={"glass": {"blur": blur, "tint": tint, "saturate": 1.5},
+                  "stroke": {"width": 1.2, "color": "rgba(255,255,255,0.16)"},
+                  "shadow": {"y": 14, "blur": 40, "color": "rgba(0,0,0,0.22)"}},
+           enter=M("grow", 0.2, easing="out_back"), exit=M("grow", 0.22, easing="in_cubic")),
+    ]
+    if avatar:
+        kids.append(el("avatar", "media", c0, dur, "sender avatar (owner media)", x=pad + a_w / 2, y=0.5, width=a_w,
+                       height=a_h, z=1, props={"src": avatar, "kind": avatar_kind, "start_from": avatar_start_from,
+                                               "radius": 22, "fit": "cover"},
+                       style={"shadow": {"y": 0, "blur": 0, "color": "rgba(0,0,0,0)"}},
+                       enter=M("fade", 0.12), exit=M("fade", 0.1, delay=0.12)))
+    else:
+        kids += [
+            el("avatar", "shape", c0, dur, "sender initial tile", x=pad + a_w / 2, y=0.5, width=a_w, height=a_h, z=1,
+               props={"kind": "rounded", "radius": 22}, style={"gradient": ["#8E8E96", "#5A5A62"]},
+               enter=M("fade", 0.12), exit=M("fade", 0.1, delay=0.12)),
+            el("initial", "text", c0, dur, "sender initial", x=pad + a_w / 2, y=0.5, z=2,
+               props={"spans": [{"font": font_family, "weight": 600, "text": name[:1].upper(), "size": 0.036,
+                                 "color": "#FFFFFF"}]},
+               enter=M("fade", 0.12), exit=M("fade", 0.1, delay=0.12)),
+        ]
+    kids.append(el("text", "text", c0, dur, "name + body", x=2 * pad + a_w + 0.02, y=0.5, anchor=(0, 0.5), z=3,
+                   props={"align": "left", "line_height": 1.28, "spans": [
+                       {"font": font_family, "weight": 650, "text": name, "size": 0.0295, "color": "#FFFFFF"},
+                       {"font": font_family, "weight": 400, "text": text, "size": 0.0275,
+                        "color": "rgba(255,255,255,0.92)", "break": True}]},
+                   enter=M("fade", 0.12), exit=M("fade", 0.1, delay=0.12)))
+    return [el("notif", "group", start, end, reason, layer=layer, x=x, y=y, width=width, height=height, children=kids,
+               keyframes=[{"t": 0, "x": x}, {"t": dur, "x": round(x + drift, 4), "easing": "linear"}])]
+
+
+# ================================================================== depth / compositing (Premium Reel, V6 / V9)
+def hologram_ghost(start, end, src: str, kind="image", x=0.75, y=0.28, w=0.34, h=0.3, opacity=0.8,
+                   scan_period=0.0047, duty=0.62, line_duty=0.3, fade_bottom=0.15, build=0.33, out=0.33, cols=12,
+                   start_from=0.0, fit="contain", track=None, seed=None, layer="background",
+                   reason="the person the speaker refers to, as a scan-line hologram on the wall", **_):
+    """Owner-supplied cut-out (transparent PNG or clip of a person) composited on a wall region as a hologram:
+    ~80 % opacity, horizontal scan lines (period `scan_period` x H), the bottom `fade_bottom` fading to lines only.
+    Builds in as a pixel-block mosaic over `build` s (on the pronoun) and disintegrates in blocks over `out` s at
+    the clause end. Layer background (presenter in front via the mask) or behind_subject; `track` world-locks it."""
+    if layer not in ("background", "behind_subject", "foreground"):
+        raise ValueError("hologram_ghost layer must be background, behind_subject or foreground")
+    if (end - start) < build + out:
+        raise ValueError("hologram_ghost is shorter than its build + disintegration")
+    return [el("ghost", "media", start, end, reason, layer=layer, x=x, y=y, width=w, height=h, opacity=opacity,
+               track=track,
+               props={"src": src, "kind": kind, "start_from": start_from, "fit": fit, "radius": 0,
+                      "position": "50% 100%",  # bottom-aligned so the bottom fade lands on the cut-out's crop edge
+                      "mosaic": {"in": build, "out": out, "cols": cols, "seed": seed}},
+               style={"shadow": {"y": 0, "blur": 0, "color": "rgba(0,0,0,0)"},
+                      "scanlines": {"period": scan_period, "duty": duty, "line_duty": line_duty,
+                                    "fade_bottom": fade_bottom}})]
+
+
+def countdown_screen(start, end, seconds: int = 30, corners: list | None = None, targets: list[str] | None = None,
+                     w=0.36, h=0.13, hold=0.0, ring_color="#F0B0C0", track_color="rgba(255,255,255,0.16)",
+                     digit_color="#FFFFFF", screen_fill="#050506", sublabel: str | None = None, smoothing=0.3,
+                     font_family="Inter", layer="foreground",
+                     reason="visible countdown proving the time promise the speaker makes", **_):
+    """Timer composited onto a screen in the shot (laptop / phone / TV): black screen, big white mm:ss digits and a
+    thin pale-rose ring that depletes. Counts down one digit per real second from `seconds` (after `hold` s) and
+    reaches 00:00 at start + hold + seconds. Screen quad: `corners` [[x,y] TL, TR, BR, BL] (output-normalised) and/or
+    `targets` ['point:<id>' x4] from `p1m track-point` on the four screen corners (tracked through punch-ins)."""
+    if not corners and not targets:
+        raise ValueError("countdown_screen needs the screen quad: corners and/or targets")
+    if corners:
+        tl_, tr, br, bl = corners
+        dist = lambda a, b, sx, sy: (((a[0] - b[0]) * sx) ** 2 + ((a[1] - b[1]) * sy) ** 2) ** 0.5  # noqa: E731
+        w = round((dist(tl_, tr, 1, _HW) + dist(bl, br, 1, _HW)) / 2, 4)        # fractions of W
+        h = round((dist(tl_, bl, 1 / _HW, 1) + dist(tr, br, 1 / _HW, 1)) / 2, 4)  # fractions of H
+        cx, cy = sum(p[0] for p in corners) / 4, sum(p[1] for p in corners) / 4
+    else:
+        cx, cy = 0.5, 0.5
+    dur = end - start
+    m = min(w, h * _HW)            # the box's short side, fraction of W
+    r = round(0.36 * m, 4)         # ring radius (fraction of W, as the arc primitive expects)
+    th = max(1.6, r * 1080 * 0.028)
+    tick = {"delay": hold, "duration": float(seconds), "easing": "linear"}
+    kids = [
+        el("screen", "shape", 0, dur, "screen replacement", x=0.5, y=0.5, width=1, height=1, z=0,
+           props={"kind": "rect"}, style={"fill": screen_fill}),
+        el("ring", "arc", 0, dur, "depleting ring", x=0.5, y=0.5, z=1,
+           props={"radius": r, "thickness": th, "start": 0, "sweep": 359.9, "progress": [1, 0], "knob": False,
+                  "track": track_color, **tick}, style={"color": ring_color}),
+        el("digits", "counter", 0, dur, "mm:ss, one digit per real second", x=0.5, y=0.5, z=2,
+           props={"from": seconds, "to": 0, "format": "mm:ss", "rounding": "ceil", **tick},
+           style={"font": font_family, "weight": 600, "size": round(0.5 * r, 4), "color": digit_color,
+                  "tracking": -0.01}),
+    ]
+    if sublabel:
+        kids.append(el("sub", "text", 0, dur, "timer sublabel", x=0.5, y=0.5 + r * 0.55 / (h * _HW), z=3,
+                       props={"spans": [{"font": font_family, "weight": 500, "text": sublabel, "size": round(0.11 * r, 4),
+                                         "color": "rgba(255,255,255,0.75)"}]}))
+    quad = {"corners": corners, "targets": targets, "smoothing": smoothing}
+    return [el("timer", "group", start, end, reason, layer=layer, x=round(cx, 4), y=round(cy, 4), width=w, height=h,
+               quad=quad, children=kids, enter=M("fade", 0.12), exit=M("fade", 0.2))]
+
+
 # ================================================================== registry metadata
 SFX_SOFT = ["whoosh", "shimmer"]
 META: dict[str, dict[str, Any]] = {
@@ -550,6 +731,41 @@ META: dict[str, dict[str, Any]] = {
         use_cases=["a feature the speaker names"], avoid=["features not visible", "guessing positions"],
         default_animation="dot pops, leader draws, label rises", sfx=["click", "pop"], masking="none", performance="cheap (+ point track)",
         example={"start": 0.2, "end": 3.0, "text": "Quartz island", "point": [0.5, 0.6], "label_at": [0.7, 0.4]}),
+    "neon_pill_list": dict(name="Neon pill listicle", category="ui", fn=neon_pill_list,
+        description="One neon pill per spoken list item (fill #080808, 2-3 px #FF35BE border, #D600FF glow, white bold "
+                    "label): ring -> dark dot -> capsule -> label over 0.5 s; the group leaves together with the reverse build.",
+        use_cases=["2-4 list items the speaker names (plan / strategy / execution)", "zig-zag around the head or a column beside the subject"],
+        avoid=["more than ~4 pills at once", "labels longer than ~3 words", "covering the face", "items not said in the dialogue"],
+        default_animation="per item: ring pop 0.1 s, dot fill, capsule grow 0.17 s, label wipe; exit reverse ~0.5 s, all pills together",
+        sfx=["pop", "click"], masking="none", performance="cheap (DOM shapes + text)",
+        example={"end": 4.5, "items": [{"text": "Marketing Plan", "start": 0.3, "x": 0.27, "y": 0.4},
+                                       {"text": "Strategy", "start": 1.6, "x": 0.74, "y": 0.58}]}),
+    "glass_notification": dict(name="Glass iOS notification", category="ui", fn=glass_notification,
+        description="Frosted iOS-style banner (~0.70 W x 0.065 H, pill radius, backdrop blur) with avatar, bold name and the "
+                    "creator's own words; pops open Dynamic-Island style, drifts, collapses to exit.",
+        use_cases=["one tip per notification in a listicle", "a quote / DM the creator actually wrote"],
+        avoid=["invented senders or messages", "more than one on screen", "long bodies (truncated after max_chars)"],
+        default_animation="pill grow 0.2 s out_back, content fade 0.12 s, linear sideways drift, collapse 0.22 s",
+        sfx=["pop", "ui"], masking="none (behind_subject optional, like the reference)",
+        performance="backdrop-filter blur (moderate)",
+        example={"start": 0.3, "end": 3.3, "name": "Your Name", "body": "Don't overprice your property"}),
+    "hologram_ghost": dict(name="Scan-line hologram ghost", category="vfx", fn=hologram_ghost,
+        description="Owner-supplied cut-out of a person composited on the wall at ~80 % opacity with horizontal scan lines "
+                    "(0.47 % H), bottom 15 % fading to lines only; pixel-block mosaic build 0.33 s, block disintegration out.",
+        use_cases=["'this guy' / 'my past self' / the people the speaker talks about"],
+        avoid=["without a real owner cut-out (transparent PNG / matted clip)", "over the presenter's face", "when the background mask is flagged"],
+        default_animation="mosaic build 0.33 s (random blocks + pixelation resolving), reverse disintegration 0.33 s",
+        sfx=["digital", "reveal"], masking="recommended (background layer keeps the presenter in front)",
+        performance="SVG pixelate filter during build/exit only; CSS mask for scan lines (cheap)",
+        example={"start": 0.2, "end": 3.0, "src": "<owner cut-out png>", "x": 0.75, "y": 0.28}),
+    "countdown_screen": dict(name="Countdown timer on a screen", category="ui", fn=countdown_screen,
+        description="mm:ss timer (big white digits, thin depleting pale-rose ring, black screen) pinned to a laptop/phone "
+                    "screen quad (static corners or four point tracks); ticks one digit per real second to 00:00.",
+        use_cases=["'in under 30 seconds' promises: the timer is the listicle's spine and hits 00:00 on the CTA"],
+        avoid=["when no time is promised", "screens you cannot see four corners of", "timers that don't run in real time"],
+        default_animation="fade in 0.12 s; digits ceil(remaining) per second; ring depletes linearly",
+        sfx=["tick", "click"], masking="none", performance="cheap (+ 4 point tracks for a moving camera)",
+        example={"start": 0.0, "end": 9.0, "seconds": 8, "hold": 0.5, "corners": [[0.05, 0.62], [0.36, 0.63], [0.36, 0.78], [0.05, 0.77]]}),
     "light_sweep": dict(name="Light sweep", category="vfx", fn=light_sweep, description="Diagonal light band sweeping across (screen blend).",
         use_cases=["reveal accents", "on luxury words"], avoid=["repeating on every element"], default_animation="one pass, in_out_cubic",
         sfx=["shimmer"], masking="none", performance="cheap", example={"start": 0.2, "end": 1.2}),

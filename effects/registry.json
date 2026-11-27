@@ -1832,6 +1832,260 @@
       "performance": "cheap (+ point track)"
     },
     {
+      "id": "graphics.neon_pill_list",
+      "name": "Neon pill listicle",
+      "category": "ui",
+      "description": "One neon pill per spoken list item (fill #080808, 2-3 px #FF35BE border, #D600FF glow, white bold label): ring -> dark dot -> capsule -> label over 0.5 s; the group leaves together with the reverse build.",
+      "status": "tested",
+      "verified": {
+        "showcase": "SC11-neon-pills",
+        "date": "2026-11-26",
+        "inspected": "frame strip at 30 fps: translucent ring -> dark dot -> capsule grows from the dot -> label wipes in (~0.5 s) per pill on its word; full-res frame: #080808 fill, magenta border, violet glow, white Inter 700 labels (matches V9 0131); reverse exit (label -> capsule -> dot) with all three pills leaving together"
+      },
+      "timeline_path": "graphics[] via ops.add_effect effect='neon_pill_list'",
+      "params": {
+        "end": "required",
+        "items": "required",
+        "start": "None",
+        "height": "0.05",
+        "label_size": "0.034",
+        "fill": "'#080808'",
+        "border": "'#FF35BE'",
+        "border_width": "2.5",
+        "glow": "'#D600FF'",
+        "label_color": "'#FFFFFF'",
+        "font_family": "'Inter'",
+        "weight": "700",
+        "build": "0.5",
+        "exit_stagger": "0.0",
+        "layer": "'foreground'",
+        "reason": "'list items the speaker names, built as neon pills'"
+      },
+      "example": {
+        "end": 4.5,
+        "items": [
+          {
+            "text": "Marketing Plan",
+            "start": 0.3,
+            "x": 0.27,
+            "y": 0.4
+          },
+          {
+            "text": "Strategy",
+            "start": 1.6,
+            "x": 0.74,
+            "y": 0.58
+          }
+        ]
+      },
+      "preview": "effects/previews/neon_pill_list.jpg",
+      "use_cases": [
+        "2-4 list items the speaker names (plan / strategy / execution)",
+        "zig-zag around the head or a column beside the subject"
+      ],
+      "avoid": [
+        "more than ~4 pills at once",
+        "labels longer than ~3 words",
+        "covering the face",
+        "items not said in the dialogue"
+      ],
+      "default_animation": "per item: ring pop 0.1 s, dot fill, capsule grow 0.17 s, label wipe; exit reverse ~0.5 s, all pills together",
+      "sfx": [
+        "pop",
+        "click"
+      ],
+      "masking": "none",
+      "performance": "cheap (DOM shapes + text)"
+    },
+    {
+      "id": "graphics.glass_notification",
+      "name": "Glass iOS notification",
+      "category": "ui",
+      "description": "Frosted iOS-style banner (~0.70 W x 0.065 H, pill radius, backdrop blur) with avatar, bold name and the creator's own words; pops open Dynamic-Island style, drifts, collapses to exit.",
+      "status": "tested",
+      "verified": {
+        "showcase": "SC12-glass-notification",
+        "date": "2026-11-26",
+        "inspected": "frosted banner (backdrop blur visible after the flat-group preserve-3d fix) pops open from a pill, avatar + bold name + word-boundary-truncated body, behind her hair via the subject matte (like V9 0046), slow left drift, collapses to a pill on exit"
+      },
+      "timeline_path": "graphics[] via ops.add_effect effect='glass_notification'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "name": "required",
+        "body": "required",
+        "avatar": "None",
+        "avatar_kind": "'image'",
+        "avatar_start_from": "0.0",
+        "x": "0.5",
+        "y": "0.32",
+        "width": "0.7",
+        "height": "0.065",
+        "drift": "-0.04",
+        "tint": "'rgba(54,63,63,0.62)'",
+        "blur": "26",
+        "max_chars": "40",
+        "font_family": "'Inter'",
+        "layer": "'foreground'",
+        "reason": "\"the tip as a phone notification in the speaker's own words\""
+      },
+      "example": {
+        "start": 0.3,
+        "end": 3.3,
+        "name": "Your Name",
+        "body": "Don't overprice your property"
+      },
+      "preview": "effects/previews/glass_notification.jpg",
+      "use_cases": [
+        "one tip per notification in a listicle",
+        "a quote / DM the creator actually wrote"
+      ],
+      "avoid": [
+        "invented senders or messages",
+        "more than one on screen",
+        "long bodies (truncated after max_chars)"
+      ],
+      "default_animation": "pill grow 0.2 s out_back, content fade 0.12 s, linear sideways drift, collapse 0.22 s",
+      "sfx": [
+        "pop",
+        "ui"
+      ],
+      "masking": "none (behind_subject optional, like the reference)",
+      "performance": "backdrop-filter blur (moderate)"
+    },
+    {
+      "id": "graphics.hologram_ghost",
+      "name": "Scan-line hologram ghost",
+      "category": "vfx",
+      "description": "Owner-supplied cut-out of a person composited on the wall at ~80 % opacity with horizontal scan lines (0.47 % H), bottom 15 % fading to lines only; pixel-block mosaic build 0.33 s, block disintegration out.",
+      "status": "tested",
+      "verified": {
+        "showcase": "SC13-hologram-ghost",
+        "date": "2026-11-26",
+        "inspected": "owner cut-out on the back wall (background layer, presenter in front): random pixel-block mosaic build with pixelation resolving, 9 px scan lines at 1920 (0.47 % H), bottom fading to thin lines only (bottom-aligned), block disintegration out (compare V6 0010 / 0019)"
+      },
+      "timeline_path": "graphics[] via ops.add_effect effect='hologram_ghost'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "src": "required",
+        "kind": "'image'",
+        "x": "0.75",
+        "y": "0.28",
+        "w": "0.34",
+        "h": "0.3",
+        "opacity": "0.8",
+        "scan_period": "0.0047",
+        "duty": "0.62",
+        "line_duty": "0.3",
+        "fade_bottom": "0.15",
+        "build": "0.33",
+        "out": "0.33",
+        "cols": "12",
+        "start_from": "0.0",
+        "fit": "'contain'",
+        "track": "None",
+        "seed": "None",
+        "layer": "'background'",
+        "reason": "'the person the speaker refers to, as a scan-line hologram on the wall'"
+      },
+      "example": {
+        "start": 0.2,
+        "end": 3.0,
+        "src": "<owner cut-out png>",
+        "x": 0.75,
+        "y": 0.28
+      },
+      "preview": "effects/previews/hologram_ghost.jpg",
+      "use_cases": [
+        "'this guy' / 'my past self' / the people the speaker talks about"
+      ],
+      "avoid": [
+        "without a real owner cut-out (transparent PNG / matted clip)",
+        "over the presenter's face",
+        "when the background mask is flagged"
+      ],
+      "default_animation": "mosaic build 0.33 s (random blocks + pixelation resolving), reverse disintegration 0.33 s",
+      "sfx": [
+        "digital",
+        "reveal"
+      ],
+      "masking": "recommended (background layer keeps the presenter in front)",
+      "performance": "SVG pixelate filter during build/exit only; CSS mask for scan lines (cheap)"
+    },
+    {
+      "id": "graphics.countdown_screen",
+      "name": "Countdown timer on a screen",
+      "category": "ui",
+      "description": "mm:ss timer (big white digits, thin depleting pale-rose ring, black screen) pinned to a laptop/phone screen quad (static corners or four point tracks); ticks one digit per real second to 00:00.",
+      "status": "tested",
+      "verified": {
+        "showcase": "SC14-countdown-screen",
+        "date": "2026-11-26",
+        "inspected": "timer pinned to a four-point-tracked quad (perspective warp, stays world-locked through the handheld move and camera push), 00:03 -> 00:02 -> 00:01 -> 00:00 one digit per real second, thin pale-rose ring depleting, fade out after 00:00"
+      },
+      "timeline_path": "graphics[] via ops.add_effect effect='countdown_screen'",
+      "params": {
+        "start": "required",
+        "end": "required",
+        "seconds": "30",
+        "corners": "None",
+        "targets": "None",
+        "w": "0.36",
+        "h": "0.13",
+        "hold": "0.0",
+        "ring_color": "'#F0B0C0'",
+        "track_color": "'rgba(255,255,255,0.16)'",
+        "digit_color": "'#FFFFFF'",
+        "screen_fill": "'#050506'",
+        "sublabel": "None",
+        "smoothing": "0.3",
+        "font_family": "'Inter'",
+        "layer": "'foreground'",
+        "reason": "'visible countdown proving the time promise the speaker makes'"
+      },
+      "example": {
+        "start": 0.0,
+        "end": 9.0,
+        "seconds": 8,
+        "hold": 0.5,
+        "corners": [
+          [
+            0.05,
+            0.62
+          ],
+          [
+            0.36,
+            0.63
+          ],
+          [
+            0.36,
+            0.78
+          ],
+          [
+            0.05,
+            0.77
+          ]
+        ]
+      },
+      "preview": "effects/previews/countdown_screen.jpg",
+      "use_cases": [
+        "'in under 30 seconds' promises: the timer is the listicle's spine and hits 00:00 on the CTA"
+      ],
+      "avoid": [
+        "when no time is promised",
+        "screens you cannot see four corners of",
+        "timers that don't run in real time"
+      ],
+      "default_animation": "fade in 0.12 s; digits ceil(remaining) per second; ring depletes linearly",
+      "sfx": [
+        "tick",
+        "click"
+      ],
+      "masking": "none",
+      "performance": "cheap (+ 4 point tracks for a moving camera)"
+    },
+    {
       "id": "graphics.light_sweep",
       "name": "Light sweep",
       "category": "vfx",

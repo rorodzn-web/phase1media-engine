@@ -568,6 +568,51 @@ def sfx(tags) -> None:
         click.echo(f"  {i['file']:<24} {','.join(i['tags']):<40} {i['license']}")
 
 
+@main.group("sfx-source")
+def sfx_source_cmd() -> None:
+    """Licensed REAL recordings: search Openverse, verify licence on the landing page, fetch with manifest."""
+
+
+@sfx_source_cmd.command("search")
+@click.argument("query")
+@click.option("--licences", default="cc0,by", help="subset of cc0,pdm,by")
+def sfx_source_search(query, licences) -> None:
+    from .sfx_source import search
+    for r in search(query, tuple(licences.split(","))):
+        click.echo(f"  {r['id']}  {r['license']}{r['license_version'] or ''}  {r['duration']:6.1f}s  "
+                   f"{r['title'][:44]!r} by {r['creator'][:20]}  {r['landing_url']}")
+
+
+@sfx_source_cmd.command("fetch")
+@click.argument("openverse_id")
+@click.option("--slug", required=True)
+@click.option("--tags", required=True, help="comma-separated, e.g. tap,text,caption,ui")
+@click.option("--description", default="")
+@click.option("--slice", "n_slices", type=int, default=0, help="also cut N single hits (taps/clicks) into WAVs")
+@click.option("--slice-tags", default="", help="tags for the sliced hits (default: --tags)")
+def sfx_source_fetch(openverse_id, slug, tags, description, n_slices, slice_tags) -> None:
+    from .sfx_source import _index_upsert, fetch, get, slice_hits
+    root = LIBRARY_ROOT / "sfx"
+    m = fetch(get(openverse_id), root, slug, tags.split(","), description)
+    click.echo(f"  {m['file']}  {m['licence']}  {m['bytes']} B  sha256 {m['sha256'][:12]}  ({m['licence_seen']})")
+    if n_slices:
+        st = (slice_tags or tags).split(",")
+        for p in slice_hits(root / m["file"], root / "real", slug, n=n_slices):
+            _index_upsert(root, {"file": f"real/{p.name}", "tags": st, "description": f"single hit cut from {m['title']}",
+                                 "license": m["licence"], "source": m["page_url"], "creator": m["creator"],
+                                 "attribution": m["attribution"], "derived_from": m["file"],
+                                 "manifest": f"real/manifest/{slug}.json"})
+            click.echo(f"    slice {p.name}")
+
+
+@sfx_source_cmd.command("credits")
+def sfx_source_credits() -> None:
+    from .sfx_source import credits
+    root = LIBRARY_ROOT / "sfx"
+    (root / "CREDITS.md").write_text(credits(root))
+    click.echo(f"  wrote {root / 'CREDITS.md'}")
+
+
 @main.command()
 @click.option("--name", default="demo")
 @click.option("--final", is_flag=True)

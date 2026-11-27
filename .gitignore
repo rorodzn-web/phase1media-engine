@@ -24,3 +24,6 @@ remotion/.agents/
 remotion/.claude/
 
 dist/
+
+# owner audition renders
+exports_sfx/

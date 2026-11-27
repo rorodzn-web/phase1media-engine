@@ -173,7 +173,7 @@ reference analysis (§3), colour grading (§9), and 5 of 7 presets (§11).
 | RTX 3070 Ti optimisation | ✅ | bf16 autocast, frames offloaded to RAM, large model 1.4 GB peak VRAM, ~4.3 fps at 1280 px incl. I/O |
 
 ### §7 Motion graphics & VFX library (Phase 2, session 4)
-Built as Remotion primitives (text, shape, line, arc, counter, bar, chart, media, icon, fx, group) + 32 parameterised
+Built as Remotion primitives (text, shape, line, arc, counter, bar, chart, media, icon, fx, group) + 36 parameterised
 effects in `p1m/graphics/effects.py`; every effect example validates (test). Status per spec item:
 | Requirement | Status | Evidence / gap |
 |---|---|---|
@@ -198,6 +198,10 @@ effects in `p1m/graphics/effects.py`; every effect example validates (test). Sta
 | Perspective transforms, parallax, simulated 3D | ✅ | element rotate_x/rotate_y/perspective, `parallax_cards` — SC07 |
 | Motion-tracked labels | ✅ | point tracks (LK, < 1 % error test) + face/subject tracks mapped through the camera — SC04, SC08 |
 | Property boundary outlines (verified geometry) | ❌ | needs verified geometry input (survey/GIS + camera solve); not started |
+| UI listicle: neon pills (Premium Reel, V9 / board) | ✅ | `neon_pill_list` ring → dot → capsule → label per spoken item, group reverse exit — SC11 (2026-11-26) |
+| UI: glass iOS notification (Premium Reel, V9) | ✅ | `glass_notification` frosted pill banner, avatar + name + body, pop / drift / collapse — SC12, behind the hair via the matte |
+| Scan-line hologram ghost (Premium Reel, V6) | ✅ | `hologram_ghost` (media `props.mosaic` pixel-block build/disintegration + `style.scanlines` mask) — SC13 |
+| Countdown timer on a tracked screen (Premium Reel, V9) | ✅ | `countdown_screen` = counter `format: "mm:ss"`, `rounding: "ceil"` + depleting arc in a group pinned with the new `Element.quad` (4 point tracks, perspective warp) — SC14; quad maths parity-tested against OpenCV |
 | Effect registry (definitions, params, preview, use cases, inappropriate uses, default animation, SFX, masking, performance) | ✅ | generated from code (`p1m effects --write`), spec fields enforced by test_every_entry_documents_the_spec_fields; status `tested` only with a verified preview |
 
 ### §8 Sound design
@@ -479,6 +483,24 @@ all-or-nothing, `--dry-run`, step-level `sfx`) and the new time-based op `set_ca
 plan applied to the base cut (v20 → v21) reproduces the hand-built v17 exactly (captions + graphics), draft QA PASSED.
 Tests: `tests/test_batch_plan.py`. Rebuild the zip after changing the local skill, registry or tokens.
 
+## Premium Reel effects (2026-11-26)
+Four registry effects for the Premium Reel skill (`.claude/skills/premium-reel`), all `tested` (SC11-SC14 rendered,
+frames inspected; `tests/test_premium_ui_effects.py`): `neon_pill_list`, `glass_notification`, `hologram_ghost`,
+`countdown_screen`. New engine capabilities they needed (usable by any graphic):
+- `Element.quad {corners, targets, smoothing}`: pins a box (width x height) onto four corners with a perspective
+  `matrix3d` (`remotion/src/anim/quad.ts`). `targets` (e.g. `point:<id>` x4) are resolved per frame by the
+  compositor as job tracks `<id>#q<i>` (`composite.track_specs`); static `corners` are the fallback. Top-level
+  elements only (corners are output-frame coordinates).
+- counter props `format: "mm:ss"` and `rounding: "ceil" | "floor" | "round"`.
+- media `props.mosaic {in, out, cols, seed}` (seeded block reveal via clip-path + SVG pixelate filter),
+  `props.position` (object-position), `style.scanlines {period, duty, line_duty, fade_bottom}` (CSS mask layers).
+- Fix: groups only get `transform-style: preserve-3d` when something inside is 3D. Chrome drops
+  `backdrop-filter` inside a 3D context, so glass inside flat groups (stat_card, property_stats, tracked_label, reel
+  labels) was rendering unblurred; parallax / tilted cards keep their 3D context.
+Known limits: quad tracking quality depends on the four corners (LK point tracks are lost under occlusion; pick
+textured, unoccluded corners and check `lost_frames`); the hologram needs an owner-supplied matted cut-out
+(the showcase derives one from the SC02 subject matte).
+
 ## Continuation point
 Session 4 built and verified the Phase 2 compositor (see "Phase 2 acceptance"). Git on `main`, commit per milestone.
 Next, in order:
@@ -494,3 +516,24 @@ Next, in order:
 5. After the NVIDIA driver is ≥ 610: NVENC draft encoder (Phase 4 item), gated by `env.gpu.nvenc_available()`.
 Perf notes: glass/backdrop-filter effects are the slowest Remotion layers (SC07 ~2x the others); SAM 2 large ~4.3 fps
 incl. I/O at 1280 px; a 3.7 s 1080x1920 composite ~35-60 s end to end.
+
+## Integration plan P1: licensed real SFX (2026-11-26)
+Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, cloud architecture, phases P0-P8).
+- New `p1m/sfx_source.py` + CLI `p1m sfx-source search|fetch|credits`:
+  - Searches Openverse with `license=cc0,by`.
+  - **Re-verifies the licence on each item's own landing page.** NC, ND, SA, mismatches and missing licences are
+    refused, and nothing is written.
+  - Downloads, stores a sha256 manifest per asset (`library/sfx/real/manifest/`) and upserts the index
+    (tags, licence, attribution).
+  - `--slice N` cuts single hits (onset-detected, best peak-to-tail) into short WAVs that inherit the parent's
+    licence.
+  - `credits` writes `library/sfx/CREDITS.md`.
+- Library: 13 CC0 Freesound recordings, all verified (the landing pages show the CC0 deed). 4 tap sources were
+  sliced into 22 taps, plus 5 chimes, 2 risers and 2 swooshes.
+  - Measured: the Caitlin_100 iPhone taps are the closest to an iPhone keyboard click (~20 ms, ~5.2 kHz).
+  - The Nifargov slices 04/06 contain the haptic motor and are kept out of the tap set.
+- Tests: `tests/test_sfx_source.py` (licence gate, refusal path, manifest/index, credits, hit detection) and
+  `test_real_recordings_have_verified_licence_and_intact_files`. `test_library_is_complete_licensed_and_subtle`
+  now skips full source recordings, which are never cued directly. 113 pass (`-m "not slow"`).
+- Owner audition: `scripts/sfx_audition.py` → `exports_sfx/SFX_AUDITION_real_recordings.mp4` (gitignored).
+  **Status: partial** until the owner picks the tap and chime by ear. Then wire the picks into the V2 reel.

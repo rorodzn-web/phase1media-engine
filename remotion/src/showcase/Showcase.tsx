@@ -7,7 +7,8 @@ import {Composite, CompositeProps} from '../Composite';
 export const SHOWCASE_IDS = [
   'SC01-editorial-typography', 'SC02-text-behind-subject', 'SC03-gradient-typography', 'SC04-neon-arc',
   'SC05-follower-counter', 'SC06-floating-cards', 'SC07-perspective-parallax', 'SC08-tracked-property-info',
-  'SC09-kinetic-typography', 'SC10-sound-synced-graphics', 'SC00-reel',
+  'SC09-kinetic-typography', 'SC10-sound-synced-graphics', 'SC11-neon-pills', 'SC12-glass-notification',
+  'SC13-hologram-ghost', 'SC14-countdown-screen', 'SC00-reel',
 ];
 
 export const Showcase: React.FC = () => (

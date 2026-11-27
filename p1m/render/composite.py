@@ -25,7 +25,7 @@ import numpy as np
 
 from ..masking.refine import refine
 from ..project import ENGINE_ROOT, LIBRARY_ROOT
-from ..timeline.schema import Element, MaskSpec, SfxEvent, Timeline
+from ..timeline.schema import Element, MaskSpec, SfxEvent, Timeline, Track
 from ..util import P1MError, ffmpeg_base, fingerprint, read_json, run, write_json
 
 REMOTION_ROOT = ENGINE_ROOT / "remotion"
@@ -48,6 +48,24 @@ def abs_walk(tl: Timeline):
             yield from rec(c, a, top)
     for g in tl.graphics:
         yield from rec(g, 0.0, g)
+
+
+QUAD_KEY = "{id}#q{i}"  # job.tracks key of quad corner i (TL, TR, BR, BL) - read by remotion ElementView
+
+
+def track_specs(tl: Timeline) -> dict[str, tuple[Track, float, float, bool]]:
+    """Everything the plate pass must resolve per frame: {key: (track, abs start, abs end, required)}.
+    Element tracks use the element id; quad corners use QUAD_KEY. Quad corners with static `corners` as a fallback
+    are optional (no data -> the static corner is used)."""
+    out: dict[str, tuple[Track, float, float, bool]] = {}
+    for e, a, b, _ in abs_walk(tl):
+        if e.track:
+            out[e.id] = (e.track, a, b, True)
+        if e.quad and e.quad.targets:
+            for i, tgt in enumerate(e.quad.targets):
+                out[QUAD_KEY.format(id=e.id, i=i)] = (Track(target=tgt, smoothing=e.quad.smoothing), a, b,
+                                                      e.quad.corners is None)
+    return out
 
 
 def _merge(iv: list[list[float]], gap: float = 0.0) -> list[list[float]]:
@@ -351,7 +369,7 @@ def prepare_job(tl: Timeline, base_dir: Path, *, mode: str, w: int, h: int, reso
 
     # 3. plate + subject frames + tracks (one pass, same transform for everything)
     log("[composite] rendering plate + subject layer")
-    tracked = {e.id: (e.track, a, b) for e, a, b, _ in abs_walk(tl) if e.track}
+    tracked = track_specs(tl)
     src_tracks = {sid: _report(base_dir, sid).get("track") for sid in {c.source for c in tl.clips}}
     src_points = {sid: (read_json(base_dir / "analysis" / f"{sid}.points.json")
                         if (base_dir / "analysis" / f"{sid}.points.json").exists() else {})
@@ -391,7 +409,7 @@ def prepare_job(tl: Timeline, base_dir: Path, *, mode: str, w: int, h: int, reso
                     rgba = np.dstack([frame, np.clip(a * 255 + 0.5, 0, 255).astype(np.uint8)])
                     cv2.imwrite(str(job / "subject" / f"{gi:06d}.png"), rgba, [cv2.IMWRITE_PNG_COMPRESSION, 1])
                     subject_frames.append(gi)
-            for eid, (trk, a, b) in tracked.items():
+            for eid, (trk, a, b, _req) in tracked.items():
                 if a - 0.1 <= t <= b + 0.1:
                     pt = _track_point(src_tracks.get(info["source"]), info["src_t"], trk.target,
                                       src_points.get(info["source"]))
@@ -410,7 +428,8 @@ def prepare_job(tl: Timeline, base_dir: Path, *, mode: str, w: int, h: int, reso
     plate = job / "plate.mp4"
     encode(frames(), total, w, h, fps, None, None, plate, crf=12 if mode == "final" else 20,
            preset="medium" if mode == "final" else "veryfast", audio_bitrate="192k", codec="h264")
-    missing = [k for k, v in tracks_out.items() if not v]
+    missing = [k for k, v in tracks_out.items() if not v and tracked[k][3]]
+    tracks_out = {k: v for k, v in tracks_out.items() if v}
     if missing:
         raise P1MError(f"tracked elements without subject track data: {missing} (run `p1m analyze` with tracking)")
     for wmsg in face_overlaps(tl, face_screen) + safe_zone_issues(tl):

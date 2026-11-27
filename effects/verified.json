@@ -25,5 +25,13 @@
   "underline": {"showcase": "SC10-sound-synced-graphics", "date": "2026-11-24", "inspected": "line draws on with a click cue (+3 ms placement)"},
   "keyword_reveal": {"showcase": "SC10-sound-synced-graphics", "date": "2026-11-24",
     "inspected": "wipe-up reveal with impact cue, zoom-through exit with swipe cue (+3 ms)"},
-  "light_sweep": {"showcase": "SC10-sound-synced-graphics", "date": "2026-11-24", "inspected": "band sweep with shimmer cue (+3 ms)"}
+  "light_sweep": {"showcase": "SC10-sound-synced-graphics", "date": "2026-11-24", "inspected": "band sweep with shimmer cue (+3 ms)"},
+  "neon_pill_list": {"showcase": "SC11-neon-pills", "date": "2026-11-26",
+    "inspected": "frame strip at 30 fps: translucent ring -> dark dot -> capsule grows from the dot -> label wipes in (~0.5 s) per pill on its word; full-res frame: #080808 fill, magenta border, violet glow, white Inter 700 labels (matches V9 0131); reverse exit (label -> capsule -> dot) with all three pills leaving together"},
+  "glass_notification": {"showcase": "SC12-glass-notification", "date": "2026-11-26",
+    "inspected": "frosted banner (backdrop blur visible after the flat-group preserve-3d fix) pops open from a pill, avatar + bold name + word-boundary-truncated body, behind her hair via the subject matte (like V9 0046), slow left drift, collapses to a pill on exit"},
+  "hologram_ghost": {"showcase": "SC13-hologram-ghost", "date": "2026-11-26",
+    "inspected": "owner cut-out on the back wall (background layer, presenter in front): random pixel-block mosaic build with pixelation resolving, 9 px scan lines at 1920 (0.47 % H), bottom fading to thin lines only (bottom-aligned), block disintegration out (compare V6 0010 / 0019)"},
+  "countdown_screen": {"showcase": "SC14-countdown-screen", "date": "2026-11-26",
+    "inspected": "timer pinned to a four-point-tracked quad (perspective warp, stays world-locked through the handheld move and camera push), 00:03 -> 00:02 -> 00:01 -> 00:00 one digit per real second, thin pale-rose ring depleting, fade out after 00:00"}
 }

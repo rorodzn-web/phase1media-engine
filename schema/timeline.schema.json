@@ -882,6 +882,18 @@
           ],
           "default": null
         },
+        "quad": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Quad"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "warp the box onto a (tracked) four-corner quad"
+        },
         "props": {
           "additionalProperties": true,
           "title": "Props",
@@ -1555,6 +1567,63 @@
         }
       },
       "title": "Output",
+      "type": "object"
+    },
+    "Quad": {
+      "additionalProperties": false,
+      "description": "Pin an element's box to a four-corner quadrilateral (screen replacement, signs, framed photos): the box\n(x/y/anchor ignored) is drawn at its own width x height and warped with a perspective transform so its corners\nland on the quad. Corner order: top-left, top-right, bottom-right, bottom-left.\n`targets` = four track targets (normally 'point:<id>' from `p1m track-point`, one per screen corner) resolved\nper output frame through the camera transform, like `track`; `corners` = static output-normalised corners, used\non their own or as the fallback where a target has no data (Studio preview without a prepared job).",
+      "properties": {
+        "corners": {
+          "anyOf": [
+            {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "[[x,y] x4] TL, TR, BR, BL (output-normalised)",
+          "title": "Corners"
+        },
+        "targets": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "four track targets, same order as corners",
+          "title": "Targets"
+        },
+        "smoothing": {
+          "default": 0.3,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Smoothing",
+          "type": "number"
+        }
+      },
+      "title": "Quad",
       "type": "object"
     },
     "Reframe": {

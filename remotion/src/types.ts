@@ -26,12 +26,14 @@ export type Motion = {preset: string; duration: number; delay: number; easing: s
 export type Keyframe = {t: number; x?: number | null; y?: number | null; scale?: number | null; rotation?: number | null;
   rotate_x?: number | null; rotate_y?: number | null; opacity?: number | null; value?: number | null; easing: string};
 export type TrackSpec = {target: string; offset: [number, number]; smoothing: number};
+/** Four-corner pin (TL, TR, BR, BL). Tracked corners arrive in job.tracks as `<id>#q<i>`; `corners` is the static fallback. */
+export type QuadSpec = {corners: [number, number][] | null; targets: string[] | null; smoothing: number};
 export type ElementT = {
   id: string; type: 'group' | 'text' | 'shape' | 'line' | 'arc' | 'counter' | 'bar' | 'chart' | 'media' | 'icon' | 'fx';
   start: number; end: number; layer: 'background' | 'behind_subject' | 'foreground' | 'overlay'; z: number;
   x: number; y: number; anchor: [number, number]; width: number | null; height: number | null; scale: number;
   rotation: number; rotate_x: number; rotate_y: number; perspective: number | null; opacity: number;
-  track: TrackSpec | null; props: Record<string, any>; style: Record<string, any>; enter: Motion | null; exit: Motion | null;
+  track: TrackSpec | null; quad?: QuadSpec | null; props: Record<string, any>; style: Record<string, any>; enter: Motion | null; exit: Motion | null;
   idle: Record<string, number> | null; keyframes: Keyframe[]; children: ElementT[]; reason: string; effect: string | null;
 };
 export type Job = {id: string; width: number; height: number; fps: number; frames: number; plate: string; subjectDir: string;

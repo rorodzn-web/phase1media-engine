@@ -109,8 +109,14 @@ const fmt = (v: number, decimals: number, sep: string) => {
 
 export const CounterEl: React.FC<{c: ElCtx}> = ({c}) => {
   const p = c.el.props, s = c.el.style;
-  const v = lerp(p.from ?? 0, p.to ?? 0, valueProgress(c));
-  const txt = `${p.prefix ?? ''}${fmt(v, p.decimals ?? 0, p.separator ?? ',')}${p.suffix ?? ''}`;
+  const raw = lerp(p.from ?? 0, p.to ?? 0, valueProgress(c));
+  // rounding: 'ceil' = a real countdown timer (shows 00:30 for the whole first second), 'floor', or none (decimals)
+  const v = p.rounding === 'ceil' ? Math.ceil(raw - 1e-6) : p.rounding === 'floor' ? Math.floor(raw + 1e-6)
+    : p.rounding === 'round' ? Math.round(raw) : raw;
+  const body = p.format === 'mm:ss'
+    ? `${String(Math.floor(Math.max(0, v) / 60)).padStart(2, '0')}:${String(Math.floor(Math.max(0, v) % 60)).padStart(2, '0')}`
+    : fmt(v, p.decimals ?? 0, p.separator ?? ',');
+  const txt = `${p.prefix ?? ''}${body}${p.suffix ?? ''}`;
   return (
     <div style={{fontFamily: `"${s.font ?? 'Inter'}"`, fontWeight: s.weight ?? 700, fontStyle: s.italic ? 'italic' : 'normal',
       fontSize: (s.size ?? 0.08) * c.W, letterSpacing: `${s.tracking ?? -0.02}em`, whiteSpace: 'nowrap',

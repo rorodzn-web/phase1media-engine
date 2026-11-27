@@ -1,0 +1,25 @@
+{
+  "slug": "riser_rizzard",
+  "file": "real/riser_rizzard.mp3",
+  "title": "Riser",
+  "creator": "Rizzard",
+  "creator_url": "https://freesound.org/people/Rizzard",
+  "provider": "freesound",
+  "openverse_id": "96a9062b-be8d-42ae-aacc-f64d3a34294a",
+  "page_url": "https://freesound.org/people/Rizzard/sounds/561207",
+  "download_url": "https://cdn.freesound.org/previews/561/561207_10825267-hq.mp3",
+  "licence": "CC0-1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "\"Riser\" by Rizzard is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+  "licence_seen": "creativecommons.org/publicdomain/zero/1.0",
+  "licence_confirmed": true,
+  "checked_at": "2026-11-27T00:22:39+00:00",
+  "bytes": 49306,
+  "sha256": "c512a725e9c866277b3fa0f8e7f8f311d5cca619bb0fac2e3620958f2a8b7e49",
+  "tags": [
+    "riser",
+    "build",
+    "reveal"
+  ],
+  "description": "Riser (2 s)"
+}

@@ -135,7 +135,51 @@ def specs(proj: Project, source: str, t0: float, t1: float) -> list[tuple[str, s
                                                              {"on": "0.25", "tag": "digital", "gain_db": -18}]})
     tl = ops.add_graphic(tl, {**SAMPLE, "start": 2.1, "end": D})
     out.append(("SC10-sound-synced-graphics", "Sound-synchronised graphics", tl, "keyword_reveal"))
+    # --- Premium Reel UI / depth effects (her words; timeline t = source t - t0)
+    # 11 neon pill listicle: one pill per phrase, label lands just after the word, group leaves together
+    tl = add(base, "neon_pill_list", items=[{"text": "What If", "start": 0.36, "x": 0.27, "y": 0.42},
+                                            {"text": "Your Child", "start": 1.3, "x": 0.73, "y": 0.52},
+                                            {"text": "A Lifetime", "start": 2.45, "x": 0.3, "y": 0.62}])
+    out.append(("SC11-neon-pills", "Neon pill listicle (ring > dot > capsule > label)", tl, "neon_pill_list"))
+    # 12 glass notification behind her head (sender name is a demo -> labelled)
+    tl = add(base, "glass_notification", start=0.4, end=D - 0.4, name="Phase1Media", avatar=stills[1],
+             body="What if you can give your child something that lasts a lifetime?", y=0.2, layer="behind_subject")
+    tl = ops.add_graphic(tl, {**SAMPLE, "start": 0, "end": D})
+    out.append(("SC12-glass-notification", "Glass iOS notification", tl, "glass_notification"))
+    # 13 scan-line hologram ghost of the presenter (owner cut-out) on the back wall
+    tl = add(base, "hologram_ghost", start=0.3, end=D - 0.3, src=_ghost_cutout(proj), x=0.8, y=0.2, w=0.36, h=0.3)
+    out.append(("SC13-hologram-ghost", "Scan-line hologram ghost (mosaic build)", tl, "hologram_ghost"))
+    # 14 countdown pinned to a four-point-tracked quad beside her head (stand-in for a laptop screen)
+    tl = add(base, "countdown_screen", start=0.15, seconds=3, hold=0.3, corners=[list(c) for c in TIMER_QUAD],
+             targets=[f"point:{k}" for k in TIMER_POINTS], sublabel="00:00")
+    tl = ops.add_graphic(tl, {**SAMPLE, "start": 0, "end": D,
+                              "props": {"spans": [{**SAMPLE["props"]["spans"][0], "text": "DEMO SCREEN - showcase only"}]}})
+    out.append(("SC14-countdown-screen", "Countdown timer on a tracked screen quad", tl, "countdown_screen"))
     return out
+
+
+# TL, TR, BR, BL (source-normalised): upper tree / window frame, clear of her head and arms (LK: 0-10 lost frames)
+TIMER_QUAD = ((0.60, 0.10), (0.82, 0.12), (0.82, 0.27), (0.62, 0.26))
+TIMER_POINTS = ("screen_tl", "screen_tr", "screen_br", "screen_bl")
+
+
+def _ghost_cutout(proj: Project) -> str:
+    """Half-body RGBA cut-out of the presenter (owner footage) from the SC02 subject matte, for the hologram demo."""
+    import cv2
+    import numpy as np
+    out = proj.root / "media" / "showcase" / "ghost.png"
+    if out.exists():
+        return str(out)
+    frames = sorted((REMOTION_ROOT / "public" / "jobs" / "showcase_SC02-text-behind-subject" / "subject").glob("*.png"))
+    if not frames:
+        raise RuntimeError("run `p1m showcase --only SC02` first (the hologram demo uses its subject matte)")
+    im = cv2.imread(str(frames[len(frames) // 3]), cv2.IMREAD_UNCHANGED)
+    ys, xs = np.nonzero(im[:, :, 3] > 128)
+    y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
+    crop = im[y0:y0 + int((y1 - y0) * 0.5), x0:x1 + 1]
+    out.parent.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(out), crop)
+    return str(out)
 
 
 REEL_TITLES = {
@@ -144,6 +188,8 @@ REEL_TITLES = {
     "SC05-follower-counter": "Animated counter", "SC06-floating-cards": "Floating video cards",
     "SC07-perspective-parallax": "Parallax depth", "SC08-tracked-property-info": "Motion-tracked labels",
     "SC09-kinetic-typography": "Kinetic typography", "SC10-sound-synced-graphics": "Sound-synced graphics",
+    "SC11-neon-pills": "Neon pill listicle", "SC12-glass-notification": "Glass notification",
+    "SC13-hologram-ghost": "Hologram ghost", "SC14-countdown-screen": "Countdown on a screen",
 }
 LABEL_TOP, LABEL_BOTTOM = 0.145, 0.755  # inside the Reels safe area (y 0.115-0.78), label height 0.06
 
@@ -247,7 +293,8 @@ def build(project: str, source: str | None = None, t0: float = 0.3, t1: float | 
     t1 = t1 or min(s["duration"] - 0.05, t0 + 30)
     pts_file = proj.dir("analysis") / f"{source}.points.json"
     have = json.loads(pts_file.read_text()) if pts_file.exists() else {}
-    for pid, (x, y) in {"silver": (0.45, 0.18), "gold": (0.86, 0.57)}.items():
+    want = {"silver": (0.45, 0.18), "gold": (0.86, 0.57), **dict(zip(TIMER_POINTS, TIMER_QUAD))}
+    for pid, (x, y) in want.items():
         if pid not in have:
             save_point(proj.dir("analysis"), source, pid, track_point(Path(s["original"]), 1.0, x, y, 0.0, s["duration"]))
     info = {source: probe(Path(s["original"]))}

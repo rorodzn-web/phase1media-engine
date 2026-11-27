@@ -7,6 +7,7 @@ import {useCurrentFrame, useVideoConfig} from 'remotion';
 import {CameraMotionBlur} from '@remotion/motion-blur';
 import {ease, lerp} from '../anim/easing';
 import {IDENTITY, MotionState, stateClip, stateTransform, unitState} from '../anim/motion';
+import {quadMatrix} from '../anim/quad';
 import type {ElementT, Job, Keyframe} from '../types';
 import {TextEl} from './Text';
 import {ArcEl, BarEl, ChartEl, CounterEl, FxEl, IconEl, LineEl, ShapeEl} from './Graphics';
@@ -41,6 +42,12 @@ export const evalKeyframes = (el: ElementT, t: number) => {
   }
   return out;
 };
+
+/** 3D context only where something inside actually uses 3D: Chrome drops backdrop-filter (glass) inside
+ *  preserve-3d, so flat groups (notifications, labels) must stay flat. */
+const needs3d = (el: ElementT): boolean =>
+  !!el.perspective || !!el.rotate_x || !!el.rotate_y || el.keyframes.some((k) => k.rotate_x != null || k.rotate_y != null) ||
+  el.children.some(needs3d);
 
 const trackAt = (pts: [number, number, number][] | undefined, frame: number): [number, number] | null => {
   if (!pts || !pts.length) return null;
@@ -82,6 +89,26 @@ export const ElementView: React.FC<{el: ElementT; base: number; boxW: number; bo
   const w = el.width != null ? el.width * boxW : undefined;
   const h = el.height != null ? el.height * boxH : undefined;
   const ctx: ElCtx = {el, t, dur, boxW: w ?? boxW, boxH: h ?? boxH, W, H, value: kf.value, motion: ms, absStart: t0};
+  // quad pin: the box is warped onto four (tracked) corners; x/y/anchor/rotation do not apply
+  if (el.quad && w != null && h != null) {
+    const q: [number, number][] = [];
+    for (let i = 0; i < 4; i++) {
+      const p = trackAt(job?.tracks?.[`${el.id}#q${i}`], frame) ?? el.quad.corners?.[i] ?? null;
+      if (!p) return null;
+      q.push([p[0] * W, p[1] * H]);
+    }
+    const qf = [ms.blur > 0.01 ? `blur(${ms.blur}px)` : '', el.style.blur ? `blur(${el.style.blur * W / 1080}px)` : '']
+      .filter(Boolean).join(' ');
+    return (
+      <div style={{position: 'absolute', left: 0, top: 0, width: w, height: h, transformOrigin: '0 0',
+        transform: quadMatrix(q, w, h)}}>
+        <div style={{position: 'absolute', inset: 0, opacity, filter: qf || undefined, clipPath: stateClip(ms),
+          transform: stateTransform(ms), mixBlendMode: el.style.blend as React.CSSProperties['mixBlendMode']}}>
+          <Body c={ctx} />
+        </div>
+      </div>
+    );
+  }
   const transform = `translate(${-el.anchor[0] * 100}%, ${-el.anchor[1] * 100}%) translate(${idleX}px, ${idleY}px) ` +
     `${stateTransform(ms)} rotate(${rotation}deg) rotateX(${rx}deg) rotateY(${ry}deg) scale(${scale})`;
   const filters = [ms.blur > 0.01 ? `blur(${ms.blur}px)` : '', el.style.blur ? `blur(${el.style.blur * W / 1080}px)` : '']
@@ -89,7 +116,7 @@ export const ElementView: React.FC<{el: ElementT; base: number; boxW: number; bo
   const inner = (
     <div style={{position: 'absolute', left: px, top: py, width: w, height: h, transform,
       transformOrigin: `${el.anchor[0] * 100}% ${el.anchor[1] * 100}%`, opacity, filter: filters || undefined,
-      clipPath: stateClip(ms), transformStyle: el.perspective || el.type === 'group' ? 'preserve-3d' : undefined,
+      clipPath: stateClip(ms), transformStyle: needs3d(el) ? 'preserve-3d' : undefined,
       mixBlendMode: el.style.blend as React.CSSProperties['mixBlendMode']}}>
       <Body c={ctx} />
     </div>
@@ -107,7 +134,7 @@ const Body: React.FC<{c: ElCtx}> = ({c}) => {
   switch (c.el.type) {
     case 'group':
       return (
-        <div style={{position: 'absolute', inset: 0, transformStyle: 'preserve-3d'}}>
+        <div style={{position: 'absolute', inset: 0, transformStyle: needs3d(c.el) ? 'preserve-3d' : undefined}}>
           {[...c.el.children].sort((a, b) => a.z - b.z).map((ch) => (
             <ElementView key={ch.id} el={ch} base={c.absStart} boxW={c.boxW} boxH={c.boxH} />
           ))}
