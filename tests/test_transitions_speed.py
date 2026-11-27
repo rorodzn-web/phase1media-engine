@@ -141,3 +141,12 @@ def test_word_morph_effect_times_are_element_relative():
     e = build("word_morph", {"start": 2.0, "end": 6.0, "words": ["buy", "sell", "invest"], "times": [2.0, 3.0, 4.5]})[0]
     assert e["type"] == "text" and [w["t"] for w in e["props"]["morph_words"]] == [0.0, 1.0, 2.5]
     assert e["props"]["morph_easing"] == "spring" and e["props"]["spans"][0]["text"] == "buy"
+
+
+def test_set_look_lut_sets_and_clears_the_grade(media):
+    tl = _tl(media, [{"id": "a", "source": "s", "src_in": 0.0, "src_out": 2.0}])
+    t2 = ops.set_look_lut(tl, "looks/soft_film.cube")
+    assert t2.color.lut == "looks/soft_film.cube" and tl.color.lut is None
+    assert ops.set_look_lut(t2, None).color.lut is None
+    with pytest.raises(Exception):
+        ops.set_look_lut(tl, "looks/soft_film.png")

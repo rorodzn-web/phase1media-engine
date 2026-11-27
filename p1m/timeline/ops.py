@@ -403,6 +403,16 @@ def set_input_transform(tl: Timeline, source: str, transform: str | None) -> Tim
     return Timeline.model_validate(d)
 
 
+def set_look_lut(tl: Timeline, lut: str | None) -> Timeline:
+    """Creative look (grade) LUT for the whole timeline, applied after each source's input transform
+    (log / HDR -> Rec.709). A .cube file, or null to remove the look."""
+    if lut is not None and not str(lut).lower().endswith(".cube"):
+        raise P1MError(f"look LUT must be a .cube file: {lut}")
+    d = _copy(tl)
+    d["color"]["lut"] = lut
+    return Timeline.model_validate(d)
+
+
 def set_reframe(tl: Timeline, focus: tuple[float, float], clip_ids: list[str] | None = None,
                 mode: str = "cover") -> Timeline:
     """Set the crop focus for vertical reframing (all clips, or the listed ones)."""
