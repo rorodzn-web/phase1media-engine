@@ -28,7 +28,9 @@ if command -v apt-get >/dev/null; then
   || $SUDO apt-get install -y -qq --no-install-recommends ffmpeg git ca-certificates curl python3-venv \
     python3-pip fontconfig libnss3 libgbm1 libasound2 >/dev/null
 fi
-ffmpeg -hide_banner -filters 2>/dev/null | grep -q " ass " || { echo "ERROR: ffmpeg lacks libass"; exit 1; }
+# capture first: under pipefail, `ffmpeg | grep -q` fails (grep exits early -> ffmpeg SIGPIPE 141) even when found
+FILTERS=$(ffmpeg -hide_banner -filters 2>/dev/null || true)
+grep -q " ass " <<<"$FILTERS" || { echo "ERROR: ffmpeg lacks libass"; exit 1; }
 python3 -c 'import sys; assert sys.version_info >= (3, 10), sys.version' || { echo "ERROR: need Python 3.10+"; exit 1; }
 node -e 'process.exit(+process.versions.node.split(".")[0] < 18)' 2>/dev/null || { echo "ERROR: need Node 18+"; exit 1; }
 
