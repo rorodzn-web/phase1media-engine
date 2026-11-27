@@ -16,6 +16,9 @@ import {MediaEl} from './Media';
 export type Ctx = {job: Job | null; mediaBase: string};
 export const CompCtx = createContext<Ctx>({job: null, mediaBase: ''});
 export const useComp = () => useContext(CompCtx);
+/** True inside an ancestor's CameraMotionBlur: that blur already renders this subtree at sub-frame times, so a nested
+ *  blur would only multiply the samples (6 x 6 = 36 renders per frame) and exhaust Chrome's memory. */
+const InMotionBlur = createContext(false);
 
 /** Everything a type component needs about "now". */
 export type ElCtx = {el: ElementT; t: number; dur: number; boxW: number; boxH: number; W: number; H: number;
@@ -45,6 +48,10 @@ export const evalKeyframes = (el: ElementT, t: number) => {
 
 /** 3D context only where something inside actually uses 3D: Chrome drops backdrop-filter (glass) inside
  *  preserve-3d, so flat groups (notifications, labels) must stay flat. */
+/** An element opens a shared 3D space for its children only when a CHILD moves in 3D (a camera rig holding tilted
+ *  cards). A card that itself rotates in 3D renders its own face as one flat plane - otherwise the card background
+ *  and its text sit coplanar in 3D and z-fight (text and icons vanish in patches). */
+const childrenNeed3d = (el: ElementT): boolean => el.children.some(needs3d);
 const needs3d = (el: ElementT): boolean =>
   !!el.perspective || !!el.rotate_x || !!el.rotate_y || el.keyframes.some((k) => k.rotate_x != null || k.rotate_y != null) ||
   el.children.some(needs3d);
@@ -133,6 +140,7 @@ const ElementBase: React.FC<{el: ElementT; base: number; boxW: number; boxH: num
   const frame = useCurrentFrame();
   const {fps, width: W, height: H} = useVideoConfig();
   const {job} = useComp();
+  const inBlur = useContext(InMotionBlur);
   const t0 = base + el.start, t1 = base + el.end, now = frame / fps;
   if (now < t0 || now >= t1) return null;
   const t = now - t0, dur = t1 - t0;
@@ -186,7 +194,7 @@ const ElementBase: React.FC<{el: ElementT; base: number; boxW: number; boxH: num
   const inner = (
     <div style={{position: 'absolute', left: px, top: py, width: w, height: h, transform,
       transformOrigin: `${el.anchor[0] * 100}% ${el.anchor[1] * 100}%`, opacity, filter: filters || undefined,
-      clipPath: stateClip(ms), transformStyle: needs3d(el) ? 'preserve-3d' : undefined,
+      clipPath: stateClip(ms), transformStyle: childrenNeed3d(el) ? 'preserve-3d' : undefined,
       mixBlendMode: el.style.blend as React.CSSProperties['mixBlendMode']}}>
       <Body c={ctx} />
     </div>
@@ -195,16 +203,18 @@ const ElementBase: React.FC<{el: ElementT; base: number; boxW: number; boxH: num
     ? <div style={{position: 'absolute', inset: 0, perspective: el.perspective * (W / 1080),
         perspectiveOrigin: `${px}px ${py}px`}}>{inner}</div>
     : inner;
-  const mb = (el.enter?.motion_blur && t < (el.enter.delay + el.enter.duration)) ||
-    (el.exit?.motion_blur && t > dur - el.exit.duration);
-  return mb ? <CameraMotionBlur shutterAngle={180} samples={6}>{persp}</CameraMotionBlur> : persp;
+  const mb = !inBlur && ((el.enter?.motion_blur && t < (el.enter.delay + el.enter.duration)) ||
+    (el.exit?.motion_blur && t > dur - el.exit.duration));
+  return mb
+    ? <InMotionBlur.Provider value={true}><CameraMotionBlur shutterAngle={180} samples={6}>{persp}</CameraMotionBlur></InMotionBlur.Provider>
+    : persp;
 };
 
 const Body: React.FC<{c: ElCtx}> = ({c}) => {
   switch (c.el.type) {
     case 'group':
       return (
-        <div style={{position: 'absolute', inset: 0, transformStyle: needs3d(c.el) ? 'preserve-3d' : undefined}}>
+        <div style={{position: 'absolute', inset: 0, transformStyle: childrenNeed3d(c.el) ? 'preserve-3d' : undefined}}>
           {[...c.el.children].sort((a, b) => a.z - b.z).map((ch) => (
             <ElementView key={ch.id} el={ch} base={c.absStart} boxW={c.boxW} boxH={c.boxH} />
           ))}

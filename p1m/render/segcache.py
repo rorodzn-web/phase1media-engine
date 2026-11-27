@@ -17,6 +17,7 @@ Anything not attributable to a time range goes into the global key (conservative
 from __future__ import annotations
 
 import hashlib
+import os
 import json
 import math
 import shutil
@@ -123,18 +124,28 @@ def render_segments(props_path: Path, plan: list[dict], cache_dir: Path, out: Pa
     if todo:
         log(f"[segments] rendering {len(todo)}/{len(plan)} segment(s) "
             f"({sum(s['b'] - s['a'] + 1 for s in todo)} frames); {len(plan) - len(todo)} reused")
-        job = {"composition": composition, "crf": crf, "concurrency": concurrency,
-               "segments": [{"from": s["a"], "to": s["b"],
-                             "out": str(cache_dir / f"{s['key']}.part.mp4")} for s in todo]}
-        spec = props_path.parent / "segments.json"
-        spec.write_text(json.dumps(job), encoding="utf-8")
+        # P1M_REMOTION_CONCURRENCY overrides; heavy compositions (3D rigs + motion blur + light rays) can exhaust
+        # Chrome's memory at one tab per two cores, so an out-of-memory failure retries at half the tabs (min 2)
+        conc = int(os.environ.get("P1M_REMOTION_CONCURRENCY", concurrency))
         node = shutil.which("node") or shutil.which("node.exe")
         if not node:
             raise P1MError("node not found (Node.js is required for the Remotion compositor)")
-        p = subprocess.run([node, "scripts/render-segments.mjs", str(props_path), str(spec)], cwd=REMOTION_ROOT,
-                           capture_output=True, text=True)
-        if p.returncode != 0:
-            raise P1MError(f"Remotion segment render failed ({p.returncode}):\n{(p.stderr or p.stdout)[-3000:]}")
+        spec = props_path.parent / "segments.json"
+        while True:
+            job = {"composition": composition, "crf": crf, "concurrency": conc,
+                   "segments": [{"from": s["a"], "to": s["b"],
+                                 "out": str(cache_dir / f"{s['key']}.part.mp4")} for s in todo]}
+            spec.write_text(json.dumps(job), encoding="utf-8")
+            p = subprocess.run([node, "scripts/render-segments.mjs", str(props_path), str(spec)], cwd=REMOTION_ROOT,
+                               capture_output=True, text=True)
+            if p.returncode == 0:
+                break
+            err = p.stderr or p.stdout or ""
+            if "ran out of memory" in err and conc > 2:
+                conc = max(2, conc // 2)
+                log(f"[segments] Chrome ran out of memory - retrying at concurrency {conc}")
+                continue
+            raise P1MError(f"Remotion segment render failed ({p.returncode}):\n{err[-3000:]}")
         for s in todo:
             part = cache_dir / f"{s['key']}.part.mp4"
             if not part.exists():

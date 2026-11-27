@@ -765,3 +765,22 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
   - word swaps vs pushes;
   - lockup neighbours not counted as swaps;
   - slide vs scale priority.
+
+### Kinetic toolkit + 16:9 promos (2026-11-27)
+- **What it is:** `p1m/graphics/kinetic.py`, a reusable kinetic-motion toolkit.
+  - 3D camera-rig scenes: push / orbit / tilt / dutch, whip / flip / zoom / tilt_down transitions, shake.
+  - Word moves: slam, pop, flip, spin, side_rise (sideways words), from_*.
+  - Knock-aways that start at contact, kinetic-stack pushes, and SFX from motion cues.
+  - Tests: `tests/test_kinetic.py` (7).
+- **Renderer fixes found while building it:**
+  - **Nested motion blur:** `ElementView.tsx` — no CameraMotionBlur inside an already-blurring ancestor. It
+    multiplied the samples (6×6) and crashed Chrome.
+  - **3D z-fighting:** preserve-3d only when a CHILD needs 3D. A rotating card's text was z-fighting with its face.
+  - **Memory retry:** `segcache.render_segments` retries at half the concurrency on Chrome out-of-memory
+    (`P1M_REMOTION_CONCURRENCY` overrides it).
+  - **Plate cache:** the plate key now hashes LUT file contents.
+  - **New op:** `set_look_lut` (a creative grade LUT as a timeline op).
+- **MPAMA promos:** `projects/mpama-legacy-promo` (music, beat-synced, 20 s) and `projects/mpama-legacy-promo-vo`
+  (her voice, word-synced, 21.2 s).
+  - 1920×1080 at 60 fps. Draft renders take 4–5 min each on the PC.
+  - Status: drafts sent to the owner; finals pending their pick. The CTA copy is a placeholder.

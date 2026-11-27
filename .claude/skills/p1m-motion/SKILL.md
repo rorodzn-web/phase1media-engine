@@ -100,6 +100,37 @@ media.
 | ~~Beat-synced cutting~~ | **built (P4)**: `snap_to_beats` (see §7) | — |
 | ~~Spring morph text~~ | **built (P4)**: `word_morph` effect (shared letters spring to new positions; vertical gradients only) | — |
 
+## 8. Kinetic toolkit: 3D camera, knock-aways (`p1m/graphics/kinetic.py`)
+Built 2026-11-27 for the MPAMA 16:9 promo after the owner said flat, slow motion was "too 2D". Use it for any
+motion-graphics promo, explainer or kinetic-type piece. Reference build: `projects/mpama-legacy-promo/make_kinetic.py`
+(`music` = beat-synced, `vo` = synced to the presenter's words).
+- `Scene(id, start, end)` is a **camera rig**: a full-frame group with `perspective` 1100 holding the scene.
+  - Continuous moves: `camera(push=(s0,s1), orbit=(ry0,ry1), tilt=(rx0,rx1), dutch=(r0,r1), drift=(x0,x1))`.
+  - Transitions: `enter_camera(...)` / `exit_camera(...)` with `whip_left|whip_right|flip|zoom|tilt_down|cut`.
+  - Impacts: `shake(at)`.
+- **Words:** `word(text_or_spans, at, x, y, size, rotation=…, move=…)`.
+  - Moves: `slam` (260 % → 100 %), `pop`, `flip` (rotate_x), `spin`, `side_rise` (**sideways words**:
+    `rotation=±90` along an edge), `from_left|right|top|bottom` (fast, with overshoot), `none`.
+  - Word methods: `.knock(at, dir)` (impulse flight + spin + arc, motion-blurred), `.push(at, dy)` (kinetic stack
+    makes room; call it ~0.24 s *before* the next word lands), `.out(at, move)`.
+- **Hits:** `hit(text, at, from_=…, knocks=word_or_list)`. The word lands at `at`; victims fly from contact
+  (`contact=0.45` of the travel), with a camera shake. Put the hitter on the **victim's row** so it reads as a
+  collision. Owner-liked look (ref "MaxxPace kinetic type").
+- **Other parts:** anything else (counters, rings, cards, pills) goes in with `add(el)`, using absolute times.
+- **Sound:** `build(sfx={kind: {path, gain_db, offset}})` turns the scene's `cues` (impact / whoosh / pop) into
+  SFX on the group. Use real files (owner preference): air swoosh, iPhone taps.
+- **Rules learned:**
+  - Keep static colour frames **outside** the rig (wipe them in). Moving content goes inside.
+  - All rigs and frames go on `layer: foreground` (z orders them). `background` triggers SAM 2 subject masks.
+  - Render at **60 fps** (`set_output fps 60`) for smooth motion; roughly 2× render time.
+- **Engine behaviour this relies on (tested):**
+  - **Nested motion blur:** a child inside a motion-blurred ancestor skips its own CameraMotionBlur. The ancestor
+    already samples sub-frames, and nesting crashed Chrome.
+  - **3D planes:** an element opens a shared 3D space only for children that move in 3D. A rotating card stays one
+    flat plane, so there's no z-fighting with its text.
+  - **Memory:** a Chrome out-of-memory failure re-renders at half the concurrency (`P1M_REMOTION_CONCURRENCY`
+    overrides it).
+
 ## 7. Transitions and speed (P4)
 - `set_transition {"kind": …, "clip_id": "<clip before the cut>" | "at": <timeline s>, "duration": 0.3}`.
   `"kind": null` removes it.
