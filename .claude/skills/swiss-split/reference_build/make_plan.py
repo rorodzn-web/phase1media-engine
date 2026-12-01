@@ -40,7 +40,6 @@ TEXT_ON = {"black": WHITE, "cobalt": WHITE, "grey": INK, "orange": INK}
 ACCENT_ON = {"black": ORANGE, "cobalt": ORANGE, "grey": ORANGE, "orange": WHITE}
 REG, BOLD = 450, 700
 STAGE = "foreground"     # the stage never meets the head (stage ends y 0.62, head tops out ~0.70)
-EDGE = 0.17             # field copies on the foreground at scene edges: masks never cross a layout cut
 AR = 1080 / 1920
 
 steps = []
@@ -81,7 +80,7 @@ ki = [0]
 mi = [0]
 
 
-def key(at, gain=-25.0):
+def key(at, gain=-22.0):
     sfx(KEYS[ki[0] % 8], at, gain, "tick", "key click: typed letter")
     ki[0] += 1
 
@@ -108,7 +107,7 @@ def width(spans, size):
 
 
 def typed(spans, t0, t1, y, size, *, x=0.5, left=None, end=None, caret=None, caret_hold=0.5, exit=None,
-          keys=None, why="typed title", z=6, gain=-25.0, tracking=-0.01):
+          keys=None, why="typed title", z=6, gain=-22.0, tracking=-0.01):
     """spans = [(text, font, weight, color)]. Typewriter over t0..t1 (letters evenly spaced), keyed click per letter,
     optional orange caret that follows the letters and blinks for caret_hold s after the last one."""
     tw = width(spans, size)
@@ -175,16 +174,13 @@ def label(text, x, y, color, t0, t1, *, size=0.022, anchor="center", opacity=0.7
 
 
 def field(sc):
-    a, b = sc["start"], sc["end"]
-    parts = [(a, a + EDGE, "foreground", "scene edge (head clipped by the card for a few frames)"),
-             (a + EDGE, b - EDGE, "background", "SAM 2 subject on top: the head breaks out of the card"),
-             (b - EDGE, b, "foreground", "scene edge")]
-    for t0, t1, layer, why in parts:
-        el("media", t0, t1, f"colour field {sc['field']} with the speaker-card hole ({why})", layer=layer,
-           z=1, x=0.5, y=0.5, width=1.0, height=1.0,
-           props={"src": str((ASSET / f"field_{sc['field']}.png").resolve()), "kind": "image", "fit": "cover",
-                  "radius": 0},
-           style={"shadow": {"x": 0, "y": 0, "blur": 0, "color": "rgba(0,0,0,0)"}}, enter=NONE, exit=NONE)
+    """Whole scene on the background layer: the SAM 2 subject layer puts the head on top -> it breaks out of the
+    card on every frame (base v9+ uses a card-only plate, so the masks never cross a layout cut)."""
+    el("media", sc["start"], sc["end"], f"colour field {sc['field']} with the speaker-card hole (head breaks out)",
+       layer="background", z=1, x=0.5, y=0.5, width=1.0, height=1.0,
+       props={"src": str((ASSET / f"field_{sc['field']}.png").resolve()), "kind": "image", "fit": "cover",
+              "radius": 0},
+       style={"shadow": {"x": 0, "y": 0, "blur": 0, "color": "rgba(0,0,0,0)"}}, enter=NONE, exit=NONE)
 
 
 def corner(sc, idx, total=9):
@@ -305,7 +301,7 @@ el("line", T[13] - 0.02, sc["end"], "arrow draws up the steps on 'successful'", 
    y=0.43, props={"points": [[0, 0], [0.22, -0.055], [0.44, -0.13], [0.68, -0.21]], "arrow": True},
    style={"color": INK, "width": 3, "cap": "round"}, enter=mv("draw", 0.4, "in_out_cubic"), exit=NONE)
 typed([sp("a successful ", REG, c), sp("coaching practice", BOLD, c), sp(".", BOLD, ORANGE)], T[12], T[15] + 0.3,
-      0.56, 0.052, end=sc["end"], why="support line typed: a successful coaching practice.", gain=-27.0)
+      0.56, 0.052, end=sc["end"], why="support line typed: a successful coaching practice.", gain=-24.0)
 
 # =================================================================== 04 cobalt 7.06-9.38  My name is Eric Edmeades
 sc = SCENES[3]
@@ -320,7 +316,7 @@ name, _, _ = typed([sp("Eric "), sp("Edmeades", BOLD), sp(".", BOLD, ORANGE)], T
 label("YOUR HOST", 0.5, 0.40, WHITE, T[33], 8.95, size=0.03, opacity=0.85, why="'I'll be your host' label",
       typed_in=True)
 for k in range(9):
-    key(T[33] + k * 0.25 / 9, -29.0)
+    key(T[33] + k * 0.25 / 9, -26.0)
 click(8.98, -18.0, "mouse click: name shrinks out (section close)")
 
 # =================================================================== 05 orange 9.38-10.12  Here's why.
@@ -355,7 +351,7 @@ typed([sp("Growing", BOLD, INK)], T[55], T[55] + 0.42, 0.245, 0.1, left=L0, end=
 label("YOUR EXISTING COACHING PRACTICE", L0, 0.30, INK, T[56], sc["end"], size=0.024, anchor="left",
       why="option A detail (spoken)", typed_in=True)
 for k in range(10):
-    key(T[56] + k * 0.025, -30.0)
+    key(T[56] + k * 0.025, -27.0)
 el("line", T[60] - 0.04, sc["end"], "hairline divider on 'or'", layer=STAGE, z=3, x=0.1, y=0.36,
    props={"points": [[0, 0], [0.8, 0]]}, style={"color": INK, "width": 2, "cap": "butt"}, opacity=0.6,
    enter=mv("draw", 0.35, "out_cubic"), exit=NONE)
@@ -375,7 +371,7 @@ typed([sp("help people", BOLD), sp(".", BOLD, ORANGE)], T[86], T[87] + 0.3, 0.21
 BX0, BX1 = 0.12, 0.88
 for k, (a, b, y, fill_to, col) in enumerate(((95, 96, 0.36, 0.55, WHITE), (97, 98, 0.47, 0.80, ORANGE))):
     lab = f"{W[a]['text'].capitalize()} {W[b]['text'].strip('.,')}"
-    typed([sp(lab)], T[a], T[b] + 0.12, y, 0.05, left=BX0, end=sc["end"], why=f"bar label typed: {lab}", gain=-27.0)
+    typed([sp(lab)], T[a], T[b] + 0.12, y, 0.05, left=BX0, end=sc["end"], why=f"bar label typed: {lab}", gain=-24.0)
     label(f"{k + 1:02d}", BX1, y, WHITE, T[a], sc["end"], size=0.024, anchor="right", why="bar number")
     el("line", T[a], sc["end"], "bar track hairline", layer=STAGE, z=3, x=BX0, y=round(y + 0.035, 4),
        props={"points": [[0, 0], [BX1 - BX0, 0]]}, style={"color": WHITE, "width": 2, "cap": "butt"}, opacity=0.35,
@@ -444,9 +440,9 @@ for t in STEPS_T:
 # =================================================================== 13 grey 29.56-end  help people have a better QUALITY OF LIFE.
 sc = SCENES[12]
 typed([sp("What you want to do is", REG, INK)], T[119], T[124] + 0.1, 0.165, 0.045, end=END, why="setup typed",
-      gain=-28.0)
+      gain=-25.0)
 typed([sp("help people have a better", REG, INK)], T[125], T[129] + 0.1, 0.215, 0.062, end=END, why="setup typed",
-      gain=-27.0)
+      gain=-24.0)
 CX, CY, D, OFF = 0.5, 0.435, 0.34, 0.165
 circ = [("BUSINESS", CX, CY - OFF * AR, 0.5, 0.285), ("HEALTH", CX - OFF, CY, 0.22, 0.392),
         ("RELATIONSHIP", CX + OFF, CY, 0.78, 0.392), ("PARENTING", CX, CY + OFF * AR, 0.5, 0.588)]

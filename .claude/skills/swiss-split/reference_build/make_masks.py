@@ -13,5 +13,7 @@ for m in specs:
     m.refine.feather = 0.6
     m.refine.edge = 1.4
 tl.masks = specs
-tl = st.save(tl, "masks pinned: choke 0.4, feather 0.6, edge 1.4 (clean head breakout on light fields)")
+# louder key clicks (owner, 2026-11-30) + voice peaks pushed the AAC true peak to -0.4: limit 0.5 dB lower
+tl.export.true_peak_db = -1.5
+tl = st.save(tl, "masks pinned (choke 0.4, feather 0.6, edge 1.4); true peak target -1.5 dBTP")
 print([(m.id, m.src_in, m.src_out) for m in specs])

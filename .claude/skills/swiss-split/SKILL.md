@@ -53,21 +53,24 @@ Premium-reel looks (gold heroes, recipe C, behind-head words) do NOT apply here.
 ## 4. Sound (all CC0, in library/sfx/real)
 | Event | File | Gain |
 |---|---|---|
-| Each typed letter | `mech_key_mccreery_01..08.wav`, rotated | -22 (titles), -24/-27 (small lines) |
+| Each typed letter | `mech_key_mccreery_01..08.wav`, rotated | -22 (titles), -24/-27 (small lines); owner asked for these "a LITTLE louder" than -25 |
 | Colour flip / layout cut / word swap / wheel step | `mouse_click_masgame_01..04.wav` | -15 to -18 |
 | Pop-ins (steps, nodes, circles, bars) | `ui_click_ranner.mp3` | +2 (quiet file) |
 | The single biggest reveal | `bass_boom_lordhannes_hit.wav` (swell peak 0.40 s) | -14 |
 - No taps on the spoken-word captions, no whooshes on hard cuts. Music only if supplied/licensed (the theme reel
   runs on a ~112 BPM bed; offer an audition).
 
-## 4b. Masks (learned on EyeFly v2)
-- Keep **only the field PNG** on the background layer, and only for [scene start + 0.17, end - 0.17]; foreground copies
-  cover the edges. Otherwise the padded SAM 2 range crosses the layout cut, the matte breaks for ~5 frames and
-  the engine moves the field to the foreground (it then hides the stage text).
+## 4b. Head breakout on EVERY card frame (owner: anything less "looks like a sloppy edit")
+- Use **two sources**: a card-only plate (`make_plate_split.py --card-only`, every frame in the card layout) for the
+  card scenes and the 9:16 plate for the full-screen lines (`make_base_v2.py` cuts the clips at the layout changes).
+  SAM 2 then never tracks across a layout cut, so the field PNG can sit on the background layer for the whole scene
+  and the head breaks out from the first card frame to the last. (A single plate that switches layouts breaks the
+  matte for ~5 frames at each cut; hiding that by clipping the head at the scene edges was rejected.)
 - Stage text and graphics go on the foreground (the head never reaches y 0.62).
 - Pin the masks with `make_masks.py` (choke 0.4, feather 0.6, edge 1.4) for a clean hair edge on the light fields.
-- Face-overlap warnings within ~0.3 s of a layout cut are false positives (the face track interpolates between
-  the card and full-screen positions); check the frames.
+- Check the first and last frame of every card scene at full resolution before delivery.
+- Key clicks at -22 dB (titles) made the voice's AAC true peak touch -0.4 dBTP: `make_masks.py` sets
+  `export.true_peak_db = -1.5` for this timeline (the owner wanted the typing a little louder, not quieter).
 
 ## 5. QA
 - Head breakout clean in every split scene (no grey halo from the plate rectangle above the card; if SAM 2 drops a

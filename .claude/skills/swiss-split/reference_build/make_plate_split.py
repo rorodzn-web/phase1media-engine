@@ -9,7 +9,9 @@ pacing-cut clips. Per source frame:
   rounded card-shaped hole on the background layer over this, so the rectangle above the card only shows through
   the presenter's matte.
 The originals are only read. Output: talking_head_eyefly_splitplate.mp4 (+ original audio).
-Run: phase1media/.venv/Scripts/python.exe -I make_plate_split.py
+Run: phase1media/.venv/Scripts/python.exe make_plate_split.py [--card-only]
+--card-only (used by EyeFly v2 v10+): every frame in the card layout, so the subject masks never cross a layout
+cut; the timeline then cuts to talking_head_eyefly_vplate.mp4 (a second source) for the full-screen lines.
 """
 import json
 import subprocess
@@ -23,7 +25,9 @@ from make_plate import face_x_track
 HERE = Path(__file__).parent
 SRC = HERE / "talking_head_eyefly.mp4"
 VPLATE = HERE / "talking_head_eyefly_vplate.mp4"
-OUT = HERE / "talking_head_eyefly_splitplate.mp4"
+import sys
+CARD_ONLY = "--card-only" in sys.argv   # every frame in the card layout (v2 timeline uses the 9:16 plate as a 2nd source for full-screen lines)
+OUT = HERE / ("talking_head_eyefly_cardplate.mp4" if CARD_ONLY else "talking_head_eyefly_splitplate.mp4")
 SCHED = json.loads(Path("Z:/Phase1Media-Editor/phase1media/projects/eyefly-swiss/schedule.json").read_text())
 W, H = 1080, 1920
 CARD = SCHED["card"]
@@ -95,6 +99,8 @@ def main():
             break
         t = tl_of_src(i / fps)
         sc = scene_at(t) if t is not None else last
+        if CARD_ONLY and sc["mode"] == "full":
+            sc = dict(sc, mode="split", color=last.get("color") or "#121619")   # never shown; keeps SAM 2 on one layout
         last = sc
         if sc["mode"] == "full" and ok2:
             out = v
