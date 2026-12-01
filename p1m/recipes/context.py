@@ -137,6 +137,33 @@ class Ctx:
                     float(np.mean([h.face_y for h in hs])), float(np.mean([h.face_r for h in hs])),
                     any(h.tracked for h in hs))
 
+    def luma(self, t: float, x: float, y: float, w: float = 0.6, h: float = 0.08) -> float | None:
+        """Brightness (0..1, 70th-percentile luma) of the picture around output point (x, y) at timeline time t, read from the source
+        proxy (zoom 1). None when no picture can be read (e.g. synthetic tests)."""
+        import subprocess
+        c, s = self._clip_at(t)
+        src = self.tl.sources.get(c.source) if c is not None else None
+        path = (src.proxy or src.path) if src else None
+        if not path:
+            return None
+        p = Path(path) if Path(path).is_absolute() else self.project.root / path
+        if not p.exists():
+            return None
+        try:
+            raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{c.src_at(max(0.0, t - s)):.3f}", "-i", str(p),
+                                  "-frames:v", "1", "-vf", f"scale={self.width // 4}:{self.height // 4},format=gray",
+                                  "-f", "rawvideo", "-"], capture_output=True, timeout=30).stdout
+        except Exception:  # noqa: BLE001 - brightness is a hint, never required
+            return None
+        W4, H4 = self.width // 4, self.height // 4
+        if len(raw) < W4 * H4:
+            return None
+        img = np.frombuffer(raw[:W4 * H4], np.uint8).reshape(H4, W4)
+        x0, x1 = int(max(0, (x - w / 2)) * W4), int(min(1, (x + w / 2)) * W4)
+        y0, y1 = int(max(0, (y - h / 2)) * H4), int(min(1, (y + h / 2)) * H4)
+        # 70th percentile, not the mean: a dark tree or head inside the box must not hide a bright wall
+        return float(np.percentile(img[y0:y1, x0:x1], 70) / 255) if x1 > x0 and y1 > y0 else None
+
     def has_subject_track(self) -> bool:
         return any(self._track(c.source) for c in self.tl.clips)
 

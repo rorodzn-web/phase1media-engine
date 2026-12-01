@@ -324,6 +324,8 @@ Today, captions are part of each style skill. They need to become **named captio
   - Built: `p1m/recipes/`, `p1m recipe`, `p1m catalog`, `catalog/options.json`, the Soft Wipe and Flicker transitions, and the `gold-dusk` skill.
   - Tested: every option rendered on real footage with QA PASS.
   - Still open: Swiss Split plates and the Page Cuts plate have not run on real footage yet.
+- **R2: done (2026-12-01).** 25 cards each have a poster and a hover loop (MP4 + WebM), 20 MB in total, all within budget and checked frame by frame. Built by `scripts/build_previews.py` into `catalog/previews/` (gitignored). See `DEVELOPMENT.md` § "Editor rework R2".
+  - The preview clips include third-party footage (EyeFly, Hormozi). That is fine for the team; swap it before going public (R7).
 
 **Order:**
 - R0 → R1 → R2.

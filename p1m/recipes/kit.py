@@ -151,15 +151,19 @@ def hero_front(ctx: Ctx, text: str, i: int, end: float, *, width=0.78, accent: s
     hs = [ctx.head(start + (min(end, ctx.end) - start) * k / 5) for k in range(6)]
     top = min(x.top for x in hs)                      # highest the head gets while the word is up
     k = ctx.width / ctx.height
-    room = top - 0.035 - (SAFE_TOP + 0.01)            # headroom between the safe top and the hair
+    # Front text may sit over the hair, never over the face: the limit is the forehead, not the head top.
+    face_top = min(x.face_y - 0.75 * x.face_r * k for x in hs) - 0.015
+    lo = SAFE_TOP + 0.01
+    room = face_top - lo
     size = fit(text, width)
     cap = size * 0.72 * k
-    if cap > room:                                    # shrink to the headroom, down to 55 % of the width
+    if cap > room:                                    # shrink to the room, down to 55 % of the width
         size = max(room / (0.72 * k), fit(text, width * 0.55))
         cap = size * 0.72 * k
         width = text_w(text, size, HERO_F, 900)
     if cap <= room:
-        y = top - 0.035 - cap / 2
+        # prefer clear of the hair; slide down over the hair only as far as needed
+        y = max(lo + cap / 2, min(top - 0.035 - cap / 2, face_top - cap / 2))
     else:                                             # no headroom: torso band, between the face and the captions
         face_bottom = max(x.face_y + x.face_r * k for x in hs)
         y = face_bottom + 0.03 + cap / 2

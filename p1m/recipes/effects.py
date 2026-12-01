@@ -68,7 +68,14 @@ def light_rays(ctx: Ctx, max_words: int = 3) -> None:
         return
     step = max(1, len(heroes) // max_words)
     for e in heroes[::step][:max_words]:
-        ctx.S("set_light_rays", f"owner-approved light rays on '{e['props']['spans'][0]['text']}'", id=e["id"])
+        text = e["props"]["spans"][0]["text"]
+        lum = ctx.luma((e["start"] + e["end"]) / 2, e["x"], e["y"])
+        if lum is not None and lum > 0.62:
+            # rays are screen-blended: on a bright wall they vanish (p1m-motion §4), so draw them normally there
+            ctx.S("set_light_rays", f"light rays on '{text}' (bright background {lum:.2f}: normal blend)", id=e["id"],
+                  rays={"blend": "normal"})
+        else:
+            ctx.S("set_light_rays", f"owner-approved light rays on '{text}'", id=e["id"])
 
 
 def speed_ramp(ctx: Ctx) -> None:

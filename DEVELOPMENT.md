@@ -840,3 +840,22 @@ Plan: `docs/EDITOR_REWORK_PLAN.md` (owner-approved rework of the Lovable Editor 
     face-overlap warnings on paper pages / zoomed Dusk lockups are known false positives (checked by eye).
   - pending: Swiss Split `prepare()` (plates) and Page Cuts `make_plate()` have only run on synthetic clips, not
     on real footage; no approved reference for 9:16 sources in Swiss Split.
+
+## Editor rework R2: option-card previews (2026-12-01)
+- `scripts/build_previews.py` + `scripts/previews_manifest.json`: a poster JPG and a silent hover loop (MP4 H.264
+  + WebM VP9, 540x960, 30 fps, 0.12 s fades) for every catalog card (6 styles, 9 caption styles, 10 effects),
+  cut from real engine renders. `--check` verifies every card has its files within budget.
+- Output `catalog/previews/<group>/<id>.*` + `index.json` (source render, footage owner, sizes). **Gitignored**:
+  client / third-party footage, public repo. The app serves them from its own storage (R5).
+- Result: 25 cards, 20.0 MB total; loops 0.24-0.64 MB, posters 21-79 KB (budget 1.5 MB / 250 KB). Every loop
+  checked frame by frame (`catalog/previews/_qa_*.jpg`).
+- Sources: `projects/r1-options-test` v2-v16 (MPMA, owner footage) incl. v13 = transitions showcase
+  (`make_transitions_showcase.py`: MPMA cut with the EyeFly plate so each transition reads), `projects/r1-swiss-test`
+  v16 (EyeFly, third-party speaker), `p4-transitions-demo` v2 (Hormozi, third-party) for Speed Ramp.
+  **Swap the third-party clips before a public launch (plan R7).**
+- Engine fixes found while checking the previews:
+  - front hero words (Bold Pop) may sit over the hair but never below the forehead: the limit is the face top,
+    not the head top (they were dropping to the chest on the full-body MPMA shots);
+  - Light Rays read the background brightness behind the word (`Ctx.luma`, 70th-percentile luma of the proxy) and
+    switch to normal blend above 0.62, so they show on bright walls (p1m-motion §4); dark scenes keep the
+    owner-approved screen blend.
