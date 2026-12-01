@@ -36,4 +36,4 @@ catalog/previews/
 
 # Editor rework R4: PC worker token + local job folders (secrets / client data)
 .env.worker
-jobs/
+/jobs/
