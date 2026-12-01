@@ -859,3 +859,23 @@ Plan: `docs/EDITOR_REWORK_PLAN.md` (owner-approved rework of the Lovable Editor 
   - Light Rays read the background brightness behind the word (`Ctx.luma`, 70th-percentile luma of the proxy) and
     switch to normal blend above 0.62, so they show on bright walls (p1m-motion §4); dark scenes keep the
     owner-approved screen blend.
+
+## Editor rework R3 + R4: job contract v2, `p1m job`, PC worker (2026-12-01)
+Contract: `docs/JOB_CONTRACT_V2.md` (payload v2, app endpoints, per-attempt tokens, PC-first routing + failover).
+- **`p1m/jobs/`** + `p1m job init|show|report|recipe|render|deliver|state`: parse v1/v2 payloads (v1 = the old
+  Create page, mapped to catalog ids), keep secrets in the gitignored `jobs/<project_id>/` (never printed),
+  download clips in their numbered order, init/ingest/transcribe/analyze/plan, percent reports mapped to the
+  overall bar, render with live percent parsed from the render log, deliver (upload, then `completed`), job state
+  zip to/from the app's private `jobstate` bucket (zip traversal refused). A 401 from the app = the attempt was
+  superseded (PC -> cloud failover): exit code 3, stop without delivering.
+- **`p1m worker`** (`p1m/jobs/worker.py`): heartbeat every 30 s, claim when idle, run `claude -p` (standalone
+  Claude Code CLI, own sign-in) in the engine folder with the `p1m-cloud-job` skill, heartbeat while busy, keep
+  the PC awake (`SetThreadExecutionState`), 3 h timeout. Token in the gitignored `.env.worker` (the app stores
+  only its SHA-256). `scripts/install_worker_task.ps1` registers it at logon (not installed yet - owner's call).
+- **Skill:** `p1m-cloud-job` rewritten for both runners and the `p1m job` commands.
+- **Tests:** `tests/test_jobs.py` (13) against a local fake of the app: v1/v2 parsing, clip order, no secrets in
+  public views or logs, percent mapping, superseded token -> no upload, deliver order, worker heartbeat/claim/dry
+  run, wrong worker token never claims. `p1m job init` dry-run on two real MPMA clips via a local fake app:
+  ordered downloads, 6 progress reports 0 -> 15 %, transcript + base cut. Full suite: 373 passed.
+- **Status:** engine side tested against fakes; the app side (Lovable) and the end-to-end run with the real app
+  are pending (R4 verification / R6). The standalone Claude CLI is not signed in on the PC yet (owner).

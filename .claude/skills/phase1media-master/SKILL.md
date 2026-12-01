@@ -35,7 +35,7 @@ Reference videos are **inspiration, not templates**. Never copy another creator'
 ## 2. Routing table
 | Request looks like | Load (in order) | Notes |
 |---|---|---|
-| A `routine-fire-payload` with `"job": "video_edit"` (Lovable Editor) | **p1m-cloud-job**, then the style row its `editing_style` maps to, then **phase1media-editor**, **p1m-sound**, **p1m-motion** | Follow the job's `progress_reporting` / `video_delivery` exactly |
+| A `routine-fire-payload` or a PC-claimed payload (`jobs/<id>/payload.json`) with `"job": "video_edit"` (Lovable Editor) | **p1m-cloud-job**, then the style row its `editing_style` maps to, then **phase1media-editor**, **p1m-sound**, **p1m-motion** | Follow the job's `progress_reporting` / `video_delivery` exactly |
 | The same payload with a `revision` block | **p1m-cloud-job** (revision section), **phase1media-editor** | Change only `requested_changes`. Sound-only → `p1m remux-audio`, no re-render |
 | "Premium Reel", "make it premium", "like my Figma/training board", kinetic captions, depth text, UI listicles | **premium-reel**, **phase1media-editor**, **p1m-motion**, **p1m-sound** | The owner's default style for talking-head reels |
 | "Gold Page", "the EyeFly style", paper-page cutaways, gold words behind the head + textured page cutaways | **gold-page-cutaway**, **phase1media-editor**, **p1m-motion**, **p1m-sound** | Owner-approved own edit (EyeFly v12); board `References/style_boards/p1m-gold-page` |

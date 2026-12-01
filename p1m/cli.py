@@ -659,6 +659,127 @@ def recipe(project, style, captions, effects_, intensity, beats_file, version, o
     click.echo(f"  saved v{new.version}")
 
 
+@main.group("job")
+def job_group() -> None:
+    """Editor app edit jobs (docs/JOB_CONTRACT_V2.md): init, report, recipe, render, deliver, state."""
+
+
+def _job_err(e: Exception) -> None:
+    click.echo(f"  {e}", err=True)
+    sys.exit(3 if type(e).__name__ == "SupersededError" else 2)
+
+
+@job_group.command("init")
+@click.argument("payload_file", type=click.Path(exists=True, dir_okay=False))
+@click.option("--preset", default="talking_head_high_retention", show_default=True)
+def job_init(payload_file, preset) -> None:
+    """Footage stage: save the job, download clips in order, ingest, transcribe, analyze, base cut."""
+    from .jobs import init_job
+    try:
+        job = init_job(json.loads(Path(payload_file).read_text(encoding="utf-8-sig")), preset=preset)
+    except Exception as e:  # noqa: BLE001
+        _job_err(e)
+    click.echo(json.dumps(job.public(), indent=1))
+
+
+@job_group.command("show")
+@click.argument("project_id")
+def job_show(project_id) -> None:
+    """The job's public details (no token, no signed URLs)."""
+    from .jobs import load_job
+    click.echo(json.dumps(load_job(project_id).public(), indent=1))
+
+
+@job_group.command("report")
+@click.argument("project_id")
+@click.argument("stage", type=click.Choice(["footage", "references", "editing", "rendering", "completed", "failed"]))
+@click.argument("message")
+@click.option("--percent", type=int, default=None, help="overall bar percent 0-100")
+@click.option("--frac", type=float, default=None, help="or: fraction 0-1 of this stage (mapped to the bar)")
+def job_report(project_id, stage, message, percent, frac) -> None:
+    from .jobs import load_job, overall, report
+    try:
+        job = load_job(project_id)
+        ok = report(job, stage, message, percent if percent is not None else overall(stage, frac) if frac is not None
+                    else None)
+    except Exception as e:  # noqa: BLE001
+        _job_err(e)
+    click.echo("  accepted" if ok else "  rejected (out of order or stale - don't retry blindly)")
+
+
+@job_group.command("recipe")
+@click.argument("project_id")
+@click.option("--beats", "beats_file", type=click.Path(exists=True, dir_okay=False), default=None)
+def job_recipe(project_id, beats_file) -> None:
+    """Apply the job's selection (style / captions / effects / intensity) as one new timeline version."""
+    from .jobs import load_job
+    from .recipes import make_plan
+    from .timeline.batch import apply_batch
+    job = load_job(project_id)
+    proj, st = _store(job.slug)
+    beats = json.loads(Path(beats_file).read_text(encoding="utf-8-sig")) if beats_file else None
+    plan = make_plan(proj, job.selection, beats=beats)
+    write_json(proj.root / "recipe_plan.json", plan)
+    res, _ = apply_batch(st.load(), _transcripts(proj), plan)
+    new = st.save(res, f"job recipe: {plan['name']}")
+    click.echo(f"  {plan['name']}: v{new.version}")
+    for n in plan["notes"]:
+        click.echo(f"  note: {n}")
+
+
+@job_group.command("render")
+@click.argument("project_id")
+@click.option("--draft", is_flag=True, help="draft instead of final")
+def job_render(project_id, draft) -> None:
+    """Rendering stage with live percent reports."""
+    from .jobs import render_job
+    try:
+        res = render_job(project_id, final=not draft)
+    except Exception as e:  # noqa: BLE001
+        _job_err(e)
+    click.echo(f"  -> {res['output']}")
+
+
+@job_group.command("deliver")
+@click.argument("project_id")
+@click.argument("video", type=click.Path(exists=True, dir_okay=False))
+@click.option("--summary", default="", help="1-3 sentences for the completed message")
+def job_deliver(project_id, video, summary) -> None:
+    """Upload the final video and report completed (only after the upload succeeded)."""
+    from .jobs import deliver
+    try:
+        deliver(project_id, Path(video), summary)
+    except Exception as e:  # noqa: BLE001
+        _job_err(e)
+    click.echo("  delivered")
+
+
+@job_group.command("state")
+@click.argument("op", type=click.Choice(["push", "pull"]))
+@click.argument("project_id")
+def job_state(op, project_id) -> None:
+    """Job state (no footage) to / from the app's private jobstate bucket."""
+    from .jobs import state_pull, state_push
+    if op == "push":
+        click.echo("  pushed" if state_push(project_id) else "  not pushed")
+    else:
+        p = state_pull(project_id)
+        click.echo(f"  parent state -> {p}" if p else "  no parent state")
+
+
+@main.command()
+@click.option("--once", is_flag=True, help="one heartbeat + claim, then exit")
+@click.option("--dry-run", is_flag=True, help="claim and save jobs but don't start Claude")
+def worker(once, dry_run) -> None:
+    """Studio PC render worker: heartbeat + claim jobs from the Editor app (outbound HTTPS only)."""
+    from .jobs.worker import Worker, claude_ready, find_claude, load_env
+    env = load_env()
+    c = find_claude(env)
+    ok, how = claude_ready(c) if c else (False, "not installed")
+    click.echo(f"  claude: {c or '-'} ({'signed in, ' + how if ok else 'NOT ready: ' + how})")
+    Worker(env, dry_run=dry_run).loop(once=once)
+
+
 @main.command()
 @click.option("--write", is_flag=True, help="regenerate catalog/options.json (the Editor app's option cards)")
 def catalog(write) -> None:
