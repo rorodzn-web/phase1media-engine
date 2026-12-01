@@ -327,6 +327,14 @@ Today, captions are part of each style skill. They need to become **named captio
 - **R2: done (2026-12-01).** 25 cards each have a poster and a hover loop (MP4 + WebM), 20 MB in total, all within budget and checked frame by frame. Built by `scripts/build_previews.py` into `catalog/previews/` (gitignored). See `DEVELOPMENT.md` § "Editor rework R2".
   - The preview clips include third-party footage (EyeFly, Hormozi). That is fine for the team; swap it before going public (R7).
 
+- **R3 + R4: built (2026-12-01).**
+  - Built: engine `p1m job` and `p1m worker`; app routes, tables, routing, failover and the revision cap.
+  - Verified: a live heartbeat and claim with auth checks.
+  - Open:
+    - the cron needs the app published (until then the polling safety net covers it);
+    - the real PC and cloud jobs are part of R6;
+    - the owner still needs to install and sign in the standalone Claude CLI and install the logon task.
+
 **Order:**
 - R0 → R1 → R2.
 - R3 and R4 can run alongside R1/R2.

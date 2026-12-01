@@ -141,6 +141,15 @@ The worker token is a 64-hex Bearer token. Only its SHA-256 is stored, in `rende
     about 30 min).";
   - the old attempt's token stops working (§1).
 
+**How the failover check runs (verified 2026-12-01):**
+- **Scheduled:** Lovable's managed cron `render-dispatch-tick` fires every minute, but it posts to the *published*
+  host. The app isn't published, so those calls get 404 until it is.
+- **Safety net, working now:** the same check runs from the signed-in edit-jobs polling, at most once every 30 s
+  across all users (`app_settings.last_tick_at`, `claim_dispatch_tick()`).
+- **The gap:** until the app is published, failover happens whenever anyone has the app open. A job submitted and
+  then left unwatched with the PC off is still routed to the cloud **at submit time**; only "the PC took the job
+  and then went silent" waits for someone to open the app.
+
 ## 5. Database (app side, created through Lovable)
 
 **New tables:**

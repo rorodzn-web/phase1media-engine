@@ -188,6 +188,16 @@ def test_worker_with_a_wrong_token_never_claims(app):
     assert any("heartbeat refused (HTTP 401)" in ln for ln in lines)
 
 
+def test_worker_without_a_signed_in_claude_stays_offline(app, monkeypatch):
+    monkeypatch.setattr(W, "find_claude", lambda env: None)
+    app.queue.append(payload(app.base))
+    lines = []
+    W.Worker({"P1M_WORKER_TOKEN": WTOKEN, "P1M_WORKER_MACHINE": "studio-pc", "P1M_APP_URL": app.base},
+             log=lines.append).loop(once=True)
+    assert app.calls == [] and app.queue                          # no heartbeat, nothing claimed
+    assert any("staying offline" in ln for ln in lines)
+
+
 def test_worker_env_requires_a_token(tmp_path, monkeypatch):
     monkeypatch.setattr(W, "ENV_FILE", tmp_path / ".env.worker")
     monkeypatch.delenv("P1M_WORKER_TOKEN", raising=False)

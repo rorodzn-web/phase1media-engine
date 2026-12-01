@@ -92,6 +92,15 @@ class Worker:
         self.version = _engine_version()
         self.current: str | None = None
 
+    def ready(self) -> bool:
+        """The standalone Claude CLI exists and is signed in (checked at most every 10 min)."""
+        now = time.time()
+        if now - getattr(self, "_ready_at", 0) > 600:
+            c = find_claude(self.env)
+            self._ready = bool(c) and claude_ready(c)[0]
+            self._ready_at = now
+        return self._ready
+
     def heartbeat(self, status: str) -> dict:
         body = {"machine_id": self.machine, "status": status, "engine_version": self.version}
         if self.current:
@@ -138,8 +147,21 @@ class Worker:
 
     def loop(self, once: bool = False) -> None:
         self.log(f"[worker] {self.machine} -> {self.base} (engine {self.version}); jobs in {JOBS_ROOT}")
+        warned = False
         while True:
             try:
+                if not self.dry and not self.ready():
+                    # Not able to run a job: send no heartbeat, so the app sees the PC as offline and sends edits
+                    # straight to the cloud instead of queueing them here for 5 minutes.
+                    if not warned:
+                        self.log("[worker] Claude Code CLI not installed / not signed in: staying offline "
+                                 "(jobs go to the cloud). Install it and run `claude setup-token`.")
+                        warned = True
+                    if once:
+                        return
+                    time.sleep(HEARTBEAT_S * 4)
+                    continue
+                warned = False
                 st = self.heartbeat("idle")
                 if not st.get("paused"):
                     job = self.claim()

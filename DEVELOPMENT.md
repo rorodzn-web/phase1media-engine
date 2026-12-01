@@ -877,5 +877,19 @@ Contract: `docs/JOB_CONTRACT_V2.md` (payload v2, app endpoints, per-attempt toke
   public views or logs, percent mapping, superseded token -> no upload, deliver order, worker heartbeat/claim/dry
   run, wrong worker token never claims. `p1m job init` dry-run on two real MPMA clips via a local fake app:
   ordered downloads, 6 progress reports 0 -> 15 %, transcript + base cut. Full suite: 373 passed.
-- **Status:** engine side tested against fakes; the app side (Lovable) and the end-to-end run with the real app
-  are pending (R4 verification / R6). The standalone Claude CLI is not signed in on the PC yet (owner).
+- **App side (Lovable, 2026-12-01):**
+  - Built: `render_machines`, `edit_job_attempts`, `app_settings`; heartbeat, claim, jobstate and dispatch-tick
+    routes; per-attempt token rotation; PC-first routing; the failover rules; the 2-revision cap. 35 + 5 vitest
+    pass.
+  - Verified live from the PC: a heartbeat with the real token (200; the PC shows as seen in the DB); wrong tokens
+    get 401 on heartbeat, claim and jobstate; a claim on an empty queue returns `job: null`; `p1m worker --once`.
+- **Failover schedule:**
+  - The managed cron posts to the unpublished production host, so it returns 404 every minute.
+  - Lovable can't target the dev host or create its own cron.
+  - Safety net: the check also runs from the signed-in polling, at most every 30 s; it ran at 22:39 UTC.
+  - **Publishing the app makes the cron work** (the owner's decision; needs invite-only sign-up first, R5).
+- **Worker:** stays offline (no heartbeat) while the standalone Claude CLI is missing or not signed in, so jobs go
+  straight to the cloud instead of waiting 5 minutes.
+- **Status:**
+  - Pending: a real PC claim / render / delivery and a real cloud fallback (R6). Not run: they would start Claude
+    runs, and the PC's standalone CLI isn't signed in yet (owner).
