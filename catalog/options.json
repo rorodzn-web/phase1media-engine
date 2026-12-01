@@ -1,0 +1,459 @@
+{
+  "version": 1,
+  "styles": [
+    {
+      "id": "talking_head",
+      "label": "Talking Head",
+      "blurb": "Kinetic captions, hero words behind your head, punch-ins on the key words.",
+      "note": "Premium Reel - the default for talking-head reels.",
+      "skill": "premium-reel",
+      "captions_default": "behind_subject",
+      "captions_allowed": [
+        "behind_subject",
+        "bold_pop",
+        "gold_heroes",
+        "clean_lower_third",
+        "none"
+      ],
+      "captions_locked": false,
+      "effects_default": [
+        "subtle_zoom"
+      ],
+      "preview": {
+        "poster": "previews/styles/talking_head.jpg",
+        "loop": "previews/styles/talking_head.mp4",
+        "loop_webm": "previews/styles/talking_head.webm"
+      }
+    },
+    {
+      "id": "page_cuts",
+      "label": "Page Cuts",
+      "blurb": "Honey-gold hero words behind the head; jump cuts become textured paper pages with the words written on them.",
+      "note": "Gold Page Cutaway (EyeFly).",
+      "skill": "gold-page-cutaway",
+      "captions_default": "gold_heroes",
+      "captions_allowed": [
+        "gold_heroes",
+        "behind_subject",
+        "bold_pop",
+        "none"
+      ],
+      "captions_locked": false,
+      "effects_default": [
+        "subtle_zoom"
+      ],
+      "preview": {
+        "poster": "previews/styles/page_cuts.jpg",
+        "loop": "previews/styles/page_cuts.mp4",
+        "loop_webm": "previews/styles/page_cuts.webm"
+      }
+    },
+    {
+      "id": "swiss_split",
+      "label": "Swiss Split",
+      "blurb": "You sit in a card across the bottom third; titles type out above you on a clean Swiss colour stage.",
+      "note": "Swiss Split (EyeFly v2). Needs a layout preparation step.",
+      "skill": "swiss-split",
+      "captions_default": "swiss_typed",
+      "captions_allowed": [
+        "swiss_typed"
+      ],
+      "captions_locked": true,
+      "effects_default": [],
+      "preview": {
+        "poster": "previews/styles/swiss_split.jpg",
+        "loop": "previews/styles/swiss_split.mp4",
+        "loop_webm": "previews/styles/swiss_split.webm"
+      }
+    },
+    {
+      "id": "gold_dusk",
+      "label": "Gold Dusk",
+      "blurb": "Stacked headline lockups, the big word behind your head, one gold payoff word, a warm dusk grade.",
+      "note": "Gold Dusk Kinetic (owner-tuned).",
+      "skill": "gold-dusk",
+      "captions_default": "gold_dusk_lockups",
+      "captions_allowed": [
+        "gold_dusk_lockups",
+        "clean_lower_third",
+        "none"
+      ],
+      "captions_locked": false,
+      "effects_default": [
+        "subtle_zoom"
+      ],
+      "preview": {
+        "poster": "previews/styles/gold_dusk.jpg",
+        "loop": "previews/styles/gold_dusk.mp4",
+        "loop_webm": "previews/styles/gold_dusk.webm"
+      }
+    },
+    {
+      "id": "editorial",
+      "label": "Editorial",
+      "blurb": "Luxury serif hero words in lavender behind you, light running captions, calm motion.",
+      "note": "P1M1 Premium Editorial Reel.",
+      "skill": "p1m1",
+      "captions_default": "editorial_serif",
+      "captions_allowed": [
+        "editorial_serif",
+        "clean_lower_third",
+        "behind_subject",
+        "none"
+      ],
+      "captions_locked": false,
+      "effects_default": [
+        "subtle_zoom"
+      ],
+      "preview": {
+        "poster": "previews/styles/editorial.jpg",
+        "loop": "previews/styles/editorial.mp4",
+        "loop_webm": "previews/styles/editorial.webm"
+      }
+    },
+    {
+      "id": "property_promo",
+      "label": "Property Promo",
+      "blurb": "Bold caps hero words, thin running captions, flash cuts and stat graphics from what you say - for listings and neighbourhoods.",
+      "note": "Phase1Media house style.",
+      "skill": "phase1media-style",
+      "captions_default": "property_hero",
+      "captions_allowed": [
+        "property_hero",
+        "clean_lower_third",
+        "behind_subject",
+        "bold_pop",
+        "none"
+      ],
+      "captions_locked": false,
+      "effects_default": [
+        "subtle_zoom",
+        "flash"
+      ],
+      "preview": {
+        "poster": "previews/styles/property_promo.jpg",
+        "loop": "previews/styles/property_promo.mp4",
+        "loop_webm": "previews/styles/property_promo.webm"
+      }
+    }
+  ],
+  "captions": [
+    {
+      "id": "behind_subject",
+      "label": "Behind Subject",
+      "blurb": "Big hero words tucked behind your head, white words build at the chest.",
+      "cost_note": "Masks your head - slower on the cloud.",
+      "styles": [
+        "talking_head",
+        "page_cuts",
+        "editorial",
+        "property_promo"
+      ],
+      "preview": {
+        "poster": "previews/captions/behind_subject.jpg",
+        "loop": "previews/captions/behind_subject.mp4",
+        "loop_webm": "previews/captions/behind_subject.webm"
+      }
+    },
+    {
+      "id": "bold_pop",
+      "label": "Bold Pop",
+      "blurb": "White bold words pop in as you say them, colourful hero words above your head.",
+      "cost_note": null,
+      "styles": [
+        "talking_head",
+        "page_cuts",
+        "property_promo"
+      ],
+      "preview": {
+        "poster": "previews/captions/bold_pop.jpg",
+        "loop": "previews/captions/bold_pop.mp4",
+        "loop_webm": "previews/captions/bold_pop.webm"
+      }
+    },
+    {
+      "id": "gold_heroes",
+      "label": "Gold Heroes",
+      "blurb": "Honey-gold hero words behind your head, white words build at the chest.",
+      "cost_note": "Masks your head - slower on the cloud.",
+      "styles": [
+        "talking_head",
+        "page_cuts"
+      ],
+      "preview": {
+        "poster": "previews/captions/gold_heroes.jpg",
+        "loop": "previews/captions/gold_heroes.mp4",
+        "loop_webm": "previews/captions/gold_heroes.webm"
+      }
+    },
+    {
+      "id": "clean_lower_third",
+      "label": "Clean Lower Third",
+      "blurb": "One calm line at a time near the bottom. No big words.",
+      "cost_note": null,
+      "styles": [
+        "talking_head",
+        "gold_dusk",
+        "editorial",
+        "property_promo"
+      ],
+      "preview": {
+        "poster": "previews/captions/clean_lower_third.jpg",
+        "loop": "previews/captions/clean_lower_third.mp4",
+        "loop_webm": "previews/captions/clean_lower_third.webm"
+      }
+    },
+    {
+      "id": "none",
+      "label": "No Captions",
+      "blurb": "No words on screen (subtitle files are still delivered).",
+      "cost_note": null,
+      "styles": [
+        "talking_head",
+        "page_cuts",
+        "gold_dusk",
+        "editorial",
+        "property_promo"
+      ],
+      "preview": {
+        "poster": "previews/captions/none.jpg",
+        "loop": "previews/captions/none.mp4",
+        "loop_webm": "previews/captions/none.webm"
+      }
+    },
+    {
+      "id": "swiss_typed",
+      "label": "Swiss Typed",
+      "blurb": "One word at a time above your card; titles type out on the stage.",
+      "cost_note": null,
+      "styles": [
+        "swiss_split"
+      ],
+      "preview": {
+        "poster": "previews/captions/swiss_typed.jpg",
+        "loop": "previews/captions/swiss_typed.mp4",
+        "loop_webm": "previews/captions/swiss_typed.webm"
+      }
+    },
+    {
+      "id": "gold_dusk_lockups",
+      "label": "Dusk Lockups",
+      "blurb": "Stacked headline lockups with one gold payoff word behind your head, single white words at the chest.",
+      "cost_note": "Masks your head - slower on the cloud.",
+      "styles": [
+        "gold_dusk"
+      ],
+      "preview": {
+        "poster": "previews/captions/gold_dusk_lockups.jpg",
+        "loop": "previews/captions/gold_dusk_lockups.mp4",
+        "loop_webm": "previews/captions/gold_dusk_lockups.webm"
+      }
+    },
+    {
+      "id": "editorial_serif",
+      "label": "Editorial Serif",
+      "blurb": "Lavender serif hero words behind you, light running captions.",
+      "cost_note": "Masks your head - slower on the cloud.",
+      "styles": [
+        "editorial"
+      ],
+      "preview": {
+        "poster": "previews/captions/editorial_serif.jpg",
+        "loop": "previews/captions/editorial_serif.mp4",
+        "loop_webm": "previews/captions/editorial_serif.webm"
+      }
+    },
+    {
+      "id": "property_hero",
+      "label": "Property Hero",
+      "blurb": "Bold caps hero words behind you, thin running captions.",
+      "cost_note": "Masks your head - slower on the cloud.",
+      "styles": [
+        "property_promo"
+      ],
+      "preview": {
+        "poster": "previews/captions/property_hero.jpg",
+        "loop": "previews/captions/property_hero.mp4",
+        "loop_webm": "previews/captions/property_hero.webm"
+      }
+    }
+  ],
+  "effects": [
+    {
+      "id": "subtle_zoom",
+      "label": "Subtle Zoom",
+      "blurb": "Punch-ins on your key words, gentle pull-outs between.",
+      "kind": "camera",
+      "preview": {
+        "poster": "previews/effects/subtle_zoom.jpg",
+        "loop": "previews/effects/subtle_zoom.mp4",
+        "loop_webm": "previews/effects/subtle_zoom.webm"
+      },
+      "needs": null
+    },
+    {
+      "id": "whip_pan",
+      "label": "Whip Pan",
+      "blurb": "Fast motion-blurred pans between clips.",
+      "kind": "transition",
+      "preview": {
+        "poster": "previews/effects/whip_pan.jpg",
+        "loop": "previews/effects/whip_pan.mp4",
+        "loop_webm": "previews/effects/whip_pan.webm"
+      },
+      "needs": "cuts"
+    },
+    {
+      "id": "smooth_zoom",
+      "label": "Smooth Zoom",
+      "blurb": "Push through into the next clip.",
+      "kind": "transition",
+      "preview": {
+        "poster": "previews/effects/smooth_zoom.jpg",
+        "loop": "previews/effects/smooth_zoom.mp4",
+        "loop_webm": "previews/effects/smooth_zoom.webm"
+      },
+      "needs": "cuts"
+    },
+    {
+      "id": "soft_wipe",
+      "label": "Soft Wipe",
+      "blurb": "A feathered wipe slides the next clip in.",
+      "kind": "transition",
+      "preview": {
+        "poster": "previews/effects/soft_wipe.jpg",
+        "loop": "previews/effects/soft_wipe.mp4",
+        "loop_webm": "previews/effects/soft_wipe.webm"
+      },
+      "needs": "cuts"
+    },
+    {
+      "id": "flicker",
+      "label": "Flicker Cut",
+      "blurb": "A quick light flicker across the cut.",
+      "kind": "transition",
+      "preview": {
+        "poster": "previews/effects/flicker.jpg",
+        "loop": "previews/effects/flicker.mp4",
+        "loop_webm": "previews/effects/flicker.webm"
+      },
+      "needs": "cuts"
+    },
+    {
+      "id": "flash",
+      "label": "Flash",
+      "blurb": "A bright flash between clips.",
+      "kind": "transition",
+      "preview": {
+        "poster": "previews/effects/flash.jpg",
+        "loop": "previews/effects/flash.mp4",
+        "loop_webm": "previews/effects/flash.webm"
+      },
+      "needs": "cuts"
+    },
+    {
+      "id": "light_leak",
+      "label": "Light Leak",
+      "blurb": "A warm light sweep across the cut.",
+      "kind": "transition",
+      "preview": {
+        "poster": "previews/effects/light_leak.jpg",
+        "loop": "previews/effects/light_leak.mp4",
+        "loop_webm": "previews/effects/light_leak.webm"
+      },
+      "needs": "cuts"
+    },
+    {
+      "id": "glitch",
+      "label": "Glitch",
+      "blurb": "A short digital glitch hit.",
+      "kind": "transition",
+      "preview": {
+        "poster": "previews/effects/glitch.jpg",
+        "loop": "previews/effects/glitch.mp4",
+        "loop_webm": "previews/effects/glitch.webm"
+      },
+      "needs": "cuts"
+    },
+    {
+      "id": "light_rays",
+      "label": "Light Rays",
+      "blurb": "Light streams out of up to 3 hero words.",
+      "kind": "light",
+      "preview": {
+        "poster": "previews/effects/light_rays.jpg",
+        "loop": "previews/effects/light_rays.mp4",
+        "loop_webm": "previews/effects/light_rays.webm"
+      },
+      "needs": null
+    },
+    {
+      "id": "speed_ramp",
+      "label": "Speed Ramp",
+      "blurb": "Fast-slow-fast ramps on clips without speech.",
+      "kind": "speed",
+      "preview": {
+        "poster": "previews/effects/speed_ramp.jpg",
+        "loop": "previews/effects/speed_ramp.mp4",
+        "loop_webm": "previews/effects/speed_ramp.webm"
+      },
+      "needs": "b-roll"
+    }
+  ],
+  "intensity": [
+    {
+      "id": "light",
+      "label": "Light",
+      "blurb": "Calm: fewer moves, longer holds.",
+      "mode": "D"
+    },
+    {
+      "id": "balanced",
+      "label": "Balanced",
+      "blurb": "The default mix.",
+      "mode": "B"
+    },
+    {
+      "id": "energetic",
+      "label": "Energetic",
+      "blurb": "More hero words, punchier moves, faster cuts.",
+      "mode": "A"
+    }
+  ],
+  "intensity_default": "balanced",
+  "output": {
+    "aspect": [
+      "9:16",
+      "16:9",
+      "1:1",
+      "4:5"
+    ],
+    "aspect_default": "9:16",
+    "resolution": [
+      "1080p"
+    ],
+    "music": [
+      {
+        "id": "none",
+        "label": "No music"
+      },
+      {
+        "id": "my_track",
+        "label": "Use my track",
+        "needs": "licence text"
+      },
+      {
+        "id": "sfx_only",
+        "label": "Sound effects only"
+      }
+    ],
+    "music_default": "sfx_only"
+  },
+  "reference": {
+    "accepts": [
+      "instagram_url",
+      "video_file"
+    ],
+    "note": "The edit reproduces the reference's style instead of a preset. If an Instagram link can't be downloaded, the job asks for the reel file."
+  }
+}

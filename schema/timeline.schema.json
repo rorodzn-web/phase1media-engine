@@ -2000,7 +2000,10 @@
             "whip_right",
             "zoom",
             "glitch",
-            "light_leak"
+            "light_leak",
+            "wipe_left",
+            "wipe_right",
+            "flicker"
           ],
           "title": "Kind",
           "type": "string"

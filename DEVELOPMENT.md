@@ -806,3 +806,37 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
   (her voice, word-synced, 21.2 s).
   - 1920×1080 at 60 fps. Draft renders take 4–5 min each on the PC.
   - Status: drafts sent to the owner; finals pending their pick. The CTA copy is a placeholder.
+
+## Editor rework R1: option catalog + style recipes (2026-12-01)
+Plan: `docs/EDITOR_REWORK_PLAN.md` (owner-approved rework of the Lovable Editor app into a 6-step visual wizard).
+- **`p1m/recipes/`** turns the app's selections (style, caption style, effects, intensity) plus a beat sheet into
+  one batch plan: the reusable form of the approved per-project `make_plan.py` scripts.
+  - `context.py`: words in timeline time, the head position in output coords (from the analysis track, mapped
+    through the clip and reframe), cuts. `kit.py`: helpers lifted from the approved scripts. `beats.py`: beat
+    sheet + `auto_beats` (heuristic hero picks scaled by intensity; never shows an unsaid word).
+  - `captions.py`: Bold Pop, Behind Subject, Gold Heroes, Clean Lower Third, No Captions. `effects.py`: Subtle
+    Zoom, 7 transitions, Light Rays, Speed Ramp; Light / Balanced / Energetic = premium-reel modes D / B / A.
+  - `styles/`: talking_head (premium-reel), page_cuts (gold-page-cutaway), swiss_split (+ `_swiss_prep.py`
+    prepare/finalize), gold_dusk (new skill `gold-dusk`), editorial (p1m1), property_promo (phase1media-style).
+  - `catalog.py` → `p1m catalog --write` → `catalog/options.json` (the app's cards, compatibility, preview paths).
+  - CLI: `p1m recipe <p> --style … [--captions …] [--effects a,b] [--intensity …] [--beats f] [--apply]`.
+- **New transitions:** `wipe_left` / `wipe_right` (Soft Wipe) and `flicker` (Flicker Cut).
+- **Tests:** `tests/test_recipes.py` (every style × caption × intensity builds a valid plan; no unsaid words on
+  screen; every effect card applies) + `test_recipe_page_cuts.py`, `test_recipe_swiss_split.py`,
+  `test_recipe_gold_dusk.py`. Full suite: 360 passed.
+- **Faithfulness (plan-level, with beat sheets rebuilt from the approved plans):**
+  - Page Cuts vs EyeFly v12: 76/76 page elements identical (2 start times moved on purpose); 7/7 whooshes.
+  - Swiss Split vs EyeFly v2: 221/221 graphics, 292/292 SFX, 4/4 camera moves.
+  - Gold Dusk vs gold-dusk-0088 v11 (the owner-reviewed state): 18/18 graphics, 0 timeline differences.
+- **Rendered on real footage (drafts, all QA PASSED, frames checked):** `projects/r1-options-test` (copy of the
+  MPMA 4-clip base): Talking Head with each caption preset, every transition, Light Rays, Editorial, Property
+  Promo, Page Cuts (auto pages), Gold Dusk (auto lockups). `projects/r1-swiss-test` (copy of eyefly-swiss): the
+  Swiss Split recipe matches the approved v14 final frame for frame (one word 0.02 s apart from input timing).
+- Fixed from the test frames: the property price card no longer claims "Listed at" unless a listing price is
+  said; front heroes with no headroom drop to the torso instead of touching the face.
+- **Status:**
+  - tested: recipes, catalog, CLI, new transitions.
+  - partial: auto beats are heuristic (fine for previews and first drafts; real jobs should pass a beat sheet);
+    face-overlap warnings on paper pages / zoomed Dusk lockups are known false positives (checked by eye).
+  - pending: Swiss Split `prepare()` (plates) and Page Cuts `make_plate()` have only run on synthetic clips, not
+    on real footage; no approved reference for 9:16 sources in Swiss Split.

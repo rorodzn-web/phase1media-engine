@@ -621,6 +621,58 @@ def graphics_suggest(project, do_apply, broll) -> None:
 
 
 @main.command()
+@click.argument("project")
+@click.option("--style", required=True, help="talking_head | page_cuts | swiss_split | gold_dusk | editorial | "
+              "property_promo (p1m catalog lists them)")
+@click.option("--captions", default=None, help="caption preset id (default: the style's own)")
+@click.option("--effects", "effects_", default=None, help="comma-separated effect ids, e.g. subtle_zoom,whip_pan "
+              "(omit for the style's defaults; pass \"\" for none)")
+@click.option("--intensity", default="balanced", type=click.Choice(["light", "balanced", "energetic"]))
+@click.option("--beats", "beats_file", type=click.Path(exists=True, dir_okay=False), default=None,
+              help="beat sheet JSON (hero words, lines, style extras); default: automatic heroes")
+@click.option("--version", "-v", type=int, default=None, help="base timeline version (default: latest)")
+@click.option("--out", type=click.Path(dir_okay=False), default=None, help="plan file (default: <project>/recipe_plan.json)")
+@click.option("--apply", "do_apply", is_flag=True, help="apply the plan as one new timeline version")
+def recipe(project, style, captions, effects_, intensity, beats_file, version, out, do_apply) -> None:
+    """Build an edit plan from the Editor app's selections (style, caption style, effects, intensity)."""
+    from .recipes import make_plan
+    from .timeline.batch import apply_batch
+    proj, st = _store(project)
+    beats = json.loads(Path(beats_file).read_text(encoding="utf-8-sig")) if beats_file else None
+    sel = {"style": style, "captions": captions, "intensity": intensity,
+           "effects": None if effects_ is None else [e.strip() for e in effects_.split(",") if e.strip()]}
+    plan = make_plan(proj, sel, beats=beats, version=version)
+    target = Path(out) if out else proj.root / "recipe_plan.json"
+    write_json(target, plan)
+    n = {op: sum(1 for s in plan["steps"] if s["op"] == op) for op in dict.fromkeys(s["op"] for s in plan["steps"])}
+    click.echo(f"  {plan['name']}: {len(plan['steps'])} steps " + ", ".join(f"{k} {v}" for k, v in n.items()))
+    click.echo(f"  heroes: {', '.join(h['text'] for h in plan['beats']['heroes']) or '-'}")
+    for note in plan["notes"]:
+        click.echo(f"  note: {note}")
+    click.echo(f"  plan -> {target}")
+    base = st.load(version)
+    res, log = apply_batch(base, _transcripts(proj), plan)
+    if not do_apply:
+        click.echo("  validated (not applied; pass --apply to save a new version)")
+        return
+    new = st.save(res, f"recipe: {plan['name']}")
+    click.echo(f"  saved v{new.version}")
+
+
+@main.command()
+@click.option("--write", is_flag=True, help="regenerate catalog/options.json (the Editor app's option cards)")
+def catalog(write) -> None:
+    """List the Editor app's option catalog (styles, caption styles, effects, intensity)."""
+    from .recipes.catalog import catalog as build_catalog
+    cat = build_catalog()
+    if write:
+        p = write_json(ENGINE_ROOT / "catalog" / "options.json", cat)
+        click.echo(f"  wrote {p}")
+    for group in ("styles", "captions", "effects", "intensity"):
+        click.echo(f"  {group}: " + ", ".join(o["id"] for o in cat[group]))
+
+
+@main.command()
 @click.option("--write", is_flag=True, help="regenerate effects/registry.json")
 def effects(write) -> None:
     """List the effect registry (or regenerate it with --write)."""

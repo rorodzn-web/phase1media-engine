@@ -498,7 +498,8 @@ def update_graphic(tl: Timeline, id: str, changes: dict) -> Timeline:
 def set_transition(tl: Timeline, kind: str | None, *, clip_id: str | None = None, at: float | None = None,
                    duration: float = 0.3, color: str | None = None) -> Timeline:
     """Transition at a cut (P4): into the clip after `clip_id`, or at the cut nearest timeline time `at`.
-    kind: dissolve | flash | dip_black | whip_left | whip_right | zoom | glitch | light_leak; None removes it.
+    kind: dissolve | flash | dip_black | whip_left | whip_right | zoom | glitch | light_leak | wipe_left |
+    wipe_right | flicker; None removes it.
     Centred on the cut using handles, so the timeline, captions and dialogue timing don't change."""
     d = _copy(tl)
     cuts = list(zip(tl.clips[:-1], tl.clip_starts()[1:]))

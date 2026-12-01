@@ -70,7 +70,8 @@ class Reframe(Model):
     _v = field_validator("focus")(lambda cls, v: _norm_point(v))
 
 
-TRANSITION_KINDS = ("dissolve", "flash", "dip_black", "whip_left", "whip_right", "zoom", "glitch", "light_leak")
+TRANSITION_KINDS = ("dissolve", "flash", "dip_black", "whip_left", "whip_right", "zoom", "glitch", "light_leak",
+                    "wipe_left", "wipe_right", "flicker")
 
 
 class Transition(Model):
