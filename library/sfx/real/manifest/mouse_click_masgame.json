@@ -1,0 +1,25 @@
+{
+  "slug": "mouse_click_masgame",
+  "file": "real/mouse_click_masgame.mp3",
+  "title": "Mouse click sounds",
+  "creator": "Masgame",
+  "creator_url": "https://freesound.org/people/Masgame",
+  "provider": "freesound",
+  "openverse_id": "3849018d-0ac8-4f6b-b44d-5ec26a4b32af",
+  "page_url": "https://freesound.org/people/Masgame/sounds/347544",
+  "download_url": "https://cdn.freesound.org/previews/347/347544_5662401-hq.mp3",
+  "licence": "CC0-1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "\"Mouse click sounds\" by Masgame is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+  "licence_seen": "creativecommons.org/publicdomain/zero/1.0",
+  "licence_confirmed": true,
+  "checked_at": "2026-12-01T03:15:01+00:00",
+  "bytes": 58080,
+  "sha256": "56d38ee4ebc49bbf796c250b2ce95b7a72fc3b654e5bee6af60bee7e222d1681",
+  "tags": [
+    "click",
+    "mouse",
+    "ui"
+  ],
+  "description": "mouse clicks"
+}

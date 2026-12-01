@@ -766,6 +766,28 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
   - lockup neighbours not counted as swaps;
   - slide vs scale priority.
 
+### P5c — reel style boards: `/reel-style-board` (2026-11-29)
+- **What it is:** `p1m ref-board fetch <url>` + `p1m ref-board render <board.json>` (`p1m/analysis/refboard.py`) and the
+  `reel-style-board` skill.
+  - `fetch` downloads a public reel with yt-dlp (no login) to `References/_temp/<id>/` (outside git; `P1M_REFS`
+    overrides), extracts **every** frame, and measures each: grade stats, a frame-to-frame similarity transform
+    (ORB + RANSAC), hard cuts with a transition label, per-shot zoom moves (total scale, peak %/frame, roll).
+    It writes every-frame contact sheets and then runs `analyze-ref`.
+  - Claude writes `board.json` (sections 01–06 = the Figma board, 07–10 = zooms, cuts/transitions, grade, sound).
+  - `render` runs the final check (all sections, 3 principle cards, real frames, evidence on every rule, sampled
+    hex vs its pixel ΔE ≤ 14) and writes `board.html`, `board.artifact.html`, `style_guide.md` and
+    `style_tokens.json`.
+- **Tested:**
+  - On instagram.com/p/DfSU1lKPC2w: 1193 frames, 4 cuts, 23 zoom moves, check passed. Published as an artifact.
+  - The zooms were checked by eye against the sheets (e.g. #90–101 ×1.28; #883–902 ×1.55 with +3.9° roll).
+  - The first move detector split one push into several 2-frame "punches"; it was replaced by a run-merge
+    detector.
+  - `tests/test_refboard.py` (4): URL ids, synthetic cut plus ×1.3 push-in, board check pass and fail.
+- **Status: tested on one reel (partial).**
+  - Known limit: ORB can lock onto big moving text, and frames with < 25 % inliers count as no motion.
+  - SFX are not classified: transients fire on consonants.
+  - Fonts are inferred.
+
 ### Kinetic toolkit + 16:9 promos (2026-11-27)
 - **What it is:** `p1m/graphics/kinetic.py`, a reusable kinetic-motion toolkit.
   - 3D camera-rig scenes: push / orbit / tilt / dutch, whip / flip / zoom / tilt_down transitions, shake.

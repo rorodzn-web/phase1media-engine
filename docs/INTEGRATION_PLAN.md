@@ -3,8 +3,8 @@
 Status: **proposed for owner approval** (2026-11-26). Nothing from the audited repos has been installed or run. All
 repos were read through GitHub files and the API only.
 
-**Creative authority (unchanged):** the owner's Figma "Editing style training board" (file `3Mcudxf8bCRZyqPyU9K7ZQ`,
-node `4:2`), the `premium-reel` skill and the owner's confirmed preferences (memory: recipe-C blend, real tap/chime
+**Creative authority (unchanged):** the owner's Figma "Editing style training board" (transcribed in
+`.claude/skills/premium-reel/references/figma_board.md`), the `premium-reel` skill and the owner's confirmed preferences (memory: recipe-C blend, real tap/chime
 SFX, varied word moves, minimal listicles). Imported skills improve **execution only**. They never override the
 style rules.
 
@@ -44,13 +44,13 @@ style rules.
 - **Runtime today:** the owner's PC (RTX 3070 Ti). Models live in `models/`, outside git.
 
 ### 1.2 Lovable apps
-- **Phase1Media Editor** (`9549edec…`, TanStack Start, Supabase auth, storage bucket `footage`, Drizzle):
+- **Phase1Media Editor** (TanStack Start, Supabase auth, storage bucket `footage`, Drizzle):
   - "Create Video" uploads clips and fires a **Claude Code routine** (`CLAUDE_ROUTINE_FIRE_URL`) with a JSON
     `video_edit` job: signed URLs, style, settings, direction, and optional `revision` with the previous video.
   - The cloud session reports stages (footage → references → editing → rendering → completed/failed) to
     `edit-progress` and uploads the MP4 through a one-time `edit-output` URL.
   - **The cloud runtime contract already exists; the engine just isn't in it yet.**
-- **Phase1Media HQ** (`94a04af5…`): an ads manager with a brand assets library. It needs read access to finished
+- **Phase1Media HQ**: an ads manager with a brand assets library. It needs read access to finished
   edits, not editing.
 
 ---

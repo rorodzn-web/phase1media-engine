@@ -1,0 +1,26 @@
+{
+  "slug": "music_tropicorp_codebox",
+  "file": "real/music_tropicorp_codebox.mp3",
+  "title": "Tropicorp Advertisement",
+  "creator": "code_box",
+  "creator_url": "https://freesound.org/people/code_box",
+  "provider": "freesound",
+  "openverse_id": "efc86ebe-f8bf-40bd-8dfa-0e4fb686d8f8",
+  "page_url": "https://freesound.org/people/code_box/sounds/561190",
+  "download_url": "https://cdn.freesound.org/previews/561/561190_10962806-hq.mp3",
+  "licence": "CC0-1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "\"Tropicorp Advertisement\" by code_box is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+  "licence_seen": "creativecommons.org/publicdomain/zero/1.0",
+  "licence_confirmed": true,
+  "checked_at": "2026-11-27T18:18:43+00:00",
+  "bytes": 905986,
+  "sha256": "b21b159b0788d886b05ea8056e6d1cc54b7cd97a6cdd891dd8658811ad718c90",
+  "tags": [
+    "music",
+    "background",
+    "promo",
+    "advert"
+  ],
+  "description": "Advertisement bed (Tropicorp Advertisement), CC0"
+}

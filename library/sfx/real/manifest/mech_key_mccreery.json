@@ -1,0 +1,27 @@
+{
+  "slug": "mech_key_mccreery",
+  "file": "real/mech_key_mccreery.mp3",
+  "title": "Mechanical keyboard typing (slow, individual keys)",
+  "creator": "mccreery",
+  "creator_url": "https://freesound.org/people/mccreery",
+  "provider": "freesound",
+  "openverse_id": "56455b64-6005-4d2c-af51-28fba93e3c37",
+  "page_url": "https://freesound.org/people/mccreery/sounds/509171",
+  "download_url": "https://cdn.freesound.org/previews/509/509171_10957758-hq.mp3",
+  "licence": "CC0-1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "\"Mechanical keyboard typing (slow, individual keys)\" by mccreery is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+  "licence_seen": "creativecommons.org/publicdomain/zero/1.0",
+  "licence_confirmed": true,
+  "checked_at": "2026-12-01T03:14:57+00:00",
+  "bytes": 178353,
+  "sha256": "ede3ac54d41f49bc26ea761af7ac59b299b5504cbea5dc9493ea0ee6053faad6",
+  "tags": [
+    "keyboard",
+    "typing",
+    "key",
+    "text",
+    "letter"
+  ],
+  "description": "slow individual mechanical key presses (letter-by-letter typing)"
+}

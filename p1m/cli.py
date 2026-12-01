@@ -381,6 +381,36 @@ def analyze_ref(video, out_dir, ocr_fps, no_transcribe, motion_only) -> None:
     analyze_reference(v, out, ocr_fps=ocr_fps, transcribe=not no_transcribe, log=click.echo)
 
 
+@main.group("ref-board")
+def ref_board_cmd() -> None:
+    """Style boards from a liked reel: download it, extract and measure every frame, render the board."""
+
+
+@ref_board_cmd.command("fetch")
+@click.argument("url")
+@click.option("--temp", "temp_root", type=click.Path(file_okay=False), default=None,
+              help="default: Z:/Phase1Media-Editor/References/_temp")
+@click.option("--no-analyze", is_flag=True, help="skip the OCR / transcript / text-motion pass (analyze-ref)")
+def ref_board_fetch(url, temp_root, no_analyze) -> None:
+    """Download a public reel (Instagram, TikTok, YouTube Shorts) and measure every frame: cuts and transition
+    types, per-shot zooms / punch-ins / shake, grade stats, every-frame contact sheets, plus analyze-ref."""
+    from .analysis.refboard import TEMP_ROOT, fetch_and_measure
+    d = fetch_and_measure(url, Path(temp_root) if temp_root else TEMP_ROOT, analyze=not no_analyze,
+                          log=click.echo)
+    click.echo(f"  -> {d}")
+
+
+@ref_board_cmd.command("render")
+@click.argument("board_json", type=click.Path(exists=True, dir_okay=False))
+@click.option("--out", "out_dir", type=click.Path(file_okay=False), default=None)
+def ref_board_render(board_json, out_dir) -> None:
+    """Final check + render: board.html, style_guide.md, style_tokens.json next to board.json."""
+    from .analysis.refboard import render_board
+    rep = render_board(Path(board_json), Path(out_dir) if out_dir else None, log=click.echo)
+    if not rep["ok"]:
+        sys.exit(2)
+
+
 @main.group("bundle")
 def bundle_cmd() -> None:
     """Portable project bundles: move an edit between the PC and the cloud routine."""

@@ -787,5 +787,482 @@
     "attribution": "\"Glass ding\" by Counter-gamer is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
     "manifest": "real/manifest/glass_ding_counter.json",
     "derived_from": "real/glass_ding_counter.mp3"
+  },
+  {
+    "file": "real/music_xmas_jam2_nerdtastic.mp3",
+    "tags": [
+      "music",
+      "background",
+      "holiday",
+      "beat"
+    ],
+    "description": "Holiday beat (Xmas Jam 2), CC0",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/NERDtasticBEATS/sounds/666572",
+    "creator": "NERDtasticBEATS",
+    "attribution": "\"Xmas Jam 2 .mp3\" by NERDtasticBEATS is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "sha256": "a306d36a3219246468bcdb75f3bc2ed446c8411a1d06b678c27ba7724638343a",
+    "manifest": "real/manifest/music_xmas_jam2_nerdtastic.json"
+  },
+  {
+    "file": "real/music_tropicorp_codebox.mp3",
+    "tags": [
+      "music",
+      "background",
+      "promo",
+      "advert"
+    ],
+    "description": "Advertisement bed (Tropicorp Advertisement), CC0",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/code_box/sounds/561190",
+    "creator": "code_box",
+    "attribution": "\"Tropicorp Advertisement\" by code_box is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "sha256": "b21b159b0788d886b05ea8056e6d1cc54b7cd97a6cdd891dd8658811ad718c90",
+    "manifest": "real/manifest/music_tropicorp_codebox.json"
+  },
+  {
+    "file": "real/music_winter5_skibka.mp3",
+    "tags": [
+      "music",
+      "background",
+      "holiday",
+      "soft"
+    ],
+    "description": "Soft winter music (Winter Music 5), CC0",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/SkibkaMusic/sounds/477595",
+    "creator": "SkibkaMusic",
+    "attribution": "\"Skibka - Winter Music 5.wav\" by SkibkaMusic is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "sha256": "76e6d46cfbaf6006052ab9441377fd5c3e8d2e99e7af13efdbc1ab837fe241cd",
+    "manifest": "real/manifest/music_winter5_skibka.json"
+  },
+  {
+    "file": "real/music_corporate_intro_bertsz.mp3",
+    "tags": [
+      "music",
+      "background",
+      "promo",
+      "corporate"
+    ],
+    "description": "Corporate introduction video music, CC0",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/Bertsz/sounds/524308",
+    "creator": "Bertsz",
+    "attribution": "\"Corporate company introduction video\" by Bertsz is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "sha256": "64d5459a75fe1bac05ecc56fb004ed2a870a60dd6f996a32f0f6cf3a70aa7c7c",
+    "manifest": "real/manifest/music_corporate_intro_bertsz.json"
+  },
+  {
+    "file": "real/music_unpretentious_reveal_drakensson.mp3",
+    "tags": [
+      "music",
+      "background",
+      "reveal",
+      "soft"
+    ],
+    "description": "Soft reveal bed, no drums (Unpretentious Reveal), CC0",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/Drakensson/sounds/529381",
+    "creator": "Drakensson",
+    "attribution": "\"Unpretentious Reveal (no drums)\" by Drakensson is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "sha256": "860f61a21b78f5bae2f6ca7a16c5b941abee6a99c6ecbddd3228b493a7317c8c",
+    "manifest": "real/manifest/music_unpretentious_reveal_drakensson.json"
+  },
+  {
+    "file": "real/music_fun_dancetrack_evanjones.mp3",
+    "tags": [
+      "music",
+      "background",
+      "promo",
+      "upbeat"
+    ],
+    "description": "fun_dancetrack",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/evanjones4/sounds/320089",
+    "creator": "evanjones4",
+    "attribution": "\"fun dancetrack\" by evanjones4 is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "sha256": "6ad98157c1451458fd98d0e2ce691e5c5dec7ea997c6ee22c70aa505e92241db",
+    "manifest": "real/manifest/music_fun_dancetrack_evanjones.json"
+  },
+  {
+    "file": "real/music_retro_pop_beat_bunnyghost.mp3",
+    "tags": [
+      "music",
+      "background",
+      "promo",
+      "upbeat"
+    ],
+    "description": "Retro_Pop_Beat",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/bunnyghost/sounds/434862",
+    "creator": "bunnyghost",
+    "attribution": "\"Retro Pop Beat\" by bunnyghost is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "sha256": "2ad3b3c1731f1b20758bc79c8c5402b30455e16d43eb55cbc65cd12950a4e066",
+    "manifest": "real/manifest/music_retro_pop_beat_bunnyghost.json"
+  },
+  {
+    "file": "real/music_future_bass_lite_nerdtastic.mp3",
+    "tags": [
+      "music",
+      "background",
+      "promo",
+      "upbeat"
+    ],
+    "description": "Future_Bass_Lite",
+    "license": "CC-BY-4.0",
+    "source": "https://freesound.org/people/NERDtasticBEATS/sounds/531044",
+    "creator": "NERDtasticBEATS",
+    "attribution": "\"Future Bass Lite.mp3\" by NERDtasticBEATS is licensed under CC BY 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/.",
+    "sha256": "cfee263993c6564d24f2b3027b6e847b037dc1325234dbda9194b483ee1ea44f",
+    "manifest": "real/manifest/music_future_bass_lite_nerdtastic.json"
+  },
+  {
+    "file": "real/music_election_funky_brass_kjartan.mp3",
+    "tags": [
+      "music",
+      "background",
+      "promo",
+      "upbeat"
+    ],
+    "description": "Funky_Brass",
+    "license": "CC-BY-4.0",
+    "source": "https://freesound.org/people/kjartan_abel/sounds/542939",
+    "creator": "kjartan_abel",
+    "attribution": "\"Election Time, Funky Brass Instrumentals for Podcasts and Quiz Games\" by kjartan_abel is licensed under CC BY 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/.",
+    "sha256": "027fab238ede8052b447e57ad9f686482c7860f32bf693b92da6e5f642b6e0c1",
+    "manifest": "real/manifest/music_election_funky_brass_kjartan.json"
+  },
+  {
+    "file": "real/music_stagepop_kjartan.mp3",
+    "tags": [
+      "music",
+      "background",
+      "promo",
+      "upbeat"
+    ],
+    "description": "Stagepop",
+    "license": "CC-BY-4.0",
+    "source": "https://freesound.org/people/kjartan_abel/sounds/610677",
+    "creator": "kjartan_abel",
+    "attribution": "\"Stagepop\" by kjartan_abel is licensed under CC BY 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/.",
+    "sha256": "637bf7358acec4fce15f3e618e7521807274c5469400562da42cf50d6d9e51bf",
+    "manifest": "real/manifest/music_stagepop_kjartan.json"
+  },
+  {
+    "file": "real/music_strolling_stripes_codebox.mp3",
+    "tags": [
+      "music",
+      "background",
+      "promo",
+      "upbeat"
+    ],
+    "description": "Strolling_Stripes",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/code_box/sounds/520845",
+    "creator": "code_box",
+    "attribution": "\"Strolling Stripes\" by code_box is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "sha256": "6d36430926c7f57845a544bf8cecbef8a42efade63010da175c04a88f7c5b3cd",
+    "manifest": "real/manifest/music_strolling_stripes_codebox.json"
+  },
+  {
+    "file": "real/music_upbeat_funky_loop_ispeakwaves.mp3",
+    "tags": [
+      "music",
+      "background",
+      "promo",
+      "upbeat"
+    ],
+    "description": "Upbeat_Funky_Loop",
+    "license": "CC-BY-4.0",
+    "source": "https://freesound.org/people/ispeakwaves/sounds/384963",
+    "creator": "ispeakwaves",
+    "attribution": "\"Upbeat Funky Loop - Electronic\" by ispeakwaves is licensed under CC BY 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/.",
+    "sha256": "189e40e7f1c80929799f73acb2b54c4887bdd5d7f9835d696f20db88ccc46494",
+    "manifest": "real/manifest/music_upbeat_funky_loop_ispeakwaves.json"
+  },
+  {
+    "file": "real/music_arcade_aroma_touda.mp3",
+    "tags": [
+      "music",
+      "background",
+      "promo",
+      "upbeat"
+    ],
+    "description": "Arcade_Aroma",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/Touda/sounds/614130",
+    "creator": "Touda",
+    "attribution": "\"Arcade Aroma\" by Touda is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "sha256": "ea8e3889398dde108728b5f4126869c9adb462884bec7b69ce93230b8117de0a",
+    "manifest": "real/manifest/music_arcade_aroma_touda.json"
+  },
+  {
+    "file": "real/mech_key_mccreery.mp3",
+    "tags": [
+      "keyboard",
+      "typing",
+      "key",
+      "text",
+      "letter"
+    ],
+    "description": "slow individual mechanical key presses (letter-by-letter typing)",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/mccreery/sounds/509171",
+    "creator": "mccreery",
+    "attribution": "\"Mechanical keyboard typing (slow, individual keys)\" by mccreery is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "sha256": "ede3ac54d41f49bc26ea761af7ac59b299b5504cbea5dc9493ea0ee6053faad6",
+    "manifest": "real/manifest/mech_key_mccreery.json"
+  },
+  {
+    "file": "real/mech_key_mccreery_01.wav",
+    "tags": [
+      "keyboard",
+      "key",
+      "typing",
+      "letter"
+    ],
+    "description": "single hit cut from Mechanical keyboard typing (slow, individual keys)",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/mccreery/sounds/509171",
+    "creator": "mccreery",
+    "attribution": "\"Mechanical keyboard typing (slow, individual keys)\" by mccreery is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "derived_from": "real/mech_key_mccreery.mp3",
+    "manifest": "real/manifest/mech_key_mccreery.json"
+  },
+  {
+    "file": "real/mech_key_mccreery_02.wav",
+    "tags": [
+      "keyboard",
+      "key",
+      "typing",
+      "letter"
+    ],
+    "description": "single hit cut from Mechanical keyboard typing (slow, individual keys)",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/mccreery/sounds/509171",
+    "creator": "mccreery",
+    "attribution": "\"Mechanical keyboard typing (slow, individual keys)\" by mccreery is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "derived_from": "real/mech_key_mccreery.mp3",
+    "manifest": "real/manifest/mech_key_mccreery.json"
+  },
+  {
+    "file": "real/mech_key_mccreery_03.wav",
+    "tags": [
+      "keyboard",
+      "key",
+      "typing",
+      "letter"
+    ],
+    "description": "single hit cut from Mechanical keyboard typing (slow, individual keys)",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/mccreery/sounds/509171",
+    "creator": "mccreery",
+    "attribution": "\"Mechanical keyboard typing (slow, individual keys)\" by mccreery is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "derived_from": "real/mech_key_mccreery.mp3",
+    "manifest": "real/manifest/mech_key_mccreery.json"
+  },
+  {
+    "file": "real/mech_key_mccreery_04.wav",
+    "tags": [
+      "keyboard",
+      "key",
+      "typing",
+      "letter"
+    ],
+    "description": "single hit cut from Mechanical keyboard typing (slow, individual keys)",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/mccreery/sounds/509171",
+    "creator": "mccreery",
+    "attribution": "\"Mechanical keyboard typing (slow, individual keys)\" by mccreery is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "derived_from": "real/mech_key_mccreery.mp3",
+    "manifest": "real/manifest/mech_key_mccreery.json"
+  },
+  {
+    "file": "real/mech_key_mccreery_05.wav",
+    "tags": [
+      "keyboard",
+      "key",
+      "typing",
+      "letter"
+    ],
+    "description": "single hit cut from Mechanical keyboard typing (slow, individual keys)",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/mccreery/sounds/509171",
+    "creator": "mccreery",
+    "attribution": "\"Mechanical keyboard typing (slow, individual keys)\" by mccreery is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "derived_from": "real/mech_key_mccreery.mp3",
+    "manifest": "real/manifest/mech_key_mccreery.json"
+  },
+  {
+    "file": "real/mech_key_mccreery_06.wav",
+    "tags": [
+      "keyboard",
+      "key",
+      "typing",
+      "letter"
+    ],
+    "description": "single hit cut from Mechanical keyboard typing (slow, individual keys)",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/mccreery/sounds/509171",
+    "creator": "mccreery",
+    "attribution": "\"Mechanical keyboard typing (slow, individual keys)\" by mccreery is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "derived_from": "real/mech_key_mccreery.mp3",
+    "manifest": "real/manifest/mech_key_mccreery.json"
+  },
+  {
+    "file": "real/mech_key_mccreery_07.wav",
+    "tags": [
+      "keyboard",
+      "key",
+      "typing",
+      "letter"
+    ],
+    "description": "single hit cut from Mechanical keyboard typing (slow, individual keys)",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/mccreery/sounds/509171",
+    "creator": "mccreery",
+    "attribution": "\"Mechanical keyboard typing (slow, individual keys)\" by mccreery is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "derived_from": "real/mech_key_mccreery.mp3",
+    "manifest": "real/manifest/mech_key_mccreery.json"
+  },
+  {
+    "file": "real/mech_key_mccreery_08.wav",
+    "tags": [
+      "keyboard",
+      "key",
+      "typing",
+      "letter"
+    ],
+    "description": "single hit cut from Mechanical keyboard typing (slow, individual keys)",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/mccreery/sounds/509171",
+    "creator": "mccreery",
+    "attribution": "\"Mechanical keyboard typing (slow, individual keys)\" by mccreery is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "derived_from": "real/mech_key_mccreery.mp3",
+    "manifest": "real/manifest/mech_key_mccreery.json"
+  },
+  {
+    "file": "real/mouse_click_masgame.mp3",
+    "tags": [
+      "click",
+      "mouse",
+      "ui"
+    ],
+    "description": "mouse clicks",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/Masgame/sounds/347544",
+    "creator": "Masgame",
+    "attribution": "\"Mouse click sounds\" by Masgame is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "sha256": "56d38ee4ebc49bbf796c250b2ce95b7a72fc3b654e5bee6af60bee7e222d1681",
+    "manifest": "real/manifest/mouse_click_masgame.json"
+  },
+  {
+    "file": "real/mouse_click_masgame_01.wav",
+    "tags": [
+      "click",
+      "mouse",
+      "ui"
+    ],
+    "description": "single hit cut from Mouse click sounds",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/Masgame/sounds/347544",
+    "creator": "Masgame",
+    "attribution": "\"Mouse click sounds\" by Masgame is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "derived_from": "real/mouse_click_masgame.mp3",
+    "manifest": "real/manifest/mouse_click_masgame.json"
+  },
+  {
+    "file": "real/mouse_click_masgame_02.wav",
+    "tags": [
+      "click",
+      "mouse",
+      "ui"
+    ],
+    "description": "single hit cut from Mouse click sounds",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/Masgame/sounds/347544",
+    "creator": "Masgame",
+    "attribution": "\"Mouse click sounds\" by Masgame is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "derived_from": "real/mouse_click_masgame.mp3",
+    "manifest": "real/manifest/mouse_click_masgame.json"
+  },
+  {
+    "file": "real/mouse_click_masgame_03.wav",
+    "tags": [
+      "click",
+      "mouse",
+      "ui"
+    ],
+    "description": "single hit cut from Mouse click sounds",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/Masgame/sounds/347544",
+    "creator": "Masgame",
+    "attribution": "\"Mouse click sounds\" by Masgame is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "derived_from": "real/mouse_click_masgame.mp3",
+    "manifest": "real/manifest/mouse_click_masgame.json"
+  },
+  {
+    "file": "real/mouse_click_masgame_04.wav",
+    "tags": [
+      "click",
+      "mouse",
+      "ui"
+    ],
+    "description": "single hit cut from Mouse click sounds",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/Masgame/sounds/347544",
+    "creator": "Masgame",
+    "attribution": "\"Mouse click sounds\" by Masgame is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "derived_from": "real/mouse_click_masgame.mp3",
+    "manifest": "real/manifest/mouse_click_masgame.json"
+  },
+  {
+    "file": "real/ui_click_ranner.mp3",
+    "tags": [
+      "click",
+      "ui",
+      "pop"
+    ],
+    "description": "UI click",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/Ranner/sounds/488534",
+    "creator": "Ranner",
+    "attribution": "\"UI click\" by Ranner is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "sha256": "935eacff4e0011927efb57975b609e8c14893ce11a2c5505aab0289e289fc390",
+    "manifest": "real/manifest/ui_click_ranner.json"
+  },
+  {
+    "file": "real/bass_boom_lordhannes.mp3",
+    "tags": [
+      "impact",
+      "bass-hit",
+      "boom",
+      "sub",
+      "recording"
+    ],
+    "description": "bass boom",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/LordHannes/sounds/268084",
+    "creator": "LordHannes",
+    "attribution": "\"Bass Boom\" by LordHannes is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "sha256": "043b597fdbf08289286da227db601896a107cd79ebfd5fa0011b3bbd4f7fe0b8",
+    "manifest": "real/manifest/bass_boom_lordhannes.json"
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/LordHannes/sounds/268084",
+    "creator": "LordHannes",
+    "attribution": "\"Bass Boom\" by LordHannes is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "manifest": "real/manifest/bass_boom_lordhannes.json",
+    "file": "real/bass_boom_lordhannes_hit.wav",
+    "tags": [
+      "impact",
+      "bass-hit",
+      "boom",
+      "sub",
+      "reveal"
+    ],
+    "description": "first 2.2 s of Bass Boom with a 1.2 s fade-out; swell peaks at ~0.40 s",
+    "derived_from": "real/bass_boom_lordhannes.mp3"
   }
 ]

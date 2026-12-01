@@ -26,7 +26,7 @@ def test_library_is_complete_licensed_and_subtle():
             continue  # full source performances (P1 real SFX): never cued directly; checked in the test below
         x = decode(LIBRARY_ROOT / "sfx" / e["file"])
         if e.get("source") == "self-generated" or e["file"].endswith(".wav"):
-            longest = 4.0 if "riser" in e["tags"] else 2.0            # risers keep their reverb tail
+            longest = 4.0 if {"riser", "boom"} & set(e["tags"]) else 2.0  # risers/booms keep their tail
             assert 0.02 < len(x) / SR < longest, e["file"]              # cues and sliced hits stay short
             assert 20 * np.log10(np.abs(x).max()) <= -2.9, e["file"]  # leaves headroom; sits under dialogue
 
