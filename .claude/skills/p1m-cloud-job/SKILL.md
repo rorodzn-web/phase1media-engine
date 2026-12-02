@@ -54,6 +54,16 @@ On the cloud, first save the routine payload to a file (outside git).
    - Then a **draft** render (`p1m job render <id> --draft`). Look at frames and fix what the render report warns
      about.
    - Apply `notes` with targeted timeline ops.
+   - **Music (`output.music`):**
+     - `none`: no music;
+     - `sfx_only`: the style's SFX only (p1m-sound);
+     - `my_track`: the owner's file, downloaded by `p1m job init` to `projects/<slug>/music/`. Use it only with
+       `output.music_license` text (`--music-license`); without it, report that and continue without music;
+     - `library`: pick a licensed track from `library/sfx/real` (`index.json`, music tags) whose energy/BPM fits
+       the style (KB Fast: drummy, bassy, fast; measure BPM with `p1m.analysis.audio.tempo_and_beats`). Put its
+       CC-BY credit line in the delivery summary.
+     - Styles with `music_required` (KB Fast) never go out without music: if no usable track exists, fail with a
+       clear message instead.
    - Report `editing` with `--frac` as you go.
 4. **rendering (55–98 %):** `p1m job render <id>`
    - Final render; it reports a live percent from the masks, plate, Remotion segments and validation.

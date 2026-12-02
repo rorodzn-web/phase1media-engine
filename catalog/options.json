@@ -19,6 +19,7 @@
       "effects_default": [
         "subtle_zoom"
       ],
+      "music_required": false,
       "preview": {
         "poster": "previews/styles/talking_head.jpg",
         "loop": "previews/styles/talking_head.mp4",
@@ -42,6 +43,7 @@
       "effects_default": [
         "subtle_zoom"
       ],
+      "music_required": false,
       "preview": {
         "poster": "previews/styles/page_cuts.jpg",
         "loop": "previews/styles/page_cuts.mp4",
@@ -60,6 +62,7 @@
       ],
       "captions_locked": true,
       "effects_default": [],
+      "music_required": false,
       "preview": {
         "poster": "previews/styles/swiss_split.jpg",
         "loop": "previews/styles/swiss_split.mp4",
@@ -82,6 +85,7 @@
       "effects_default": [
         "subtle_zoom"
       ],
+      "music_required": false,
       "preview": {
         "poster": "previews/styles/gold_dusk.jpg",
         "loop": "previews/styles/gold_dusk.mp4",
@@ -105,6 +109,7 @@
       "effects_default": [
         "subtle_zoom"
       ],
+      "music_required": false,
       "preview": {
         "poster": "previews/styles/editorial.jpg",
         "loop": "previews/styles/editorial.mp4",
@@ -130,6 +135,7 @@
         "subtle_zoom",
         "flash"
       ],
+      "music_required": false,
       "preview": {
         "poster": "previews/styles/property_promo.jpg",
         "loop": "previews/styles/property_promo.mp4",
@@ -150,6 +156,7 @@
       ],
       "captions_locked": false,
       "effects_default": [],
+      "music_required": true,
       "preview": {
         "poster": "previews/styles/kb_fast.jpg",
         "loop": "previews/styles/kb_fast.mp4",
@@ -468,6 +475,11 @@
       {
         "id": "sfx_only",
         "label": "Sound effects only"
+      },
+      {
+        "id": "library",
+        "label": "Licensed library track",
+        "blurb": "The editor picks a licensed track from the studio library to match the pace (credit line included with the delivery)."
       }
     ],
     "music_default": "sfx_only"

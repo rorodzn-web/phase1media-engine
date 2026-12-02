@@ -37,3 +37,6 @@ catalog/previews/
 # Editor rework R4: PC worker token + local job folders (secrets / client data)
 .env.worker
 /jobs/
+
+# owner / client source footage never goes into the public repo
+/footage_src/

@@ -68,6 +68,10 @@ def _preview(group: str, oid: str) -> dict:
     return {"poster": f"{base}.jpg", "loop": f"{base}.mp4", "loop_webm": f"{base}.webm"}
 
 
+# styles that make no sense without music: the app hides "No music" / "Sound effects only" for them
+MUSIC_REQUIRED = {"kb_fast"}
+
+
 def catalog() -> dict:
     from .styles import STYLES
     assert set(TRANSITIONS) <= set(EFFECT_INFO), "every transition option needs a card"
@@ -78,7 +82,7 @@ def catalog() -> dict:
         styles.append({"id": sid, "label": spec.label, "blurb": blurb, "note": note, "skill": spec.skill,
                        "captions_default": spec.captions_default, "captions_allowed": spec.captions_allowed,
                        "captions_locked": locked, "effects_default": spec.effects_default,
-                       "preview": _preview("styles", sid)})
+                       "music_required": sid in MUSIC_REQUIRED, "preview": _preview("styles", sid)})
     cap_ids = list(dict.fromkeys(c for s in STYLES.values() for c in s.captions_allowed))
     caps = []
     for cid in cap_ids:
@@ -100,7 +104,10 @@ def catalog() -> dict:
         "output": {"aspect": ["9:16", "16:9", "1:1", "4:5"], "aspect_default": "9:16", "resolution": ["1080p"],
                    "music": [{"id": "none", "label": "No music"},
                              {"id": "my_track", "label": "Use my track", "needs": "licence text"},
-                             {"id": "sfx_only", "label": "Sound effects only"}],
+                             {"id": "sfx_only", "label": "Sound effects only"},
+                             {"id": "library", "label": "Licensed library track",
+                              "blurb": "The editor picks a licensed track from the studio library to match the "
+                                       "pace (credit line included with the delivery)."}],
                    "music_default": "sfx_only"},
         "reference": {"accepts": ["instagram_url", "video_file"],
                       "note": "The edit reproduces the reference's style instead of a preset. If an Instagram link "

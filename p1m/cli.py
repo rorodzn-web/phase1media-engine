@@ -782,7 +782,10 @@ def worker(once, dry_run) -> None:
 
 @main.command()
 @click.option("--write", is_flag=True, help="regenerate catalog/options.json (the Editor app's option cards)")
-def catalog(write) -> None:
+@click.option("--publish", is_flag=True, help="push options.json + card previews to the Editor app (worker token)")
+@click.option("--force", is_flag=True, help="with --publish: re-upload previews even if unchanged")
+@click.option("--dry-run", is_flag=True, help="with --publish: list what would be uploaded")
+def catalog(write, publish, force, dry_run) -> None:
     """List the Editor app's option catalog (styles, caption styles, effects, intensity)."""
     from .recipes.catalog import catalog as build_catalog
     cat = build_catalog()
@@ -791,6 +794,12 @@ def catalog(write) -> None:
         click.echo(f"  wrote {p}")
     for group in ("styles", "captions", "effects", "intensity"):
         click.echo(f"  {group}: " + ", ".join(o["id"] for o in cat[group]))
+    if publish:
+        from .jobs.catalog_sync import publish as do_publish
+        from .jobs.worker import load_env
+        res = do_publish(load_env(), force=force, dry_run=dry_run)
+        if res.get("missing"):
+            raise SystemExit(2)
 
 
 @main.command()

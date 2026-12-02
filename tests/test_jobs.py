@@ -203,3 +203,15 @@ def test_worker_env_requires_a_token(tmp_path, monkeypatch):
     monkeypatch.delenv("P1M_WORKER_TOKEN", raising=False)
     with pytest.raises(P1MError, match="no worker token"):
         W.load_env()
+
+
+def test_my_track_music_clip_is_parsed_kept_out_of_footage_and_never_public():
+    p = {"job": "video_edit", "payload_version": 2, "project_id": PID,
+         "progress_reporting": {"headers": {"Authorization": f"Bearer {TOKEN}"}},
+         "clips": [{"order": 1, "name": "a.mov", "kind": "footage", "url": "https://x/a?token=SECRET"},
+                   {"order": 2, "name": "beat.mp3", "kind": "music", "url": "https://x/m?token=SECRET", "size": 9}],
+         "output": {"music": "my_track", "music_license": "CC BY 4.0 - Someone"}}
+    job = jobs.parse_payload(p)
+    assert [c["name"] for c in job.clips] == ["a.mov"]
+    assert job.output["track"]["name"] == "beat.mp3"
+    assert "SECRET" not in json.dumps(job.public())

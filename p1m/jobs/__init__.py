@@ -63,7 +63,9 @@ class Job:
                 "runner": self.runner, "attempt_id": self.attempt_id, "upload_mode": self.upload_mode,
                 "clips": [{k: c.get(k) for k in ("order", "name", "size", "duration")} for c in self.clips],
                 "references": len(self.references), "reference_url": bool(self.reference_url),
-                "selection": self.selection, "output": self.output, "notes": self.notes,
+                "selection": self.selection, "notes": self.notes,
+                "output": {k: ({"name": v.get("name"), "size": v.get("size")} if k == "track" else v)
+                           for k, v in self.output.items()},
                 "revision": {k: v for k, v in (self.revision or {}).items() if k != "previous_video_url"} or None}
 
 
@@ -98,6 +100,10 @@ def parse_payload(p: dict[str, Any]) -> Job:
     out.setdefault("aspect", aspect or "9:16")
     out.setdefault("resolution", "1080p")
     out.setdefault("music", "sfx_only")
+    # "Use my track": the owner's audio arrives as a clip of kind "music" (+ output.music_license)
+    track = next((c for c in (p.get("clips") or []) if c.get("kind") == "music"), None)
+    if track:
+        out["track"] = {k: track[k] for k in ("name", "url", "size") if k in track}
     js = p.get("job_state") or {}
     return Job(project_id=pid, name=str(p.get("project_name") or "Untitled"), version=v,
                runner=(p.get("attempt") or {}).get("runner", "cloud"), attempt_id=(p.get("attempt") or {}).get("id"),
@@ -129,9 +135,13 @@ def load_job(project_id: str) -> Job:
 
 
 # ---------------------------------------------------------------------------------------------------- HTTP
+# Cloudflare in front of the app's storage refuses urllib's default User-Agent (error 1010, HTTP 403)
+UA = {"User-Agent": "p1m-engine/1.0 (+phase1media render worker)"}
+
+
 def _post(url: str, auth: str, body: dict, timeout: int = 30) -> tuple[int, dict]:
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
-                                 headers={"Authorization": auth, "Content-Type": "application/json"})
+                                 headers={"Authorization": auth, "Content-Type": "application/json", **UA})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.status, json.loads(r.read() or b"{}")
@@ -196,7 +206,8 @@ def _download(url: str, dest: Path, size: int | None) -> None:
     tmp = dest.with_suffix(dest.suffix + ".part")
     for k in range(3):
         try:
-            with urllib.request.urlopen(url, timeout=120) as r, open(tmp, "wb") as f:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=120) as r, open(tmp, "wb") as f:
                 shutil.copyfileobj(r, f, 1 << 20)
             if size and abs(tmp.stat().st_size - int(size)) > 1024:
                 raise P1MError(f"size mismatch for {dest.name}")
@@ -232,6 +243,14 @@ def init_job(payload: dict, *, preset: str = "talking_head_high_retention", log=
             _download(c["url"], dest, c.get("size"))
         files.append(dest)
         report(job, "footage", f"Downloaded clip {k + 1} of {len(job.clips)}.", overall("footage", 0.3 * (k + 1) / len(job.clips)))
+    track = job.output.get("track")
+    if track and track.get("url"):                                   # "Use my track": stays out of the ingest
+        safe = re.sub(r"[^A-Za-z0-9._-]", "_", str(track.get("name") or "track.mp3"))
+        tdest = inc.parent / "music" / safe
+        tdest.parent.mkdir(parents=True, exist_ok=True)
+        if not tdest.exists():
+            _download(track["url"], tdest, track.get("size"))
+        log(f"  music track saved: music/{safe} (licence: {'given' if job.output.get('music_license') else 'MISSING'})")
     _p1m("ingest", job.slug, *map(str, files), log=log)              # ingest order = clip order = edit order
     report(job, "footage", "Transcribing the speech.", overall("footage", 0.45))
     _p1m("transcribe", job.slug, log=log)
@@ -315,7 +334,7 @@ def deliver(project_id: str, video: Path, summary: str) -> None:
 def _put(url: str, f: Path, ctype: str) -> None:
     for k in range(3):
         try:
-            req = urllib.request.Request(url, data=f.read_bytes(), method="PUT", headers={"Content-Type": ctype})
+            req = urllib.request.Request(url, data=f.read_bytes(), method="PUT", headers={"Content-Type": ctype, **UA})
             with urllib.request.urlopen(req, timeout=600) as r:
                 if r.status < 300:
                     return
