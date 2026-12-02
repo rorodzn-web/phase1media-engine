@@ -1264,5 +1264,73 @@
     ],
     "description": "first 2.2 s of Bass Boom with a 1.2 s fade-out; swell peaks at ~0.40 s",
     "derived_from": "real/bass_boom_lordhannes.mp3"
+  },
+  {
+    "file": "real/music_drift_phonk_jh.mp3",
+    "tags": [
+      "music",
+      "phonk",
+      "drums",
+      "bass",
+      "energetic"
+    ],
+    "description": "Drift phonk beat (candidate for KB Fast)",
+    "license": "CC-BY-4.0",
+    "source": "https://freesound.org/people/Johnnie_Holiday/sounds/704714",
+    "creator": "Johnnie_Holiday",
+    "attribution": "\"Drift Phonk Beat By JH.mp3\" by Johnnie_Holiday is licensed under CC BY 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/.",
+    "sha256": "91b21efe1d8fa448e94da22284a8b67a7c785224a1fcd123aa5b37abfd687cf3",
+    "manifest": "real/manifest/music_drift_phonk_jh.json"
+  },
+  {
+    "file": "real/music_hard_trap_beat_3m4.mp3",
+    "tags": [
+      "music",
+      "trap",
+      "drums",
+      "bass",
+      "energetic"
+    ],
+    "description": "Hard trap beat (candidate for KB Fast)",
+    "license": "CC-BY-3.0",
+    "source": "https://freesound.org/people/3M4/sounds/538963",
+    "creator": "3M4",
+    "attribution": "\"(FREE) Hard trap beat\" by 3M4 is licensed under CC BY 3.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/3.0/.",
+    "sha256": "108635a61b04dd469993554d4bc96ac6b7397d016c8b8956515a449c625a080f",
+    "manifest": "real/manifest/music_hard_trap_beat_3m4.json"
+  },
+  {
+    "file": "real/music_my_way_hard_trap_audioway.mp3",
+    "tags": [
+      "music",
+      "trap",
+      "drums",
+      "bass",
+      "energetic"
+    ],
+    "description": "Hard trap beat (candidate for KB Fast)",
+    "license": "CC-BY-4.0",
+    "source": "https://freesound.org/people/AudioWay/sounds/482327",
+    "creator": "AudioWay",
+    "attribution": "\"My Way (Hard Trap Beat)\" by AudioWay is licensed under CC BY 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/.",
+    "sha256": "85d1fe7db8ef37f2608b1ec44c92137fe78a4cc911956477269b69ac178dc177",
+    "manifest": "real/manifest/music_my_way_hard_trap_audioway.json"
+  },
+  {
+    "file": "real/music_free_trap_bass_tekder.mp3",
+    "tags": [
+      "music",
+      "trap",
+      "drums",
+      "bass",
+      "energetic"
+    ],
+    "description": "Trap beat with bass (candidate for KB Fast)",
+    "license": "CC-BY-3.0",
+    "source": "https://freesound.org/people/TekDer/sounds/494976",
+    "creator": "TekDer",
+    "attribution": "\"Free Trap Beat - Bass\" by TekDer is licensed under CC BY 3.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/3.0/.",
+    "sha256": "18b010cb0efc1ed9843eb958c2cb6e19fdcec5bd2f00775f590b0308b97936ac",
+    "manifest": "real/manifest/music_free_trap_bass_tekder.json"
   }
 ]

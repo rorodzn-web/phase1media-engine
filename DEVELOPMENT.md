@@ -893,3 +893,23 @@ Contract: `docs/JOB_CONTRACT_V2.md` (payload v2, app endpoints, per-attempt toke
 - **Status:**
   - Pending: a real PC claim / render / delivery and a real cloud fallback (R6). Not run: they would start Claude
     runs, and the PC's standalone CLI isn't signed in yet (owner).
+
+## KB Fast style + kickboxing montage (2026-12-01)
+- **Board:** `References/style_boards/DfsCvTYIsVV`, check OK, artifact https://claude.ai/artifact/CqkgFejWE4PzESkNTbHWUQ.
+  - The reference has no speech and no text.
+  - 28 cuts in 16.9 s, landing on the eighth notes of a 130 BPM track (19 of 28 within 60 ms).
+  - Speed-ramp hangs, punch-ins ×1.1–1.6, whips.
+  - Owner override: none of its colour grade.
+- **Code:**
+  - `p1m/recipes/montage.py`: per-clip motion scores (Farneback flow, subject motion vs camera motion). Labels come
+    from the action-to-camera ratio, which was checked by eye on 45 clips.
+  - `p1m/recipes/styles/kb_fast.py`: `assemble()` builds a beat-grid montage (hang ramps, licensed music on the drop,
+    no ducking); `pick_shots` / `order_shots`; the recipe adds punch-ins, final push, whips and whooshes.
+  - Skill `kb-fast`; catalog card + preview (27 cards). `tests/test_kb_fast.py` (4).
+  - Fix: `hide_captions` is skipped when a timeline has no caption items. It failed on a montage.
+- **Kickboxing edit:** `projects/kb-kickboxing`.
+  - 13 of 45 clips used. Walk-throughs, side pans and blocked shots were dropped; 4 were cut after draft review.
+  - **Music:** three licensed tracks for audition: 3M4 hard trap at 133 BPM (v9), TekDer trap at 140 (v11), JH drift
+    phonk at 96 (v13). All finals PASS at −14 LUFS.
+  - **Cut-to-beat alignment** in the exports: median 23 / 14 / 8 ms.
+  - **Status:** delivered for the owner's music pick.

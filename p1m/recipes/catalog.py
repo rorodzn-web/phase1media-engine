@@ -21,6 +21,9 @@ STYLE_INFO = {
                   "grade.", "Gold Dusk Kinetic (owner-tuned)."),
     "editorial": ("Luxury serif hero words in lavender behind you, light running captions, calm motion.",
                   "P1M1 Premium Editorial Reel."),
+    "kb_fast": ("A fast action montage cut to the beat of the music: speed-ramped hangs, punch-ins on every hit, "
+                "whips between shots. For training, sport and event b-roll.", "KB Fast (from an owner-picked reel; "
+                "no colour grade). Needs a music track."),
     "property_promo": ("Bold caps hero words, thin running captions, flash cuts and stat graphics from what you "
                        "say - for listings and neighbourhoods.", "Phase1Media house style."),
 }

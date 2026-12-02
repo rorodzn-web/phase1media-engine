@@ -135,6 +135,26 @@
         "loop": "previews/styles/property_promo.mp4",
         "loop_webm": "previews/styles/property_promo.webm"
       }
+    },
+    {
+      "id": "kb_fast",
+      "label": "KB Fast",
+      "blurb": "A fast action montage cut to the beat of the music: speed-ramped hangs, punch-ins on every hit, whips between shots. For training, sport and event b-roll.",
+      "note": "KB Fast (from an owner-picked reel; no colour grade). Needs a music track.",
+      "skill": "kb-fast",
+      "captions_default": "none",
+      "captions_allowed": [
+        "none",
+        "clean_lower_third",
+        "bold_pop"
+      ],
+      "captions_locked": false,
+      "effects_default": [],
+      "preview": {
+        "poster": "previews/styles/kb_fast.jpg",
+        "loop": "previews/styles/kb_fast.mp4",
+        "loop_webm": "previews/styles/kb_fast.webm"
+      }
     }
   ],
   "captions": [
@@ -163,7 +183,8 @@
       "styles": [
         "talking_head",
         "page_cuts",
-        "property_promo"
+        "property_promo",
+        "kb_fast"
       ],
       "preview": {
         "poster": "previews/captions/bold_pop.jpg",
@@ -195,7 +216,8 @@
         "talking_head",
         "gold_dusk",
         "editorial",
-        "property_promo"
+        "property_promo",
+        "kb_fast"
       ],
       "preview": {
         "poster": "previews/captions/clean_lower_third.jpg",
@@ -213,7 +235,8 @@
         "page_cuts",
         "gold_dusk",
         "editorial",
-        "property_promo"
+        "property_promo",
+        "kb_fast"
       ],
       "preview": {
         "poster": "previews/captions/none.jpg",

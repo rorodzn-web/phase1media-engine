@@ -19,6 +19,8 @@ def chest_y(ctx: Ctx, line: list[int]) -> float:
 
 
 def _hide_burn_in(ctx: Ctx) -> None:
+    if not ctx.tl.captions.items:              # a montage with no speech has nothing to hide
+        return
     ctx.S("hide_captions", "captions are drawn as graphics by the caption preset (kept in SRT/VTT)",
           start=0.0, end=ctx.end)
 

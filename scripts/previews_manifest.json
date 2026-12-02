@@ -16,6 +16,10 @@
   "showcase": {
    "project": "r1-options-test",
    "footage": "owner (MPMA) cut with the EyeFly plate (third-party speaker) - team use only"
+  },
+  "kickboxing": {
+   "file": "projects/kb-kickboxing/exports/kb-kickboxing_v0009_final.mp4",
+   "footage": "owner (kickboxing classes); music CC BY 4.0 3M4 (credit with public use)"
   }
  },
  "styles": {
@@ -60,6 +64,12 @@
    "start": 7.9,
    "dur": 4.4,
    "poster": 9.4
+  },
+  "kb_fast": {
+   "src": "kickboxing",
+   "start": 0.0,
+   "dur": 4.3,
+   "poster": 0.55
   }
  },
  "captions": {
