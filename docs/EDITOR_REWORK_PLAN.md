@@ -368,10 +368,19 @@ Today, captions are part of each style skill. They need to become **named captio
     - the old screens are removed and their URLs redirect.
   - **Fix sent:** the app treated `percent` as per stage, but the engine sends the overall percent; the payload's
     instruction text was wrong. Also: the legacy "Queued forever" state, and broken separator glyphs.
-  - **Still open in R5:**
-    - my own browser walk-through. The app is unpublished, so both hosts need the owner's Lovable sign-in in the
-      browser pane.
-    - Lovable's test browser couldn't play MP4, so video playback and thumbnails are unverified.
+  - **Published (2026-12-02) by the owner** at `https://phase1media-studio.lovable.app`.
+    - The failover cron (`render-dispatch-tick`, every minute, to `project--<id>.lovable.app`) went from 404 to
+      200 at 19:34 UTC, right after publishing. So failover no longer depends on someone being signed in.
+    - `signup_open` is still false; the invite-only triggers apply.
+  - **My browser check of the published app (signed out), desktop and 375 px:**
+    - the landing page and `/auth` (Log in / Sign up, with the "Invite only" note on Sign up) render;
+    - no horizontal scroll at 375 px, and no console errors;
+    - `/new`, `/edits` and `/settings` all redirect to `/auth` when signed out;
+    - `POST /api/public/hooks/dispatch-tick` without a token returns 401 on both hosts.
+  - **Still open in R5:** the signed-in screens in my own browser, on desktop and phone (wizard, My edits, an
+    older edit, Settings), and MP4 playback and thumbnails. This needs the owner signed in to the app in the
+    browser pane, or Claude in Chrome connected. Lovable's own test browser did click through these screens, but
+    it can't play MP4.
   - **Re-publish after any catalog or preview change:** `p1m catalog --write`, then `scripts/build_previews.py`
     for new cards, then `p1m catalog --publish` (only changed files upload).
 
