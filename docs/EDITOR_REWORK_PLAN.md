@@ -335,6 +335,28 @@ Today, captions are part of each style skill. They need to become **named captio
     - the real PC and cloud jobs are part of R6;
     - the owner still needs to install and sign in the standalone Claude CLI and install the logon task.
 
+- **R5: in progress (2026-12-02).** Sent to Lovable in three parts: (1) backend, (2) look + landing + auth +
+  wizard, (3) progress/delivery, My edits, Settings, old screens removed.
+  - **Part 1 done:**
+    - roles (`user_roles`, `is_owner`);
+    - invite-only sign-up enforced by triggers on `auth.users` (covers OAuth too; `app_settings.signup_open` for
+      the later public launch);
+    - the owner sees every edit (RLS + server functions);
+    - private `previews` bucket + `option_catalog`;
+    - `POST /api/public/catalog-sync` (worker token) and `getCatalog()` with signed URLs;
+    - wizard drafts (`status='draft'`, never dispatched), resumable TUS uploads. 64 vitest pass.
+  - **Verified:**
+    - `p1m catalog --publish` pushed catalog v1 + all 78 previews (21 MB); the commit reports nothing missing.
+    - A non-invited email is refused by the trigger; an invited one (any case) becomes `member`. Both tests ran
+      in rolled-back transactions.
+  - **Engine fixes found:**
+    - Cloudflare on the app's storage host refuses urllib's default User-Agent (error 1010). That would also have
+      broken real video delivery, so all job HTTP calls now send `p1m-engine/1.0`.
+    - The catalog now has `music_required` (KB Fast) and a `library` music option. "Use my track" arrives as a
+      clip of kind `music`.
+  - **Re-publish after any catalog or preview change:** `p1m catalog --write`, then `scripts/build_previews.py`
+    for new cards, then `p1m catalog --publish` (only changed files upload).
+
 **Order:**
 - R0 → R1 → R2.
 - R3 and R4 can run alongside R1/R2.
