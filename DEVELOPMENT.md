@@ -912,4 +912,4 @@ Contract: `docs/JOB_CONTRACT_V2.md` (payload v2, app endpoints, per-attempt toke
   - **Music:** three licensed tracks for audition: 3M4 hard trap at 133 BPM (v9), TekDer trap at 140 (v11), JH drift
     phonk at 96 (v13). All finals PASS at −14 LUFS.
   - **Cut-to-beat alignment** in the exports: median 23 / 14 / 8 ms.
-  - **Status:** delivered for the owner's music pick.
+  - **Status:** owner picked Version A (3M4 trap, 133 BPM, v9) as the final (2026-12-01).
