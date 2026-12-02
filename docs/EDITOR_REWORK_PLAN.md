@@ -354,6 +354,24 @@ Today, captions are part of each style skill. They need to become **named captio
       broken real video delivery, so all job HTTP calls now send `p1m-engine/1.0`.
     - The catalog now has `music_required` (KB Fast) and a `library` music option. "Use my track" arrives as a
       clip of kind `music`.
+  - **Part 2 done (Lovable commit 629eb7d, 75 vitest):**
+    - the new white / black / #8E4FFF look, landing page, two-tab sign-in, and the 5-step wizard;
+    - poster cards with hover loops, drafts saved on every change, resumable uploads with reorder;
+    - caption filtering and locking per style, `music_required`, and "Use my track" (clip kind `music` plus
+      licence text);
+    - the owner can request revisions on any edit.
+  - **Part 3 done (Lovable commit 876fbbb, 92 vitest):**
+    - the top-bar shell, `/edits` (owner can switch between Everyone and Mine, plus drafts);
+    - `/edits/$id`: stages, progress bar, machine badge, delivery player, Download, Editor's notes, versions, and
+      revisions with "N of 2 left";
+    - `/settings`, owner only: the PC's status, Pause, wait minutes, team invites and the catalog sync line;
+    - the old screens are removed and their URLs redirect.
+  - **Fix sent:** the app treated `percent` as per stage, but the engine sends the overall percent; the payload's
+    instruction text was wrong. Also: the legacy "Queued forever" state, and broken separator glyphs.
+  - **Still open in R5:**
+    - my own browser walk-through. The app is unpublished, so both hosts need the owner's Lovable sign-in in the
+      browser pane.
+    - Lovable's test browser couldn't play MP4, so video playback and thumbnails are unverified.
   - **Re-publish after any catalog or preview change:** `p1m catalog --write`, then `scripts/build_previews.py`
     for new cards, then `p1m catalog --publish` (only changed files upload).
 
