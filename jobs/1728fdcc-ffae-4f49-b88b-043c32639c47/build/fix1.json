@@ -1,0 +1,95 @@
+{
+ "name": "QA fixes",
+ "steps": [
+  {
+   "op": "update_graphic",
+   "args": {
+    "id": "ey076",
+    "changes": {
+     "y": 0.775
+    }
+   },
+   "why": "chest caption sat on his beard when he leans in: lowered to the bottom of the safe area"
+  },
+  {
+   "op": "update_graphic",
+   "args": {
+    "id": "ey077",
+    "changes": {
+     "y": 0.775
+    }
+   },
+   "why": "chest caption sat on his beard when he leans in: lowered to the bottom of the safe area"
+  },
+  {
+   "op": "update_graphic",
+   "args": {
+    "id": "ey078",
+    "changes": {
+     "y": 0.775
+    }
+   },
+   "why": "chest caption sat on his beard when he leans in: lowered to the bottom of the safe area"
+  },
+  {
+   "op": "update_graphic",
+   "args": {
+    "id": "ey079",
+    "changes": {
+     "y": 0.775
+    }
+   },
+   "why": "chest caption sat on his beard when he leans in: lowered to the bottom of the safe area"
+  },
+  {
+   "op": "update_graphic",
+   "args": {
+    "id": "ey115",
+    "changes": {
+     "y": 0.775
+    }
+   },
+   "why": "chest caption sat on his beard when he leans in: lowered to the bottom of the safe area"
+  },
+  {
+   "op": "update_graphic",
+   "args": {
+    "id": "ey095",
+    "changes": {
+     "y": 0.12
+    }
+   },
+   "why": "list number moved inside the reels safe area (y >= 0.11)"
+  },
+  {
+   "op": "update_graphic",
+   "args": {
+    "id": "ey100",
+    "changes": {
+     "y": 0.12
+    }
+   },
+   "why": "list number moved inside the reels safe area (y >= 0.11)"
+  },
+  {
+   "op": "update_graphic",
+   "args": {
+    "id": "ey105",
+    "changes": {
+     "y": 0.12
+    }
+   },
+   "why": "list number moved inside the reels safe area (y >= 0.11)"
+  },
+  {
+   "op": "update_graphic",
+   "args": {
+    "id": "ey110",
+    "changes": {
+     "y": 0.12
+    }
+   },
+   "why": "list number moved inside the reels safe area (y >= 0.11)"
+  }
+ ]
+}

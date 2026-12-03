@@ -1,0 +1,132 @@
+{
+ "word_count": 133,
+ "sentences": [
+  {
+   "index": 0,
+   "start": 0.0,
+   "end": 1.36,
+   "text": "Welcome to the MasterClass."
+  },
+  {
+   "index": 1,
+   "start": 1.7,
+   "end": 7.02,
+   "text": "This MasterClass is all about how to build a successful coaching practice, and I'm really excited to be sharing it with you."
+  },
+  {
+   "index": 2,
+   "start": 7.36,
+   "end": 10.1,
+   "text": "My name is Eric Edmonds, I'll be your host, and here's why I'm excited."
+  },
+  {
+   "index": 3,
+   "start": 10.72,
+   "end": 18.12,
+   "text": "Because if you're here right now, it means that you're curious or intrigued about either growing your existing coaching practice or starting one, and that tells me something."
+  },
+  {
+   "index": 4,
+   "start": 18.38,
+   "end": 22.28,
+   "text": "It tells me that you and I have something in common, and that is that you like to help people."
+  },
+  {
+   "index": 5,
+   "start": 22.54,
+   "end": 29.36,
+   "text": "That you want to help people have better results, better performance, maybe in their business, maybe in their health and fitness, maybe in their relationship or in their parenting style."
+  },
+  {
+   "index": 6,
+   "start": 29.76,
+   "end": 33.22,
+   "text": "Ultimately, what you want to do is help people have a better quality of life."
+  }
+ ],
+ "pauses": [
+  {
+   "after_word": 34,
+   "start": 8.86,
+   "end": 9.4,
+   "duration": 0.54
+  },
+  {
+   "after_word": 39,
+   "start": 10.1,
+   "end": 10.72,
+   "duration": 0.62
+  },
+  {
+   "after_word": 102,
+   "start": 26.02,
+   "end": 26.44,
+   "duration": 0.42
+  },
+  {
+   "after_word": 117,
+   "start": 29.36,
+   "end": 29.76,
+   "duration": 0.4
+  }
+ ],
+ "fillers": [
+  {
+   "word_indices": [
+    84
+   ],
+   "text": "like",
+   "start": 21.42,
+   "end": 21.66,
+   "confidence": "low"
+  }
+ ],
+ "stutters": [],
+ "retakes": [],
+ "untranscribed_sounds": [],
+ "dropped_words": {},
+ "keep_ranges": [
+  {
+   "start": 0.0,
+   "end": 8.98,
+   "words": [
+    0,
+    34
+   ]
+  },
+  {
+   "start": 9.32,
+   "end": 10.22,
+   "words": [
+    35,
+    39
+   ]
+  },
+  {
+   "start": 10.64,
+   "end": 26.14,
+   "words": [
+    40,
+    102
+   ]
+  },
+  {
+   "start": 26.36,
+   "end": 29.48,
+   "words": [
+    103,
+    117
+   ]
+  },
+  {
+   "start": 29.68,
+   "end": 33.34,
+   "words": [
+    118,
+    132
+   ]
+  }
+ ],
+ "kept_duration": 32.16,
+ "source_speech_span": 33.22
+}

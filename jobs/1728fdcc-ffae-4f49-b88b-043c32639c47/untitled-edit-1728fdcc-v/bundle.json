@@ -1,0 +1,14 @@
+{
+  "format": "p1m-bundle/1",
+  "project": "untitled-edit-1728fdcc-v",
+  "exported": "2026-12-03T19:16:06+00:00",
+  "footage_mode": "none",
+  "sources": {
+    "talking_head_vplate": {
+      "file": "footage/talking_head_vplate.mp4",
+      "original_fingerprint": "8e8ef6cc975d5a979746",
+      "reencoded": false
+    }
+  },
+  "warnings": []
+}

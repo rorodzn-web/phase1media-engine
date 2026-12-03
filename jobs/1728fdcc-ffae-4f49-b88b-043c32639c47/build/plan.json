@@ -1,0 +1,8796 @@
+{
+ "name": "Talking head gold heroes (32.16 s)",
+ "steps": [
+  {
+   "op": "add_effect",
+   "args": {
+    "effect": "vignette",
+    "params": {
+     "start": 0.0,
+     "end": 32.16,
+     "strength": 0.16
+    }
+   },
+   "why": "minimal vignette"
+  },
+  {
+   "op": "add_effect",
+   "args": {
+    "effect": "grain",
+    "params": {
+     "start": 0.0,
+     "end": 32.16,
+     "opacity": 0.07
+    }
+   },
+   "why": "minimal film grain"
+  },
+  {
+   "op": "add_camera_move",
+   "args": {
+    "kind": "keyframes",
+    "start": 0.0,
+    "end": 5.82,
+    "keys": [
+     {
+      "t": 0.0,
+      "scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 0.78,
+      "scale": 1.03,
+      "anchor": [
+       0.5,
+       0.0
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 1.0,
+      "scale": 1.11,
+      "anchor": [
+       0.5,
+       0.0431
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 2.38,
+      "scale": 1.12,
+      "anchor": [
+       0.5,
+       0.059
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 2.8,
+      "scale": 1.03,
+      "anchor": [
+       0.5,
+       0.0
+      ],
+      "easing": "ease_out"
+     },
+     {
+      "t": 4.22,
+      "scale": 1.04,
+      "anchor": [
+       0.5,
+       0.0
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 4.44,
+      "scale": 1.13,
+      "anchor": [
+       0.5,
+       0.0725
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 5.82,
+      "scale": 1.14,
+      "anchor": [
+       0.5,
+       0.084
+      ],
+      "easing": "ease_in_out"
+     }
+    ],
+    "reason": "hook: slow push, punch-in as MASTERCLASS lands behind his head; pull-out resets for 'all about how to', punch on the payoff COACHING PRACTICE"
+   },
+   "why": "hook: slow push, punch-in as MASTERCLASS lands behind his head; pull-out resets for 'all about how to', punch on the payoff COACHING PRACTICE"
+  },
+  {
+   "op": "add_camera_move",
+   "args": {
+    "kind": "keyframes",
+    "start": 5.82,
+    "end": 8.98,
+    "keys": [
+     {
+      "t": 5.82,
+      "scale": 1.14,
+      "anchor": [
+       0.5,
+       0.084
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 6.04,
+      "scale": 1.21,
+      "anchor": [
+       0.5,
+       0.134
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 7.3,
+      "scale": 1.22,
+      "anchor": [
+       0.5,
+       0.1385
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 7.78,
+      "scale": 1.04,
+      "anchor": [
+       0.5,
+       0.0
+      ],
+      "easing": "ease_out"
+     },
+     {
+      "t": 8.98,
+      "scale": 1.05,
+      "anchor": [
+       0.5,
+       0.0
+      ],
+      "easing": "ease_in_out"
+     }
+    ],
+    "reason": "punch on EXCITED, pull out to introduce the name"
+   },
+   "why": "punch on EXCITED, pull out to introduce the name"
+  },
+  {
+   "op": "add_camera_move",
+   "args": {
+    "kind": "keyframes",
+    "start": 8.98,
+    "end": 9.88,
+    "keys": [
+     {
+      "t": 8.98,
+      "scale": 1.1,
+      "anchor": [
+       0.5,
+       0.024
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 9.26,
+      "scale": 1.1,
+      "anchor": [
+       0.5,
+       0.024
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 9.48,
+      "scale": 1.18,
+      "anchor": [
+       0.5,
+       0.1173
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 9.88,
+      "scale": 1.19,
+      "anchor": [
+       0.5,
+       0.1235
+      ],
+      "easing": "ease_in_out"
+     }
+    ],
+    "reason": "jump cut at 8.98: tighter framing after the smooth-zoom transition, punch on WHY"
+   },
+   "why": "jump cut at 8.98: tighter framing after the smooth-zoom transition, punch on WHY"
+  },
+  {
+   "op": "add_camera_move",
+   "args": {
+    "kind": "keyframes",
+    "start": 9.88,
+    "end": 13.56,
+    "keys": [
+     {
+      "t": 9.88,
+      "scale": 1.03,
+      "anchor": [
+       0.5,
+       0.0
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 11.82,
+      "scale": 1.04,
+      "anchor": [
+       0.5,
+       0.0
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 12.04,
+      "scale": 1.12,
+      "anchor": [
+       0.5,
+       0.059
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 13.56,
+      "scale": 1.14,
+      "anchor": [
+       0.5,
+       0.084
+      ],
+      "easing": "ease_in_out"
+     }
+    ],
+    "reason": "jump cut at 9.88: wider framing hides it; punch on CURIOUS, slow push through INTRIGUED"
+   },
+   "why": "jump cut at 9.88: wider framing hides it; punch on CURIOUS, slow push through INTRIGUED"
+  },
+  {
+   "op": "add_camera_move",
+   "args": {
+    "kind": "keyframes",
+    "start": 13.56,
+    "end": 20.360000000000003,
+    "keys": [
+     {
+      "t": 13.56,
+      "scale": 1.14,
+      "anchor": [
+       0.5,
+       0.084
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 13.78,
+      "scale": 1.2,
+      "anchor": [
+       0.5,
+       0.129
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 15.62,
+      "scale": 1.21,
+      "anchor": [
+       0.5,
+       0.134
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 15.84,
+      "scale": 1.26,
+      "anchor": [
+       0.5,
+       0.1532
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 16.4,
+      "scale": 1.26,
+      "anchor": [
+       0.5,
+       0.1532
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 17.14,
+      "scale": 1.06,
+      "anchor": [
+       0.5,
+       0.0
+      ],
+      "easing": "ease_out"
+     },
+     {
+      "t": 18.86,
+      "scale": 1.07,
+      "anchor": [
+       0.5,
+       0.0
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 19.08,
+      "scale": 1.15,
+      "anchor": [
+       0.5,
+       0.094
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 20.36,
+      "scale": 1.16,
+      "anchor": [
+       0.5,
+       0.1028
+      ],
+      "easing": "ease_in_out"
+     }
+    ],
+    "reason": "punch on GROWING, push further on STARTING ONE, pull out as he turns to the viewer, punch on IN COMMON"
+   },
+   "why": "punch on GROWING, push further on STARTING ONE, pull out as he turns to the viewer, punch on IN COMMON"
+  },
+  {
+   "op": "add_camera_move",
+   "args": {
+    "kind": "keyframes",
+    "start": 20.360000000000003,
+    "end": 24.36,
+    "keys": [
+     {
+      "t": 20.36,
+      "scale": 1.16,
+      "anchor": [
+       0.5,
+       0.1028
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 20.72,
+      "scale": 1.04,
+      "anchor": [
+       0.5,
+       0.0
+      ],
+      "easing": "ease_out"
+     },
+     {
+      "t": 20.94,
+      "scale": 1.04,
+      "anchor": [
+       0.5,
+       0.0
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 21.16,
+      "scale": 1.12,
+      "anchor": [
+       0.5,
+       0.059
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 23.1,
+      "scale": 1.13,
+      "anchor": [
+       0.5,
+       0.0725
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 23.32,
+      "scale": 1.18,
+      "anchor": [
+       0.5,
+       0.1173
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 23.68,
+      "scale": 1.18,
+      "anchor": [
+       0.5,
+       0.1173
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 23.9,
+      "scale": 1.24,
+      "anchor": [
+       0.5,
+       0.1465
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 24.36,
+      "scale": 1.24,
+      "anchor": [
+       0.5,
+       0.1465
+      ],
+      "easing": "ease_in_out"
+     }
+    ],
+    "reason": "pull-out resets for 'you like to help people'; punch on HELP PEOPLE; escalating punches on RESULTS -> PERFORMANCE"
+   },
+   "why": "pull-out resets for 'you like to help people'; punch on HELP PEOPLE; escalating punches on RESULTS -> PERFORMANCE"
+  },
+  {
+   "op": "add_camera_move",
+   "args": {
+    "kind": "keyframes",
+    "start": 24.36,
+    "end": 25.38,
+    "keys": [
+     {
+      "t": 24.36,
+      "scale": 1.24,
+      "anchor": [
+       0.5,
+       0.1465
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 24.7,
+      "scale": 1.04,
+      "anchor": [
+       0.5,
+       0.0
+      ],
+      "easing": "ease_out"
+     },
+     {
+      "t": 24.88,
+      "scale": 1.04,
+      "anchor": [
+       0.5,
+       0.0
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 25.1,
+      "scale": 1.12,
+      "anchor": [
+       0.5,
+       0.059
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 25.38,
+      "scale": 1.12,
+      "anchor": [
+       0.5,
+       0.059
+      ],
+      "easing": "ease_in_out"
+     }
+    ],
+    "reason": "list reset (pull out), punch on BUSINESS"
+   },
+   "why": "list reset (pull out), punch on BUSINESS"
+  },
+  {
+   "op": "add_camera_move",
+   "args": {
+    "kind": "keyframes",
+    "start": 25.38,
+    "end": 28.54,
+    "keys": [
+     {
+      "t": 25.38,
+      "scale": 1.05,
+      "anchor": [
+       0.5,
+       0.0
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 25.8,
+      "scale": 1.06,
+      "anchor": [
+       0.5,
+       0.0
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 26.02,
+      "scale": 1.14,
+      "anchor": [
+       0.5,
+       0.084
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 26.84,
+      "scale": 1.14,
+      "anchor": [
+       0.5,
+       0.084
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 27.1,
+      "scale": 1.05,
+      "anchor": [
+       0.5,
+       0.0
+      ],
+      "easing": "ease_out"
+     },
+     {
+      "t": 27.68,
+      "scale": 1.06,
+      "anchor": [
+       0.5,
+       0.0
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 27.9,
+      "scale": 1.14,
+      "anchor": [
+       0.5,
+       0.084
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 28.54,
+      "scale": 1.15,
+      "anchor": [
+       0.5,
+       0.094
+      ],
+      "easing": "ease_in_out"
+     }
+    ],
+    "reason": "jump cut at 25.38: wider framing hides it; punch on HEALTH & FITNESS, pull on RELATIONSHIP, punch on PARENTING"
+   },
+   "why": "jump cut at 25.38: wider framing hides it; punch on HEALTH & FITNESS, pull on RELATIONSHIP, punch on PARENTING"
+  },
+  {
+   "op": "add_camera_move",
+   "args": {
+    "kind": "keyframes",
+    "start": 28.54,
+    "end": 32.16,
+    "keys": [
+     {
+      "t": 28.54,
+      "scale": 1.03,
+      "anchor": [
+       0.5,
+       0.0
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 31.06,
+      "scale": 1.07,
+      "anchor": [
+       0.5,
+       0.0
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "t": 31.3,
+      "scale": 1.16,
+      "anchor": [
+       0.5,
+       0.1028
+      ],
+      "easing": "ease_out_back"
+     },
+     {
+      "t": 32.16,
+      "scale": 1.18,
+      "anchor": [
+       0.5,
+       0.1173
+      ],
+      "easing": "ease_in_out"
+     }
+    ],
+    "reason": "finale after the smooth-zoom transition: wide, slow drift, punch on QUALITY OF LIFE"
+   },
+   "why": "finale after the smooth-zoom transition: wide, slow drift, punch on QUALITY OF LIFE"
+  },
+  {
+   "op": "set_transition",
+   "args": {
+    "kind": "zoom",
+    "at": 8.98,
+    "duration": 0.3
+   },
+   "why": "smooth zoom hides the jump cut into 'and here's why'"
+  },
+  {
+   "op": "set_transition",
+   "args": {
+    "kind": "zoom",
+    "at": 28.54,
+    "duration": 0.3
+   },
+   "why": "smooth zoom hides the jump cut into the finale 'Ultimately'"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey001",
+     "type": "text",
+     "start": 0.0,
+     "end": 2.38,
+     "reason": "hook support (white, above the hero) - on frame 1: 'Welcome' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.4018,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "Welcome",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.062,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "slide_left",
+      "duration": 0.14,
+      "easing": "in_expo",
+      "blur": 16,
+      "distance": 0.12,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "hook support (white, above the hero) - on frame 1: 'Welcome' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey002",
+     "type": "text",
+     "start": 0.54,
+     "end": 2.38,
+     "reason": "hook support (white, above the hero) - on frame 1: 'to' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5972,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "to",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.062,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "slide_left",
+      "duration": 0.14,
+      "easing": "in_expo",
+      "blur": 16,
+      "distance": 0.12,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "hook support (white, above the hero) - on frame 1: 'to' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey003",
+     "type": "text",
+     "start": 0.76,
+     "end": 2.38,
+     "reason": "hook support (white, above the hero) - on frame 1: 'the' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.6954,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "the",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.062,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "slide_left",
+      "duration": 0.14,
+      "easing": "in_expo",
+      "blur": 16,
+      "distance": 0.12,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "hook support (white, above the hero) - on frame 1: 'the' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey004",
+     "type": "text",
+     "start": 0.8,
+     "end": 2.38,
+     "reason": "hook hero: MASTERCLASS (honey gold) behind his head (SAM 2 matte)",
+     "layer": "behind_subject",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.262,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "MASTERCLASS",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.131,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "gradient": {
+         "colors": [
+          "#FFE07A",
+          "#F5A524"
+         ],
+         "angle": 90
+        },
+        "glow": {
+         "color": "#F5A52466",
+         "blur": 14
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "zoom_through",
+      "duration": 0.22,
+      "easing": "out_expo",
+      "blur": 16,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "slide_right",
+      "duration": 0.14,
+      "easing": "in_expo",
+      "blur": 16,
+      "distance": 0.12,
+      "motion_blur": false
+     },
+     "sfx": [
+      {
+       "on": "enter",
+       "tag": "impact",
+       "gain_db": -18
+      }
+     ]
+    }
+   },
+   "why": "hook hero: MASTERCLASS (honey gold) behind his head (SAM 2 matte)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey005",
+     "type": "text",
+     "start": 1.68,
+     "end": 2.38,
+     "reason": "chest micro: 'This' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.1906,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "This",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'This' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey006",
+     "type": "text",
+     "start": 1.76,
+     "end": 2.38,
+     "reason": "chest micro: 'MasterClass' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5506,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "MasterClass",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'MasterClass' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey007",
+     "type": "text",
+     "start": 2.26,
+     "end": 2.38,
+     "reason": "chest micro: 'is' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.86,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "is",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'is' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey008",
+     "type": "text",
+     "start": 2.44,
+     "end": 3.36,
+     "reason": "chest micro: 'all' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.2228,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "all",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'all' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey009",
+     "type": "text",
+     "start": 2.62,
+     "end": 3.36,
+     "reason": "chest micro: 'about' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.4135,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "about",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'about' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey010",
+     "type": "text",
+     "start": 2.86,
+     "end": 3.36,
+     "reason": "chest micro: 'how' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.6405,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "how",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'how' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey011",
+     "type": "text",
+     "start": 3.14,
+     "end": 3.36,
+     "reason": "chest micro: 'to' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.7863,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "to",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'to' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey012",
+     "type": "text",
+     "start": 3.36,
+     "end": 4.3,
+     "reason": "chest micro: 'build' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.2358,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "build",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'build' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey013",
+     "type": "text",
+     "start": 3.6,
+     "end": 4.3,
+     "reason": "chest micro: 'a' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.3848,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "a",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'a' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey014",
+     "type": "text",
+     "start": 3.9,
+     "end": 4.3,
+     "reason": "chest micro: 'successful' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.649,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "successful",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'successful' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey015",
+     "type": "text",
+     "start": 4.26,
+     "end": 5.28,
+     "reason": "payoff: what the masterclass builds: COACHING PRACTICE (honey gold) behind his head (SAM 2 matte)",
+     "layer": "behind_subject",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.25,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "COACHING PRACTICE",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.0906,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "gradient": {
+         "colors": [
+          "#FFE07A",
+          "#F5A524"
+         ],
+         "angle": 90
+        },
+        "glow": {
+         "color": "#F5A52466",
+         "blur": 14
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "stretch",
+      "duration": 0.22,
+      "easing": "out_expo",
+      "blur": 16,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "drop",
+      "duration": 0.14,
+      "easing": "in_expo",
+      "blur": 16,
+      "distance": 0.1,
+      "motion_blur": false
+     },
+     "sfx": [
+      {
+       "on": "enter",
+       "tag": "impact",
+       "gain_db": -18
+      }
+     ]
+    }
+   },
+   "why": "payoff: what the masterclass builds: COACHING PRACTICE (honey gold) behind his head (SAM 2 matte)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey016",
+     "type": "text",
+     "start": 5.3,
+     "end": 5.88,
+     "reason": "chest micro: 'and' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.3022,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "and",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'and' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey017",
+     "type": "text",
+     "start": 5.32,
+     "end": 5.88,
+     "reason": "chest micro: 'I'm' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.4635,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "I'm",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'I'm' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey018",
+     "type": "text",
+     "start": 5.58,
+     "end": 5.88,
+     "reason": "chest micro: 'really' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.6612,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "really",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'really' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey019",
+     "type": "text",
+     "start": 5.84,
+     "end": 7.34,
+     "reason": "hero: EXCITED (honey gold) behind his head (SAM 2 matte)",
+     "layer": "behind_subject",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.25,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "EXCITED",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.2035,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "gradient": {
+         "colors": [
+          "#FFE07A",
+          "#F5A524"
+         ],
+         "angle": 90
+        },
+        "glow": {
+         "color": "#F5A52466",
+         "blur": 14
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "slide_left",
+      "duration": 0.2,
+      "easing": "out_expo",
+      "blur": 16,
+      "distance": 0.12,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "rise",
+      "duration": 0.14,
+      "easing": "in_expo",
+      "blur": 16,
+      "distance": 0.1,
+      "motion_blur": false
+     },
+     "sfx": [
+      {
+       "on": "enter",
+       "tag": "impact",
+       "gain_db": -18
+      }
+     ]
+    }
+   },
+   "why": "hero: EXCITED (honey gold) behind his head (SAM 2 matte)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey020",
+     "type": "text",
+     "start": 6.22,
+     "end": 6.78,
+     "reason": "chest micro: 'to' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.2352,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "to",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'to' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey021",
+     "type": "text",
+     "start": 6.4,
+     "end": 6.78,
+     "reason": "chest micro: 'be' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.3457,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "be",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'be' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey022",
+     "type": "text",
+     "start": 6.48,
+     "end": 6.78,
+     "reason": "chest micro: 'sharing' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.574,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "sharing",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'sharing' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey023",
+     "type": "text",
+     "start": 6.64,
+     "end": 6.78,
+     "reason": "chest micro: 'it' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.7784,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "it",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'it' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey024",
+     "type": "text",
+     "start": 6.78,
+     "end": 7.34,
+     "reason": "chest micro: 'with' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.4138,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "with",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'with' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey025",
+     "type": "text",
+     "start": 6.86,
+     "end": 7.34,
+     "reason": "chest micro: 'you' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5981,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "you",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'you' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey026",
+     "type": "text",
+     "start": 7.34,
+     "end": 9.02,
+     "reason": "name support (white, above the head): 'My' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.3667,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "My",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.062,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "name support (white, above the head): 'My' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey027",
+     "type": "text",
+     "start": 7.42,
+     "end": 9.02,
+     "reason": "name support (white, above the head): 'name' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5206,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "name",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.062,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "name support (white, above the head): 'name' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey028",
+     "type": "text",
+     "start": 7.54,
+     "end": 9.02,
+     "reason": "name support (white, above the head): 'is' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.654,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "is",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.062,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "name support (white, above the head): 'is' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey029",
+     "type": "text",
+     "start": 7.6,
+     "end": 9.02,
+     "reason": "name (white): ERIC EDMEADES (white) behind his head (SAM 2 matte)",
+     "layer": "behind_subject",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.25,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "ERIC EDMEADES",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.1213,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF",
+        "glow": {
+         "color": "#FFFFFF33",
+         "blur": 14
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "rise",
+      "duration": 0.2,
+      "easing": "out_expo",
+      "blur": 16,
+      "distance": 0.1,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "slide_left",
+      "duration": 0.14,
+      "easing": "in_expo",
+      "blur": 16,
+      "distance": 0.12,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "name (white): ERIC EDMEADES (white) behind his head (SAM 2 matte)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey030",
+     "type": "text",
+     "start": 8.22,
+     "end": 9.02,
+     "reason": "chest micro: 'I'll' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.2369,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "I'll",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'I'll' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey031",
+     "type": "text",
+     "start": 8.36,
+     "end": 9.02,
+     "reason": "chest micro: 'be' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.3499,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "be",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'be' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey032",
+     "type": "text",
+     "start": 8.46,
+     "end": 9.02,
+     "reason": "chest micro: 'your' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5135,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "your",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'your' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey033",
+     "type": "text",
+     "start": 8.58,
+     "end": 9.02,
+     "reason": "chest micro: 'host' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.7163,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "host",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'host' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey034",
+     "type": "text",
+     "start": 9.04,
+     "end": 9.92,
+     "reason": "support above the head: 'and' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.3998,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "and",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.062,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "support above the head: 'and' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey035",
+     "type": "text",
+     "start": 9.08,
+     "end": 9.92,
+     "reason": "support above the head: 'here's' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5702,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "here's",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.062,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "support above the head: 'here's' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey036",
+     "type": "text",
+     "start": 9.3,
+     "end": 9.92,
+     "reason": "hero: WHY (honey gold) behind his head (SAM 2 matte)",
+     "layer": "behind_subject",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.25,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "WHY",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.2033,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "gradient": {
+         "colors": [
+          "#FFE07A",
+          "#F5A524"
+         ],
+         "angle": 90
+        },
+        "glow": {
+         "color": "#F5A52466",
+         "blur": 14
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "swing",
+      "duration": 0.26,
+      "easing": "out_back",
+      "blur": 16,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "zoom_through",
+      "duration": 0.18,
+      "easing": "in_expo",
+      "blur": 16,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "sfx": [
+      {
+       "on": "enter",
+       "tag": "impact",
+       "gain_db": -18
+      }
+     ]
+    }
+   },
+   "why": "hero: WHY (honey gold) behind his head (SAM 2 matte)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey037",
+     "type": "text",
+     "start": 9.44,
+     "end": 9.92,
+     "reason": "chest micro: 'I'm' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.3393,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "I'm",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'I'm' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey038",
+     "type": "text",
+     "start": 9.5,
+     "end": 9.92,
+     "reason": "chest micro: 'excited' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5715,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "excited",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'excited' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey039",
+     "type": "text",
+     "start": 9.94,
+     "end": 11.22,
+     "reason": "support above the head: 'Because' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.2928,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "Because",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.062,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "support above the head: 'Because' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey040",
+     "type": "text",
+     "start": 10.14,
+     "end": 11.22,
+     "reason": "support above the head: 'if' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.4614,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "if",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.062,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "support above the head: 'if' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey041",
+     "type": "text",
+     "start": 10.32,
+     "end": 11.22,
+     "reason": "support above the head: 'you're' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5903,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "you're",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.062,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "support above the head: 'you're' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey042",
+     "type": "text",
+     "start": 10.56,
+     "end": 11.22,
+     "reason": "support above the head: 'here' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.771,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "here",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.062,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "support above the head: 'here' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey043",
+     "type": "text",
+     "start": 10.78,
+     "end": 11.24,
+     "reason": "chest micro: 'right' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.4044,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "right",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'right' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey044",
+     "type": "text",
+     "start": 10.96,
+     "end": 11.24,
+     "reason": "chest micro: 'now' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.6078,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "now",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'now' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey045",
+     "type": "text",
+     "start": 11.24,
+     "end": 11.88,
+     "reason": "chest micro: 'it' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.1162,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "it",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'it' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey046",
+     "type": "text",
+     "start": 11.36,
+     "end": 11.88,
+     "reason": "chest micro: 'means' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.3046,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "means",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'means' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey047",
+     "type": "text",
+     "start": 11.54,
+     "end": 11.88,
+     "reason": "chest micro: 'that' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5516,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "that",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'that' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey048",
+     "type": "text",
+     "start": 11.72,
+     "end": 11.88,
+     "reason": "chest micro: 'you're' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.7835,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "you're",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'you're' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey049",
+     "type": "text",
+     "start": 11.84,
+     "end": 12.42,
+     "reason": "hero: CURIOUS (honey gold) behind his head (SAM 2 matte)",
+     "layer": "behind_subject",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.25,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "CURIOUS",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.1858,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "gradient": {
+         "colors": [
+          "#FFE07A",
+          "#F5A524"
+         ],
+         "angle": 90
+        },
+        "glow": {
+         "color": "#F5A52466",
+         "blur": 14
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "drop",
+      "duration": 0.2,
+      "easing": "out_expo",
+      "blur": 16,
+      "distance": 0.1,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "slide_right",
+      "duration": 0.14,
+      "easing": "in_expo",
+      "blur": 16,
+      "distance": 0.12,
+      "motion_blur": false
+     },
+     "sfx": [
+      {
+       "on": "enter",
+       "tag": "impact",
+       "gain_db": -18
+      }
+     ]
+    }
+   },
+   "why": "hero: CURIOUS (honey gold) behind his head (SAM 2 matte)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey050",
+     "type": "text",
+     "start": 12.2,
+     "end": 12.42,
+     "reason": "'or' above the head: 'or' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "or",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.062,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "'or' above the head: 'or' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey051",
+     "type": "text",
+     "start": 12.4,
+     "end": 13.22,
+     "reason": "hero: INTRIGUED (white) behind his head (SAM 2 matte)",
+     "layer": "behind_subject",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.25,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "INTRIGUED",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.1667,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF",
+        "glow": {
+         "color": "#FFFFFF33",
+         "blur": 14
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "zoom_through",
+      "duration": 0.22,
+      "easing": "out_expo",
+      "blur": 16,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "slide_right",
+      "duration": 0.14,
+      "easing": "in_expo",
+      "blur": 16,
+      "distance": 0.12,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "hero: INTRIGUED (white) behind his head (SAM 2 matte)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey052",
+     "type": "text",
+     "start": 12.86,
+     "end": 13.22,
+     "reason": "chest micro: 'about' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "about",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'about' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey053",
+     "type": "text",
+     "start": 13.24,
+     "end": 14.26,
+     "reason": "support above the head: 'either' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "either",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.062,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "support above the head: 'either' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey054",
+     "type": "text",
+     "start": 13.6,
+     "end": 15.24,
+     "reason": "hero: GROWING (honey gold) behind his head (SAM 2 matte)",
+     "layer": "behind_subject",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.25,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "GROWING",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.1656,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "gradient": {
+         "colors": [
+          "#FFE07A",
+          "#F5A524"
+         ],
+         "angle": 90
+        },
+        "glow": {
+         "color": "#F5A52466",
+         "blur": 14
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "stretch",
+      "duration": 0.22,
+      "easing": "out_expo",
+      "blur": 16,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "drop",
+      "duration": 0.14,
+      "easing": "in_expo",
+      "blur": 16,
+      "distance": 0.1,
+      "motion_blur": false
+     },
+     "sfx": [
+      {
+       "on": "enter",
+       "tag": "impact",
+       "gain_db": -18
+      }
+     ]
+    }
+   },
+   "why": "hero: GROWING (honey gold) behind his head (SAM 2 matte)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey055",
+     "type": "text",
+     "start": 14.06,
+     "end": 14.54,
+     "reason": "chest micro: 'your' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.3271,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "your",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'your' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey056",
+     "type": "text",
+     "start": 14.28,
+     "end": 14.54,
+     "reason": "chest micro: 'existing' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.6033,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "existing",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'existing' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey057",
+     "type": "text",
+     "start": 14.54,
+     "end": 15.26,
+     "reason": "chest micro: 'coaching' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.319,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "coaching",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'coaching' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey058",
+     "type": "text",
+     "start": 14.9,
+     "end": 15.26,
+     "reason": "chest micro: 'practice' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.7024,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "practice",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'practice' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey059",
+     "type": "text",
+     "start": 15.26,
+     "end": 16.36,
+     "reason": "support above the head: 'or' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "or",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.062,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "support above the head: 'or' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey060",
+     "type": "text",
+     "start": 15.66,
+     "end": 16.36,
+     "reason": "hero: STARTING ONE (white) behind his head (SAM 2 matte)",
+     "layer": "behind_subject",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.25,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "STARTING ONE",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.1287,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF",
+        "glow": {
+         "color": "#FFFFFF33",
+         "blur": 14
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "slide_left",
+      "duration": 0.2,
+      "easing": "out_expo",
+      "blur": 16,
+      "distance": 0.12,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "rise",
+      "duration": 0.14,
+      "easing": "in_expo",
+      "blur": 16,
+      "distance": 0.1,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "hero: STARTING ONE (white) behind his head (SAM 2 matte)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey061",
+     "type": "text",
+     "start": 16.38,
+     "end": 16.92,
+     "reason": "chest micro: 'and' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.3096,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "and",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'and' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey062",
+     "type": "text",
+     "start": 16.52,
+     "end": 16.92,
+     "reason": "chest micro: 'that' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.4945,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "that",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'that' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey063",
+     "type": "text",
+     "start": 16.7,
+     "end": 16.92,
+     "reason": "chest micro: 'tells' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.6848,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "tells",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'tells' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey064",
+     "type": "text",
+     "start": 16.92,
+     "end": 17.6,
+     "reason": "chest micro: 'me' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.2676,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "me",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'me' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey065",
+     "type": "text",
+     "start": 17.12,
+     "end": 17.6,
+     "reason": "chest micro: 'something' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5755,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "something",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'something' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey066",
+     "type": "text",
+     "start": 17.6,
+     "end": 18.18,
+     "reason": "chest micro: 'It' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.2342,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "It",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'It' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey067",
+     "type": "text",
+     "start": 17.72,
+     "end": 18.18,
+     "reason": "chest micro: 'tells' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.366,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "tells",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'tells' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey068",
+     "type": "text",
+     "start": 17.9,
+     "end": 18.18,
+     "reason": "chest micro: 'me' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5367,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "me",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'me' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey069",
+     "type": "text",
+     "start": 18.08,
+     "end": 18.18,
+     "reason": "chest micro: 'that' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.7073,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "that",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'that' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey070",
+     "type": "text",
+     "start": 18.18,
+     "end": 19.52,
+     "reason": "support above the head: 'you' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.1732,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "you",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.058,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "support above the head: 'you' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey071",
+     "type": "text",
+     "start": 18.32,
+     "end": 19.52,
+     "reason": "support above the head: 'and' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.3006,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "and",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.058,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "support above the head: 'and' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey072",
+     "type": "text",
+     "start": 18.4,
+     "end": 19.52,
+     "reason": "support above the head: 'I' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.3815,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "I",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.058,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "support above the head: 'I' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey073",
+     "type": "text",
+     "start": 18.52,
+     "end": 19.52,
+     "reason": "support above the head: 'have' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.4773,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "have",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.058,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "support above the head: 'have' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey074",
+     "type": "text",
+     "start": 18.68,
+     "end": 19.52,
+     "reason": "support above the head: 'something' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.7232,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "something",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.058,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "support above the head: 'something' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey075",
+     "type": "text",
+     "start": 18.9,
+     "end": 19.52,
+     "reason": "hero: IN COMMON (white) behind his head (SAM 2 matte)",
+     "layer": "behind_subject",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.25,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "IN COMMON",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.1432,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF",
+        "glow": {
+         "color": "#FFFFFF33",
+         "blur": 14
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "rise",
+      "duration": 0.2,
+      "easing": "out_expo",
+      "blur": 16,
+      "distance": 0.1,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "slide_left",
+      "duration": 0.14,
+      "easing": "in_expo",
+      "blur": 16,
+      "distance": 0.12,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "hero: IN COMMON (white) behind his head (SAM 2 matte)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey076",
+     "type": "text",
+     "start": 19.54,
+     "end": 20.38,
+     "reason": "chest micro: 'and' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.2672,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "and",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'and' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey077",
+     "type": "text",
+     "start": 19.6,
+     "end": 20.38,
+     "reason": "chest micro: 'that' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.4521,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "that",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'that' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey078",
+     "type": "text",
+     "start": 19.78,
+     "end": 20.38,
+     "reason": "chest micro: 'is' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5898,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "is",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'is' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey079",
+     "type": "text",
+     "start": 20.02,
+     "end": 20.38,
+     "reason": "chest micro: 'that' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.7274,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "that",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'that' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey080",
+     "type": "text",
+     "start": 20.4,
+     "end": 21.74,
+     "reason": "support above the head: 'you' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.3999,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "you",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.062,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "support above the head: 'you' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey081",
+     "type": "text",
+     "start": 20.64,
+     "end": 21.74,
+     "reason": "support above the head: 'like' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5266,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "like",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.062,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "support above the head: 'like' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey082",
+     "type": "text",
+     "start": 20.88,
+     "end": 21.74,
+     "reason": "support above the head: 'to' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.6267,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "to",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.062,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "support above the head: 'to' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey083",
+     "type": "text",
+     "start": 20.98,
+     "end": 21.74,
+     "reason": "payoff: what we have in common: HELP PEOPLE (honey gold) behind his head (SAM 2 matte)",
+     "layer": "behind_subject",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.25,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "HELP PEOPLE",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.1419,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "gradient": {
+         "colors": [
+          "#FFE07A",
+          "#F5A524"
+         ],
+         "angle": 90
+        },
+        "glow": {
+         "color": "#F5A52466",
+         "blur": 14
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "swing",
+      "duration": 0.26,
+      "easing": "out_back",
+      "blur": 16,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "zoom_through",
+      "duration": 0.18,
+      "easing": "in_expo",
+      "blur": 16,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "sfx": [
+      {
+       "on": "enter",
+       "tag": "impact",
+       "gain_db": -18
+      }
+     ]
+    }
+   },
+   "why": "payoff: what we have in common: HELP PEOPLE (honey gold) behind his head (SAM 2 matte)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey084",
+     "type": "text",
+     "start": 21.76,
+     "end": 22.28,
+     "reason": "chest micro: 'That' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.2501,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "That",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'That' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey085",
+     "type": "text",
+     "start": 21.88,
+     "end": 22.28,
+     "reason": "chest micro: 'you' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.4388,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "you",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'you' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey086",
+     "type": "text",
+     "start": 22.04,
+     "end": 22.28,
+     "reason": "chest micro: 'want' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.6385,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "want",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'want' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey087",
+     "type": "text",
+     "start": 22.16,
+     "end": 22.28,
+     "reason": "chest micro: 'to' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.8022,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "to",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'to' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey088",
+     "type": "text",
+     "start": 22.28,
+     "end": 22.86,
+     "reason": "chest micro: 'help' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.2384,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "help",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'help' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey089",
+     "type": "text",
+     "start": 22.46,
+     "end": 22.86,
+     "reason": "chest micro: 'people' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.4868,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "people",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'people' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey090",
+     "type": "text",
+     "start": 22.68,
+     "end": 22.86,
+     "reason": "chest micro: 'have' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.7484,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "have",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'have' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey091",
+     "type": "text",
+     "start": 22.86,
+     "end": 23.64,
+     "reason": "'better' above the head: 'better' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "better",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.062,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "'better' above the head: 'better' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey092",
+     "type": "text",
+     "start": 23.14,
+     "end": 23.64,
+     "reason": "hero: RESULTS (white) behind his head (SAM 2 matte)",
+     "layer": "behind_subject",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.25,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "RESULTS",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.1931,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF",
+        "glow": {
+         "color": "#FFFFFF33",
+         "blur": 14
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "drop",
+      "duration": 0.2,
+      "easing": "out_expo",
+      "blur": 16,
+      "distance": 0.1,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "slide_right",
+      "duration": 0.14,
+      "easing": "in_expo",
+      "blur": 16,
+      "distance": 0.12,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "hero: RESULTS (white) behind his head (SAM 2 matte)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey093",
+     "type": "text",
+     "start": 23.66,
+     "end": 24.36,
+     "reason": "'better' above the head: 'better' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "better",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.062,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "'better' above the head: 'better' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey094",
+     "type": "text",
+     "start": 23.72,
+     "end": 24.36,
+     "reason": "hero: PERFORMANCE (honey gold) behind his head (SAM 2 matte)",
+     "layer": "behind_subject",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.25,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "PERFORMANCE",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.1229,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "gradient": {
+         "colors": [
+          "#FFE07A",
+          "#F5A524"
+         ],
+         "angle": 90
+        },
+        "glow": {
+         "color": "#F5A52466",
+         "blur": 14
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "zoom_through",
+      "duration": 0.22,
+      "easing": "out_expo",
+      "blur": 16,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "slide_right",
+      "duration": 0.14,
+      "easing": "in_expo",
+      "blur": 16,
+      "distance": 0.12,
+      "motion_blur": false
+     },
+     "sfx": [
+      {
+       "on": "enter",
+       "tag": "impact",
+       "gain_db": -18
+      }
+     ]
+    }
+   },
+   "why": "hero: PERFORMANCE (honey gold) behind his head (SAM 2 matte)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey095",
+     "type": "text",
+     "start": 24.38,
+     "end": 25.42,
+     "reason": "list number 01",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.105,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "01",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.068,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "gradient": {
+         "colors": [
+          "#FFE07A",
+          "#F5A524"
+         ],
+         "angle": 90
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "drop",
+      "duration": 0.14,
+      "easing": "out_expo",
+      "blur": 16,
+      "distance": 0.05,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "fade",
+      "duration": 0.08,
+      "easing": "in_cubic",
+      "blur": 16,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "list number 01"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey096",
+     "type": "text",
+     "start": 24.38,
+     "end": 25.42,
+     "reason": "list item 1 connective: 'maybe' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.3921,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "maybe",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.058,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "list item 1 connective: 'maybe' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey097",
+     "type": "text",
+     "start": 24.52,
+     "end": 25.42,
+     "reason": "list item 1 connective: 'in' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5379,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "in",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.058,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "list item 1 connective: 'in' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey098",
+     "type": "text",
+     "start": 24.84,
+     "end": 25.42,
+     "reason": "list item 1 connective: 'their' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.6458,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "their",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.058,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "list item 1 connective: 'their' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey099",
+     "type": "text",
+     "start": 24.92,
+     "end": 25.42,
+     "reason": "list item 1 (white; gold kept for payoffs, numbers carry the gold): BUSINESS (white) behind his head (SAM 2 matte)",
+     "layer": "behind_subject",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.25,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "BUSINESS",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.1579,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF",
+        "glow": {
+         "color": "#FFFFFF33",
+         "blur": 14
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "stretch",
+      "duration": 0.22,
+      "easing": "out_expo",
+      "blur": 16,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "drop",
+      "duration": 0.14,
+      "easing": "in_expo",
+      "blur": 16,
+      "distance": 0.1,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "list item 1 (white; gold kept for payoffs, numbers carry the gold): BUSINESS (white) behind his head (SAM 2 matte)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey100",
+     "type": "text",
+     "start": 25.44,
+     "end": 26.56,
+     "reason": "list number 02",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.105,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "02",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.068,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "gradient": {
+         "colors": [
+          "#FFE07A",
+          "#F5A524"
+         ],
+         "angle": 90
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "drop",
+      "duration": 0.14,
+      "easing": "out_expo",
+      "blur": 16,
+      "distance": 0.05,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "fade",
+      "duration": 0.08,
+      "easing": "in_cubic",
+      "blur": 16,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "list number 02"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey101",
+     "type": "text",
+     "start": 25.44,
+     "end": 26.56,
+     "reason": "list item 2 connective: 'maybe' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.3921,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "maybe",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.058,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "list item 2 connective: 'maybe' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey102",
+     "type": "text",
+     "start": 25.6,
+     "end": 26.56,
+     "reason": "list item 2 connective: 'in' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5379,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "in",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.058,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "list item 2 connective: 'in' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey103",
+     "type": "text",
+     "start": 25.8,
+     "end": 26.56,
+     "reason": "list item 2 connective: 'their' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.6458,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "their",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.058,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "list item 2 connective: 'their' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey104",
+     "type": "text",
+     "start": 25.84,
+     "end": 26.56,
+     "reason": "list item 2 (white; gold kept for payoffs, numbers carry the gold): HEALTH & FITNESS (white) behind his head (SAM 2 matte)",
+     "layer": "behind_subject",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.25,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "HEALTH & FITNESS",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.1006,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF",
+        "glow": {
+         "color": "#FFFFFF33",
+         "blur": 14
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "slide_left",
+      "duration": 0.2,
+      "easing": "out_expo",
+      "blur": 16,
+      "distance": 0.12,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "rise",
+      "duration": 0.14,
+      "easing": "in_expo",
+      "blur": 16,
+      "distance": 0.1,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "list item 2 (white; gold kept for payoffs, numbers carry the gold): HEALTH & FITNESS (white) behind his head (SAM 2 matte)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey105",
+     "type": "text",
+     "start": 26.58,
+     "end": 27.32,
+     "reason": "list number 03",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.105,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "03",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.068,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "gradient": {
+         "colors": [
+          "#FFE07A",
+          "#F5A524"
+         ],
+         "angle": 90
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "drop",
+      "duration": 0.14,
+      "easing": "out_expo",
+      "blur": 16,
+      "distance": 0.05,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "fade",
+      "duration": 0.08,
+      "easing": "in_cubic",
+      "blur": 16,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "list number 03"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey106",
+     "type": "text",
+     "start": 26.58,
+     "end": 27.32,
+     "reason": "list item 3 connective: 'maybe' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.3921,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "maybe",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.058,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "list item 3 connective: 'maybe' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey107",
+     "type": "text",
+     "start": 26.68,
+     "end": 27.32,
+     "reason": "list item 3 connective: 'in' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5379,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "in",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.058,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "list item 3 connective: 'in' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey108",
+     "type": "text",
+     "start": 26.84,
+     "end": 27.32,
+     "reason": "list item 3 connective: 'their' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.6458,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "their",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.058,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "list item 3 connective: 'their' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey109",
+     "type": "text",
+     "start": 26.88,
+     "end": 27.32,
+     "reason": "list item 3 (white; gold kept for payoffs, numbers carry the gold): RELATIONSHIP (white) behind his head (SAM 2 matte)",
+     "layer": "behind_subject",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.25,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "RELATIONSHIP",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.1271,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF",
+        "glow": {
+         "color": "#FFFFFF33",
+         "blur": 14
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "rise",
+      "duration": 0.2,
+      "easing": "out_expo",
+      "blur": 16,
+      "distance": 0.1,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "slide_left",
+      "duration": 0.14,
+      "easing": "in_expo",
+      "blur": 16,
+      "distance": 0.12,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "list item 3 (white; gold kept for payoffs, numbers carry the gold): RELATIONSHIP (white) behind his head (SAM 2 matte)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey110",
+     "type": "text",
+     "start": 27.34,
+     "end": 28.54,
+     "reason": "list number 04",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.105,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "04",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.068,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "gradient": {
+         "colors": [
+          "#FFE07A",
+          "#F5A524"
+         ],
+         "angle": 90
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "drop",
+      "duration": 0.14,
+      "easing": "out_expo",
+      "blur": 16,
+      "distance": 0.05,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "fade",
+      "duration": 0.08,
+      "easing": "in_cubic",
+      "blur": 16,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "list number 04"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey111",
+     "type": "text",
+     "start": 27.34,
+     "end": 28.54,
+     "reason": "list item 4 connective: 'or' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.3921,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "or",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.058,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "list item 4 connective: 'or' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey112",
+     "type": "text",
+     "start": 27.6,
+     "end": 28.54,
+     "reason": "list item 4 connective: 'in' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.4633,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "in",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.058,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "list item 4 connective: 'in' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey113",
+     "type": "text",
+     "start": 27.66,
+     "end": 28.54,
+     "reason": "list item 4 connective: 'their' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5712,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "their",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.058,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "list item 4 connective: 'their' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey114",
+     "type": "text",
+     "start": 27.72,
+     "end": 28.54,
+     "reason": "list item 4 (white; gold kept for payoffs, numbers carry the gold): PARENTING (white) behind his head (SAM 2 matte)",
+     "layer": "behind_subject",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.25,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "PARENTING",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.132,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF",
+        "glow": {
+         "color": "#FFFFFF33",
+         "blur": 14
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "swing",
+      "duration": 0.26,
+      "easing": "out_back",
+      "blur": 16,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "zoom_through",
+      "duration": 0.18,
+      "easing": "in_expo",
+      "blur": 16,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "list item 4 (white; gold kept for payoffs, numbers carry the gold): PARENTING (white) behind his head (SAM 2 matte)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey115",
+     "type": "text",
+     "start": 28.02,
+     "end": 28.54,
+     "reason": "chest micro: 'style': 'style' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "style",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'style': 'style' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey116",
+     "type": "text",
+     "start": 28.7,
+     "end": 29.92,
+     "reason": "finale opener (white) after the smooth zoom: ULTIMATELY (white) behind his head (SAM 2 matte)",
+     "layer": "behind_subject",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.25,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "ULTIMATELY",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.1508,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF",
+        "glow": {
+         "color": "#FFFFFF33",
+         "blur": 14
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "drop",
+      "duration": 0.2,
+      "easing": "out_expo",
+      "blur": 16,
+      "distance": 0.1,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "slide_right",
+      "duration": 0.14,
+      "easing": "in_expo",
+      "blur": 16,
+      "distance": 0.12,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "finale opener (white) after the smooth zoom: ULTIMATELY (white) behind his head (SAM 2 matte)"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey117",
+     "type": "text",
+     "start": 29.02,
+     "end": 29.92,
+     "reason": "support above the head: 'what' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.2531,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "what",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.056,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "support above the head: 'what' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey118",
+     "type": "text",
+     "start": 29.18,
+     "end": 29.92,
+     "reason": "support above the head: 'you' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.3907,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "you",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.056,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "support above the head: 'you' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey119",
+     "type": "text",
+     "start": 29.34,
+     "end": 29.92,
+     "reason": "support above the head: 'want' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5283,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "want",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.056,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "support above the head: 'want' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey120",
+     "type": "text",
+     "start": 29.48,
+     "end": 29.92,
+     "reason": "support above the head: 'to' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.6418,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "to",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.056,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "support above the head: 'to' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey121",
+     "type": "text",
+     "start": 29.6,
+     "end": 29.92,
+     "reason": "support above the head: 'do' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.7215,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "do",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.056,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "support above the head: 'do' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey122",
+     "type": "text",
+     "start": 29.74,
+     "end": 29.92,
+     "reason": "support above the head: 'is' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.7952,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "is",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.056,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "support above the head: 'is' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey123",
+     "type": "text",
+     "start": 29.94,
+     "end": 30.6,
+     "reason": "chest micro: 'help' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.2384,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "help",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'help' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey124",
+     "type": "text",
+     "start": 30.14,
+     "end": 30.6,
+     "reason": "chest micro: 'people' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.4868,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "people",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'people' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey125",
+     "type": "text",
+     "start": 30.32,
+     "end": 30.6,
+     "reason": "chest micro: 'have' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.7484,
+     "y": 0.725,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "have",
+        "font": "Poppins",
+        "weight": 700,
+        "size": 0.08,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "blur",
+      "duration": 0.1,
+      "easing": "in_cubic",
+      "blur": 12,
+      "distance": 0.09,
+      "motion_blur": false
+     }
+    }
+   },
+   "why": "chest micro: 'have' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey126",
+     "type": "text",
+     "start": 30.6,
+     "end": 32.16,
+     "reason": "support above the payoff: 'a' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.3977,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "a",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.062,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "none",
+      "duration": 0
+     }
+    }
+   },
+   "why": "support above the payoff: 'a' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey127",
+     "type": "text",
+     "start": 30.82,
+     "end": 32.16,
+     "reason": "support above the payoff: 'better' on its onset",
+     "layer": "foreground",
+     "z": 4,
+     "x": 0.5291,
+     "y": 0.158,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "better",
+        "font": "Poppins",
+        "weight": 500,
+        "size": 0.062,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "color": "#FFFFFF"
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "blur",
+      "duration": 0.12,
+      "easing": "out_expo",
+      "blur": 14,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "none",
+      "duration": 0
+     }
+    }
+   },
+   "why": "support above the payoff: 'better' on its onset"
+  },
+  {
+   "op": "add_graphic",
+   "args": {
+    "element": {
+     "id": "ey128",
+     "type": "text",
+     "start": 31.1,
+     "end": 32.16,
+     "reason": "final payoff, holds to the end: QUALITY OF LIFE (honey gold) behind his head (SAM 2 matte)",
+     "layer": "behind_subject",
+     "z": 4,
+     "x": 0.5,
+     "y": 0.25,
+     "opacity": 1.0,
+     "props": {
+      "spans": [
+       {
+        "text": "QUALITY OF LIFE",
+        "font": "League Spartan",
+        "weight": 900,
+        "size": 0.1166,
+        "tracking": -0.02,
+        "shadow": {
+         "x": 0,
+         "y": 4,
+         "blur": 14,
+         "color": "rgba(0,0,0,0.45)"
+        },
+        "gradient": {
+         "colors": [
+          "#FFE07A",
+          "#F5A524"
+         ],
+         "angle": 90
+        },
+        "glow": {
+         "color": "#F5A52466",
+         "blur": 14
+        }
+       }
+      ],
+      "align": "center",
+      "line_height": 1.25
+     },
+     "enter": {
+      "preset": "zoom_through",
+      "duration": 0.22,
+      "easing": "out_expo",
+      "blur": 16,
+      "distance": 0.09,
+      "motion_blur": false
+     },
+     "exit": {
+      "preset": "none",
+      "duration": 0
+     },
+     "sfx": [
+      {
+       "on": "enter",
+       "tag": "impact",
+       "gain_db": -18
+      }
+     ]
+    }
+   },
+   "why": "final payoff, holds to the end: QUALITY OF LIFE (honey gold) behind his head (SAM 2 matte)"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_01.wav",
+    "at": 1.7,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 0"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_02.wav",
+    "at": 1.78,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 1"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_03.wav",
+    "at": 2.28,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 2"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_04.wav",
+    "at": 2.46,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 3"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_05.wav",
+    "at": 2.64,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 4"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_06.wav",
+    "at": 2.88,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 5"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_01.wav",
+    "at": 3.16,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 6"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_02.wav",
+    "at": 3.38,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 7"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_03.wav",
+    "at": 3.62,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 8"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_04.wav",
+    "at": 3.92,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 9"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_05.wav",
+    "at": 5.32,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 10"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_06.wav",
+    "at": 5.39,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 11"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_01.wav",
+    "at": 5.6,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 12"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_02.wav",
+    "at": 6.24,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 13"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_03.wav",
+    "at": 6.42,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 14"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_04.wav",
+    "at": 6.5,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 15"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_05.wav",
+    "at": 6.66,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 16"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_06.wav",
+    "at": 6.8,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 17"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_01.wav",
+    "at": 6.88,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 18"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_02.wav",
+    "at": 7.36,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 19"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_03.wav",
+    "at": 7.44,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 20"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_04.wav",
+    "at": 7.56,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 21"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_05.wav",
+    "at": 8.24,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 22"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_06.wav",
+    "at": 8.38,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 23"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_01.wav",
+    "at": 8.48,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 24"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_02.wav",
+    "at": 8.6,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 25"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_03.wav",
+    "at": 9.06,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 26"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_04.wav",
+    "at": 9.13,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 27"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_05.wav",
+    "at": 9.46,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 28"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_06.wav",
+    "at": 9.53,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 29"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_01.wav",
+    "at": 9.96,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 30"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_02.wav",
+    "at": 10.16,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 31"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_03.wav",
+    "at": 10.34,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 32"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_04.wav",
+    "at": 10.58,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 33"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_05.wav",
+    "at": 10.8,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 34"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_06.wav",
+    "at": 10.98,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 35"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_01.wav",
+    "at": 11.26,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 36"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_02.wav",
+    "at": 11.38,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 37"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_03.wav",
+    "at": 11.56,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 38"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_04.wav",
+    "at": 11.74,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 39"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_05.wav",
+    "at": 12.22,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 40"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_06.wav",
+    "at": 12.88,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 41"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_01.wav",
+    "at": 13.26,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 42"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_02.wav",
+    "at": 14.08,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 43"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_03.wav",
+    "at": 14.3,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 44"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_04.wav",
+    "at": 14.56,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 45"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_05.wav",
+    "at": 14.92,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 46"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_06.wav",
+    "at": 15.28,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 47"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_01.wav",
+    "at": 16.4,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 48"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_02.wav",
+    "at": 16.54,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 49"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_03.wav",
+    "at": 16.72,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 50"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_04.wav",
+    "at": 16.94,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 51"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_05.wav",
+    "at": 17.14,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 52"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_06.wav",
+    "at": 17.62,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 53"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_01.wav",
+    "at": 17.74,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 54"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_02.wav",
+    "at": 17.92,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 55"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_03.wav",
+    "at": 18.1,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 56"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_04.wav",
+    "at": 18.2,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 57"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_05.wav",
+    "at": 18.34,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 58"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_06.wav",
+    "at": 18.42,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 59"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_01.wav",
+    "at": 18.54,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 60"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_02.wav",
+    "at": 18.7,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 61"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_03.wav",
+    "at": 19.56,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 62"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_04.wav",
+    "at": 19.63,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 63"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_05.wav",
+    "at": 19.8,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 64"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_06.wav",
+    "at": 20.04,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 65"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_01.wav",
+    "at": 20.42,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 66"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_02.wav",
+    "at": 20.66,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 67"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_03.wav",
+    "at": 20.9,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 68"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_04.wav",
+    "at": 21.78,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 69"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_05.wav",
+    "at": 21.9,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 70"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_06.wav",
+    "at": 22.06,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 71"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_01.wav",
+    "at": 22.18,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 72"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_02.wav",
+    "at": 22.3,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 73"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_03.wav",
+    "at": 22.48,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 74"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_04.wav",
+    "at": 22.7,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 75"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_05.wav",
+    "at": 22.88,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 76"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_06.wav",
+    "at": 23.68,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 77"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_01.wav",
+    "at": 24.4,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 78"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_02.wav",
+    "at": 24.54,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 79"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_03.wav",
+    "at": 24.86,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 80"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_04.wav",
+    "at": 25.46,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 81"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_05.wav",
+    "at": 25.62,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 82"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_06.wav",
+    "at": 25.82,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 83"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_01.wav",
+    "at": 26.6,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 84"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_02.wav",
+    "at": 26.7,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 85"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_03.wav",
+    "at": 26.86,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 86"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_04.wav",
+    "at": 27.36,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 87"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_05.wav",
+    "at": 27.62,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 88"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_06.wav",
+    "at": 27.69,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 89"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_01.wav",
+    "at": 28.04,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 90"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_02.wav",
+    "at": 29.04,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 91"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_03.wav",
+    "at": 29.2,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 92"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_04.wav",
+    "at": 29.36,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 93"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_05.wav",
+    "at": 29.5,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 94"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_06.wav",
+    "at": 29.62,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 95"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_01.wav",
+    "at": 29.76,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 96"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_02.wav",
+    "at": 29.96,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 97"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_03.wav",
+    "at": 30.16,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 98"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_04.wav",
+    "at": 30.34,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 99"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_05.wav",
+    "at": 30.62,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 100"
+  },
+  {
+   "op": "add_sfx",
+   "args": {
+    "path": "/home/user/phase1media-engine/library/sfx/real/iphone_typing_caitlin_06.wav",
+    "at": 30.84,
+    "gain_db": -12.0,
+    "tag": "tick"
+   },
+   "why": "word tap 101"
+  }
+ ]
+}
