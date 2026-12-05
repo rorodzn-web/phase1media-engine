@@ -963,3 +963,8 @@ edits go to the cloud too.
   - the real pack uploaded complete (48 files);
   - the refusals return 401 / 400 as specified.
 - **Page:** not yet browser-checked by me; it needs a sign-in and a re-publish.
+- **Fix (Lovable 7aa9f20, 110 vitest):** the page hung on "Loading the timeline…".
+  - **Cause:** the storage policy's `storage.foldername(name)` resolved to `edit_projects.name` (column
+    shadowing), so no pack file was readable.
+  - **Fix:** the policy now uses `objects.name`, and the page shows an error when no timeline link comes back.
+  - **Re-checked in SQL as role authenticated:** the owner sees 48 objects and a stranger sees 0.
