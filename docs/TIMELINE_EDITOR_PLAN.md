@@ -115,8 +115,20 @@ a dark workspace, which is normal for editing tools; the owner can veto that.
   - Lovable browser-checked it on the test edit. I haven't seen it: there is no sign-in in my browser.
 - **Note for E4:** RLS lets a signed-in client write `steps` directly. The engine's allow-list re-checks every step
   anyway, so the server submit must validate again too.
-- **E3 part 2 next:** speed ramps / transitions, audio faders and SFX, the graphics inspector, track management,
-  the phone editor.
+- **E3 part 2 built (Lovable c65e6c0, 184 vitest incl. all 36 parity cases, ~13 credits).** What it added:
+  - speed / ramp / transition editors;
+  - voice, music and SFX faders, mute and fades;
+  - the "Add sound" panel (the catalog's 62 licensed sounds);
+  - the graphics inspector with dragging on the stage;
+  - Graphics / Music / SFX lanes (hide / lock / preview-mute; `ui` on the draft);
+  - zoom add / delete;
+  - the phone editor (Captions / Clips / Audio tabs).
+  - Approximate in the preview: the mix, transitions and graphic animations.
+- **Sound library:** `p1m catalog --publish` sent 62 sound previews; the app catalog lists 62 sounds.
+- **Not verified by me:** the pages (no sign-in in my browser). Lovable checked desktop and 375 px; graphics and
+  captions only through tests, because the test pack has neither.
+- **E4 next:** "Render new version" → `manual_edit` job (PC first, then the cloud), progress, new version in the
+  picker, pinned notes → AI revision.
 
 **E1: engine, editor pack and manual-edit job (engine repo; no Lovable credits).**
 - `p1m job editor-pack <id>`, run after every delivery. It uploads to the app's private bucket:
