@@ -301,11 +301,27 @@ def build(slug: "str | Project", version: int | None = None, *, log=print) -> Pa
 
 def publish(job, pack: Path, *, log=print) -> dict:
     """Upload a built pack through the payload's editor_pack endpoint (skips when the app has none yet)."""
-    from . import SupersededError, _put, post_retry
     url = (job.raw.get("editor_pack") or {}).get("url")
     if not url:
         log("  [pack] the app has no editor_pack endpoint yet: pack kept locally only")
         return {"uploaded": 0, "skipped": True}
+    return upload(url, job.auth, job.project_id, pack, log=log)
+
+
+def backfill(slug: str, edit_id: str, version: int | None = None, *, env: dict | None = None, log=print) -> dict:
+    """Studio PC only: attach a pack to an edit delivered before packs existed (worker token, completed edits)."""
+    from .worker import load_env
+    if not re.fullmatch(r"[0-9a-f-]{36}", edit_id):
+        raise P1MError("edit id must be the app's edit uuid")
+    env = env or load_env()
+    pack = build(slug, version, log=log)
+    return upload(env["P1M_APP_URL"].rstrip("/") + "/api/public/editor-pack", f"Bearer {env['P1M_WORKER_TOKEN']}",
+                  edit_id, pack, log=log)
+
+
+def upload(url: str, auth: str, project_id: str, pack: Path, *, log=print) -> dict:
+    """Upload a built pack (batches of 30 signed PUTs, then commit). 401 = superseded / not allowed."""
+    from . import SupersededError, _put, post_retry
     manifest = json.loads((pack / "manifest.json").read_text(encoding="utf-8"))
     v = manifest["timeline_version"]
     files = manifest["assets"] + [{"path": "manifest.json", "bytes": (pack / "manifest.json").stat().st_size,
@@ -313,10 +329,10 @@ def publish(job, pack: Path, *, log=print) -> dict:
     sent = 0
     for i in range(0, len(files), BATCH):
         chunk = files[i:i + BATCH]
-        code, data = post_retry(url, job.auth, {"op": "upload", "project_id": job.project_id, "timeline_version": v,
-                                                "files": chunk})
+        code, data = post_retry(url, auth, {"op": "upload", "project_id": project_id, "timeline_version": v,
+                                            "files": chunk})
         if code == 401:
-            raise SupersededError("this attempt's token was replaced: not uploading the editor pack")
+            raise SupersededError("editor-pack upload refused (401): token replaced or not allowed for this edit")
         if code != 200:
             raise P1MError(f"editor-pack upload links refused (HTTP {code})")
         links = {u["path"]: u["upload_url"] for u in data.get("uploads", [])}
@@ -325,8 +341,8 @@ def publish(job, pack: Path, *, log=print) -> dict:
                 raise P1MError(f"the app gave no upload link for {f['path']}")
             _put(links[f["path"]], pack / f["path"], f["content_type"])
             sent += 1
-    code, data = post_retry(url, job.auth, {"op": "commit", "project_id": job.project_id, "timeline_version": v,
-                                            "manifest": manifest})
+    code, data = post_retry(url, auth, {"op": "commit", "project_id": project_id, "timeline_version": v,
+                                        "manifest": manifest})
     if code != 200:
         raise P1MError(f"editor-pack commit refused (HTTP {code})")
     log(f"  [pack] uploaded {sent} files; missing after commit: {len(data.get('missing') or [])}")

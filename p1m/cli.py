@@ -441,10 +441,18 @@ def bundle_import(bundle_dir, force) -> None:
 @main.command("editor-pack")
 @click.argument("project")
 @click.option("--version", "-v", type=int, help="timeline version (default: latest)")
-def editor_pack_cmd(project, version) -> None:
-    """Build the Editor app's timeline-editor pack locally (proxies, waveforms, filmstrips, path-free timeline)."""
-    from .jobs.editor_pack import build
-    click.echo(f"  -> {build(project, version)}")
+@click.option("--attach-to", "edit_id", help="the app's edit id: upload with the worker token (completed edits only)")
+def editor_pack_cmd(project, version, edit_id) -> None:
+    """Build the Editor app's timeline-editor pack (proxies, waveforms, filmstrips, path-free timeline); with
+    --attach-to, upload it to that delivered edit from the studio PC."""
+    from .jobs.editor_pack import backfill, build
+    if edit_id:
+        res = backfill(project, edit_id, version)
+        click.echo(f"  uploaded {res['uploaded']} files; missing: {res['missing'] or 'none'}")
+        if res["missing"]:
+            sys.exit(2)
+    else:
+        click.echo(f"  -> {build(project, version)}")
 
 
 @main.command("remux-audio")
