@@ -105,8 +105,7 @@ a dark workspace, which is normal for editing tools; the owner can veto that.
   - a wrong token or an unfinished edit gets 401;
   - `..`, an unknown folder, 31 files and text/html all get 400.
   - The pack on the old test edit a8a39d14 is TEST DATA: kickboxing timeline v13, not that edit's video.
-- **Not verified by me:** the page itself in a browser. The pane has no app or Lovable sign-in, and the published
-  site needs a re-publish to include E2.
+- **The owner checked the page on the published site after the fix (2026-12-05): it works.**
 - **E3 next:** browser preview and editing.
 
 **E1: engine, editor pack and manual-edit job (engine repo; no Lovable credits).**
