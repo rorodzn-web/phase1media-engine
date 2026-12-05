@@ -220,6 +220,10 @@ The worker token is a 64-hex Bearer token. Only its SHA-256 is stored, in `rende
   "manual_edit": {"base_version": 13, "summary": "optional delivery text",
                   "steps": [{"op": "set_caption_text", "args": {"item_id": "cap004", "words": ["world"]}}]}
   ```
+- `manual_edit.workspace = {project_id, project_name}` names the edit whose engine folder holds that timeline:
+  - the edit the editor was opened on;
+  - or, if that one is itself a manual edit, ITS workspace.
+  The engine works in `slug(workspace)`. Without it, it uses the job's own project.
 - `base_version` is the pack's `timeline_version`. Steps are applied in order, all-or-nothing, as ONE new version.
 - **Allow-list** (`p1m/jobs/manual_edit.py`):
   - clips: `split_clip`, `move_clip`, `trim_clip`, `remove_clip`, `set_clip_speed` (constant or ramp),

@@ -54,8 +54,13 @@ class Job:
 
     @property
     def slug(self) -> str:
-        base = re.sub(r"[^a-z0-9]+", "-", self.name.lower()).strip("-")[:40] or "job"
-        return f"{base}-{self.project_id[:8]}"
+        """Engine project folder. A manual edit works in the folder of the edit it was made from (its `workspace`:
+        the original edit, a revision, or - through a chain of manual edits - the first one that ran the engine)."""
+        ws = (self.raw.get("manual_edit") or {}).get("workspace") if self.raw.get("job") == "manual_edit" else None
+        pid, name = (ws["project_id"], ws.get("project_name") or "") if ws and ws.get("project_id") else (
+            self.project_id, self.name)
+        base = re.sub(r"[^a-z0-9]+", "-", str(name).lower()).strip("-")[:40] or "job"
+        return f"{base}-{str(pid)[:8]}"
 
     def public(self) -> dict:
         """Everything safe to log or show: no token, no signed URLs."""

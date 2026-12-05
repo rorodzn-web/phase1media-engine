@@ -230,3 +230,13 @@ def test_manual_edit_payload_runs_without_claude(app, monkeypatch):
     monkeypatch.setattr(w, "_run", lambda d, cmd, name: ran.append((cmd[-3:], name)) or 0)
     assert w.run_job(p) == 0
     assert ran == [(["job", "manual", PID], "manual.log")]
+
+
+def test_manual_edit_works_in_its_workspace_folder(app):
+    ws = {"project_id": "1234abcd-0000-0000-0000-000000000000", "project_name": "Spring Promo - revision 1"}
+    p = payload(app.base, job="manual_edit", project_name="Spring Promo - manual edit 1",
+                manual_edit={"base_version": 3, "steps": [], "workspace": ws})
+    assert jobs.parse_payload(p).slug == "spring-promo-revision-1-1234abcd"
+    p["manual_edit"].pop("workspace")
+    assert jobs.parse_payload(p).slug == f"spring-promo-manual-edit-1-{PID[:8]}"
+    assert jobs.parse_payload(payload(app.base)).slug == f"spring-promo-{PID[:8]}"   # normal jobs unchanged
