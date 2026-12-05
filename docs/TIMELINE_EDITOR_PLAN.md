@@ -106,7 +106,17 @@ a dark workspace, which is normal for editing tools; the owner can veto that.
   - `..`, an unknown folder, 31 files and text/html all get 400.
   - The pack on the old test edit a8a39d14 is TEST DATA: kickboxing timeline v13, not that edit's video.
 - **The owner checked the page on the published site after the fix (2026-12-05): it works.**
-- **E3 next:** browser preview and editing.
+- **E3 part 1 built (Lovable 7804b6e, 160 vitest, ~16 credits).** What it added:
+  - the TS port of the manual-edit ops; all 26 engine parity cases pass (tests/fixtures/editor_parity.json, no
+    judgement calls);
+  - `edit_timeline_drafts` (RLS: the creator and the owner), with autosave;
+  - the live DOM preview: proxies, camera.ts, captions, text graphics, approximate mix;
+  - blade / trim / move / delete clips, caption text, timing and style, graphic move and delete, undo / redo.
+  - Lovable browser-checked it on the test edit. I haven't seen it: there is no sign-in in my browser.
+- **Note for E4:** RLS lets a signed-in client write `steps` directly. The engine's allow-list re-checks every step
+  anyway, so the server submit must validate again too.
+- **E3 part 2 next:** speed ramps / transitions, audio faders and SFX, the graphics inspector, track management,
+  the phone editor.
 
 **E1: engine, editor pack and manual-edit job (engine repo; no Lovable credits).**
 - `p1m job editor-pack <id>`, run after every delivery. It uploads to the app's private bucket:
