@@ -21,19 +21,39 @@ from ..util import P1MError
 from . import _put, post_retry
 
 CATALOG_DIR = ENGINE_ROOT / "catalog"
-PATH_RE = re.compile(r"^previews/(styles|captions|effects)/[a-z0-9_]+\.(jpg|mp4|webm)$")
-CTYPE = {".jpg": "image/jpeg", ".mp4": "video/mp4", ".webm": "video/webm"}
+PATH_RE = re.compile(r"^previews/(styles|captions|effects)/[a-z0-9_]+\.(jpg|mp4|webm)$|^previews/sounds/[a-z0-9_]+\.m4a$")
+CTYPE = {".jpg": "image/jpeg", ".mp4": "video/mp4", ".webm": "video/webm", ".m4a": "audio/mp4"}
 MAX_BYTES = 2 * 1024 * 1024
 BATCH = 30
+
+
+def build_sound_previews(options: dict, root: Path = CATALOG_DIR, log=print) -> int:
+    """AAC previews of the library sounds the editor offers (CC0 / CC-BY files from library/sfx)."""
+    from ..util import ffmpeg_base, run
+    n = 0
+    for snd in options.get("sounds", []):
+        dest = root / snd["preview"]
+        if dest.exists():
+            continue
+        src = ENGINE_ROOT / "library" / "sfx" / snd["id"]
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        run(ffmpeg_base() + ["-i", str(src), "-vn", "-ac", "2", "-c:a", "aac", "-b:a", "128k", "-t", "20", str(dest)])
+        n += 1
+    if n:
+        log(f"  built {n} sound preview(s)")
+    return n
 
 
 def preview_files(options: dict, root: Path = CATALOG_DIR) -> list[dict]:
     """Every preview file the catalog references, checked against the app's path/size/type rules."""
     out, seen = [], set()
-    for group in ("styles", "captions", "effects"):
+    for group in ("styles", "captions", "effects", "sounds"):
         for opt in options.get(group, []):
-            for key in ("poster", "loop", "loop_webm"):
-                rel = (opt.get("preview") or {}).get(key)
+            prev = opt.get("preview") or {}
+            if isinstance(prev, str):
+                prev = {"file": prev}
+            for key in ("poster", "loop", "loop_webm", "file"):
+                rel = prev.get(key)
                 if not rel or rel in seen:
                     continue
                 seen.add(rel)
@@ -56,6 +76,8 @@ def _sha(f: Path) -> str:
 def publish(env: dict, *, force: bool = False, dry_run: bool = False, root: Path = CATALOG_DIR,
             log=print) -> dict:
     options = json.loads((root / "options.json").read_text(encoding="utf-8"))
+    if not dry_run:
+        build_sound_previews(options, root, log=log)
     files = preview_files(options, root)
     base = env["P1M_APP_URL"].rstrip("/")
     url = f"{base}/api/public/catalog-sync"

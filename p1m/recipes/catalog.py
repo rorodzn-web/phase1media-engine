@@ -72,6 +72,35 @@ def _preview(group: str, oid: str) -> dict:
 MUSIC_REQUIRED = {"kb_fast"}
 
 
+def sound_slug(sid: str) -> str:
+    import re
+    return re.sub(r"[^a-z0-9]+", "_", sid.rsplit(".", 1)[0].lower()).strip("_")
+
+
+def sounds() -> list[dict]:
+    """Licensed library sound effects the timeline editor can add (music tracks and raw recordings excluded)."""
+    import subprocess
+    from ..jobs.manual_edit import library_sfx
+    from ..project import ENGINE_ROOT
+    out = []
+    for sid, e in library_sfx().items():
+        tags = e.get("tags") or []
+        if "music" in tags:
+            continue
+        dur = e.get("duration")
+        if dur is None:
+            r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                str(ENGINE_ROOT / "library" / "sfx" / sid)], capture_output=True, text=True)
+            try:
+                dur = round(float(r.stdout.strip()), 3)
+            except ValueError:
+                dur = None
+        label = (e.get("description") or sid.rsplit("/", 1)[-1].rsplit(".", 1)[0].replace("_", " ")).split(",")[0]
+        out.append({"id": sid, "label": label[:60], "tags": tags[:6], "duration": dur, "license": e.get("license"),
+                    "synthetic": "/" not in sid, "preview": f"previews/sounds/{sound_slug(sid)}.m4a"})
+    return out
+
+
 def catalog() -> dict:
     from .styles import STYLES
     assert set(TRANSITIONS) <= set(EFFECT_INFO), "every transition option needs a card"
@@ -109,6 +138,7 @@ def catalog() -> dict:
                               "blurb": "The editor picks a licensed track from the studio library to match the "
                                        "pace (credit line included with the delivery)."}],
                    "music_default": "sfx_only"},
+        "sounds": sounds(),
         "reference": {"accepts": ["instagram_url", "video_file"],
                       "note": "The edit reproduces the reference's style instead of a preset. If an Instagram link "
                               "can't be downloaded, the job asks for the reel file."},

@@ -106,4 +106,5 @@ def test_real_catalog_passes_the_app_rules():
         pytest.skip("previews not built on this machine")
     opts = json.loads((C.CATALOG_DIR / "options.json").read_text(encoding="utf-8"))
     files = C.preview_files(opts)
-    assert len(files) == 3 * (len(opts["styles"]) + len(opts["captions"]) + len(opts["effects"]))
+    assert len(files) == 3 * (len(opts["styles"]) + len(opts["captions"]) + len(opts["effects"])) + len(opts["sounds"])
+    assert all(f["content_type"] == "audio/mp4" for f in files if f["path"].startswith("previews/sounds/"))
