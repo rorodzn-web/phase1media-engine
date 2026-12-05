@@ -235,3 +235,31 @@ def test_pack_upload_against_a_fake_app(tmp_path):
         assert EP.publish(J, pack, log=lambda *a: None)["skipped"]
     finally:
         srv.shutdown()
+
+
+def test_editor_parity_fixtures_match_the_engine():
+    """The app's TypeScript ops are tested against tests/fixtures/editor_parity.json; it must stay engine truth."""
+    import importlib.util
+    from pathlib import Path
+    from p1m.timeline.batch import apply_batch
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("mk", root / "scripts" / "make_editor_parity_fixtures.py")
+    mk = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mk)
+    data = json.loads((root / "tests" / "fixtures" / "editor_parity.json").read_text(encoding="utf-8"))
+    base = Timeline.model_validate(mk.base())
+    assert [c["name"] for c in data["cases"]] == [n for n, _ in mk.CASES]
+    for case in data["cases"]:
+        tl, _ = apply_batch(base, {}, {"steps": case["steps"]})
+        assert json.loads(json.dumps(mk.summary(tl))) == case["expected"], case["name"]
+
+
+def test_reorder_keeps_every_caption_and_splits_a_caption_across_a_moved_cut():
+    tl = T()
+    moved = ops.move_clip(tl, "c2", 0)
+    assert {c.id for c in moved.captions.items} == {"cap1", "cap2"}
+    cut = ops.split_clip(tl, "c1", 0.65)                      # between "hello" and "wrold" (cap1)
+    moved = ops.move_clip(cut, cut.clips[1].id, 0)
+    ids = [c.id for c in moved.captions.items]
+    assert "cap1" in ids and "cap1_2" in ids
+    assert all(a.end <= b.start + 1e-6 for a, b in zip(moved.captions.items, moved.captions.items[1:]))

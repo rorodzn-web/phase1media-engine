@@ -48,7 +48,7 @@ def source_to_timeline(tl: Timeline, source: str, src_t: float, snap: bool = Tru
 def remap_events(old: Timeline, new_data: dict) -> dict:
     """After re-cutting, move timeline-anchored events so they stay on the same source moment."""
     new_tl = Timeline.model_validate({**new_data, "camera": [], "captions": {**new_data["captions"], "items": []},
-                                      "audio": {**new_data["audio"], "sfx": []}})
+                                      "audio": {**new_data["audio"], "sfx": []}, "graphics": []})
 
     def m(t: float) -> float:
         _, src, st = timeline_to_source(old, t)
@@ -56,6 +56,13 @@ def remap_events(old: Timeline, new_data: dict) -> dict:
         return round(nt if nt is not None else t, 3)
 
     total = new_tl.duration
+    # graphics keep their timeline times; a shorter edit trims (or drops) the ones that now run past the end
+    gs = []
+    for g in new_data.get("graphics", []):
+        if g["start"] >= total - 0.05:
+            continue
+        gs.append({**g, "end": round(min(g["end"], total), 3)})
+    new_data["graphics"] = gs
     cams = []
     for c in new_data["camera"]:
         s, e = m(c["start"]), round(m(max(c["end"] - 1e-3, c["start"])) + 1e-3, 3)
@@ -74,7 +81,7 @@ def remap_events(old: Timeline, new_data: dict) -> dict:
         _, src, st = timeline_to_source(old, t)
         return source_to_timeline(new_tl, src, st, snap=False)
 
-    items = []
+    mapped = []
     for it in old.captions.items:
         words = []
         for w in it.words:
@@ -83,12 +90,28 @@ def remap_events(old: Timeline, new_data: dict) -> dict:
                 continue  # the word was cut out of the edit
             we = exact(max(w.end - 1e-3, w.start)) or ws + (w.end - w.start)
             words.append({**w.model_dump(), "start": round(ws, 3), "end": round(max(we, ws + 0.04), 3)})
-        if words:
-            s = words[0]["start"]
-            e = min(max(words[-1]["end"] + 0.2, s + 0.3), total)
-            if items and s < items[-1]["end"]:
-                items[-1]["end"] = s
-            items.append({**it.model_dump(), "start": s, "end": round(e, 3), "words": words})
+        # words that no longer play together (a cut through the caption, then a reorder) become separate captions:
+        # a new run starts when a word goes backwards or more than 1 s after the previous one
+        runs: list[list[dict]] = []
+        for w in words:
+            if runs and (w["start"] < runs[-1][-1]["end"] - 0.01 or w["start"] - runs[-1][-1]["end"] > 1.0):
+                runs.append([w])
+            elif runs:
+                runs[-1].append(w)
+            else:
+                runs.append([w])
+        for k, run in enumerate(runs):
+            s = run[0]["start"]
+            e = min(max(run[-1]["end"] + 0.2, s + 0.3), total)
+            mapped.append({**it.model_dump(), "id": it.id if k == 0 else f"{it.id}_{k + 1}",
+                           "start": s, "end": round(e, 3), "words": run})
+    # a reorder (move_clip) can change the captions' order: sort before trimming overlaps, or a caption that now
+    # comes earlier would cut the previous one down to nothing
+    items = []
+    for item in sorted(mapped, key=lambda i: i["start"]):
+        if items and item["start"] < items[-1]["end"]:
+            items[-1]["end"] = item["start"]
+        items.append(item)
     new_data["captions"]["items"] = [i for i in items if i["end"] - i["start"] > 0.05]
     return new_data
 
