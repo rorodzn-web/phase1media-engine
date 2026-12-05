@@ -245,3 +245,13 @@ The worker token is a 64-hex Bearer token. Only its SHA-256 is stored, in `rende
   - deliver as the next version, then the new editor pack, then the state push.
 - Manual edits **don't count against the 2 AI revisions** (owner decision, 2026-12-05).
 - Progress stages are as in §6 (`editing`, then `rendering`, then `completed`).
+
+**Worker capabilities (2026-12-05):**
+- Heartbeat and claim bodies carry `"capabilities"`:
+  - `["video_edit", "manual_edit"]` when the Claude Code CLI is signed in;
+  - otherwise `["manual_edit"]`, because manual edits are deterministic and need no Claude.
+- An app that routes by capability:
+  - answers the heartbeat with `"capabilities_supported": true`;
+  - hands out only jobs whose `job` is in the claim's capabilities;
+  - sends AI edits straight to the cloud when the PC can't run them.
+- Without that flag the limited worker goes offline after one heartbeat, the old behaviour.

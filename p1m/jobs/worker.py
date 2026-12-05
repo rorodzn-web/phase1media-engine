@@ -91,6 +91,7 @@ class Worker:
         self.base = env["P1M_APP_URL"].rstrip("/")
         self.version = _engine_version()
         self.current: str | None = None
+        self.app_filters: bool | None = None     # None = not asked yet; the heartbeat reply says
 
     def ready(self) -> bool:
         """The standalone Claude CLI exists and is signed in (checked at most every 10 min)."""
@@ -101,8 +102,13 @@ class Worker:
             self._ready_at = now
         return self._ready
 
+    def capabilities(self) -> list[str]:
+        """manual_edit needs no Claude (deterministic); video_edit needs the signed-in Claude Code CLI."""
+        return ["video_edit", "manual_edit"] if (self.dry or self.ready()) else ["manual_edit"]
+
     def heartbeat(self, status: str) -> dict:
-        body = {"machine_id": self.machine, "status": status, "engine_version": self.version}
+        body = {"machine_id": self.machine, "status": status, "engine_version": self.version,
+                "capabilities": self.capabilities()}
         if self.current:
             body["current_project_id"] = self.current
         code, data = _post(f"{self.base}/api/public/worker-heartbeat", self.auth, body)
@@ -111,7 +117,8 @@ class Worker:
         return data
 
     def claim(self) -> dict | None:
-        code, data = _post(f"{self.base}/api/public/worker-claim", self.auth, {"machine_id": self.machine})
+        code, data = _post(f"{self.base}/api/public/worker-claim", self.auth,
+                           {"machine_id": self.machine, "capabilities": self.capabilities()})
         if code != 200:
             raise P1MError(f"claim refused (HTTP {code})")
         return data.get("job")
@@ -124,6 +131,8 @@ class Worker:
         if self.dry:
             self.log("[worker] dry run: not starting Claude")
             return 0
+        if not job.manual and "video_edit" not in self.capabilities():
+            raise P1MError("an AI edit was handed to a PC that can only run manual edits")
         if job.manual:                       # timeline-editor job: deterministic, no Claude needed
             exe = Path(sys.executable).with_name("p1m.exe" if sys.platform == "win32" else "p1m")
             cmd = [str(exe)] if exe.exists() else [sys.executable, "-m", "p1m.cli"]
@@ -156,9 +165,10 @@ class Worker:
         warned = False
         while True:
             try:
-                if not self.dry and not self.ready():
-                    # Not able to run a job: send no heartbeat, so the app sees the PC as offline and sends edits
-                    # straight to the cloud instead of queueing them here for 5 minutes.
+                limited = not self.dry and not self.ready()
+                if limited and self.app_filters is False:
+                    # The app can't route by capability: send no heartbeat, so it sees the PC as offline and sends
+                    # edits straight to the cloud instead of queueing AI edits here that this PC can't run.
                     if not warned:
                         self.log("[worker] Claude Code CLI not installed / not signed in: staying offline "
                                  "(jobs go to the cloud). Install it and run `claude setup-token`.")
@@ -167,8 +177,16 @@ class Worker:
                         return
                     time.sleep(HEARTBEAT_S * 4)
                     continue
-                warned = False
                 st = self.heartbeat("idle")
+                self.app_filters = bool(st.get("capabilities_supported"))
+                if limited and not self.app_filters:
+                    continue                 # next pass goes offline (the app ignored our capabilities)
+                if limited and not warned:
+                    self.log("[worker] Claude Code CLI not signed in: online for manual edits only "
+                             "(AI edits go to the cloud).")
+                    warned = True
+                if not limited:
+                    warned = False
                 if not st.get("paused"):
                     job = self.claim()
                     if job:

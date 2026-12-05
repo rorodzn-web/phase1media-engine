@@ -21,6 +21,7 @@ class App:
 
     def __init__(self):
         self.calls, self.uploads, self.current_token, self.queue = [], {}, TOKEN, []
+        self.filters = False             # True = the app routes jobs by the worker's capabilities
 
     def handler(app):
         class H(BaseHTTPRequestHandler):
@@ -44,7 +45,14 @@ class App:
                     if auth != f"Bearer {WTOKEN}":
                         return self._send(401, {"error": "Unauthorized"})
                     if self.path.endswith("heartbeat"):
-                        return self._send(200, {"ok": True, "paused": False})
+                        return self._send(200, {"ok": True, "paused": False,
+                                                **({"capabilities_supported": True} if app.filters else {})})
+                    caps = body.get("capabilities") or ["video_edit", "manual_edit"]
+                    if app.filters:
+                        for k, j in enumerate(app.queue):
+                            if j.get("job", "video_edit") in caps:
+                                return self._send(200, {"job": app.queue.pop(k)})
+                        return self._send(200, {"job": None})
                     return self._send(200, {"job": app.queue.pop(0) if app.queue else None})
                 if auth != f"Bearer {app.current_token}":
                     return self._send(401, {"error": "Unauthorized"})
@@ -194,8 +202,24 @@ def test_worker_without_a_signed_in_claude_stays_offline(app, monkeypatch):
     lines = []
     W.Worker({"P1M_WORKER_TOKEN": WTOKEN, "P1M_WORKER_MACHINE": "studio-pc", "P1M_APP_URL": app.base},
              log=lines.append).loop(once=True)
-    assert app.calls == [] and app.queue                          # no heartbeat, nothing claimed
+    # one heartbeat says what this PC can run; this (older) app can't route by it, so the PC goes offline
+    assert [c[0] for c in app.calls] == ["/api/public/worker-heartbeat"] and app.queue
+    assert app.calls[0][1]["capabilities"] == ["manual_edit"]
     assert any("staying offline" in ln for ln in lines)
+
+
+def test_worker_without_claude_takes_only_manual_edits_when_the_app_routes_by_capability(app, monkeypatch):
+    monkeypatch.setattr(W, "find_claude", lambda env: None)
+    app.filters = True
+    app.queue += [payload(app.base), payload(app.base, job="manual_edit", manual_edit={"base_version": 2, "steps": []})]
+    ran = []
+    w = W.Worker({"P1M_WORKER_TOKEN": WTOKEN, "P1M_WORKER_MACHINE": "studio-pc", "P1M_APP_URL": app.base},
+                 log=lambda *a: None)
+    monkeypatch.setattr(w, "_run", lambda d, cmd, name: ran.append(name) or 0)
+    w.loop(once=True)
+    assert [c[0] for c in app.calls] == ["/api/public/worker-heartbeat", "/api/public/worker-claim"]
+    assert app.calls[1][1]["capabilities"] == ["manual_edit"]
+    assert ran == ["manual.log"] and app.queue[0]["job"] == "video_edit"      # the AI edit stays for the cloud
 
 
 def test_worker_env_requires_a_token(tmp_path, monkeypatch):
