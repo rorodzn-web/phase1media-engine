@@ -93,7 +93,21 @@ a dark workspace, which is normal for editing tools; the owner can veto that.
 **Status:**
 - **E1 done (engine).** See DEVELOPMENT.md "R8 E1" and JOB_CONTRACT_V2 §7. Real runs: a sound-only edit took 1.9 s
   and a picture edit took 54 s, both QA PASS.
-- **E2 next (Lovable).**
+- **E2 built in Lovable (2026-12-05, commit c48d890, 108 vitest).** What it added:
+  - the `editor_pack` endpoint; the payload field;
+  - the private `editor-packs` bucket (200 MB per file);
+  - `edit_editor_packs` (keeps the 3 newest per edit);
+  - `getEditorPack`;
+  - the Edit button and the read-only `/edits/$id/timeline` page.
+- **Verified from the PC:**
+  - `p1m editor-pack kb-kickboxing --attach-to a8a39d14…` uploaded 48 files (20.5 MB), committed complete, and
+    the manifest fields were kept;
+  - a wrong token or an unfinished edit gets 401;
+  - `..`, an unknown folder, 31 files and text/html all get 400.
+  - The pack on the old test edit a8a39d14 is TEST DATA: kickboxing timeline v13, not that edit's video.
+- **Not verified by me:** the page itself in a browser. The pane has no app or Lovable sign-in, and the published
+  site needs a re-publish to include E2.
+- **E3 next:** browser preview and editing.
 
 **E1: engine, editor pack and manual-edit job (engine repo; no Lovable credits).**
 - `p1m job editor-pack <id>`, run after every delivery. It uploads to the app's private bucket:

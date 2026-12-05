@@ -953,3 +953,13 @@ edits go to the cloud too.
 
 **Tests:** `tests/test_manual_edit.py` (8) and a worker test in `tests/test_jobs.py`.
 **Next:** E2, the app side (Lovable): the `editor-pack` endpoint plus a read-only timeline.
+
+### R8 E2 (2026-12-05): read-only timeline in the app
+- **Lovable commit c48d890** (108 vitest): the `editor-pack` endpoint (per-job token, or the worker token for
+  completed edits), the `editor-packs` bucket (200 MB per file), `edit_editor_packs`, `getEditorPack`, the Edit
+  button and `/edits/$id/timeline` (read-only).
+- **Engine:** `p1m editor-pack <project> --attach-to <edit id>` backfills a pack with the worker token.
+- **Live checks:**
+  - the real pack uploaded complete (48 files);
+  - the refusals return 401 / 400 as specified.
+- **Page:** not yet browser-checked by me; it needs a sign-in and a re-publish.
