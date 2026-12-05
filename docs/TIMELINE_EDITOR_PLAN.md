@@ -127,8 +127,23 @@ a dark workspace, which is normal for editing tools; the owner can veto that.
 - **Sound library:** `p1m catalog --publish` sent 62 sound previews; the app catalog lists 62 sounds.
 - **Not verified by me:** the pages (no sign-in in my browser). Lovable checked desktop and 375 px; graphics and
   captions only through tests, because the test pack has neither.
-- **E4 next:** "Render new version" → `manual_edit` job (PC first, then the cloud), progress, new version in the
-  picker, pinned notes → AI revision.
+- **E4 built (Lovable 01688bc, 203 vitest, ~12.6 credits):**
+  - `edit_kind` (original / revision / manual) and the manual columns;
+  - the SECURITY DEFINER `create_manual_edit` (permission, preconditions, allow-list re-check, "<root> - manual edit
+    N", deletes the draft, leaves the revision cap alone);
+  - the `manual_edit` payload with `workspace`;
+  - jobstate download from the source;
+  - the versions list and version menu.
+  - Engine: `Job.slug` uses `manual_edit.workspace`.
+- **Capability routing (Lovable 1450ff4, 214 vitest, ~3.8 credits):**
+  - render_machines.capabilities; claims filtered by kind;
+  - AI edits go straight to the cloud when the PC is manual-only;
+  - the Settings label.
+  - Live: `p1m worker --once` without the Claude CLI reported "online for manual edits only", and the app stored
+    `["manual_edit"]`.
+- **Pinned notes → AI revision: deferred** (a revision of a hand-edited version needs its own restore rules).
+- **Real round trip: pending the owner.** Test workspace `projects/untitled-project-a8a39d14` is a copy of
+  kb-kickboxing at v13. The owner renders a change from the 24 Nov test edit while `p1m worker` runs.
 
 **E1: engine, editor pack and manual-edit job (engine repo; no Lovable credits).**
 - `p1m job editor-pack <id>`, run after every delivery. It uploads to the app's private bucket:
