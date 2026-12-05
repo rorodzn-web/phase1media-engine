@@ -318,6 +318,7 @@ Today, captions are part of each style skill. They need to become **named captio
 | **R5 UI rebuild (Lovable)** | landing, auth (invite-only), wizard with visual cards + hover loops, progress, delivery + 2 revisions, owner settings | browser walk-through on desktop and phone width; old jobs still listed; the revision cap holds on the server |
 | **R6 End-to-end acceptance** | 3 real jobs: one on the PC, one on the cloud, one failover; 2 revisions; one from a team-member account | all deliver an MP4 that passes validation; the owner signs off |
 | **R7 Public readiness (later)** | open sign-up, per-user limits and usage tracking, billing if any, Terms (rights to uploaded footage and reference links), cloud GPU option, **Remotion licence re-check** (the free licence covers ≤3 people; a public product needs re-checking), engine repo made private | — (scoped when the owner decides to go public) |
+| **R8 Timeline editor (asked 2026-12-05)** | after delivery an **Edit** button opens a colour-coded multi-track timeline: scrub, move, cut, speed ramps, caption text/style, audio levels, extra tracks; saved as timeline ops and rendered by the PC (cloud fallback) as a new version. Plan: `docs/TIMELINE_EDITOR_PLAN.md` | a hand edit round-trips to a rendered new version; frames match the preview except the labelled approximations |
 
 **Progress:**
 - **R1: done (2026-12-01).** See `DEVELOPMENT.md` § "Editor rework R1".
