@@ -189,3 +189,55 @@ The worker token is a 64-hex Bearer token. Only its SHA-256 is stored, in `rende
 - editing 20–55;
 - rendering 55–98;
 - completed 100.
+
+## 7. Timeline editor (R8, docs/TIMELINE_EDITOR_PLAN.md)
+**Editor pack (after every delivery).**
+- The engine builds `projects/<slug>/editor_pack/v<NNNN>/` (`p1m job editor-pack <id>`; `p1m editor-pack <project>`
+  builds one locally). Contents:
+  - `timeline.json`: the delivered timeline version with every file path replaced by a pack-relative path;
+  - 720p H.264 proxies;
+  - waveform peaks: 100 per second, 0..255, square-root scaled;
+  - filmstrips: 1 frame per second, 90 px high;
+  - AAC music / SFX;
+  - graphic media;
+  - the OFL font files in use;
+  - `manifest.json`: assets with bytes + sha256, sources, fonts, `clip_starts`, track colours, the approximations
+    list and warnings.
+- Asset paths match `^(proxies|peaks|thumbs|audio|media|fonts)/[A-Za-z0-9._-]+$` or `manifest.json` /
+  `timeline.json`. Limits: ≤ 200 MB per file, ≤ 600 MB per pack.
+- **Upload:** the payload carries `"editor_pack": {"url": ".../api/public/editor-pack"}`, called with the per-job
+  callback token:
+  - `{"op": "upload", "project_id", "timeline_version", "files": [{path, bytes, sha256, content_type}]}` (at most
+    30) returns `{"uploads": [{"path", "upload_url"}]}` (signed PUT URLs, private bucket);
+  - `{"op": "commit", "project_id", "timeline_version", "manifest"}` returns `{"ok": true, "missing": [...]}`. The
+    app records the pack as the editable state of that edit version.
+  - 401 means superseded: stop.
+  - No endpoint in the payload means the pack is kept locally only.
+
+**Manual edit job (`"job": "manual_edit"`).**
+- A normal v2 payload (clips, selection, output, endpoints: the cloud needs the clips to restore) plus:
+  ```json
+  "manual_edit": {"base_version": 13, "summary": "optional delivery text",
+                  "steps": [{"op": "set_caption_text", "args": {"item_id": "cap004", "words": ["world"]}}]}
+  ```
+- `base_version` is the pack's `timeline_version`. Steps are applied in order, all-or-nothing, as ONE new version.
+- **Allow-list** (`p1m/jobs/manual_edit.py`):
+  - clips: `split_clip`, `move_clip`, `trim_clip`, `remove_clip`, `set_clip_speed` (constant or ramp),
+    `set_transition`, `set_clip_volume`;
+  - camera: `add_camera_move`, `remove_camera_moves`;
+  - captions: `set_caption_text`, `set_caption_timing`, `set_caption_item_style`, `set_caption_style`,
+    `hide_captions`, `split_caption`, `merge_captions`, `shift_caption`;
+  - audio: `set_music_gain`, `update_music`, `update_sfx`, `remove_sfx`, and `add_sfx` (`sfx` = a licensed
+    library file id);
+  - graphics: `update_graphic` (start, end, x, y, scale, rotation, opacity, lane, z, layer, enter, exit,
+    keyframes, props, style), `shift_graphic`, `remove_graphic`.
+  - Anything else is refused, and so are file-reference keys anywhere (path, src, file, url, lut, texture…).
+- **`lane`** on graphics, music and SFX is the editor's track row only.
+- **Run** (`p1m job manual <id>`; the PC worker runs it directly, with no Claude):
+  - restore the project (PC folder, or the jobstate zip plus re-downloaded clips);
+  - apply the steps;
+  - if nothing visual changed, remix the sound onto the base version's picture (seconds); otherwise render
+    incrementally;
+  - deliver as the next version, then the new editor pack, then the state push.
+- Manual edits **don't count against the 2 AI revisions** (owner decision, 2026-12-05).
+- Progress stages are as in §6 (`editing`, then `rendering`, then `completed`).

@@ -66,12 +66,19 @@ class Job:
                 "selection": self.selection, "notes": self.notes,
                 "output": {k: ({"name": v.get("name"), "size": v.get("size")} if k == "track" else v)
                            for k, v in self.output.items()},
-                "revision": {k: v for k, v in (self.revision or {}).items() if k != "previous_video_url"} or None}
+                "revision": {k: v for k, v in (self.revision or {}).items() if k != "previous_video_url"} or None,
+                "manual_edit": ({"base_version": self.manual.get("base_version"),
+                                 "steps": len(self.manual.get("steps") or [])} if self.manual else None)}
+
+    @property
+    def manual(self) -> dict | None:
+        """The timeline editor's change list (job "manual_edit"), else None."""
+        return self.raw.get("manual_edit") if self.raw.get("job") == "manual_edit" else None
 
 
 def parse_payload(p: dict[str, Any]) -> Job:
-    if p.get("job") != "video_edit":
-        raise P1MError("not a video_edit job payload")
+    if p.get("job") not in ("video_edit", "manual_edit"):
+        raise P1MError("not a video_edit / manual_edit job payload")
     pid = str(p.get("project_id") or "")
     if not re.fullmatch(r"[0-9a-f-]{36}", pid):
         raise P1MError("payload has no valid project_id")

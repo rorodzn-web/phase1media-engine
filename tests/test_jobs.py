@@ -215,3 +215,18 @@ def test_my_track_music_clip_is_parsed_kept_out_of_footage_and_never_public():
     assert [c["name"] for c in job.clips] == ["a.mov"]
     assert job.output["track"]["name"] == "beat.mp3"
     assert "SECRET" not in json.dumps(job.public())
+
+
+def test_manual_edit_payload_runs_without_claude(app, monkeypatch):
+    steps = [{"op": "set_caption_text", "args": {"item_id": "cap1", "words": ["hi"]}}]
+    p = payload(app.base, job="manual_edit", manual_edit={"base_version": 7, "steps": steps})
+    job = jobs.parse_payload(p)
+    assert job.manual["base_version"] == 7 and job.public()["manual_edit"] == {"base_version": 7, "steps": 1}
+    assert jobs.parse_payload(payload(app.base)).manual is None
+    monkeypatch.setattr(W, "find_claude", lambda env: None)           # Claude isn't needed for a manual edit
+    ran = []
+    w = W.Worker({"P1M_WORKER_TOKEN": WTOKEN, "P1M_WORKER_MACHINE": "studio-pc", "P1M_APP_URL": app.base},
+                 log=lambda *a: None)
+    monkeypatch.setattr(w, "_run", lambda d, cmd, name: ran.append((cmd[-3:], name)) or 0)
+    assert w.run_job(p) == 0
+    assert ran == [(["job", "manual", PID], "manual.log")]

@@ -185,8 +185,15 @@ def set_caption_style(tl: Timeline, **changes: Any) -> Timeline:
 def set_caption_text(tl: Timeline, item_id: str, words: list[str]) -> Timeline:
     """Manual text override that keeps the item's timing (word times are spread across the item)."""
     d = _copy(tl)
+    words = [str(w).strip() for w in words if str(w).strip()]
+    if not words:
+        raise P1MError("set_caption_text needs at least one word (use hide_captions to hide a caption)")
     for it in d["captions"]["items"]:
         if it["id"] == item_id:
+            if len(words) == len(it["words"]):      # a spelling fix: keep each word's timing, emphasis and colour
+                for w, text in zip(it["words"], words):
+                    w["text"] = text
+                return Timeline.model_validate(d)
             n = len(words)
             span = (it["end"] - it["start"]) / max(n, 1)
             it["words"] = [{"text": w, "start": it["start"] + i * span, "end": it["start"] + (i + 1) * span,
@@ -647,3 +654,140 @@ def shift_graphic(tl: Timeline, id: str, delta: float) -> Timeline:
     if not hit:
         raise P1MError(f"no graphic '{id}'")
     return Timeline.model_validate(d)
+
+
+# ------------------------------------------------------------------ manual edits (timeline editor, R8)
+def split_clip(tl: Timeline, clip_id: str, at: float) -> Timeline:
+    """Blade cut: split the clip at timeline time `at` into two clips that play exactly as before (nothing moves).
+    The second part keeps the clip's transition. A speed ramp is split with it (each half keeps its part of the
+    curve)."""
+    d = _copy(tl)
+    starts = tl.clip_starts()
+    i = next((k for k, c in enumerate(tl.clips) if c.id == clip_id), None)
+    if i is None:
+        raise P1MError(f"no clip '{clip_id}'")
+    c = tl.clips[i]
+    tau = at - starts[i]
+    if tau < 0.05 or tau > c.duration - 0.05:
+        raise P1MError(f"cut at {at:.2f}s is not inside clip {clip_id} (keep at least 0.05 s on each side)")
+    src_cut = c.src_at(tau)
+    first, second = dict(d["clips"][i]), dict(d["clips"][i])
+    first["src_out"], first["transition"] = src_cut, None
+    second["src_in"] = src_cut
+    if c.speed_ramp:          # split the curve at u_c and stretch each half back to u 0..1 (durations stay exact)
+        uc = tau / c.duration
+        keys = [(k.u, k.speed) for k in c.speed_ramp]
+        v_c = next(a[1] + (b[1] - a[1]) * (uc - a[0]) / (b[0] - a[0]) for a, b in zip(keys, keys[1:]) if a[0] <= uc <= b[0])
+        left = [(u, v) for u, v in keys if u < uc] + [(uc, v_c)]
+        right = [(uc, v_c)] + [(u, v) for u, v in keys if u > uc]
+        first["speed_ramp"] = [{"u": round(u / uc, 6), "speed": v} for u, v in left]
+        second["speed_ramp"] = [{"u": round((u - uc) / (1 - uc), 6), "speed": v} for u, v in right]
+        first["speed_ramp"][-1]["u"] = 1.0
+        second["speed_ramp"][-1]["u"] = 1.0
+    second["id"] = _uid(clip_id + "_", (x["id"] for x in d["clips"]))
+    d["clips"][i:i + 1] = [first, second]
+    return Timeline.model_validate(d)
+
+
+def move_clip(tl: Timeline, clip_id: str, index: int) -> Timeline:
+    """Reorder: move the clip to position `index` (0-based) in the main track. Captions, camera moves and SFX
+    anchored to its source moments travel with it; graphics keep their timeline times."""
+    d = _copy(tl)
+    i = next((k for k, c in enumerate(d["clips"]) if c["id"] == clip_id), None)
+    if i is None:
+        raise P1MError(f"no clip '{clip_id}'")
+    if not 0 <= index < len(d["clips"]):
+        raise P1MError(f"index {index} is outside 0..{len(d['clips']) - 1}")
+    c = d["clips"].pop(i)
+    d["clips"].insert(index, c)
+    return Timeline.model_validate(remap_events(tl, d))
+
+
+def set_clip_volume(tl: Timeline, clip_id: str, gain_db: float | None = None, muted: bool | None = None) -> Timeline:
+    """Per-clip dialogue level (dB, -60..+12) and mute. Sound-only: `p1m remux-audio` can apply it."""
+    d = _copy(tl)
+    c = next((c for c in d["clips"] if c["id"] == clip_id), None)
+    if c is None:
+        raise P1MError(f"no clip '{clip_id}'")
+    if gain_db is not None:
+        c["gain_db"] = round(float(gain_db), 2)
+    if muted is not None:
+        c["muted"] = bool(muted)
+    return Timeline.model_validate(d)
+
+
+_MUSIC_FIELDS = ("start", "src_in", "duration", "gain_db", "fade_in", "fade_out", "muted", "lane")
+_SFX_FIELDS = ("at", "gain_db", "fade_in", "fade_out", "pitch", "muted", "lane")
+
+
+def update_music(tl: Timeline, music_id: str, **changes: Any) -> Timeline:
+    """Move / trim / level / fade / mute a music clip, or put it on another editor lane."""
+    bad = set(changes) - set(_MUSIC_FIELDS)
+    if bad:
+        raise P1MError(f"update_music can't change {sorted(bad)}")
+    d = _copy(tl)
+    m = next((m for m in d["audio"]["music"] if m["id"] == music_id), None)
+    if m is None:
+        raise P1MError(f"no music clip {music_id}")
+    m.update(changes)
+    return Timeline.model_validate(d)
+
+
+def update_sfx(tl: Timeline, sfx_id: str, **changes: Any) -> Timeline:
+    """Move / level / fade / mute one sound effect, or put it on another editor lane."""
+    bad = set(changes) - set(_SFX_FIELDS)
+    if bad:
+        raise P1MError(f"update_sfx can't change {sorted(bad)}")
+    d = _copy(tl)
+    e = next((e for e in d["audio"]["sfx"] if e["id"] == sfx_id), None)
+    if e is None:
+        raise P1MError(f"no sound effect {sfx_id}")
+    e.update(changes)
+    if "at" in changes:
+        e["at"] = round(float(e["at"]), 3)
+        d["audio"]["sfx"].sort(key=lambda s: s["at"])
+    return Timeline.model_validate(d)
+
+
+def remove_sfx(tl: Timeline, sfx_id: str) -> Timeline:
+    d = _copy(tl)
+    if not any(e["id"] == sfx_id for e in d["audio"]["sfx"]):
+        raise P1MError(f"no sound effect {sfx_id}")
+    d["audio"]["sfx"] = [e for e in d["audio"]["sfx"] if e["id"] != sfx_id]
+    return Timeline.model_validate(d)
+
+
+def set_caption_timing(tl: Timeline, item_id: str, start: float, end: float) -> Timeline:
+    """Move / stretch one caption to [start, end]; its word times scale with it."""
+    if end - start < 0.05:
+        raise P1MError("a caption needs at least 0.05 s")
+    d = _copy(tl)
+    for it in d["captions"]["items"]:
+        if it["id"] == item_id:
+            s0, e0 = it["start"], it["end"]
+            k = (end - start) / max(e0 - s0, 1e-6)
+            for w in it["words"]:
+                w["start"] = round(start + (w["start"] - s0) * k, 3)
+                w["end"] = round(start + (w["end"] - s0) * k, 3)
+            it["start"], it["end"] = round(start, 3), round(end, 3)
+            return Timeline.model_validate(d)
+    raise P1MError(f"no caption item {item_id}")
+
+
+
+def set_caption_item_style(tl: Timeline, item_id: str, style: dict) -> Timeline:
+    """Style override for ONE caption (keys of CaptionStyle, e.g. primary_color, font_family, font_size,
+    position_y, animation, uppercase); a null value removes that override. All captions: set_caption_style."""
+    from .schema import CaptionStyle
+    bad = set(style) - set(CaptionStyle.model_fields)
+    if bad:
+        raise P1MError(f"unknown caption style keys {sorted(bad)}")
+    d = _copy(tl)
+    for it in d["captions"]["items"]:
+        if it["id"] == item_id:
+            merged = {**it.get("style", {}), **style}
+            it["style"] = {k: v for k, v in merged.items() if v is not None}
+            CaptionStyle.model_validate({**d["captions"]["style"], **it["style"]})   # values must be valid too
+            return Timeline.model_validate(d)
+    raise P1MError(f"no caption item {item_id}")
+

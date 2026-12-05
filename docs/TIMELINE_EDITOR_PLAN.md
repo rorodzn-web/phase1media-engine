@@ -85,6 +85,16 @@ a dark workspace, which is normal for editing tools; the owner can veto that.
 `SfxEvent`. It keeps old timelines valid.
 
 ## 4. Build steps
+**Owner decisions (2026-12-05):**
+- everyone edits their own edits, and the owner edits all of them;
+- manual renders don't use the 2 AI revisions;
+- go ahead.
+
+**Status:**
+- **E1 done (engine).** See DEVELOPMENT.md "R8 E1" and JOB_CONTRACT_V2 §7. Real runs: a sound-only edit took 1.9 s
+  and a picture edit took 54 s, both QA PASS.
+- **E2 next (Lovable).**
+
 **E1: engine, editor pack and manual-edit job (engine repo; no Lovable credits).**
 - `p1m job editor-pack <id>`, run after every delivery. It uploads to the app's private bucket:
   - the timeline, with every file path replaced by an asset id;

@@ -71,7 +71,23 @@ On the cloud, first save the routine payload to a file (outside git).
 5. **deliver (100 %):** `p1m job deliver <id> <final.mp4> --summary "<1-3 sentences: length, style, key moves,
    caveats incl. the recipe notes>"`.
    - Uploads first, then reports `completed`.
-   - Then `p1m job state push <id>` (the private `jobstate` bucket; never git: the engine repo is public).
+   - Then `p1m job editor-pack <id>` (the timeline editor's proxies, waveforms and path-free timeline) and
+     `p1m job state push <id>` (the private `jobstate` bucket; never git: the engine repo is public).
+
+## 1b. Manual edits from the timeline editor (`"job": "manual_edit"`)
+These are the owner's or a team member's own hand edits, made in the app's timeline. There is **no editorial
+judgement** to apply.
+- Save the payload to a file (outside git) and run `p1m job manual <payload.json>`. **Never run `p1m job init` for
+  a manual edit:** it would rebuild the edit from scratch. `p1m job manual` restores the project from the job state
+  when it isn't on this machine.
+- `p1m job manual` applies `manual_edit.steps` (allow-listed) onto
+  `manual_edit.base_version`, then renders or remixes the sound, delivers, uploads the editor pack and pushes the
+  state.
+- Do **not** add, improve or "fix" anything beyond the steps (golden rule 3).
+- If it fails, it has already reported `failed` with the reason. Don't retry the steps by hand.
+- Manual edits don't use the 2 AI revisions.
+- After every normal delivery (§1 step 5), also run `p1m job editor-pack <id>`, so the app's timeline editor can
+  open the edit. It is skipped quietly when the app has no `editor_pack` endpoint yet.
 
 ## 2. Revisions (`revision` block; at most 2 per edit, enforced by the app)
 - `revision.requested_changes` is the **only** thing to change (golden rule 3).

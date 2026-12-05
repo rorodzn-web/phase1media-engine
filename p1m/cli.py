@@ -438,6 +438,15 @@ def bundle_import(bundle_dir, force) -> None:
     click.echo(f"  -> {proj.root}")
 
 
+@main.command("editor-pack")
+@click.argument("project")
+@click.option("--version", "-v", type=int, help="timeline version (default: latest)")
+def editor_pack_cmd(project, version) -> None:
+    """Build the Editor app's timeline-editor pack locally (proxies, waveforms, filmstrips, path-free timeline)."""
+    from .jobs.editor_pack import build
+    click.echo(f"  -> {build(project, version)}")
+
+
 @main.command("remux-audio")
 @click.argument("project")
 @click.option("--version", "-v", type=int, help="timeline with the new sound (default: latest)")
@@ -752,6 +761,41 @@ def job_deliver(project_id, video, summary) -> None:
     except Exception as e:  # noqa: BLE001
         _job_err(e)
     click.echo("  delivered")
+
+
+@job_group.command("manual")
+@click.argument("job_ref")
+def job_manual(job_ref) -> None:
+    """Run a timeline-editor job end to end: apply the app's steps, render (or remix sound only), deliver.
+    JOB_REF is the project id (payload already saved by the PC worker) or the payload file (cloud)."""
+    from .jobs import parse_payload, save_job
+    from .jobs.manual_edit import run_manual
+    try:
+        if Path(job_ref).is_file():
+            job = parse_payload(json.loads(Path(job_ref).read_text(encoding="utf-8")))
+            if not job.manual:
+                raise P1MError("that payload isn't a manual_edit job")
+            save_job(job)
+            job_ref = job.project_id
+        click.echo(f"  delivered {Path(run_manual(job_ref)).name}")
+    except Exception as e:  # noqa: BLE001
+        _job_err(e)
+
+
+@job_group.command("editor-pack")
+@click.argument("project_id")
+@click.option("--version", "-v", type=int, help="timeline version (default: latest)")
+@click.option("--no-upload", is_flag=True, help="build it locally only")
+def job_editor_pack(project_id, version, no_upload) -> None:
+    """Build the timeline editor's pack for this job's edit and upload it to the app."""
+    from .jobs import editor_pack, load_job
+    try:
+        job = load_job(project_id)
+        pack = editor_pack.build(job.slug, version)
+        if not no_upload:
+            editor_pack.publish(job, pack)
+    except Exception as e:  # noqa: BLE001
+        _job_err(e)
 
 
 @job_group.command("state")

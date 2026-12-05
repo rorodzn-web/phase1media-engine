@@ -913,3 +913,43 @@ Contract: `docs/JOB_CONTRACT_V2.md` (payload v2, app endpoints, per-attempt toke
     phonk at 96 (v13). All finals PASS at −14 LUFS.
   - **Cut-to-beat alignment** in the exports: median 23 / 14 / 8 ms.
   - **Status:** owner picked Version A (3M4 trap, 133 BPM, v9) as the final (2026-12-01).
+
+## Editor rework R8 E1: timeline editor, engine side (2026-12-05)
+Plan: `docs/TIMELINE_EDITOR_PLAN.md`. Contract: `docs/JOB_CONTRACT_V2.md` §7.
+
+**Owner decisions:**
+- every member edits their own edits, and the owner edits all of them;
+- manual renders don't use the 2 AI revisions.
+
+**Schema:**
+- `Clip.gain_db` / `Clip.muted`: the per-clip dialogue fader, applied in `dialogue_bus`.
+- `muted` and `lane` on `MusicClip` / `SfxEvent`; `lane` on `Element` (the editor's track row only).
+- `strip_editor_only()` drops these from the plate, segment and picture keys. A fader or lane change therefore
+  reuses the plate and every segment, and `remux-audio` accepts it. Old caches stay valid.
+
+**New ops:**
+- `split_clip`: a blade cut. It also splits speed ramps, so every frame keeps its source moment.
+- `move_clip`: captions, camera and SFX travel with the clip.
+- `set_clip_volume`, `update_music`, `update_sfx`, `remove_sfx`, `set_caption_timing`, `set_caption_item_style`.
+- `set_caption_text` now keeps each word's timing, emphasis and colour when the word count is unchanged (a
+  spelling fix).
+
+**Editor pack** (`p1m/jobs/editor_pack.py`; `p1m editor-pack <project>` and `p1m job editor-pack <id>`):
+- contents: proxies, peaks, filmstrips, AAC audio, media, fonts, and a path-free timeline plus manifest;
+- upload through the payload's `editor_pack` endpoint, which the app doesn't have yet (E2);
+- tested on kb-kickboxing v13: 47 files, 20.5 MB, built in ~5 s, no local paths.
+
+**Manual edit job** (`p1m/jobs/manual_edit.py`, `p1m job manual <id | payload.json>`):
+- the allow-listed steps are applied as one version on `base_version`;
+- a sound-only change goes through `remux-audio`; anything else renders;
+- then deliver, editor pack and state push. The PC worker runs it directly, with no Claude.
+- **Real run on a copy of kb-kickboxing:**
+  - sound-only: a muted clip, the music −22 dB and an SFX −30 dB, remixed in **1.9 s**, QA PASS;
+  - picture: a cut through a ramped clip, a new ramp, a moved clip and a removed SFX, final render in **54 s**,
+    QA PASS, frames checked.
+
+**Known limit:** the worker stays offline while the standalone Claude CLI isn't signed in, so until then manual
+edits go to the cloud too.
+
+**Tests:** `tests/test_manual_edit.py` (8) and a worker test in `tests/test_jobs.py`.
+**Next:** E2, the app side (Lovable): the `editor-pack` endpoint plus a read-only timeline.

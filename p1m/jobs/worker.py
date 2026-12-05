@@ -124,15 +124,21 @@ class Worker:
         if self.dry:
             self.log("[worker] dry run: not starting Claude")
             return 0
+        if job.manual:                       # timeline-editor job: deterministic, no Claude needed
+            exe = Path(sys.executable).with_name("p1m.exe" if sys.platform == "win32" else "p1m")
+            cmd = [str(exe)] if exe.exists() else [sys.executable, "-m", "p1m.cli"]
+            return self._run(d, [*cmd, "job", "manual", job.project_id], "manual.log")
         claude = find_claude(self.env)
         if not claude:
             raise P1MError("standalone Claude Code CLI not found (install it and run `claude setup-token`)")
-        with KeepAwake(), open(d / "claude.log", "w", encoding="utf-8") as logf:
-            p = subprocess.Popen([claude, "-p", PROMPT.format(job_dir=str(d)), "--permission-mode", "acceptEdits",
-                                  "--allowedTools", "Bash,Read,Write,Edit,Glob,Grep,Skill"],
-                                 cwd=ENGINE_ROOT, stdout=logf, stderr=subprocess.STDOUT)
+        return self._run(d, [claude, "-p", PROMPT.format(job_dir=str(d)), "--permission-mode", "acceptEdits",
+                             "--allowedTools", "Bash,Read,Write,Edit,Glob,Grep,Skill"], "claude.log")
+
+    def _run(self, d: Path, cmd: list[str], log_name: str) -> int:
+        with KeepAwake(), open(d / log_name, "w", encoding="utf-8") as logf:
+            p = subprocess.Popen(cmd, cwd=ENGINE_ROOT, stdout=logf, stderr=subprocess.STDOUT)
             t0 = time.time()
-            while p.poll() is None:                      # keep the heartbeat going while Claude works
+            while p.poll() is None:                      # keep the heartbeat going while the job runs
                 time.sleep(HEARTBEAT_S)
                 try:
                     self.heartbeat("busy")
@@ -141,7 +147,7 @@ class Worker:
                 if time.time() - t0 > JOB_TIMEOUT_S:
                     p.kill()
                     self.log("[worker] job timed out; the app will move it to the cloud")
-            self.log(f"[worker] Claude finished with exit code {p.returncode}")
+            self.log(f"[worker] {log_name.split('.')[0]} finished with exit code {p.returncode}")
         self.current = None
         return p.returncode or 0
 
