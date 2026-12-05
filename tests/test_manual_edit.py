@@ -250,7 +250,7 @@ def test_editor_parity_fixtures_match_the_engine():
     base = Timeline.model_validate(mk.base())
     assert [c["name"] for c in data["cases"]] == [n for n, _ in mk.CASES]
     for case in data["cases"]:
-        tl, _ = apply_batch(base, {}, {"steps": case["steps"]})
+        tl, _ = apply_batch(base, {}, {"steps": ME.validate_steps(case["steps"])})
         assert json.loads(json.dumps(mk.summary(tl))) == case["expected"], case["name"]
 
 

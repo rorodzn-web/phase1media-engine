@@ -1,5 +1,5 @@
 {
- "note": "Engine ground truth (p1m manual-edit ops). Compare numbers to 1e-3; ids exactly. Regenerate with scripts/make_editor_parity_fixtures.py.",
+ "note": "Engine ground truth (p1m manual-edit ops). Steps are in the app's form (what it saves and sends); the engine validates them with its allow-list, then applies them. Compare numbers to 1e-3; ids exactly. Regenerate with scripts/make_editor_parity_fixtures.py.",
  "base": {
   "schema_version": "1.0",
   "project": "parity",
@@ -531,7 +531,14 @@
     "id": "cam1",
     "kind": "punch_in",
     "start": 5.2,
-    "end": 6.4
+    "end": 6.4,
+    "to_scale": 1.12,
+    "from_scale": 1.0,
+    "anchor": [
+     0.5,
+     0.4
+    ],
+    "easing": "ease_in_out"
    }
   ],
   "captions_style": {
@@ -632,7 +639,14 @@
     "end": 3.0,
     "lane": 0,
     "x": 0.5,
-    "y": 0.5
+    "y": 0.5,
+    "opacity": 1.0,
+    "spans": [
+     {
+      "text": "BIG",
+      "font": "Anton"
+     }
+    ]
    },
    {
     "id": "g02",
@@ -640,7 +654,9 @@
     "end": 8.0,
     "lane": 0,
     "x": 0.5,
-    "y": 0.5
+    "y": 0.5,
+    "opacity": 1.0,
+    "spans": null
    }
   ],
   "music": [
@@ -660,14 +676,18 @@
     "at": 2.9,
     "gain_db": -8.0,
     "muted": false,
-    "lane": 0
+    "lane": 0,
+    "tag": null,
+    "reason": null
    },
    {
     "id": "sfx002",
     "at": 6.0,
     "gain_db": -8.0,
     "muted": false,
-    "lane": 0
+    "lane": 0,
+    "tag": null,
+    "reason": null
    }
   ]
  },
@@ -775,7 +795,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 5.2,
-      "end": 6.4
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -876,7 +903,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -884,7 +918,9 @@
       "end": 8.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -904,14 +940,18 @@
       "at": 2.9,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 6.0,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -1028,7 +1068,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 5.2,
-      "end": 6.4
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -1129,7 +1176,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -1137,7 +1191,9 @@
       "end": 8.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -1157,14 +1213,18 @@
       "at": 2.9,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 6.0,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -1291,7 +1351,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 5.2,
-      "end": 6.4
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -1392,7 +1459,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -1400,7 +1474,9 @@
       "end": 8.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -1420,14 +1496,18 @@
       "at": 2.9,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 6.0,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -1523,7 +1603,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 0.2,
-      "end": 1.4
+      "end": 1.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -1624,7 +1711,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -1632,7 +1726,9 @@
       "end": 8.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -1652,14 +1748,18 @@
       "at": 6.9,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 1.0,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -1755,7 +1855,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 4.7,
-      "end": 5.9
+      "end": 5.9,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -1851,7 +1958,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -1859,7 +1973,9 @@
       "end": 8.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -1879,14 +1995,18 @@
       "at": 2.4,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 5.5,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -1982,7 +2102,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 5.2,
-      "end": 6.4
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -2083,7 +2210,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -2091,7 +2225,9 @@
       "end": 7.909,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -2111,14 +2247,18 @@
       "at": 2.9,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 6.0,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -2197,7 +2337,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 3.2,
-      "end": 4.4
+      "end": 4.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -2274,7 +2421,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -2282,7 +2436,9 @@
       "end": 7.909,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -2302,14 +2458,18 @@
       "at": 2.9,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 4.0,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -2405,7 +2565,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 5.1,
-      "end": 5.701
+      "end": 5.701,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -2506,7 +2673,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -2514,7 +2688,9 @@
       "end": 7.909,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -2534,14 +2710,18 @@
       "at": 2.9,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 5.5,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -2663,7 +2843,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 3.914,
-      "end": 5.114
+      "end": 5.114,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -2764,7 +2951,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -2772,7 +2966,9 @@
       "end": 8.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -2792,14 +2988,18 @@
       "at": 1.622,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 4.714,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -2900,7 +3100,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 5.2,
-      "end": 6.4
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -3001,7 +3208,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -3009,7 +3223,9 @@
       "end": 8.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -3029,14 +3245,18 @@
       "at": 2.9,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 6.0,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -3128,7 +3348,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 5.2,
-      "end": 6.4
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -3229,7 +3456,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -3237,7 +3471,9 @@
       "end": 8.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -3257,14 +3493,18 @@
       "at": 2.9,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 6.0,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -3363,7 +3603,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 5.2,
-      "end": 6.4
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -3464,7 +3711,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -3472,7 +3726,9 @@
       "end": 8.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -3492,14 +3748,18 @@
       "at": 2.9,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 6.0,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -3600,7 +3860,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 5.2,
-      "end": 6.4
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -3706,7 +3973,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -3714,7 +3988,9 @@
       "end": 8.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -3734,14 +4010,18 @@
       "at": 2.9,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 6.0,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -3838,7 +4118,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 5.2,
-      "end": 6.4
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -3939,7 +4226,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -3947,7 +4241,9 @@
       "end": 8.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -3967,14 +4263,18 @@
       "at": 2.9,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 6.0,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -4073,7 +4373,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 5.2,
-      "end": 6.4
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -4177,7 +4484,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -4185,7 +4499,9 @@
       "end": 8.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -4205,14 +4521,18 @@
       "at": 2.9,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 6.0,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -4308,7 +4628,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 5.2,
-      "end": 6.4
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -4409,7 +4736,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -4417,7 +4751,9 @@
       "end": 8.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -4437,14 +4773,18 @@
       "at": 2.9,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 6.0,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -4541,7 +4881,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 5.2,
-      "end": 6.4
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -4642,7 +4989,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -4650,7 +5004,9 @@
       "end": 8.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -4670,14 +5026,18 @@
       "at": 2.9,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 6.0,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -4774,7 +5134,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 5.2,
-      "end": 6.4
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -4875,7 +5242,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -4883,7 +5257,9 @@
       "end": 8.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -4903,14 +5279,18 @@
       "at": 2.9,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 6.0,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -5008,7 +5388,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 5.2,
-      "end": 6.4
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -5109,7 +5496,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -5117,7 +5511,9 @@
       "end": 8.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -5137,14 +5533,18 @@
       "at": 2.9,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 6.0,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -5242,7 +5642,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 5.2,
-      "end": 6.4
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -5343,7 +5750,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -5351,7 +5765,9 @@
       "end": 8.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -5371,14 +5787,18 @@
       "at": 1.5,
       "gain_db": -18.0,
       "muted": false,
-      "lane": 1
+      "lane": 1,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx001",
       "at": 2.9,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -5473,7 +5893,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 5.2,
-      "end": 6.4
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -5574,7 +6001,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -5582,7 +6016,9 @@
       "end": 8.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -5602,7 +6038,9 @@
       "at": 6.0,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -5703,7 +6141,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 5.2,
-      "end": 6.4
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -5804,7 +6249,14 @@
       "end": 4.0,
       "lane": 1,
       "x": 0.5,
-      "y": 0.2
+      "y": 0.2,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -5812,7 +6264,9 @@
       "end": 8.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -5832,14 +6286,18 @@
       "at": 2.9,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 6.0,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -5935,7 +6393,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 5.2,
-      "end": 6.4
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -6036,7 +6501,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -6044,7 +6516,9 @@
       "end": 6.5,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -6064,14 +6538,18 @@
       "at": 2.9,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 6.0,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -6166,7 +6644,14 @@
       "id": "cam1",
       "kind": "punch_in",
       "start": 5.2,
-      "end": 6.4
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
      }
     ],
     "captions_style": {
@@ -6267,7 +6752,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      }
     ],
     "music": [
@@ -6287,14 +6779,18 @@
       "at": 2.9,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 6.0,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -6484,7 +6980,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -6492,7 +6995,9 @@
       "end": 8.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -6512,14 +7017,2613 @@
       "at": 2.9,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 6.0,
       "gain_db": -8.0,
       "muted": false,
+      "lane": 0,
+      "tag": null,
+      "reason": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "add a library sound (app form)",
+   "steps": [
+    {
+     "op": "add_sfx",
+     "args": {
+      "sfx": "real/swoosh_air_qubodup.mp3",
+      "at": 4.25
+     }
+    }
+   ],
+   "expected": {
+    "duration": 9.9091,
+    "clip_starts": [
+     0.0,
+     3.0,
+     5.0,
+     9.0
+    ],
+    "clips": [
+     {
+      "id": "c01",
+      "source": "a",
+      "src_in": 1.0,
+      "src_out": 4.0,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c02",
+      "source": "b",
+      "src_in": 0.5,
+      "src_out": 2.5,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": {
+       "kind": "dissolve",
+       "duration": 0.3,
+       "color": null
+      },
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c03",
+      "source": "a",
+      "src_in": 6.0,
+      "src_out": 10.0,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c04",
+      "source": "a",
+      "src_in": 12.0,
+      "src_out": 14.0,
+      "speed": 1.0,
+      "speed_ramp": [
+       {
+        "u": 0.0,
+        "speed": 1.0
+       },
+       {
+        "u": 0.4,
+        "speed": 3.0
+       },
+       {
+        "u": 0.6,
+        "speed": 3.0
+       },
+       {
+        "u": 1.0,
+        "speed": 1.0
+       }
+      ],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     }
+    ],
+    "camera": [
+     {
+      "id": "cam1",
+      "kind": "punch_in",
+      "start": 5.2,
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
+     }
+    ],
+    "captions_style": {
+     "mode": "highlight",
+     "animation": "pop",
+     "font_family": "Poppins",
+     "font_weight": 700,
+     "italic": false,
+     "lowercase": false,
+     "roles": {},
+     "line_spacing": 0.9,
+     "font_size": 0.075,
+     "uppercase": true,
+     "letter_spacing": 0.0,
+     "primary_color": "#FFFFFF",
+     "highlight_color": "#FFD400",
+     "emphasis_color": "#FFD400",
+     "emphasis_scale": 1.25,
+     "emphasis_font_family": null,
+     "outline_color": "#000000",
+     "outline_width": 0.006,
+     "shadow": 0.003,
+     "background": null,
+     "position_y": 0.66,
+     "max_words": 3,
+     "max_chars": 18,
+     "end_page_on_emphasis": false,
+     "platform": "reels"
+    },
+    "captions": [
+     {
+      "id": "cap001",
+      "start": 0.1,
+      "end": 1.2,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "hello",
+        "start": 0.1,
+        "end": 0.5
+       },
+       {
+        "text": "wrold",
+        "start": 0.6,
+        "end": 1.0
+       }
+      ]
+     },
+     {
+      "id": "cap002",
+      "start": 3.2,
+      "end": 4.4,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "from",
+        "start": 3.2,
+        "end": 3.5
+       },
+       {
+        "text": "the",
+        "start": 3.6,
+        "end": 3.8
+       },
+       {
+        "text": "b",
+        "start": 3.9,
+        "end": 4.2
+       }
+      ]
+     },
+     {
+      "id": "cap003",
+      "start": 5.5,
+      "end": 6.9,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "third",
+        "start": 5.5,
+        "end": 6.0
+       },
+       {
+        "text": "clip",
+        "start": 6.1,
+        "end": 6.7
+       }
+      ]
+     }
+    ],
+    "graphics": [
+     {
+      "id": "g01",
+      "start": 2.0,
+      "end": 3.0,
+      "lane": 0,
+      "x": 0.5,
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
+     },
+     {
+      "id": "g02",
+      "start": 7.0,
+      "end": 8.0,
+      "lane": 0,
+      "x": 0.5,
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
+     }
+    ],
+    "music": [
+     {
+      "id": "m1",
+      "start": 0.0,
+      "gain_db": -16.0,
+      "fade_in": 0.5,
+      "fade_out": 1.5,
+      "muted": false,
       "lane": 0
+     }
+    ],
+    "sfx": [
+     {
+      "id": "sfx001",
+      "at": 2.9,
+      "gain_db": -8.0,
+      "muted": false,
+      "lane": 0,
+      "tag": null,
+      "reason": null
+     },
+     {
+      "id": "sfx003",
+      "at": 4.25,
+      "gain_db": -14.0,
+      "muted": false,
+      "lane": 0,
+      "tag": "whoosh",
+      "reason": "manual edit"
+     },
+     {
+      "id": "sfx002",
+      "at": 6.0,
+      "gain_db": -8.0,
+      "muted": false,
+      "lane": 0,
+      "tag": null,
+      "reason": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "add a library sound with a level",
+   "steps": [
+    {
+     "op": "add_sfx",
+     "args": {
+      "sfx": "pop_01.wav",
+      "at": 0.5,
+      "gain_db": -20
+     }
+    }
+   ],
+   "expected": {
+    "duration": 9.9091,
+    "clip_starts": [
+     0.0,
+     3.0,
+     5.0,
+     9.0
+    ],
+    "clips": [
+     {
+      "id": "c01",
+      "source": "a",
+      "src_in": 1.0,
+      "src_out": 4.0,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c02",
+      "source": "b",
+      "src_in": 0.5,
+      "src_out": 2.5,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": {
+       "kind": "dissolve",
+       "duration": 0.3,
+       "color": null
+      },
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c03",
+      "source": "a",
+      "src_in": 6.0,
+      "src_out": 10.0,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c04",
+      "source": "a",
+      "src_in": 12.0,
+      "src_out": 14.0,
+      "speed": 1.0,
+      "speed_ramp": [
+       {
+        "u": 0.0,
+        "speed": 1.0
+       },
+       {
+        "u": 0.4,
+        "speed": 3.0
+       },
+       {
+        "u": 0.6,
+        "speed": 3.0
+       },
+       {
+        "u": 1.0,
+        "speed": 1.0
+       }
+      ],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     }
+    ],
+    "camera": [
+     {
+      "id": "cam1",
+      "kind": "punch_in",
+      "start": 5.2,
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
+     }
+    ],
+    "captions_style": {
+     "mode": "highlight",
+     "animation": "pop",
+     "font_family": "Poppins",
+     "font_weight": 700,
+     "italic": false,
+     "lowercase": false,
+     "roles": {},
+     "line_spacing": 0.9,
+     "font_size": 0.075,
+     "uppercase": true,
+     "letter_spacing": 0.0,
+     "primary_color": "#FFFFFF",
+     "highlight_color": "#FFD400",
+     "emphasis_color": "#FFD400",
+     "emphasis_scale": 1.25,
+     "emphasis_font_family": null,
+     "outline_color": "#000000",
+     "outline_width": 0.006,
+     "shadow": 0.003,
+     "background": null,
+     "position_y": 0.66,
+     "max_words": 3,
+     "max_chars": 18,
+     "end_page_on_emphasis": false,
+     "platform": "reels"
+    },
+    "captions": [
+     {
+      "id": "cap001",
+      "start": 0.1,
+      "end": 1.2,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "hello",
+        "start": 0.1,
+        "end": 0.5
+       },
+       {
+        "text": "wrold",
+        "start": 0.6,
+        "end": 1.0
+       }
+      ]
+     },
+     {
+      "id": "cap002",
+      "start": 3.2,
+      "end": 4.4,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "from",
+        "start": 3.2,
+        "end": 3.5
+       },
+       {
+        "text": "the",
+        "start": 3.6,
+        "end": 3.8
+       },
+       {
+        "text": "b",
+        "start": 3.9,
+        "end": 4.2
+       }
+      ]
+     },
+     {
+      "id": "cap003",
+      "start": 5.5,
+      "end": 6.9,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "third",
+        "start": 5.5,
+        "end": 6.0
+       },
+       {
+        "text": "clip",
+        "start": 6.1,
+        "end": 6.7
+       }
+      ]
+     }
+    ],
+    "graphics": [
+     {
+      "id": "g01",
+      "start": 2.0,
+      "end": 3.0,
+      "lane": 0,
+      "x": 0.5,
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
+     },
+     {
+      "id": "g02",
+      "start": 7.0,
+      "end": 8.0,
+      "lane": 0,
+      "x": 0.5,
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
+     }
+    ],
+    "music": [
+     {
+      "id": "m1",
+      "start": 0.0,
+      "gain_db": -16.0,
+      "fade_in": 0.5,
+      "fade_out": 1.5,
+      "muted": false,
+      "lane": 0
+     }
+    ],
+    "sfx": [
+     {
+      "id": "sfx003",
+      "at": 0.5,
+      "gain_db": -20.0,
+      "muted": false,
+      "lane": 0,
+      "tag": "pop",
+      "reason": "manual edit"
+     },
+     {
+      "id": "sfx001",
+      "at": 2.9,
+      "gain_db": -8.0,
+      "muted": false,
+      "lane": 0,
+      "tag": null,
+      "reason": null
+     },
+     {
+      "id": "sfx002",
+      "at": 6.0,
+      "gain_db": -8.0,
+      "muted": false,
+      "lane": 0,
+      "tag": null,
+      "reason": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "add a punch-in (replaces the overlapping zoom)",
+   "steps": [
+    {
+     "op": "add_camera_move",
+     "args": {
+      "kind": "punch_in",
+      "start": 6.0,
+      "end": 7.0,
+      "to_scale": 1.12,
+      "anchor": [
+       0.5,
+       0.4
+      ]
+     }
+    }
+   ],
+   "expected": {
+    "duration": 9.9091,
+    "clip_starts": [
+     0.0,
+     3.0,
+     5.0,
+     9.0
+    ],
+    "clips": [
+     {
+      "id": "c01",
+      "source": "a",
+      "src_in": 1.0,
+      "src_out": 4.0,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c02",
+      "source": "b",
+      "src_in": 0.5,
+      "src_out": 2.5,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": {
+       "kind": "dissolve",
+       "duration": 0.3,
+       "color": null
+      },
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c03",
+      "source": "a",
+      "src_in": 6.0,
+      "src_out": 10.0,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c04",
+      "source": "a",
+      "src_in": 12.0,
+      "src_out": 14.0,
+      "speed": 1.0,
+      "speed_ramp": [
+       {
+        "u": 0.0,
+        "speed": 1.0
+       },
+       {
+        "u": 0.4,
+        "speed": 3.0
+       },
+       {
+        "u": 0.6,
+        "speed": 3.0
+       },
+       {
+        "u": 1.0,
+        "speed": 1.0
+       }
+      ],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     }
+    ],
+    "camera": [
+     {
+      "id": "cam002",
+      "kind": "punch_in",
+      "start": 6.0,
+      "end": 7.0,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
+     }
+    ],
+    "captions_style": {
+     "mode": "highlight",
+     "animation": "pop",
+     "font_family": "Poppins",
+     "font_weight": 700,
+     "italic": false,
+     "lowercase": false,
+     "roles": {},
+     "line_spacing": 0.9,
+     "font_size": 0.075,
+     "uppercase": true,
+     "letter_spacing": 0.0,
+     "primary_color": "#FFFFFF",
+     "highlight_color": "#FFD400",
+     "emphasis_color": "#FFD400",
+     "emphasis_scale": 1.25,
+     "emphasis_font_family": null,
+     "outline_color": "#000000",
+     "outline_width": 0.006,
+     "shadow": 0.003,
+     "background": null,
+     "position_y": 0.66,
+     "max_words": 3,
+     "max_chars": 18,
+     "end_page_on_emphasis": false,
+     "platform": "reels"
+    },
+    "captions": [
+     {
+      "id": "cap001",
+      "start": 0.1,
+      "end": 1.2,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "hello",
+        "start": 0.1,
+        "end": 0.5
+       },
+       {
+        "text": "wrold",
+        "start": 0.6,
+        "end": 1.0
+       }
+      ]
+     },
+     {
+      "id": "cap002",
+      "start": 3.2,
+      "end": 4.4,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "from",
+        "start": 3.2,
+        "end": 3.5
+       },
+       {
+        "text": "the",
+        "start": 3.6,
+        "end": 3.8
+       },
+       {
+        "text": "b",
+        "start": 3.9,
+        "end": 4.2
+       }
+      ]
+     },
+     {
+      "id": "cap003",
+      "start": 5.5,
+      "end": 6.9,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "third",
+        "start": 5.5,
+        "end": 6.0
+       },
+       {
+        "text": "clip",
+        "start": 6.1,
+        "end": 6.7
+       }
+      ]
+     }
+    ],
+    "graphics": [
+     {
+      "id": "g01",
+      "start": 2.0,
+      "end": 3.0,
+      "lane": 0,
+      "x": 0.5,
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
+     },
+     {
+      "id": "g02",
+      "start": 7.0,
+      "end": 8.0,
+      "lane": 0,
+      "x": 0.5,
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
+     }
+    ],
+    "music": [
+     {
+      "id": "m1",
+      "start": 0.0,
+      "gain_db": -16.0,
+      "fade_in": 0.5,
+      "fade_out": 1.5,
+      "muted": false,
+      "lane": 0
+     }
+    ],
+    "sfx": [
+     {
+      "id": "sfx001",
+      "at": 2.9,
+      "gain_db": -8.0,
+      "muted": false,
+      "lane": 0,
+      "tag": null,
+      "reason": null
+     },
+     {
+      "id": "sfx002",
+      "at": 6.0,
+      "gain_db": -8.0,
+      "muted": false,
+      "lane": 0,
+      "tag": null,
+      "reason": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "add a slow push-in",
+   "steps": [
+    {
+     "op": "add_camera_move",
+     "args": {
+      "kind": "push_in",
+      "start": 0.5,
+      "end": 2.5,
+      "to_scale": 1.08
+     }
+    }
+   ],
+   "expected": {
+    "duration": 9.9091,
+    "clip_starts": [
+     0.0,
+     3.0,
+     5.0,
+     9.0
+    ],
+    "clips": [
+     {
+      "id": "c01",
+      "source": "a",
+      "src_in": 1.0,
+      "src_out": 4.0,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c02",
+      "source": "b",
+      "src_in": 0.5,
+      "src_out": 2.5,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": {
+       "kind": "dissolve",
+       "duration": 0.3,
+       "color": null
+      },
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c03",
+      "source": "a",
+      "src_in": 6.0,
+      "src_out": 10.0,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c04",
+      "source": "a",
+      "src_in": 12.0,
+      "src_out": 14.0,
+      "speed": 1.0,
+      "speed_ramp": [
+       {
+        "u": 0.0,
+        "speed": 1.0
+       },
+       {
+        "u": 0.4,
+        "speed": 3.0
+       },
+       {
+        "u": 0.6,
+        "speed": 3.0
+       },
+       {
+        "u": 1.0,
+        "speed": 1.0
+       }
+      ],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     }
+    ],
+    "camera": [
+     {
+      "id": "cam002",
+      "kind": "push_in",
+      "start": 0.5,
+      "end": 2.5,
+      "to_scale": 1.08,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
+     },
+     {
+      "id": "cam1",
+      "kind": "punch_in",
+      "start": 5.2,
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
+     }
+    ],
+    "captions_style": {
+     "mode": "highlight",
+     "animation": "pop",
+     "font_family": "Poppins",
+     "font_weight": 700,
+     "italic": false,
+     "lowercase": false,
+     "roles": {},
+     "line_spacing": 0.9,
+     "font_size": 0.075,
+     "uppercase": true,
+     "letter_spacing": 0.0,
+     "primary_color": "#FFFFFF",
+     "highlight_color": "#FFD400",
+     "emphasis_color": "#FFD400",
+     "emphasis_scale": 1.25,
+     "emphasis_font_family": null,
+     "outline_color": "#000000",
+     "outline_width": 0.006,
+     "shadow": 0.003,
+     "background": null,
+     "position_y": 0.66,
+     "max_words": 3,
+     "max_chars": 18,
+     "end_page_on_emphasis": false,
+     "platform": "reels"
+    },
+    "captions": [
+     {
+      "id": "cap001",
+      "start": 0.1,
+      "end": 1.2,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "hello",
+        "start": 0.1,
+        "end": 0.5
+       },
+       {
+        "text": "wrold",
+        "start": 0.6,
+        "end": 1.0
+       }
+      ]
+     },
+     {
+      "id": "cap002",
+      "start": 3.2,
+      "end": 4.4,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "from",
+        "start": 3.2,
+        "end": 3.5
+       },
+       {
+        "text": "the",
+        "start": 3.6,
+        "end": 3.8
+       },
+       {
+        "text": "b",
+        "start": 3.9,
+        "end": 4.2
+       }
+      ]
+     },
+     {
+      "id": "cap003",
+      "start": 5.5,
+      "end": 6.9,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "third",
+        "start": 5.5,
+        "end": 6.0
+       },
+       {
+        "text": "clip",
+        "start": 6.1,
+        "end": 6.7
+       }
+      ]
+     }
+    ],
+    "graphics": [
+     {
+      "id": "g01",
+      "start": 2.0,
+      "end": 3.0,
+      "lane": 0,
+      "x": 0.5,
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
+     },
+     {
+      "id": "g02",
+      "start": 7.0,
+      "end": 8.0,
+      "lane": 0,
+      "x": 0.5,
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
+     }
+    ],
+    "music": [
+     {
+      "id": "m1",
+      "start": 0.0,
+      "gain_db": -16.0,
+      "fade_in": 0.5,
+      "fade_out": 1.5,
+      "muted": false,
+      "lane": 0
+     }
+    ],
+    "sfx": [
+     {
+      "id": "sfx001",
+      "at": 2.9,
+      "gain_db": -8.0,
+      "muted": false,
+      "lane": 0,
+      "tag": null,
+      "reason": null
+     },
+     {
+      "id": "sfx002",
+      "at": 6.0,
+      "gain_db": -8.0,
+      "muted": false,
+      "lane": 0,
+      "tag": null,
+      "reason": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "edit graphic text and colour",
+   "steps": [
+    {
+     "op": "update_graphic",
+     "args": {
+      "id": "g01",
+      "changes": {
+       "props": {
+        "spans": [
+         {
+          "text": "BIGGER",
+          "font": "Anton",
+          "color": "#FF8A1E"
+         }
+        ]
+       },
+       "opacity": 0.8
+      }
+     }
+    }
+   ],
+   "expected": {
+    "duration": 9.9091,
+    "clip_starts": [
+     0.0,
+     3.0,
+     5.0,
+     9.0
+    ],
+    "clips": [
+     {
+      "id": "c01",
+      "source": "a",
+      "src_in": 1.0,
+      "src_out": 4.0,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c02",
+      "source": "b",
+      "src_in": 0.5,
+      "src_out": 2.5,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": {
+       "kind": "dissolve",
+       "duration": 0.3,
+       "color": null
+      },
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c03",
+      "source": "a",
+      "src_in": 6.0,
+      "src_out": 10.0,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c04",
+      "source": "a",
+      "src_in": 12.0,
+      "src_out": 14.0,
+      "speed": 1.0,
+      "speed_ramp": [
+       {
+        "u": 0.0,
+        "speed": 1.0
+       },
+       {
+        "u": 0.4,
+        "speed": 3.0
+       },
+       {
+        "u": 0.6,
+        "speed": 3.0
+       },
+       {
+        "u": 1.0,
+        "speed": 1.0
+       }
+      ],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     }
+    ],
+    "camera": [
+     {
+      "id": "cam1",
+      "kind": "punch_in",
+      "start": 5.2,
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
+     }
+    ],
+    "captions_style": {
+     "mode": "highlight",
+     "animation": "pop",
+     "font_family": "Poppins",
+     "font_weight": 700,
+     "italic": false,
+     "lowercase": false,
+     "roles": {},
+     "line_spacing": 0.9,
+     "font_size": 0.075,
+     "uppercase": true,
+     "letter_spacing": 0.0,
+     "primary_color": "#FFFFFF",
+     "highlight_color": "#FFD400",
+     "emphasis_color": "#FFD400",
+     "emphasis_scale": 1.25,
+     "emphasis_font_family": null,
+     "outline_color": "#000000",
+     "outline_width": 0.006,
+     "shadow": 0.003,
+     "background": null,
+     "position_y": 0.66,
+     "max_words": 3,
+     "max_chars": 18,
+     "end_page_on_emphasis": false,
+     "platform": "reels"
+    },
+    "captions": [
+     {
+      "id": "cap001",
+      "start": 0.1,
+      "end": 1.2,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "hello",
+        "start": 0.1,
+        "end": 0.5
+       },
+       {
+        "text": "wrold",
+        "start": 0.6,
+        "end": 1.0
+       }
+      ]
+     },
+     {
+      "id": "cap002",
+      "start": 3.2,
+      "end": 4.4,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "from",
+        "start": 3.2,
+        "end": 3.5
+       },
+       {
+        "text": "the",
+        "start": 3.6,
+        "end": 3.8
+       },
+       {
+        "text": "b",
+        "start": 3.9,
+        "end": 4.2
+       }
+      ]
+     },
+     {
+      "id": "cap003",
+      "start": 5.5,
+      "end": 6.9,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "third",
+        "start": 5.5,
+        "end": 6.0
+       },
+       {
+        "text": "clip",
+        "start": 6.1,
+        "end": 6.7
+       }
+      ]
+     }
+    ],
+    "graphics": [
+     {
+      "id": "g01",
+      "start": 2.0,
+      "end": 3.0,
+      "lane": 0,
+      "x": 0.5,
+      "y": 0.5,
+      "opacity": 0.8,
+      "spans": [
+       {
+        "text": "BIGGER",
+        "font": "Anton",
+        "color": "#FF8A1E"
+       }
+      ]
+     },
+     {
+      "id": "g02",
+      "start": 7.0,
+      "end": 8.0,
+      "lane": 0,
+      "x": 0.5,
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
+     }
+    ],
+    "music": [
+     {
+      "id": "m1",
+      "start": 0.0,
+      "gain_db": -16.0,
+      "fade_in": 0.5,
+      "fade_out": 1.5,
+      "muted": false,
+      "lane": 0
+     }
+    ],
+    "sfx": [
+     {
+      "id": "sfx001",
+      "at": 2.9,
+      "gain_db": -8.0,
+      "muted": false,
+      "lane": 0,
+      "tag": null,
+      "reason": null
+     },
+     {
+      "id": "sfx002",
+      "at": 6.0,
+      "gain_db": -8.0,
+      "muted": false,
+      "lane": 0,
+      "tag": null,
+      "reason": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "split a caption page",
+   "steps": [
+    {
+     "op": "split_caption",
+     "args": {
+      "item_id": "cap002",
+      "before_word": 1
+     }
+    }
+   ],
+   "expected": {
+    "duration": 9.9091,
+    "clip_starts": [
+     0.0,
+     3.0,
+     5.0,
+     9.0
+    ],
+    "clips": [
+     {
+      "id": "c01",
+      "source": "a",
+      "src_in": 1.0,
+      "src_out": 4.0,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c02",
+      "source": "b",
+      "src_in": 0.5,
+      "src_out": 2.5,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": {
+       "kind": "dissolve",
+       "duration": 0.3,
+       "color": null
+      },
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c03",
+      "source": "a",
+      "src_in": 6.0,
+      "src_out": 10.0,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c04",
+      "source": "a",
+      "src_in": 12.0,
+      "src_out": 14.0,
+      "speed": 1.0,
+      "speed_ramp": [
+       {
+        "u": 0.0,
+        "speed": 1.0
+       },
+       {
+        "u": 0.4,
+        "speed": 3.0
+       },
+       {
+        "u": 0.6,
+        "speed": 3.0
+       },
+       {
+        "u": 1.0,
+        "speed": 1.0
+       }
+      ],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     }
+    ],
+    "camera": [
+     {
+      "id": "cam1",
+      "kind": "punch_in",
+      "start": 5.2,
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
+     }
+    ],
+    "captions_style": {
+     "mode": "highlight",
+     "animation": "pop",
+     "font_family": "Poppins",
+     "font_weight": 700,
+     "italic": false,
+     "lowercase": false,
+     "roles": {},
+     "line_spacing": 0.9,
+     "font_size": 0.075,
+     "uppercase": true,
+     "letter_spacing": 0.0,
+     "primary_color": "#FFFFFF",
+     "highlight_color": "#FFD400",
+     "emphasis_color": "#FFD400",
+     "emphasis_scale": 1.25,
+     "emphasis_font_family": null,
+     "outline_color": "#000000",
+     "outline_width": 0.006,
+     "shadow": 0.003,
+     "background": null,
+     "position_y": 0.66,
+     "max_words": 3,
+     "max_chars": 18,
+     "end_page_on_emphasis": false,
+     "platform": "reels"
+    },
+    "captions": [
+     {
+      "id": "cap001",
+      "start": 0.1,
+      "end": 1.2,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "hello",
+        "start": 0.1,
+        "end": 0.5
+       },
+       {
+        "text": "wrold",
+        "start": 0.6,
+        "end": 1.0
+       }
+      ]
+     },
+     {
+      "id": "cap004",
+      "start": 3.2,
+      "end": 3.6,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "from",
+        "start": 3.2,
+        "end": 3.5
+       }
+      ]
+     },
+     {
+      "id": "cap005",
+      "start": 3.6,
+      "end": 4.4,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "the",
+        "start": 3.6,
+        "end": 3.8
+       },
+       {
+        "text": "b",
+        "start": 3.9,
+        "end": 4.2
+       }
+      ]
+     },
+     {
+      "id": "cap003",
+      "start": 5.5,
+      "end": 6.9,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "third",
+        "start": 5.5,
+        "end": 6.0
+       },
+       {
+        "text": "clip",
+        "start": 6.1,
+        "end": 6.7
+       }
+      ]
+     }
+    ],
+    "graphics": [
+     {
+      "id": "g01",
+      "start": 2.0,
+      "end": 3.0,
+      "lane": 0,
+      "x": 0.5,
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
+     },
+     {
+      "id": "g02",
+      "start": 7.0,
+      "end": 8.0,
+      "lane": 0,
+      "x": 0.5,
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
+     }
+    ],
+    "music": [
+     {
+      "id": "m1",
+      "start": 0.0,
+      "gain_db": -16.0,
+      "fade_in": 0.5,
+      "fade_out": 1.5,
+      "muted": false,
+      "lane": 0
+     }
+    ],
+    "sfx": [
+     {
+      "id": "sfx001",
+      "at": 2.9,
+      "gain_db": -8.0,
+      "muted": false,
+      "lane": 0,
+      "tag": null,
+      "reason": null
+     },
+     {
+      "id": "sfx002",
+      "at": 6.0,
+      "gain_db": -8.0,
+      "muted": false,
+      "lane": 0,
+      "tag": null,
+      "reason": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "merge two caption pages",
+   "steps": [
+    {
+     "op": "merge_captions",
+     "args": {
+      "item_ids": [
+       "cap001",
+       "cap002"
+      ]
+     }
+    }
+   ],
+   "expected": {
+    "duration": 9.9091,
+    "clip_starts": [
+     0.0,
+     3.0,
+     5.0,
+     9.0
+    ],
+    "clips": [
+     {
+      "id": "c01",
+      "source": "a",
+      "src_in": 1.0,
+      "src_out": 4.0,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c02",
+      "source": "b",
+      "src_in": 0.5,
+      "src_out": 2.5,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": {
+       "kind": "dissolve",
+       "duration": 0.3,
+       "color": null
+      },
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c03",
+      "source": "a",
+      "src_in": 6.0,
+      "src_out": 10.0,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c04",
+      "source": "a",
+      "src_in": 12.0,
+      "src_out": 14.0,
+      "speed": 1.0,
+      "speed_ramp": [
+       {
+        "u": 0.0,
+        "speed": 1.0
+       },
+       {
+        "u": 0.4,
+        "speed": 3.0
+       },
+       {
+        "u": 0.6,
+        "speed": 3.0
+       },
+       {
+        "u": 1.0,
+        "speed": 1.0
+       }
+      ],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     }
+    ],
+    "camera": [
+     {
+      "id": "cam1",
+      "kind": "punch_in",
+      "start": 5.2,
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
+     }
+    ],
+    "captions_style": {
+     "mode": "highlight",
+     "animation": "pop",
+     "font_family": "Poppins",
+     "font_weight": 700,
+     "italic": false,
+     "lowercase": false,
+     "roles": {},
+     "line_spacing": 0.9,
+     "font_size": 0.075,
+     "uppercase": true,
+     "letter_spacing": 0.0,
+     "primary_color": "#FFFFFF",
+     "highlight_color": "#FFD400",
+     "emphasis_color": "#FFD400",
+     "emphasis_scale": 1.25,
+     "emphasis_font_family": null,
+     "outline_color": "#000000",
+     "outline_width": 0.006,
+     "shadow": 0.003,
+     "background": null,
+     "position_y": 0.66,
+     "max_words": 3,
+     "max_chars": 18,
+     "end_page_on_emphasis": false,
+     "platform": "reels"
+    },
+    "captions": [
+     {
+      "id": "cap004",
+      "start": 0.1,
+      "end": 4.4,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "hello",
+        "start": 0.1,
+        "end": 0.5
+       },
+       {
+        "text": "wrold",
+        "start": 0.6,
+        "end": 1.0
+       },
+       {
+        "text": "from",
+        "start": 3.2,
+        "end": 3.5
+       },
+       {
+        "text": "the",
+        "start": 3.6,
+        "end": 3.8
+       },
+       {
+        "text": "b",
+        "start": 3.9,
+        "end": 4.2
+       }
+      ]
+     },
+     {
+      "id": "cap003",
+      "start": 5.5,
+      "end": 6.9,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "third",
+        "start": 5.5,
+        "end": 6.0
+       },
+       {
+        "text": "clip",
+        "start": 6.1,
+        "end": 6.7
+       }
+      ]
+     }
+    ],
+    "graphics": [
+     {
+      "id": "g01",
+      "start": 2.0,
+      "end": 3.0,
+      "lane": 0,
+      "x": 0.5,
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
+     },
+     {
+      "id": "g02",
+      "start": 7.0,
+      "end": 8.0,
+      "lane": 0,
+      "x": 0.5,
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
+     }
+    ],
+    "music": [
+     {
+      "id": "m1",
+      "start": 0.0,
+      "gain_db": -16.0,
+      "fade_in": 0.5,
+      "fade_out": 1.5,
+      "muted": false,
+      "lane": 0
+     }
+    ],
+    "sfx": [
+     {
+      "id": "sfx001",
+      "at": 2.9,
+      "gain_db": -8.0,
+      "muted": false,
+      "lane": 0,
+      "tag": null,
+      "reason": null
+     },
+     {
+      "id": "sfx002",
+      "at": 6.0,
+      "gain_db": -8.0,
+      "muted": false,
+      "lane": 0,
+      "tag": null,
+      "reason": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "shift a caption",
+   "steps": [
+    {
+     "op": "shift_caption",
+     "args": {
+      "item_id": "cap003",
+      "delta": 0.25
+     }
+    }
+   ],
+   "expected": {
+    "duration": 9.9091,
+    "clip_starts": [
+     0.0,
+     3.0,
+     5.0,
+     9.0
+    ],
+    "clips": [
+     {
+      "id": "c01",
+      "source": "a",
+      "src_in": 1.0,
+      "src_out": 4.0,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c02",
+      "source": "b",
+      "src_in": 0.5,
+      "src_out": 2.5,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": {
+       "kind": "dissolve",
+       "duration": 0.3,
+       "color": null
+      },
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c03",
+      "source": "a",
+      "src_in": 6.0,
+      "src_out": 10.0,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c04",
+      "source": "a",
+      "src_in": 12.0,
+      "src_out": 14.0,
+      "speed": 1.0,
+      "speed_ramp": [
+       {
+        "u": 0.0,
+        "speed": 1.0
+       },
+       {
+        "u": 0.4,
+        "speed": 3.0
+       },
+       {
+        "u": 0.6,
+        "speed": 3.0
+       },
+       {
+        "u": 1.0,
+        "speed": 1.0
+       }
+      ],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     }
+    ],
+    "camera": [
+     {
+      "id": "cam1",
+      "kind": "punch_in",
+      "start": 5.2,
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
+     }
+    ],
+    "captions_style": {
+     "mode": "highlight",
+     "animation": "pop",
+     "font_family": "Poppins",
+     "font_weight": 700,
+     "italic": false,
+     "lowercase": false,
+     "roles": {},
+     "line_spacing": 0.9,
+     "font_size": 0.075,
+     "uppercase": true,
+     "letter_spacing": 0.0,
+     "primary_color": "#FFFFFF",
+     "highlight_color": "#FFD400",
+     "emphasis_color": "#FFD400",
+     "emphasis_scale": 1.25,
+     "emphasis_font_family": null,
+     "outline_color": "#000000",
+     "outline_width": 0.006,
+     "shadow": 0.003,
+     "background": null,
+     "position_y": 0.66,
+     "max_words": 3,
+     "max_chars": 18,
+     "end_page_on_emphasis": false,
+     "platform": "reels"
+    },
+    "captions": [
+     {
+      "id": "cap001",
+      "start": 0.1,
+      "end": 1.2,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "hello",
+        "start": 0.1,
+        "end": 0.5
+       },
+       {
+        "text": "wrold",
+        "start": 0.6,
+        "end": 1.0
+       }
+      ]
+     },
+     {
+      "id": "cap002",
+      "start": 3.2,
+      "end": 4.4,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "from",
+        "start": 3.2,
+        "end": 3.5
+       },
+       {
+        "text": "the",
+        "start": 3.6,
+        "end": 3.8
+       },
+       {
+        "text": "b",
+        "start": 3.9,
+        "end": 4.2
+       }
+      ]
+     },
+     {
+      "id": "cap003",
+      "start": 5.75,
+      "end": 7.15,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "third",
+        "start": 5.75,
+        "end": 6.25
+       },
+       {
+        "text": "clip",
+        "start": 6.35,
+        "end": 6.95
+       }
+      ]
+     }
+    ],
+    "graphics": [
+     {
+      "id": "g01",
+      "start": 2.0,
+      "end": 3.0,
+      "lane": 0,
+      "x": 0.5,
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
+     },
+     {
+      "id": "g02",
+      "start": 7.0,
+      "end": 8.0,
+      "lane": 0,
+      "x": 0.5,
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
+     }
+    ],
+    "music": [
+     {
+      "id": "m1",
+      "start": 0.0,
+      "gain_db": -16.0,
+      "fade_in": 0.5,
+      "fade_out": 1.5,
+      "muted": false,
+      "lane": 0
+     }
+    ],
+    "sfx": [
+     {
+      "id": "sfx001",
+      "at": 2.9,
+      "gain_db": -8.0,
+      "muted": false,
+      "lane": 0,
+      "tag": null,
+      "reason": null
+     },
+     {
+      "id": "sfx002",
+      "at": 6.0,
+      "gain_db": -8.0,
+      "muted": false,
+      "lane": 0,
+      "tag": null,
+      "reason": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "mute the whole voice track (one undo group)",
+   "steps": [
+    {
+     "op": "set_clip_volume",
+     "args": {
+      "clip_id": "c01",
+      "muted": true
+     }
+    },
+    {
+     "op": "set_clip_volume",
+     "args": {
+      "clip_id": "c02",
+      "muted": true
+     }
+    },
+    {
+     "op": "set_clip_volume",
+     "args": {
+      "clip_id": "c03",
+      "muted": true
+     }
+    },
+    {
+     "op": "set_clip_volume",
+     "args": {
+      "clip_id": "c04",
+      "muted": true
+     }
+    }
+   ],
+   "expected": {
+    "duration": 9.9091,
+    "clip_starts": [
+     0.0,
+     3.0,
+     5.0,
+     9.0
+    ],
+    "clips": [
+     {
+      "id": "c01",
+      "source": "a",
+      "src_in": 1.0,
+      "src_out": 4.0,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": true
+     },
+     {
+      "id": "c02",
+      "source": "b",
+      "src_in": 0.5,
+      "src_out": 2.5,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": {
+       "kind": "dissolve",
+       "duration": 0.3,
+       "color": null
+      },
+      "gain_db": 0.0,
+      "muted": true
+     },
+     {
+      "id": "c03",
+      "source": "a",
+      "src_in": 6.0,
+      "src_out": 10.0,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": true
+     },
+     {
+      "id": "c04",
+      "source": "a",
+      "src_in": 12.0,
+      "src_out": 14.0,
+      "speed": 1.0,
+      "speed_ramp": [
+       {
+        "u": 0.0,
+        "speed": 1.0
+       },
+       {
+        "u": 0.4,
+        "speed": 3.0
+       },
+       {
+        "u": 0.6,
+        "speed": 3.0
+       },
+       {
+        "u": 1.0,
+        "speed": 1.0
+       }
+      ],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": true
+     }
+    ],
+    "camera": [
+     {
+      "id": "cam1",
+      "kind": "punch_in",
+      "start": 5.2,
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
+     }
+    ],
+    "captions_style": {
+     "mode": "highlight",
+     "animation": "pop",
+     "font_family": "Poppins",
+     "font_weight": 700,
+     "italic": false,
+     "lowercase": false,
+     "roles": {},
+     "line_spacing": 0.9,
+     "font_size": 0.075,
+     "uppercase": true,
+     "letter_spacing": 0.0,
+     "primary_color": "#FFFFFF",
+     "highlight_color": "#FFD400",
+     "emphasis_color": "#FFD400",
+     "emphasis_scale": 1.25,
+     "emphasis_font_family": null,
+     "outline_color": "#000000",
+     "outline_width": 0.006,
+     "shadow": 0.003,
+     "background": null,
+     "position_y": 0.66,
+     "max_words": 3,
+     "max_chars": 18,
+     "end_page_on_emphasis": false,
+     "platform": "reels"
+    },
+    "captions": [
+     {
+      "id": "cap001",
+      "start": 0.1,
+      "end": 1.2,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "hello",
+        "start": 0.1,
+        "end": 0.5
+       },
+       {
+        "text": "wrold",
+        "start": 0.6,
+        "end": 1.0
+       }
+      ]
+     },
+     {
+      "id": "cap002",
+      "start": 3.2,
+      "end": 4.4,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "from",
+        "start": 3.2,
+        "end": 3.5
+       },
+       {
+        "text": "the",
+        "start": 3.6,
+        "end": 3.8
+       },
+       {
+        "text": "b",
+        "start": 3.9,
+        "end": 4.2
+       }
+      ]
+     },
+     {
+      "id": "cap003",
+      "start": 5.5,
+      "end": 6.9,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "third",
+        "start": 5.5,
+        "end": 6.0
+       },
+       {
+        "text": "clip",
+        "start": 6.1,
+        "end": 6.7
+       }
+      ]
+     }
+    ],
+    "graphics": [
+     {
+      "id": "g01",
+      "start": 2.0,
+      "end": 3.0,
+      "lane": 0,
+      "x": 0.5,
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
+     },
+     {
+      "id": "g02",
+      "start": 7.0,
+      "end": 8.0,
+      "lane": 0,
+      "x": 0.5,
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
+     }
+    ],
+    "music": [
+     {
+      "id": "m1",
+      "start": 0.0,
+      "gain_db": -16.0,
+      "fade_in": 0.5,
+      "fade_out": 1.5,
+      "muted": false,
+      "lane": 0
+     }
+    ],
+    "sfx": [
+     {
+      "id": "sfx001",
+      "at": 2.9,
+      "gain_db": -8.0,
+      "muted": false,
+      "lane": 0,
+      "tag": null,
+      "reason": null
+     },
+     {
+      "id": "sfx002",
+      "at": 6.0,
+      "gain_db": -8.0,
+      "muted": false,
+      "lane": 0,
+      "tag": null,
+      "reason": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "trim a ramped clip",
+   "steps": [
+    {
+     "op": "trim_clip",
+     "args": {
+      "clip_id": "c04",
+      "src_out": 13.5
+     }
+    }
+   ],
+   "expected": {
+    "duration": 9.6818,
+    "clip_starts": [
+     0.0,
+     3.0,
+     5.0,
+     9.0
+    ],
+    "clips": [
+     {
+      "id": "c01",
+      "source": "a",
+      "src_in": 1.0,
+      "src_out": 4.0,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c02",
+      "source": "b",
+      "src_in": 0.5,
+      "src_out": 2.5,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": {
+       "kind": "dissolve",
+       "duration": 0.3,
+       "color": null
+      },
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c03",
+      "source": "a",
+      "src_in": 6.0,
+      "src_out": 10.0,
+      "speed": 1.0,
+      "speed_ramp": [],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     },
+     {
+      "id": "c04",
+      "source": "a",
+      "src_in": 12.0,
+      "src_out": 13.5,
+      "speed": 1.0,
+      "speed_ramp": [
+       {
+        "u": 0.0,
+        "speed": 1.0
+       },
+       {
+        "u": 0.4,
+        "speed": 3.0
+       },
+       {
+        "u": 0.6,
+        "speed": 3.0
+       },
+       {
+        "u": 1.0,
+        "speed": 1.0
+       }
+      ],
+      "transition": null,
+      "gain_db": 0.0,
+      "muted": false
+     }
+    ],
+    "camera": [
+     {
+      "id": "cam1",
+      "kind": "punch_in",
+      "start": 5.2,
+      "end": 6.4,
+      "to_scale": 1.12,
+      "from_scale": 1.0,
+      "anchor": [
+       0.5,
+       0.4
+      ],
+      "easing": "ease_in_out"
+     }
+    ],
+    "captions_style": {
+     "mode": "highlight",
+     "animation": "pop",
+     "font_family": "Poppins",
+     "font_weight": 700,
+     "italic": false,
+     "lowercase": false,
+     "roles": {},
+     "line_spacing": 0.9,
+     "font_size": 0.075,
+     "uppercase": true,
+     "letter_spacing": 0.0,
+     "primary_color": "#FFFFFF",
+     "highlight_color": "#FFD400",
+     "emphasis_color": "#FFD400",
+     "emphasis_scale": 1.25,
+     "emphasis_font_family": null,
+     "outline_color": "#000000",
+     "outline_width": 0.006,
+     "shadow": 0.003,
+     "background": null,
+     "position_y": 0.66,
+     "max_words": 3,
+     "max_chars": 18,
+     "end_page_on_emphasis": false,
+     "platform": "reels"
+    },
+    "captions": [
+     {
+      "id": "cap001",
+      "start": 0.1,
+      "end": 1.199,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "hello",
+        "start": 0.1,
+        "end": 0.499
+       },
+       {
+        "text": "wrold",
+        "start": 0.6,
+        "end": 0.999
+       }
+      ]
+     },
+     {
+      "id": "cap002",
+      "start": 3.2,
+      "end": 4.399,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "from",
+        "start": 3.2,
+        "end": 3.499
+       },
+       {
+        "text": "the",
+        "start": 3.6,
+        "end": 3.799
+       },
+       {
+        "text": "b",
+        "start": 3.9,
+        "end": 4.199
+       }
+      ]
+     },
+     {
+      "id": "cap003",
+      "start": 5.5,
+      "end": 6.899,
+      "burn_in": true,
+      "style": {},
+      "words": [
+       {
+        "text": "third",
+        "start": 5.5,
+        "end": 5.999
+       },
+       {
+        "text": "clip",
+        "start": 6.1,
+        "end": 6.699
+       }
+      ]
+     }
+    ],
+    "graphics": [
+     {
+      "id": "g01",
+      "start": 2.0,
+      "end": 3.0,
+      "lane": 0,
+      "x": 0.5,
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
+     },
+     {
+      "id": "g02",
+      "start": 7.0,
+      "end": 8.0,
+      "lane": 0,
+      "x": 0.5,
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
+     }
+    ],
+    "music": [
+     {
+      "id": "m1",
+      "start": 0.0,
+      "gain_db": -16.0,
+      "fade_in": 0.5,
+      "fade_out": 1.5,
+      "muted": false,
+      "lane": 0
+     }
+    ],
+    "sfx": [
+     {
+      "id": "sfx001",
+      "at": 2.9,
+      "gain_db": -8.0,
+      "muted": false,
+      "lane": 0,
+      "tag": null,
+      "reason": null
+     },
+     {
+      "id": "sfx002",
+      "at": 6.0,
+      "gain_db": -8.0,
+      "muted": false,
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }
@@ -6737,7 +9841,14 @@
       "end": 3.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": [
+       {
+        "text": "BIG",
+        "font": "Anton"
+       }
+      ]
      },
      {
       "id": "g02",
@@ -6745,7 +9856,9 @@
       "end": 8.0,
       "lane": 0,
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5,
+      "opacity": 1.0,
+      "spans": null
      }
     ],
     "music": [
@@ -6765,14 +9878,18 @@
       "at": 5.9,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      },
      {
       "id": "sfx002",
       "at": 0.0,
       "gain_db": -8.0,
       "muted": false,
-      "lane": 0
+      "lane": 0,
+      "tag": null,
+      "reason": null
      }
     ]
    }

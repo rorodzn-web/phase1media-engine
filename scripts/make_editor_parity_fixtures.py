@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from p1m.jobs.manual_edit import validate_steps
 from p1m.timeline.batch import apply_batch
 from p1m.timeline.schema import Timeline
 
@@ -72,13 +73,27 @@ CASES = [
     ("shift a graphic", [{"op": "shift_graphic", "args": {"id": "g02", "delta": -1.5}}]),
     ("remove a graphic", [{"op": "remove_graphic", "args": {"id": "g02"}}]),
     ("remove the zoom", [{"op": "remove_camera_moves", "args": {"start": 5.0, "end": 7.0}}]),
+    ("add a library sound (app form)", [{"op": "add_sfx", "args": {"sfx": "real/swoosh_air_qubodup.mp3", "at": 4.25}}]),
+    ("add a library sound with a level", [{"op": "add_sfx", "args": {"sfx": "pop_01.wav", "at": 0.5, "gain_db": -20}}]),
+    ("add a punch-in (replaces the overlapping zoom)", [{"op": "add_camera_move", "args": {
+        "kind": "punch_in", "start": 6.0, "end": 7.0, "to_scale": 1.12, "anchor": [0.5, 0.4]}}]),
+    ("add a slow push-in", [{"op": "add_camera_move", "args": {"kind": "push_in", "start": 0.5, "end": 2.5,
+                                                              "to_scale": 1.08}}]),
+    ("edit graphic text and colour", [{"op": "update_graphic", "args": {"id": "g01", "changes": {
+        "props": {"spans": [{"text": "BIGGER", "font": "Anton", "color": "#FF8A1E"}]}, "opacity": 0.8}}}]),
+    ("split a caption page", [{"op": "split_caption", "args": {"item_id": "cap002", "before_word": 1}}]),
+    ("merge two caption pages", [{"op": "merge_captions", "args": {"item_ids": ["cap001", "cap002"]}}]),
+    ("shift a caption", [{"op": "shift_caption", "args": {"item_id": "cap003", "delta": 0.25}}]),
+    ("mute the whole voice track (one undo group)", [
+        {"op": "set_clip_volume", "args": {"clip_id": c, "muted": True}} for c in ("c01", "c02", "c03", "c04")]),
+    ("trim a ramped clip", [{"op": "trim_clip", "args": {"clip_id": "c04", "src_out": 13.5}}]),
     ("chain: split, then move the new piece", [{"op": "split_clip", "args": {"clip_id": "c03", "at": 6.0}},
                                               {"op": "move_clip", "args": {"clip_id": "c03_001", "index": 0}}]),
 ]
 
 KEEP = {
     "clips": ("id", "source", "src_in", "src_out", "speed", "speed_ramp", "transition", "gain_db", "muted"),
-    "camera": ("id", "kind", "start", "end"),
+    "camera": ("id", "kind", "start", "end", "to_scale", "from_scale", "anchor", "easing"),
     "graphics": ("id", "start", "end", "lane", "x", "y"),
 }
 
@@ -94,19 +109,22 @@ def summary(tl: Timeline) -> dict:
         "captions": [{"id": i["id"], "start": i["start"], "end": i["end"], "burn_in": i["burn_in"], "style": i["style"],
                       "words": [{"text": w["text"], "start": w["start"], "end": w["end"]} for w in i["words"]]}
                      for i in d["captions"]["items"]],
-        "graphics": [{k: g.get(k) for k in KEEP["graphics"]} for g in d["graphics"]],
+        "graphics": [{**{k: g.get(k) for k in KEEP["graphics"]}, "opacity": g.get("opacity"),
+                      "spans": (g.get("props") or {}).get("spans")} for g in d["graphics"]],
         "music": [{k: m[k] for k in ("id", "start", "gain_db", "fade_in", "fade_out", "muted", "lane")} for m in d["audio"]["music"]],
-        "sfx": [{k: s[k] for k in ("id", "at", "gain_db", "muted", "lane")} for s in d["audio"]["sfx"]],
+        "sfx": [{k: s[k] for k in ("id", "at", "gain_db", "muted", "lane", "tag", "reason")} for s in d["audio"]["sfx"]],
     }
 
 
 def main() -> None:
     b = Timeline.model_validate(base())
-    out = {"note": "Engine ground truth (p1m manual-edit ops). Compare numbers to 1e-3; ids exactly. "
-                   "Regenerate with scripts/make_editor_parity_fixtures.py.",
+    out = {"note": "Engine ground truth (p1m manual-edit ops). Steps are in the app's form (what it saves and sends); "
+                   "the engine validates them with its allow-list, then applies them. Compare numbers to 1e-3; ids "
+                   "exactly. Regenerate with scripts/make_editor_parity_fixtures.py.",
            "base": b.model_dump(mode="json"), "base_summary": summary(b), "cases": []}
     for name, steps in CASES:
-        tl, _ = apply_batch(b, {}, {"steps": steps})
+        # steps are in the APP's form; the engine's allow-list turns them into ops (e.g. add_sfx's library id)
+        tl, _ = apply_batch(b, {}, {"steps": validate_steps(steps)})
         out["cases"].append({"name": name, "steps": steps, "expected": summary(tl)})
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, indent=1), encoding="utf-8")
