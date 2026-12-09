@@ -11,7 +11,7 @@ dependencies = ["numpy>=1.24", "scipy>=1.10", "opencv-python-headless>=4.8", "pi
                 "jsonschema>=4", "click>=8.1", "fonttools>=4.47"]
 
 [project.optional-dependencies]
-asr = ["faster-whisper>=1.0"]
+asr = ["faster-whisper>=1.0", "av<17"]  # faster-whisper 1.2 passes av.open(metadata_errors=...), removed in PyAV 17+
 vision = ["mediapipe>=0.10", "scenedetect[opencv]>=0.6"]
 dev = ["pytest>=7"]
 # P5 reference analysis (p1m analyze-ref). rapidocr_onnxruntime itself is installed with --no-deps (it pins the GUI

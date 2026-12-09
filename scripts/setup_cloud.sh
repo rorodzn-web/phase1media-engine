@@ -42,9 +42,12 @@ log "python venv (CPU torch)"
 source .venv/bin/activate
 python -m pip install -q --upgrade pip
 python -m pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
-python -m pip install -q -e ".[asr,dev,ref]"
-# reference analysis OCR (Apache-2.0; models bundled). --no-deps: it would pull the GUI opencv-python
-python -c 'import rapidocr_onnxruntime' 2>/dev/null || python -m pip install -q --no-deps "rapidocr_onnxruntime>=1.4,<2"
+python -m pip install -q -e ".[asr,dev]"
+# reference analysis OCR (Apache-2.0; models bundled), optional: rapidocr_onnxruntime 1.4+ has no wheels for
+# Python >= 3.13, so a failure here only disables `p1m analyze-ref` OCR. --no-deps: it would pull GUI opencv-python
+python -m pip install -q -e ".[ref]" 2>/dev/null || echo "WARN: [ref] extra unavailable on $(python -V); analyze-ref OCR disabled"
+python -c 'import rapidocr_onnxruntime' 2>/dev/null || python -m pip install -q --no-deps "rapidocr_onnxruntime>=1.4,<2" \
+  || echo "WARN: rapidocr_onnxruntime unavailable on $(python -V); analyze-ref OCR disabled"
 # no build isolation: sam2's build requires torch, and an isolated build would pull the multi-GB CUDA torch;
 # SAM2_BUILD_CUDA=0 skips the optional CUDA extension (CPU host)
 python -m pip install -q setuptools wheel
@@ -58,7 +61,8 @@ ck=models/sam2/sam2.1_hiera_small.pt
 export P1M_SAM2_CPU_MODEL="${P1M_SAM2_CPU_MODEL:-small}"
 
 log "remotion (node deps + pinned headless Chrome)"
-(cd remotion && npm ci --no-audit --no-fund --loglevel=error && npx --yes remotion browser ensure >/dev/null)
+# NODE_USE_ENV_PROXY: Node's fetch ignores HTTPS_PROXY otherwise (cloud egress proxy -> ENOTFOUND remotion.media)
+(cd remotion && npm ci --no-audit --no-fund --loglevel=error && NODE_USE_ENV_PROXY=1 npx --yes remotion browser ensure >/dev/null)
 
 log "verify"
 p1m schema >/dev/null
