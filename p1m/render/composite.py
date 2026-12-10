@@ -263,8 +263,15 @@ def export_captions(tl: Timeline, d: dict) -> None:
     """Add the engine's caption layout + resolved typography to a timeline dict (Remotion draws the same thing)."""
     from ..captions.ass import _Layout, _merged_style
     for it_json, it in zip(d["captions"]["items"], tl.captions.items):
-        lay = _Layout(tl.output, _merged_style(tl.captions.style, it), it)
+        st = _merged_style(tl.captions.style, it)
+        lay = _Layout(tl.output, st, it)
         it_json["layout"] = lay.export()
+        if st.mode == "word":
+            # word mode shows one word at a time and libass lays each word out on its own (ass.item_events):
+            # export the same single-word layouts, or the preview shrinks/moves words to fit the whole page
+            it_json["word_layouts"] = [
+                _Layout(tl.output, st, it.model_copy(update={"words": [w.model_copy(update={"break_before": False})]}))
+                .export() for w in it.words]
         it_json["typo"] = [{"text": ty.text, "family": ty.family, "weight": ty.weight, "italic": ty.italic,
                             "color": ty.color, "gradient": ty.gradient, "scale": ty.scale, "outline": ty.outline,
                             "role": ty.role} for ty in lay.typo]

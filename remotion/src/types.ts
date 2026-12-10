@@ -14,6 +14,8 @@ export type CaptionItem = {id: string; start: number; end: number; words: Captio
   burn_in?: boolean;
   /** engine layout (p1m.captions.ass._Layout.export): shrink-to-fit factor, block centre and per-line centres */
   layout?: {fit: number; x: number; y: number; lines?: {y: number; words: number[]}[]};
+  /** word mode only: one single-word layout per word, as libass draws them (composite.export_captions) */
+  word_layouts?: {fit: number; x: number; y: number; lines?: {y: number; words: number[]}[]}[];
   typo?: WordTypo[]};
 export type CaptionStyle = {mode: 'highlight' | 'karaoke' | 'word' | 'phrase' | 'reveal'; animation: 'none' | 'pop' | 'fade' | 'blur_in';
   font_family: string; font_weight: number; font_size: number; uppercase: boolean; primary_color: string;

@@ -25,13 +25,17 @@ const Item: React.FC<{item: CaptionItem; style: CaptionStyle; t: number; fonts?:
   const {width, height, fps} = useVideoConfig();
   const st = {...style, ...(item.style as Partial<CaptionStyle>)};
   const typo = item.typo ?? legacyTypo(item, st);
-  const fit = item.layout?.fit ?? 1;
-  const lines = item.layout?.lines ?? [{y: item.layout?.y ?? item.position?.[1] ?? st.position_y, words: item.words.map((_, i) => i)}];
-  const cx = (item.layout?.x ?? item.position?.[0] ?? 0.5) * width;
   const n = item.words.length;
   // index of the word being spoken (highlight / reveal step) - same step boundaries as the ASS events
   let active = -1;
   for (let i = 0; i < n; i++) if (t >= (i === 0 ? item.start : item.words[i].start)) active = i;
+  // word mode: libass lays each word out on its own, so use that word's layout (fit, centre), not the page's
+  const wl = st.mode === 'word' ? item.word_layouts?.[Math.max(active, 0)] : undefined;
+  const lay = wl ?? item.layout;
+  const fit = lay?.fit ?? 1;
+  const lines = wl ? [{y: wl.lines?.[0]?.y ?? wl.y, words: [Math.max(active, 0)]}]
+    : item.layout?.lines ?? [{y: item.layout?.y ?? item.position?.[1] ?? st.position_y, words: item.words.map((_, i) => i)}];
+  const cx = (lay?.x ?? item.position?.[0] ?? 0.5) * width;
   const ageOf = (i: number) => t - (i === 0 ? item.start : item.words[i].start);
   const lineAge = t - item.start;
   const linePop = st.animation === 'pop' && st.mode !== 'reveal'

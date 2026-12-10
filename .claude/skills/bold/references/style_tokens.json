@@ -1,0 +1,71 @@
+{
+  "fonts": {
+    "caption": "Montserrat 800",
+    "hero": "Montserrat 900",
+    "file": "library/fonts/montserrat/Montserrat[wght].ttf",
+    "inferred": true
+  },
+  "colours": {
+    "white": "#FEFEFE",
+    "orange": "#F15A07",
+    "orange_deep": "#F04C05",
+    "cta_orange": "#F06A09",
+    "shadow": "rgba(0,0,0,0.35)"
+  },
+  "caption": {
+    "mode": "word",
+    "max_words": 1,
+    "position_y": 0.555,
+    "font_size": 0.115,
+    "uppercase": false,
+    "animation": "none",
+    "lead_s": 0.0,
+    "font_size_note": "engine caption font_size, tested on a draft (2026-12-10); 0.115-0.13"
+  },
+  "motion": {
+    "stack_enter_frames": [
+      3,
+      6
+    ],
+    "stack_hold_s": [
+      1.2,
+      2.0
+    ],
+    "enter": "rise/slide + directional motion blur 16-24",
+    "exit": "slide/rise smear 4-6 f",
+    "setup_overlap_em": -0.25,
+    "setup_scale": 0.5,
+    "icon_draw_s": 0.6,
+    "slash_draw_s": 0.27,
+    "shimmer_s": 0.27
+  },
+  "camera": {
+    "punch_in_scale": [
+      1.2,
+      1.45
+    ],
+    "punch_in_s": [
+      0.4,
+      0.8
+    ],
+    "punch_out_scale": 0.8,
+    "easing": "ease_out",
+    "creep_wide": "+26 % over 8 s"
+  },
+  "transitions": {
+    "cuts_per_10s": 0.84,
+    "spin_blur_s": 0.27,
+    "flash_decay_frames": 6
+  },
+  "grade": {
+    "look": "bright natural",
+    "bw_beat_s": 2.2,
+    "bw_ramp_frames": 7
+  },
+  "sound": {
+    "lufs": -14.2,
+    "music_under_voice_db": -10,
+    "hits_per_10s": 2,
+    "caption_sfx": "none"
+  }
+}

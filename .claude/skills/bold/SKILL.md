@@ -1,0 +1,95 @@
+---
+name: bold
+description: "Bold" - Phase1Media talking-head style from the owner's liked agent reel (Instagram DgKjt71xR3c, 2026-12-10). One heavy lowercase geometric sans (Montserrat 800/900) in two colours only, white + hot orange #F15A07; running captions are ONE white word at a time at chest height; key phrases become two-tier hero stacks that sandwich the head (small setup word over a huge payoff word behind the head, optional second stack in front of the chest); spoken numbers become stacks; fast digital punch-ins that hold until a pull-out; one black-and-white beat for the negative line with a white slash; one drawn orange icon at most; only 2 dressed cuts (spin blur, white flash); low boom hits on the big events only. Use when the owner says "Bold", "the Bold style", "orange and white stacks", or "like that agent reel with the orange words". Not premium-reel mode A ("bold kinetic").
+---
+
+# Bold
+
+Saved as a style from the owner's liked reel (2026-12-10: "Create a new style for this called Bold").
+- **Style board (outside git):** `References/style_boards/p1m-bold/` (`board.html` with 64 cited frames,
+  `style_guide.md`, `style_tokens.json`, `check.json`). Text copies in `references/` here (no reel frames).
+- **Plan template + engine test:** `reference_build/make_plan.py` (helpers `stack`, `lower`, `shot_camera`/`K`,
+  `bw`, `slash`, `house`). **Start every Bold edit by copying it** and replacing the BEATS block.
+- Measured numbers, frame evidence and the 20-rule rulebook: `references/style_guide.md`. This file is the build
+  recipe.
+
+Authority: owner's words > this skill / its board > premium-reel defaults (hard rules, safe area, faces, never
+invent data, licensed sound). Premium-reel looks (gradients, glows, recipe C, pills, glass cards, varied word moves)
+do NOT apply here: Bold is flat colour, one font, two colours.
+
+## 1. The look in one paragraph
+A locked-off agent talking head where the type does the shouting. Under the chin, one white word at a time
+swaps on every spoken word. On the 5-7 lines that matter, a small white setup word lands on top of a giant orange
+(or white) payoff word **behind** his head, and sometimes a second stack builds **in front** of his chest at the
+same time, entering from the other side. The camera punches in hard on that line and holds; when the stack
+leaves, it pulls back out. Spoken numbers are stacks too ("four properties", "six months / one year"). For the
+negative line the whole frame drains to black-and-white while a white slash crosses out the idea; a white flash
+cut brings the colour back. A low boom lands on each of those big moments and nowhere else.
+
+## 2. Type and colour (tokens in `references/style_tokens.json`)
+| Role | Font | Size | Colour | Layer / y |
+|---|---|---|---|---|
+| Running caption | Montserrat 800, lowercase as spoken, punctuation kept | caption `font_size` 0.115-0.13 | white #FEFEFE, soft shadow | captions, y 0.555 (reel) / just under the chin |
+| Payoff word | Montserrat 900, tracking -0.03 | fit 0.7-0.9 W; may overflow the edges for the loudest word | orange #F15A07 (the point) or white | behind_subject, y 0.22-0.47 |
+| Setup word | Montserrat 900 | ~0.5x the payoff, overlaps its top by ~35 % | white | behind_subject, above the payoff |
+| Lower stack | Montserrat 900 | 0.10-0.20 W per line, negative leading | white + one orange payoff | foreground, y 0.45-0.66 |
+| CTA number | Montserrat 800 | ~0.85 W wide | orange #F06A09, white shimmer | caption band |
+- Fonts are **inferred** from letterforms (double-storey a, single-storey g, round dots); Montserrat is in
+  `library/fonts/montserrat`. If the owner names the real font, swap it here and in the template.
+- **Light backdrops** (white wall, cyclorama): the white tier on the backdrop becomes ink #141414; orange stays
+  the payoff; captions and lower stacks stay white on the clothes. (Adaptation; the reel had a dark teal set.)
+- Running caption = `set_caption_style {mode:"word", max_words:1, font_family:"Montserrat", font_weight:800,
+  animation:"none", shadow:0.006, position_y:<just under the chin>}`.
+- The caption keeps running under an **upper-only** stack; `hide_captions` only while a **lower** stack fills the
+  chest band (the template's `lower()` does it).
+
+## 3. Motion
+- Stacks enter in 3-6 frames with heavy directional motion blur: `rise` (single stack, payoff first, setup 2-3
+  frames later) or, for a double stack, upper `slide_right` from the left + lower `slide_left` from the right at
+  the same time. Exits are the same smear, 4-6 frames. Hold 1.2-2 s; clear both stacks together.
+- The first stack is on screen from **frame 1** (no static opening frame).
+- Camera: one `keyframes` move per shot. Punch +18-45 % over 0.4-0.8 s, `ease_out`, anchored on the face, landing
+  on the payoff word; **hold** it; pull out (to ~x1.0) as the stack leaves. About one camera event every 5 s.
+  End on a close punch (~x1.4) for the share/CTA line. Every key needs a reason (the move's `reason`).
+- Shimmer (optional, CTA or held number): `fx light_sweep` across white-on-orange. The reel's orange-over-white
+  sweep is **not built** (closest: skip it).
+
+## 4. Graphics
+- **No** pills, cards, counters, glows, gradients-as-look or UI. Numbers the speaker says become stacks.
+- **One drawn icon at most**, only for something the speaker names (the reel: a house for "your house"): round-cap
+  orange stroke ~38 px @1080 drawn from one point in ~0.6 s (`house()`), behind the head.
+- **Negative line**: white slash drawn upper-left -> lower-right in ~8 frames (`slash()`), plus the B&W beat.
+
+## 5. Colour and cuts
+- Grade: bright, natural, normal contrast (reel L 59-65). No look LUT unless the owner asks.
+- **B&W beat** (once per reel): `bw()` = full-frame grey shape on the overlay layer with `style.blend:"saturation"`,
+  0.23 s fade in, held to the end of the negative line; return to colour on a cut, dressed with
+  `set_transition flash` if the edit has one there.
+- Real cuts only at section boundaries (~1 per 15 s), each dressed once: `set_transition zoom` (closest to the
+  reel's spin blur; the rotation is not built) and `set_transition flash`.
+
+## 6. Sound
+- Low boom/impact on each stack entrance, the B&W drain, big camera punches and the CTA number (about 2 per
+  10 s): `sfx: [{on:"enter", tag:"impact", path:"library/sfx/real/bass_boom_lordhannes_hit.wav", gain_db:-14}]`
+  (CC0). **Nothing** on the running one-word captions.
+- The reel runs a quiet music bed ~10 dB under the voice; music only if the owner supplies a licensed track.
+- Master -14 LUFS (the reel measures -14.2).
+
+## 7. QA (before delivery)
+- Upper stacks read on the backdrop (ink on light walls) and the head occludes them cleanly; if SAM 2 drops a
+  range the render report says so: tell the owner.
+- No foreground text on the face; lower stacks sit on the chest and the caption is hidden under them.
+- Only two colours on screen; one hero idea at a time; one B&W beat; at most one icon.
+- Check the first frame (stack already moving), every stack's entrance frame, and the B&W start/end at full res.
+
+## 8. Engine test (2026-12-10)
+Template run on the `hormozi-dialed` fixture (first 11.5 s, white cyclorama): hook stack from frame 1, chest stack
+with punch-in and boom, "six / months" + "later" double stack, B&W + slash + punch on "isn't". QA passed.
+- **Works:** behind-the-head stacks (SAM 2 small, 0 flagged frames), captions running under upper stacks and hidden
+  under chest stacks, held punches + pull-out, the `saturation`-blend B&W beat, boom cues.
+- **Learned (now in the template):** caption `font_size` 0.115 (0.072 is a third of the reel's size); short
+  payoffs (<= 3 letters) go above the head top or the head hides them; the slash and setup words are ink on light
+  backdrops; lower-stack lines need (0.36 x size + 0.42 x next size) x 9/16 spacing.
+- **Engine fix it needed:** word-mode captions in the compositor now use per-word layouts (`word_layouts`), so a
+  long caption page no longer shrinks its words.
+Status: partial (one fixture, no owner footage yet). See DEVELOPMENT.md ("Bold style").

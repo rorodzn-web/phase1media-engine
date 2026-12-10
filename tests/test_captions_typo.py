@@ -147,3 +147,40 @@ def test_ass_states_font_weight_italic_on_every_word():
     spans = re.findall(r"\{\\fn[^}]*\}", "".join(ev))
     assert spans and all("\\b" in s and "\\i" in s for s in spans)
 
+
+
+def test_word_mode_exports_single_word_layouts_like_libass():
+    """Word mode: the Remotion preview must lay out each word on its own (as ass.item_events does), not shrink
+    every word to fit the whole page (regression: long pages drew tiny words in the compositor)."""
+    from p1m.render.composite import export_captions
+    words = "we have finally tuned this thing to like it works and it crushes".split()
+    ws = [CaptionWord(text=t, start=i * 0.3, end=i * 0.3 + 0.25) for i, t in enumerate(words)]
+    long_item = CaptionItem(id="c0", start=0, end=len(words) * 0.3, words=ws)
+    st = CaptionStyle(mode="word", max_words=1, font_family="Montserrat", font_weight=800, font_size=0.115,
+                      animation="none", position_y=0.6, outline_width=0)
+    tl = Timeline.model_validate({"project": "t", "output": {"width": 1080, "height": 1920},
+                                  "sources": {"s": {"path": "x.mp4"}},
+                                  "clips": [{"id": "c1", "source": "s", "src_in": 0, "src_out": 5}],
+                                  "captions": {"style": st.model_dump(), "items": [long_item.model_dump()]}})
+    d = tl.model_dump(mode="json")
+    export_captions(tl, d)
+    it = d["captions"]["items"][0]
+    assert it["layout"]["fit"] < 0.5                      # the page as a whole would be shrunk...
+    wl = it["word_layouts"]
+    assert len(wl) == len(words)
+    for w, lay in zip(words, wl):                         # ...but each word is laid out alone, like libass
+        single = long_item.model_copy(update={"words": [next(x for x in ws if x.text == w)]})
+        assert lay == _Layout(tl.output, st, single).export()
+        assert lay["fit"] == 1.0 and len(lay["lines"]) == 1
+        assert abs(lay["y"] - 0.6) < 0.02
+
+
+def test_non_word_modes_export_no_word_layouts():
+    from p1m.render.composite import export_captions
+    st = style(mode="phrase")
+    tl = Timeline.model_validate({"project": "t", "sources": {"s": {"path": "x.mp4"}},
+                                  "clips": [{"id": "c1", "source": "s", "src_in": 0, "src_out": 3}],
+                                  "captions": {"style": st.model_dump(), "items": [IT.model_dump()]}})
+    d = tl.model_dump(mode="json")
+    export_captions(tl, d)
+    assert "word_layouts" not in d["captions"]["items"][0]

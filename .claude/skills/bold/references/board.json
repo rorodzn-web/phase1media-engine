@@ -1,0 +1,1017 @@
+{
+ "meta": {
+  "title": "Bold — orange & white hero stacks around the head",
+  "short_title": "Bold",
+  "style_name": "Bold",
+  "version": "2026-12-10",
+  "source_url": "https://www.instagram.com/reel/DgKjt71xR3c/",
+  "temp_dir": "/home/user/References/_temp/DgKjt71xR3c",
+  "summary": "Agent talking head (35.7 s, 3 camera angles, no b-roll). One heavy lowercase geometric sans (Montserrat 800-900, inferred) in exactly two colours: white and one hot orange (#F15A07). Running captions are ONE white word at a time at chest height. On the 6-7 key phrases the reel stacks a small setup word over a huge payoff word that sits BEHIND the head, often with a second stack IN FRONT at the chest, so the head is sandwiched between type. Spoken numbers become hero stacks; one stroked orange house icon draws on and gets crossed out by a white slash while the whole frame drains to black-and-white for the negative line. Fast digital punch-ins/pull-outs (+22-43 % in 12-25 frames) land on the hero words; only 2 real cuts (a spin-blur and a white flash). Low boom hits on each big graphic or camera event over a quiet music bed; CTA phone number in orange with a white shimmer."
+ },
+ "sections": [
+  {
+   "id": "01",
+   "title": "How to do the captions",
+   "timestamp": "0:01-0:36",
+   "description": "Running captions are a single white word at a time, lowercase as spoken (sentence-start capitals and punctuation kept: 'Just', 'asking.'), centred at chest height just under the chin. They swap on every word onset with a hard cut, so the eye never reads ahead.",
+   "breakdown": {
+    "frame": 367,
+    "caption": "'asking.' - one word, white Montserrat ~800, soft dark drop shadow, centred at y 0.56 under the chin.",
+    "annotate": {
+     "what": "One spoken word on screen at a time, white heavy geometric sans, lowercase, punctuation kept, soft shadow.",
+     "why": "Zero reading load: the viewer hears and sees the same word, so the bold hero stacks are the only thing that 'reads' as design.",
+     "how": "caption track mode 'word', max_words 1, Montserrat 800, font_size 0.115 (tested), white, shadow 0 3 10 rgba(0,0,0,.35), position_y 0.555, animation 'none' (hard swap, no entrance), start = word start (measured median lead +0.03 s)."
+    }
+   },
+   "principles": [
+    {
+     "heading": "Typography & emphasis",
+     "body": "Montserrat ExtraBold (inferred from the double-storey a, single-storey g, round dots), lowercase, tight default tracking. White #FEFEFE only; the running caption is never orange except the CTA number. OCR text height 4.4-8 % H incl. descenders (measured)."
+    },
+    {
+     "heading": "Placement & readability",
+     "body": "Centre x 0.5, centre y 0.53-0.56 (measured on all 68 OCR events) - on the shirt, just below the chin, never on the face. A soft dark shadow keeps white readable on the white shirt (observed #367, #1018)."
+    },
+    {
+     "heading": "Timing & behavior",
+     "body": "One word per caption page, swapped with a hard cut on each word onset (median lead +0.03 s, measured). The caption keeps running under an upper (behind-head) stack (#22 'we' under 'Last year', #283 'house' under the icon) and is hidden only while a lower stack fills the chest band (#46, #138, #188, #730)."
+    }
+   ],
+   "reference": [
+    {
+     "frame": 22,
+     "label": "'we' running under the held 'Last year' stack"
+    },
+    {
+     "frame": 100,
+     "label": "'agents' wide shot"
+    },
+    {
+     "frame": 283,
+     "label": "'house' with the icon behind"
+    },
+    {
+     "frame": 345,
+     "label": "'worth' in the B&W section"
+    },
+    {
+     "frame": 496,
+     "label": "'right' during a punch-in"
+    },
+    {
+     "frame": 690,
+     "label": "'listed'"
+    },
+    {
+     "frame": 1018,
+     "label": "'somebody' on the close-up"
+    }
+   ],
+   "reference_note": "Every caption frame in the reel looks like these: the system never changes, only the hero stacks do.",
+   "rule": "One white word at a time at chest height; hide it only while a chest stack takes its place."
+  },
+  {
+   "id": "02",
+   "status": "not_in_reference",
+   "why_not": "No list, pills, checklists or UI cards anywhere in the 1067 frames; the only graphic is one stroked house icon (section 03).",
+   "rule": "No UI listicles, pills or glass cards in Bold. If the script has a list, make each item its own two-tier hero stack."
+  },
+  {
+   "id": "03",
+   "title": "UI pop-ups, numbers & counters",
+   "timestamp": "0:08.6-0:12.6, 0:23.3-0:24.7, 0:28.8-0:31.7",
+   "description": "Numbers the speaker says become type, not widgets: 'four properties', 'six months / one year', the phone number. One drawn icon (a stroked house) illustrates the problem line and is crossed out by a white slash. No counters, no cards.",
+   "breakdown": {
+    "frame": 730,
+    "caption": "'six' (orange, behind the head) / 'months' (white, overlapping) + 'one / year' (white, in front at the chest).",
+    "annotate": {
+     "what": "Spoken duration as a double stack: orange payoff number behind the head, white unit word overlapping it, second white stack in front.",
+     "why": "Numbers are the proof in an agent reel; making them the biggest thing on screen turns a claim into a fact without a chart.",
+     "how": "add_graphic text spans (Montserrat 900, orange #F15A07 'six' ~0.25 H tall incl. dot, white 'months' at ~0.45 the size, line overlap -0.25 em) on behind_subject; second text 'one/year' white on foreground at y ~0.58; enter slide from left / from right with horizontal motion blur (3 f), hold 1.2 s, exit slide right smeared."
+    }
+   },
+   "principles": [
+    {
+     "heading": "Trigger & purpose",
+     "body": "Only things said aloud: 'four properties' (1.1 s), 'six months to a year' (23.3 s), the phone number (28.6 s, the CTA). The icon appears on 'your house' (9.0 s) and is struck out on 'hasn't sold / doesn't' (9.9-10.2 s)."
+    },
+    {
+     "heading": "Build & movement",
+     "body": "House: round-capped orange stroke (~0.035 W) draws on from a dot at the roof apex down both walls in ~18 f (#257->#275), behind the head; white slash bar wipes in diagonally upper-left -> lower-right in ~8 f (#295->#303). Phone number: vertical streak blur-in in 3 f (#862->#866), then a white shimmer band sweeps L->R about once a second (#898-#926)."
+    },
+    {
+     "heading": "Finish & restraint",
+     "body": "One icon in the whole reel; no counters, no cards, no UI. The struck-out house turns grey with the B&W grade (#317->#321) and holds until the flash cut. The number holds 3 s (the whole time he says it) and leaves with a hard cut."
+    }
+   ],
+   "reference": [
+    {
+     "frame": 46,
+     "label": "'four / properties' white stack at the chest"
+    },
+    {
+     "frame": 259,
+     "label": "house icon starts as a dot at the roof"
+    },
+    {
+     "frame": 275,
+     "label": "house fully drawn, behind the head"
+    },
+    {
+     "frame": 303,
+     "label": "white slash wiping across"
+    },
+    {
+     "frame": 343,
+     "label": "struck-out house in B&W"
+    },
+    {
+     "frame": 722,
+     "label": "orange shimmer across 'one year'"
+    },
+    {
+     "frame": 870,
+     "label": "orange phone number, CTA"
+    },
+    {
+     "frame": 906,
+     "label": "white shimmer across the number"
+    }
+   ],
+   "reference_note": "The number stack and the CTA use the same two colours as everything else.",
+   "rule": "Spoken numbers become orange/white type; at most one drawn icon per reel, and only for an idea the speaker names."
+  },
+  {
+   "id": "04",
+   "title": "Hook viewers with captions & UI",
+   "timestamp": "0:00-0:05.3",
+   "description": "Motion from frame 1: the orange 'year' is already rising into place behind the head on the first frame, 'Last' lands on top, then the white 'four / properties' stack builds in front. By 4 s the hook has its biggest beat: a punch-in with 'just couldn't' (white, bleeding off both edges, behind the head) and 'sell!' (orange, in front).",
+   "breakdown": {
+    "frame": 13,
+    "caption": "'Last' (white, small) over 'year' (huge orange) - behind the head, frame 13 (0.4 s).",
+    "annotate": {
+     "what": "The first spoken words are a hero stack that starts moving on frame 1; no title card, no static first frame.",
+     "why": "The claim ('Last year we sold four properties...') is the hook; putting it in the biggest type immediately stops the scroll.",
+     "how": "First hero element start 0.0 with enter rise + vertical motion blur (~6 f), setup word enter 2-3 f later; lower stack on 'four properties' at 1.1 s in front; punch_in on the 'couldn't sell' line at 3.7 s (+43 % over 25 f, ease_out)."
+    }
+   },
+   "principles": [
+    {
+     "heading": "Build sequence",
+     "body": "Beat 1 (0-0.3 s) orange payoff word rises in; beat 2 (0.1-0.2 s) white setup word lands on top; beat 3 (0.75-1.6 s) running words 'we sold'; beat 4 (1.1-2 s) white 'four / properties' stack in front; beat 5 (3.9 s) 'just couldn't / sell!' with a punch-in and a boom."
+    },
+    {
+     "heading": "Motion & timing",
+     "body": "Entrances 3-6 frames with heavy directional motion blur (vertical for rise, horizontal for slides; #1-#7, #118-#120). Exits are equally fast smears (#34-#37 'sold' smears sideways; #155-#161 upward smear synced with the pull-out)."
+    },
+    {
+     "heading": "Hierarchy & sound",
+     "body": "Orange = the payoff word, white = setup. The first boom/low hit lands with the 4 s punch-in (sub-bass +21 dB over the median at 4.0 s, measured)."
+    }
+   ],
+   "reference": [
+    {
+     "frame": 1,
+     "label": "frame 1: 'year' already rising"
+    },
+    {
+     "frame": 4,
+     "label": "'year' blur-rise"
+    },
+    {
+     "frame": 7,
+     "label": "'Last' landing"
+    },
+    {
+     "frame": 22,
+     "label": "first running word 'we'"
+    },
+    {
+     "frame": 46,
+     "label": "lower stack 'four / properties'"
+    },
+    {
+     "frame": 124,
+     "label": "4 s beat: punch-in + 'just couldn't / sell!'"
+    }
+   ],
+   "reference_note": "The hook is two stacks and one punch-in; no graphics until 8.6 s.",
+   "rule": "Start the first hero stack on frame 1 and land the hook's biggest beat (stack + punch-in + low hit) before 5 s."
+  },
+  {
+   "id": "05",
+   "title": "Text placement & stronger hooks",
+   "timestamp": "throughout",
+   "description": "The head is sandwiched: the upper stack sits behind the head (heads occlude letters, measured 'behind subject' on 'months'), the lower stack sits in front on the chest. Running captions use only the chest band. Hero words are allowed to bleed off the frame edges ('couldn't').",
+   "breakdown": {
+    "frame": 138,
+    "caption": "'just' / 'couldn't' behind the head (bleeding off both edges), 'sell!' in orange in front at the chest.",
+    "annotate": {
+     "what": "Two-tier sandwich: behind-head white stack + front orange payoff at the chest, face kept clear.",
+     "why": "Depth makes flat text look shot in-camera, and the face stays readable between the two layers.",
+     "how": "upper text on layer behind_subject (SAM 2 matte) at y 0.26-0.36, lower text on foreground at y 0.45-0.62; nothing on foreground between eye line and chin."
+    }
+   },
+   "principles": [
+    {
+     "heading": "Typography & emphasis",
+     "body": "Payoff word 0.7-1.15 W wide (fit to width or overflow), x-height ~0.10-0.13 H; setup word ~0.45-0.55 of the payoff size, overlapping the payoff's top by ~35 % of its own height (negative leading, observed #46, #188, #730)."
+    },
+    {
+     "heading": "Placement & readability",
+     "body": "Upper stack band y 0.22-0.47 behind the head (measured yrange 'year' 0.345-0.473, 'six' 0.223-0.476, 'every' 0.317-0.47); lower stack y 0.45-0.66 in front ('sell!' 0.452-0.664). Running caption y 0.53-0.56."
+    },
+    {
+     "heading": "Timing & behavior",
+     "body": "Stacks hold 1.2-2 s (e.g. 'just couldn't sell!' #118-#160 = 1.4 s; 'six months one year' #701-#742 = 1.4 s); upper and lower stacks enter from opposite sides at the same time (#701-#704) and leave together."
+    }
+   ],
+   "reference": [
+    {
+     "frame": 46,
+     "label": "'Last year' behind + 'four properties' front"
+    },
+    {
+     "frame": 188,
+     "label": "white-only stack 'raised / the price' at the chest"
+    },
+    {
+     "frame": 220,
+     "label": "'every' behind the head"
+    },
+    {
+     "frame": 240,
+     "label": "'every / single / time' three tiers"
+    },
+    {
+     "frame": 730,
+     "label": "'six months' behind + 'one year' front"
+    }
+   ],
+   "reference_note": "White-only stacks (#188) are used for setup lines; orange appears when the payoff word lands.",
+   "rule": "Upper stack behind the head, lower stack in front of the chest, never text on the face."
+  },
+  {
+   "id": "06",
+   "title": "The complete inspiration board",
+   "groups": [
+    {
+     "title": "Captions",
+     "frames": [
+      367,
+      496,
+      1018
+     ],
+     "note": "one white word, chest height"
+    },
+    {
+     "title": "Hero stacks",
+     "frames": [
+      46,
+      138,
+      240,
+      730
+     ],
+     "note": "orange payoff + white setup, behind / in front of the head"
+    },
+    {
+     "title": "Graphics & grade",
+     "frames": [
+      283,
+      311,
+      343,
+      906
+     ],
+     "note": "drawn house, slash, B&W drain, shimmering CTA number"
+    },
+    {
+     "title": "Hooks & camera",
+     "frames": [
+      7,
+      124,
+      250,
+      380
+     ],
+     "note": "frame-1 motion, punch-in beat, spin-blur cut, flash cut"
+    }
+   ],
+   "rule": "Two colours, one font, one hero idea at a time."
+  },
+  {
+   "id": "07",
+   "title": "Zooms & camera moves",
+   "timestamp": "0:03.7, 0:05.1, 0:10.3, 0:16.4, 0:21.3, 0:33.3",
+   "description": "Three locked-off angles kept alive with fast digital punch-ins and pull-outs (measured 7 events, 4.4-6.5 % scale per frame at peak), each landing on a hero stack or a key line; slow +26 % creep on the opening wide shot.",
+   "breakdown": {
+    "frame": 124,
+    "caption": "End of the 3.7 s punch-in: x1.43 in 25 frames as 'just couldn't sell!' lands.",
+    "annotate": {
+     "what": "Fast punch-in (ease-out) synced with the hero stack entrance, later undone by a fast pull-out as the stack leaves.",
+     "why": "The camera move doubles the type's punch and fakes a second camera angle from a single locked shot.",
+     "how": "camera punch_in on the payoff word: to_scale 1.25-1.43, 0.4-0.8 s, ease_out (anchor on the face); punch_out x0.8 over ~0.4 s on the stack's exit."
+    }
+   },
+   "principles": [
+    {
+     "heading": "Trigger & purpose",
+     "body": "In: 'couldn't sell' (3.7 s, x1.43), 'doesn't' + B&W (10.3 s, x1.22), 'right' (16.4 s, x1.25), 'send this to somebody' CTA close (33.3 s, x1.41). Out: after 'sell!' (5.1 s, x0.81) and after '60 days' (21.3 s, x0.80). All measured (measure.json)."
+    },
+    {
+     "heading": "Build & movement",
+     "body": "12-25 frames per move, peak 4.4-6.5 %/frame, ease-out into the new framing (observed #110->#124, #490->#501). The opening wide shot also creeps in ~+26 % over 8 s between the punches (measured residual)."
+    },
+    {
+     "heading": "Finish & restraint",
+     "body": "About one move every 5 s; never two moves inside one stack; the punch is held until the next pull-out or cut (no bounce back)."
+    }
+   ],
+   "reference": [
+    {
+     "frame": 110,
+     "label": "before the punch"
+    },
+    {
+     "frame": 116,
+     "label": "punch starting"
+    },
+    {
+     "frame": 124,
+     "label": "punch landed"
+    },
+    {
+     "frame": 160,
+     "label": "pull-out with the stack exit"
+    },
+    {
+     "frame": 308,
+     "label": "before the 10.3 s punch"
+    },
+    {
+     "frame": 319,
+     "label": "landed + B&W"
+    },
+    {
+     "frame": 492,
+     "label": "'right' punch"
+    },
+    {
+     "frame": 645,
+     "label": "after the 21.3 s pull-out"
+    },
+    {
+     "frame": 1020,
+     "label": "CTA close-up"
+    }
+   ],
+   "reference_note": "Every move has a reason: the line it lands on.",
+   "rule": "Punch in fast on the payoff line (x1.2-1.45, 0.4-0.8 s, ease-out); pull out when the stack leaves."
+  },
+  {
+   "id": "08",
+   "title": "Cuts & transitions",
+   "timestamp": "0:08.3, 0:12.65",
+   "description": "Only 2 real cuts in 35.7 s (0.84 shots/10 s measured), both dressed: a spin/zoom blur that changes angle after 'every single time' and a white over-exposed flash that ends the B&W section.",
+   "breakdown": {
+    "frame": 250,
+    "caption": "Spin-blur cut at 8.31 s: rotational + zoom smear over ~4 frames, then the new angle settles out of defocus.",
+    "annotate": {
+     "what": "Spin blur out of the wide angle (#248-#250), defocused new angle settling (#251-#255) with a x0.9 pull-out.",
+     "why": "Marks the end of the story beat and the move to the explanation with energy.",
+     "how": "set_transition zoom (closest built; the rotational part is not built for the plate) ~0.27 s at the cut, plus a punch_out x0.9 on the first 10 frames of the new clip; whoosh/low hit optional."
+    }
+   },
+   "principles": [
+    {
+     "heading": "Trigger & purpose",
+     "body": "Cuts only at story-section boundaries: story -> lesson (8.3 s), lesson (B&W) -> proof (12.65 s). Inside sections the zooms do the work of cuts."
+    },
+    {
+     "heading": "Build & movement",
+     "body": "Spin: ~4 f of rotational/zoom smear (measured roll -11.9 deg across the outgoing shot) + ~4 f of defocus settle. Flash: the new angle opens over-exposed to near white and decays over ~6 f (#380->#385, measured cut label 'flash')."
+    },
+    {
+     "heading": "Finish & restraint",
+     "body": "No hard jump cuts on the dialogue, no whip on every cut, no glitch. Each transition is used once."
+    }
+   ],
+   "reference": [
+    {
+     "frame": 247,
+     "label": "last clean frame"
+    },
+    {
+     "frame": 249,
+     "label": "spin smear"
+    },
+    {
+     "frame": 251,
+     "label": "new angle, defocused"
+    },
+    {
+     "frame": 255,
+     "label": "settled"
+    },
+    {
+     "frame": 379,
+     "label": "last B&W frame"
+    },
+    {
+     "frame": 380,
+     "label": "flash frame (over-exposed)"
+    },
+    {
+     "frame": 385,
+     "label": "flash decaying"
+    }
+   ],
+   "reference_note": "Two transitions, two different kinds.",
+   "rule": "Cut only between story sections and dress each cut once (spin blur, white flash)."
+  },
+  {
+   "id": "09",
+   "title": "Colour grade",
+   "timestamp": "throughout; B&W 0:10.4-0:12.6",
+   "description": "Bright, clean, high-key natural grade (L 59-65, white clip 94-99 %, measured) that keeps the office's teal screens and orange wood (k-means #13A289, #B35923), which echo the orange/white type. One grade event: the whole frame drains to black-and-white on 'doesn't (mean it's not worth what you're asking)' and returns in colour with the flash cut.",
+   "breakdown": {
+    "frame": 319,
+    "caption": "Desaturation in progress on 'doesn't' (#314->#321, ~7 f), synced with a x1.22 punch-in.",
+    "annotate": {
+     "what": "Full-frame drain to B&W (subject, background and the orange icon) for the negative statement.",
+     "why": "Turns 'your house isn't worth it' into a mood shift without any extra graphics; the flash back to colour marks the turn to the solution.",
+     "how": "full-frame grey shape (fill #808080) on foreground with style.blend 'saturation', opacity 0->1 over 0.23 s, held to the flash cut (route needs a render test, see open questions); flash transition on the next cut."
+    }
+   },
+   "principles": [
+    {
+     "heading": "Look",
+     "body": "The grade is tuned so the white and orange type always pop: bright neutral whites (shirt and walls) and saturated teal behind, the complement of the orange."
+    },
+    {
+     "heading": "Shot-to-shot balance",
+     "body": "Wide shot warm (b* 10.9), later shots neutral-cool (b* 4.6, a* -4.7) - measured; skin stays natural, no heavy contrast (C ~23 throughout)."
+    },
+    {
+     "heading": "The grade event",
+     "body": "One B&W beat of 2.2 s in a 35.7 s reel, entered over ~7 frames with a punch-in, left with the flash cut."
+    }
+   ],
+   "reference": [
+    {
+     "frame": 300,
+     "label": "colour before"
+    },
+    {
+     "frame": 314,
+     "label": "drain starts"
+    },
+    {
+     "frame": 317,
+     "label": "half"
+    },
+    {
+     "frame": 321,
+     "label": "full B&W"
+    },
+    {
+     "frame": 343,
+     "label": "B&W hold"
+    },
+    {
+     "frame": 382,
+     "label": "back to colour after the flash"
+    },
+    {
+     "frame": 13,
+     "label": "wide-shot grade"
+    },
+    {
+     "frame": 496,
+     "label": "main-angle grade"
+    }
+   ],
+   "reference_note": "Grade numbers are from measure.json (per-shot averages).",
+   "rule": "Keep the footage bright and natural; drain to B&W once, for the negative line, and flash back to colour."
+  },
+  {
+   "id": "10",
+   "title": "Sound & pacing",
+   "timestamp": "throughout",
+   "description": "Voice-led at -14.2 LUFS integrated (LRA 2.5, measured). A quiet music bed sits under the dialogue (quietest 50 ms windows only ~10 dB under the median speech level, measured). Low boom/impact hits mark the big visual events only: 4.0 s couldn't sell, 5.2 s pull-out, 10.5 s B&W, 21.3 s pull-out, 23.6 s six months, 28.8 s phone number, 33.4 s CTA punch (sub-bass peaks > 12 dB over the median, measured). No taps or clicks on the running captions.",
+   "breakdown": {
+    "frame": 122,
+    "caption": "'just couldn't / sell!' + punch-in, with the reel's biggest low hit at 4.0 s.",
+    "annotate": {
+     "what": "One low hit per hero/camera event, ~7 in 36 s; nothing on the running one-word captions.",
+     "why": "The hits make the stacks feel heavy without turning every word into noise.",
+     "how": "sfx cue on the hero element: {on: enter, tag: impact/boom, gain_db -16 to -12}; music bed ducked ~-10 dB under the voice; master -14 LUFS."
+    }
+   },
+   "principles": [
+    {
+     "heading": "Trigger & purpose",
+     "body": "Hits only on: hero stack entrances, the B&W drain, camera pull-outs/punches and the CTA number. Text swaps of the running caption are silent."
+    },
+    {
+     "heading": "Build & movement",
+     "body": "Pacing ~3 spoken words/s (108 words in 35.7 s), a visual event every ~2.5 s (stack, zoom, icon or transition) on only 3 camera angles."
+    },
+    {
+     "heading": "Finish & restraint",
+     "body": "The track can't be identified from the file, so the music choice is the owner's (licensed track only)."
+    }
+   ],
+   "reference": [
+    {
+     "frame": 118,
+     "label": "4.0 s hit"
+    },
+    {
+     "frame": 316,
+     "label": "10.5 s hit with the B&W drain"
+    },
+    {
+     "frame": 706,
+     "label": "23.6 s hit, six months"
+    },
+    {
+     "frame": 862,
+     "label": "28.8 s hit, number in"
+    },
+    {
+     "frame": 1000,
+     "label": "33.4 s hit, CTA punch"
+    }
+   ],
+   "reference_note": "Hit times come from sub-bass peaks in the audio; the exact sounds are not identified.",
+   "rule": "A low hit on each big stack or camera event (about one every 5 s), silence on the running captions, -14 LUFS."
+  }
+ ],
+ "hook_timeline": [
+  {
+   "beat": "01 Immediate attention",
+   "window": "0-0.25 s",
+   "what": "Orange 'year' already rising behind the head on frame 1 (vertical motion blur).",
+   "frame": 1
+  },
+  {
+   "beat": "02 Setup lands",
+   "window": "0.1-0.3 s",
+   "what": "White 'Last' lands on top of 'year' (negative leading).",
+   "frame": 7
+  },
+  {
+   "beat": "03 The claim",
+   "window": "1.1-2.0 s",
+   "what": "White 'four / properties' stack builds in front at the chest - the proof number.",
+   "frame": 46
+  },
+  {
+   "beat": "04 Running captions",
+   "window": "2.0-3.7 s",
+   "what": "One-word white captions carry 'that the previous listing agents'.",
+   "frame": 100
+  },
+  {
+   "beat": "05 Biggest beat",
+   "window": "3.7-5.3 s",
+   "what": "Punch-in x1.43 + 'just couldn't' (bleeding off both edges, behind) + orange 'sell!' (front) + low hit.",
+   "frame": 124
+  }
+ ],
+ "placement": {
+  "frame": 138,
+  "zones": [
+   {
+    "x": 0.0,
+    "y": 0.22,
+    "w": 1.0,
+    "h": 0.25
+   },
+   {
+    "x": 0.1,
+    "y": 0.45,
+    "w": 0.8,
+    "h": 0.2
+   },
+   {
+    "x": 0.15,
+    "y": 0.52,
+    "w": 0.7,
+    "h": 0.06
+   }
+  ],
+  "note": "Upper stack behind the head, lower stack in front at the chest, running caption in the chest band.",
+  "table": [
+   {
+    "zone": "Upper stack (behind head)",
+    "use": "payoff/setup hero words",
+    "measured": "y 0.22-0.47, width 0.7-1.15 W"
+   },
+   {
+    "zone": "Lower stack (front, chest)",
+    "use": "second stack, orange payoff, phone number",
+    "measured": "y 0.45-0.66"
+   },
+   {
+    "zone": "Running caption",
+    "use": "one white word",
+    "measured": "centre y 0.53-0.56, x 0.5"
+   }
+  ]
+ },
+ "palette": [
+  {
+   "name": "Bold orange (hero / CTA)",
+   "hex": "#F15A07",
+   "sample": [
+    220,
+    0.168,
+    0.324
+   ]
+  },
+  {
+   "name": "Deep orange (big glyphs)",
+   "hex": "#F04C05",
+   "sample": [
+    730,
+    0.242,
+    0.298
+   ]
+  },
+  {
+   "name": "CTA orange (number)",
+   "hex": "#F06A09",
+   "sample": [
+    880,
+    0.14,
+    0.589
+   ]
+  },
+  {
+   "name": "White type",
+   "hex": "#FEFEFE",
+   "sample": [
+    138,
+    0.638,
+    0.334
+   ]
+  },
+  {
+   "name": "Footage teal (screens)",
+   "hex": "#13A289"
+  },
+  {
+   "name": "Footage wood orange",
+   "hex": "#B35923"
+  }
+ ],
+ "gradients": [
+  {
+   "name": "House stroke (top -> bottom)",
+   "from": "#F05506",
+   "to": "#F27707"
+  },
+  {
+   "name": "CTA number (L -> R, measured)",
+   "from": "#EF730C",
+   "to": "#F49A0A"
+  }
+ ],
+ "type_system": [
+  {
+   "role": "Running caption",
+   "treatment": "one word, lowercase as spoken, white, soft shadow, y 0.555",
+   "font": "Montserrat ExtraBold 800 (inferred)",
+   "frames": [
+    367,
+    1018
+   ]
+  },
+  {
+   "role": "Payoff hero",
+   "treatment": "huge, orange or white, behind the head, fit 0.7-1.15 W, may bleed off the edges",
+   "font": "Montserrat Black 900 (inferred)",
+   "frames": [
+    13,
+    138,
+    730
+   ]
+  },
+  {
+   "role": "Setup word",
+   "treatment": "white, ~0.5x the payoff, overlapping its top (negative leading)",
+   "font": "Montserrat Black 900 (inferred)",
+   "frames": [
+    7,
+    46,
+    188
+   ]
+  },
+  {
+   "role": "Lower stack",
+   "treatment": "white or orange, in front at the chest, enters from the opposite side",
+   "font": "Montserrat Black 900 (inferred)",
+   "frames": [
+    46,
+    124,
+    730
+   ]
+  },
+  {
+   "role": "CTA number",
+   "treatment": "orange, 0.85 W wide, white shimmer sweep",
+   "font": "Montserrat ExtraBold 800 (inferred)",
+   "frames": [
+    870,
+    906
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "rule": "Use one font family only (Montserrat 800 captions, 900 heroes) and two colours only: white #FEFEFE and orange #F15A07.",
+   "evidence": [
+    13,
+    138,
+    367,
+    730,
+    870
+   ],
+   "confidence": "observed"
+  },
+  {
+   "rule": "Show the running caption as ONE white word at a time, lowercase as spoken, centred at y 0.555, swapped with a hard cut on each word.",
+   "evidence": [
+    22,
+    100,
+    367,
+    496,
+    1018
+   ],
+   "confidence": "measured"
+  },
+  {
+   "rule": "Hide the running caption only while a lower (chest) stack fills its band; under an upper-only stack or the icon it keeps running.",
+   "evidence": [
+    22,
+    283,
+    46,
+    138,
+    188,
+    730
+   ],
+   "confidence": "observed"
+  },
+  {
+   "rule": "Build every key phrase as a two-tier stack: small white setup word overlapping the top of a huge payoff word (negative leading).",
+   "evidence": [
+    7,
+    46,
+    188,
+    730
+   ],
+   "confidence": "observed"
+  },
+  {
+   "rule": "Make the payoff word orange when it is the point (year, sell!, every, six); keep setup and connective tiers white.",
+   "evidence": [
+    13,
+    124,
+    220,
+    730
+   ],
+   "confidence": "observed"
+  },
+  {
+   "rule": "Put the upper stack behind the head (y 0.22-0.47) and an optional lower stack in front at the chest (y 0.45-0.66); never type on the face.",
+   "evidence": [
+    46,
+    138,
+    730
+   ],
+   "confidence": "measured"
+  },
+  {
+   "rule": "Let a white payoff word overflow the frame edges when it is the loudest word of the line.",
+   "evidence": [
+    124,
+    138
+   ],
+   "confidence": "observed"
+  },
+  {
+   "rule": "Enter stacks in 3-6 frames with directional motion blur (rise for single stacks; upper from the left and lower from the right for double stacks); exit with the same smear.",
+   "evidence": [
+    1,
+    4,
+    118,
+    702,
+    742
+   ],
+   "confidence": "observed"
+  },
+  {
+   "rule": "Hold stacks 1.2-2 s, then clear them together.",
+   "evidence": [
+    118,
+    160,
+    701,
+    742
+   ],
+   "confidence": "measured"
+  },
+  {
+   "rule": "Start the first hero stack on frame 1; no static opening frame or title card.",
+   "evidence": [
+    1,
+    4
+   ],
+   "confidence": "observed"
+  },
+  {
+   "rule": "Turn spoken numbers into hero stacks (four properties, six months / one year); never counters or cards.",
+   "evidence": [
+    46,
+    730
+   ],
+   "confidence": "observed"
+  },
+  {
+   "rule": "Sweep a shimmer of the other colour across a held stack (orange over white, white over orange) once per second at most.",
+   "evidence": [
+    718,
+    722,
+    898,
+    906
+   ],
+   "confidence": "observed"
+  },
+  {
+   "rule": "Use at most one drawn icon: round-capped orange stroke drawn on from one point (~0.6 s), behind the head; cross it out with a white slash for a negative.",
+   "evidence": [
+    259,
+    275,
+    303,
+    311
+   ],
+   "confidence": "observed"
+  },
+  {
+   "rule": "Drain the whole frame to black-and-white once, over ~7 frames, for the negative line, and return to colour with a white flash cut.",
+   "evidence": [
+    314,
+    321,
+    343,
+    380
+   ],
+   "confidence": "measured"
+  },
+  {
+   "rule": "Punch in fast (x1.2-1.45 over 12-25 frames, ease-out) on the payoff line; pull out (x0.8) when its stack leaves.",
+   "evidence": [
+    110,
+    124,
+    153,
+    160,
+    492,
+    499
+   ],
+   "confidence": "measured"
+  },
+  {
+   "rule": "Keep real cuts to section boundaries (about 1 per 15 s) and dress each with a different transition: spin/zoom blur, white flash.",
+   "evidence": [
+    249,
+    251,
+    380,
+    385
+   ],
+   "confidence": "measured"
+  },
+  {
+   "rule": "End on a close punch-in (x1.4) for the share/CTA line.",
+   "evidence": [
+    998,
+    1020
+   ],
+   "confidence": "measured"
+  },
+  {
+   "rule": "Put the CTA phone number in orange at the caption position, 0.85 W wide, held for the whole time it is spoken.",
+   "evidence": [
+    866,
+    870,
+    942
+   ],
+   "confidence": "observed"
+  },
+  {
+   "rule": "Grade bright and natural (high key, normal contrast); let orange/teal in the set echo the type.",
+   "evidence": [
+    13,
+    496
+   ],
+   "confidence": "measured"
+  },
+  {
+   "rule": "Put a low hit on each hero/camera event (about one per 5 s) and nothing on the running captions; voice-led mix at -14 LUFS.",
+   "evidence": [
+    118,
+    316,
+    706,
+    862
+   ],
+   "confidence": "measured"
+  }
+ ],
+ "tokens": {
+  "fonts": {
+   "caption": "Montserrat 800",
+   "hero": "Montserrat 900",
+   "file": "library/fonts/montserrat/Montserrat[wght].ttf",
+   "inferred": true
+  },
+  "colours": {
+   "white": "#FEFEFE",
+   "orange": "#F15A07",
+   "orange_deep": "#F04C05",
+   "cta_orange": "#F06A09",
+   "shadow": "rgba(0,0,0,0.35)"
+  },
+  "caption": {
+   "mode": "word",
+   "max_words": 1,
+   "position_y": 0.555,
+   "font_size": 0.115,
+   "uppercase": false,
+   "animation": "none",
+   "lead_s": 0.0,
+   "font_size_note": "engine caption font_size, tested on a draft (2026-12-10); 0.115-0.13"
+  },
+  "motion": {
+   "stack_enter_frames": [
+    3,
+    6
+   ],
+   "stack_hold_s": [
+    1.2,
+    2.0
+   ],
+   "enter": "rise/slide + directional motion blur 16-24",
+   "exit": "slide/rise smear 4-6 f",
+   "setup_overlap_em": -0.25,
+   "setup_scale": 0.5,
+   "icon_draw_s": 0.6,
+   "slash_draw_s": 0.27,
+   "shimmer_s": 0.27
+  },
+  "camera": {
+   "punch_in_scale": [
+    1.2,
+    1.45
+   ],
+   "punch_in_s": [
+    0.4,
+    0.8
+   ],
+   "punch_out_scale": 0.8,
+   "easing": "ease_out",
+   "creep_wide": "+26 % over 8 s"
+  },
+  "transitions": {
+   "cuts_per_10s": 0.84,
+   "spin_blur_s": 0.27,
+   "flash_decay_frames": 6
+  },
+  "grade": {
+   "look": "bright natural",
+   "bw_beat_s": 2.2,
+   "bw_ramp_frames": 7
+  },
+  "sound": {
+   "lufs": -14.2,
+   "music_under_voice_db": -10,
+   "hits_per_10s": 2,
+   "caption_sfx": "none"
+  }
+ },
+ "engine": [
+  "One-word white captions -> set_caption_style {mode word, max_words 1, font_family Montserrat, font_weight 800, font_size 0.115, position_y 0.555, animation none, shadow 0.006}",
+  "Hero stack behind the head -> add_graphic text on layer behind_subject with props.spans (setup white ~0.5x + payoff orange/white, dy negative), or add_effect text_behind_subject with front support lines",
+  "Lower stack in front -> add_graphic text on foreground at y ~0.58, enter slide from the opposite side",
+  "Directional motion-blur entrances/exits -> enter/exit presets rise/slide with blur 16-24 and motion_blur true",
+  "Hide captions under a stack -> hide_captions {start, end}",
+  "Punch-in / pull-out -> zoom_on_word {kind punch_in, scale 1.2-1.45} / add_camera_move punch_out (reason required)",
+  "House icon -> primitive.line (polyline, draw preset, round caps, orange gradient) on behind_subject; slash -> line draw, white, width ~0.03",
+  "B&W beat -> full-frame shape #808080 with style.blend saturation, opacity ramp (needs a render test)",
+  "Spin blur cut -> set_transition zoom (closest; rotation not built for the plate); flash cut -> set_transition flash",
+  "Shimmer on CTA -> fx light_sweep over the number; orange-over-white shimmer -> duplicate orange text with a moving clip (not built)",
+  "Low hits -> sfx cues on hero elements, tag impact/boom, from library/sfx (licensed only)"
+ ],
+ "open_questions": [
+  "Fonts are inferred (Montserrat 800/900 matches the letterforms); confirm or name the real font.",
+  "The music track can't be identified; supply a licensed bed if you want one.",
+  "The B&W 'saturation' blend route and the orange-over-white shimmer haven't been render-tested in the engine yet.",
+  "The spin part of the spin-blur cut isn't built; the zoom transition is the closest."
+ ]
+}

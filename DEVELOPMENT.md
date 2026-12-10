@@ -788,6 +788,34 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
   - SFX are not classified: transients fire on consonants.
   - Fonts are inferred.
 
+### Bold style — from a liked reel (2026-12-10, cloud session)
+- **What it is:** a new style named "Bold" from instagram.com/reel/DgKjt71xR3c (owner request). Skill
+  `.claude/skills/bold/` (SKILL.md, `references/` = style_guide.md + style_tokens.json + board.json,
+  `reference_build/make_plan.py` = plan template with helpers `stack`, `lower`, `shot_camera`/`K`, `bw`, `slash`,
+  `house`). Router row + skill map entry in `phase1media-master`. Board: `References/style_boards/p1m-bold`
+  (outside git; published as a private artifact).
+- **Board:** 1067 frames measured, 2 cuts (spin blur #250, flash #380), 7 zoom events, 20 rules with evidence;
+  `p1m ref-board render` check passed. Instagram rate-limits cloud IPs (HTTP 429), so the owner uploaded the
+  MP4 and `fetch` measured it in place (it skips the download when `source.mp4` exists).
+  - The cloud venv lacked `yt-dlp` and `rapidocr_onnxruntime` + `onnxruntime` (analyze-ref); installed with pip.
+- **Engine test** (`make_plan.py` on the `hormozi-dialed` fixture, first 11.5 s, draft 540x960):
+  - Tested and working: hook stack behind the head from frame 1 (SAM 2 small, 0 flagged frames), running one-word
+    captions continuing under an upper-only stack and hidden under chest stacks, keyframed punches that hold and
+    pull out, whole-frame B&W via a grey overlay shape with `style.blend: "saturation"`, CC0 boom cues, QA PASSED
+    (-14.4 LUFS).
+  - Fixed after the first draft: caption `font_size` 0.072 -> 0.115 (Montserrat 800 word mode), lower-stack line
+    spacing, short payoffs ("six") raised above the head top, slash in ink on light backdrops.
+  - **Engine fix (caption parity):** in word mode the Remotion compositor used the whole page's layout, so words
+    on a long page were shrunk to fit it (and could sit on another line's y), while libass lays out each word
+    alone. `composite.export_captions` now exports `word_layouts` (one single-word layout per word) and
+    `Captions.tsx` draws the active word with it. Tests: `test_word_mode_exports_single_word_layouts_like_libass`,
+    `test_non_word_modes_export_no_word_layouts`. Re-rendered: captions the same size throughout.
+  - Not built: the reel's rotational spin blur (use `set_transition zoom`), the orange-over-white shimmer sweep.
+  - `pytest -q`: 245 passed, 4 skipped; `test_render.py::test_colour_matrix_is_bt709` fails here with and without
+    this change (one channel off by 5 vs a tolerance of 4; this container's ffmpeg), so it was deselected.
+- **Status: partial** — the style renders end to end on one fixture; not yet used on owner footage. Fonts
+  (Montserrat) are inferred; the house icon helper is written but was not in the test (no house in that dialogue).
+
 ### Kinetic toolkit + 16:9 promos (2026-11-27)
 - **What it is:** `p1m/graphics/kinetic.py`, a reusable kinetic-motion toolkit.
   - 3D camera-rig scenes: push / orbit / tilt / dutch, whip / flip / zoom / tilt_down transitions, shake.
