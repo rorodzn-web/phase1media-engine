@@ -975,6 +975,15 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
   - White setups were kept (the owner's "no black text" for this video).
   - The iPhone taps and bells stay; stack hits became the Bold boom.
 - **Tests:** 435 passed, 7 skipped, 2 deselected (bt709, gold_dusk; both known in this container).
+- **PC worker ready for AI edits (2026-12-12):**
+  - The owner installed the standalone Claude Code CLI (`%USERPROFILE%\.local\bin\claude.exe`; not on PATH,
+    which `find_claude` handles).
+  - Signed in with `claude setup-token`, saved as the user env var `CLAUDE_CODE_OAUTH_TOKEN`.
+  - worker.log: "signed in, oauth_token".
+  - **The token expires about 2027-12-12.** The worker then reports "NOT ready: none" and AI edits silently go
+    to the cloud. To renew: run setup-token again, update the env var, restart the "Phase1Media render worker"
+    task.
+  - The worker's window is the scheduled task's `cmd.exe`, and it reopens when the task restarts.
 - **Owner review of the v34 draft:**
   - "The colour is WAY off (mainly the skin tone)."
   - "There should be no Black & White transitions."
