@@ -18,8 +18,11 @@ invent data, licensed sound). Premium-reel looks (gradients, glows, recipe C, pi
 do NOT apply here: Bold is flat colour, one font, two colours.
 
 ## 1. The look in one paragraph
-A locked-off agent talking head where the type does the shouting. Under the chin, one white word at a time
-swaps on every spoken word. On the 5-7 lines that matter, a small white setup word lands on top of a giant orange
+A face-locked agent talking head where the type does the shouting. The camera is a stabilizer locked on his
+**nose**: the nose stays at the centre of the frame (x 0.50, y 0.44) the whole time and the room moves around him.
+Under the chin, one white word at a time swaps on every spoken word, and that caption **rides the head**: it is
+pinned 0.125 below the nose, so whenever the head moves on screen the caption moves with it (it is never parked
+in one screen position). On the 5-7 lines that matter, a small white setup word lands on top of a giant orange
 (or white) payoff word **behind** his head, and sometimes a second stack builds **in front** of his chest at the
 same time, entering from the other side. The camera punches in hard on that line and holds; when the stack
 leaves, it pulls back out. Spoken numbers are stacks too ("four properties", "six months / one year"). For the
@@ -39,7 +42,9 @@ cut brings the colour back. A low boom lands on each of those big moments and no
 - **Light backdrops** (white wall, cyclorama): the white tier on the backdrop becomes ink #141414; orange stays
   the payoff; captions and lower stacks stay white on the clothes. (Adaptation; the reel had a dark teal set.)
 - Running caption = `set_caption_style {mode:"word", max_words:1, font_family:"Montserrat", font_weight:800,
-  animation:"none", shadow:0.006, position_y:<just under the chin>}`.
+  animation:"none", shadow:0.006, position_y:<nose y + drop>, follow:{target:"nose", ref:[0.5,0.44]}}`.
+  `follow` moves every caption by (nose on screen - ref) each frame (rendered by the compositor). The drop is
+  "just under the chin": 0.125 in the reel's mid shot, ~0.18 in a close-up (face radius ~0.2 of the width).
 - The caption keeps running under an **upper-only** stack; `hide_captions` only while a **lower** stack fills the
   chest band (the template's `lower()` does it).
 
@@ -48,7 +53,15 @@ cut brings the colour back. A low boom lands on each of those big moments and no
   frames later) or, for a double stack, upper `slide_right` from the left + lower `slide_left` from the right at
   the same time. Exits are the same smear, 4-6 frames. Hold 1.2-2 s; clear both stacks together.
 - The first stack is on screen from **frame 1** (no static opening frame).
-- Camera: one `keyframes` move per shot. Punch +18-45 % over 0.4-0.8 s, `ease_out`, anchored on the face, landing
+- **Face lock (the stabilizer look, every shot):** each camera move carries
+  `lock {"at":[0.5,0.44], "smoothing":0.4}`: the tracked nose (analysis/<src>.facelock.json, keypoint R-CNN +
+  optical flow per frame, computed on the first render or with `p1m facelock <p>`) is held on `at`. The engine adds
+  the constant base zoom the lock needs per clip (render log: "face lock camNNN: zoom needed 1.18") and the key
+  scales multiply it, so punches stay punches. Smoothing 0.4 s leaves the reel's residual head motion (nose s.d.
+  ~0.45 % of the width) and the captions/stacks ride it; 0 = rigid (head frozen on screen). Shortcut for a whole
+  edit: `lock_face {"at":[0.5,0.44],"smoothing":0.4}` (locks every move and fills camera gaps). Stacks use
+  `track {"target":"nose", "offset":[x-0.5, y-0.44]}` so they ride the same path (template: RIDE_HEAD).
+- Camera: one `keyframes` move per shot. Punch +18-45 % over 0.4-0.8 s, `ease_out`, about the locked nose, landing
   on the payoff word; **hold** it; pull out (to ~x1.0) as the stack leaves. About one camera event every 5 s.
   End on a close punch (~x1.4) for the share/CTA line. Every key needs a reason (the move's `reason`).
 - Shimmer (optional, CTA or held number): `fx light_sweep` across white-on-orange. The reel's orange-over-white
@@ -92,4 +105,14 @@ with punch-in and boom, "six / months" + "later" double stack, B&W + slash + pun
   backdrops; lower-stack lines need (0.36 x size + 0.42 x next size) x 9/16 spacing.
 - **Engine fix it needed:** word-mode captions in the compositor now use per-word layouts (`word_layouts`), so a
   long caption page no longer shrinks its words.
+
+**Face lock + captions riding the head (2026-12-11/12, owner: "the face tracking keeps the speaker's head in the
+centre the whole time … the captions follow that same tracking").** Measured on the reel (every 3rd frame, nose
+by keypoint R-CNN, caption by OCR): shots 1 and 3 hold the nose at (0.50, 0.44) with s.d. 0.44-0.51 % of the width
+while the background moves up to 13 %; in shot 2, where the head does move on screen, each caption copies the
+nose's motion within ~0.2 % ("because": caption -0.042/-0.023, nose -0.041/-0.023). Captions sit 0.125 below the
+nose. No head-roll lock is evident (the `rotate` option exists, off). Engine: CameraMove `lock`,
+`captions.style.follow`, track target `nose`, ops `lock_face`/`unlock_face`, `p1m facelock`. Fixture re-run
+(v48): nose on the centre line in every checked frame, base zoom x1.18/x1.23, caption offsets range +-2.6 % across
+the cut, QA passed.
 Status: partial (one fixture, no owner footage yet). See DEVELOPMENT.md ("Bold style").

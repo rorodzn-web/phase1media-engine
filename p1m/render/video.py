@@ -14,7 +14,7 @@ from ..captions.fonts import libass_dir
 from ..env.gpu import libplacebo_available
 from ..timeline.schema import Timeline
 from ..util import BT709_FRAME_TAGS, P1MError, ffmpeg_filter_path as _filter_path, require_tool
-from .camera import affine_for, camera_at, max_zoom_in_range
+from .camera import affine_for, camera_at, lock_zoom_needed, max_zoom_in_range, move_at
 
 _MATRIX = {"bt709": "bt709", "bt470bg": "bt601", "smpte170m": "bt601", "bt2020nc": "bt2020", "bt2020c": "bt2020"}
 
@@ -69,14 +69,21 @@ CROP_PAD = 4  # px of real image kept beyond the visible window: covers the bicu
 
 
 def visible_window(mats: list[np.ndarray], out_w: int, out_h: int, src_w: int, src_h: int) -> tuple[int, int, int, int]:
-    """Union over frames of the source rectangle that lands inside the output (camera = scale + translate),
+    """Union over frames of the source rectangle that lands inside the output (camera = scale + translate, or
+    rotation too under a face lock with roll),
     padded and aligned to even pixels. Returns (x, y, w, h) clamped to the source."""
     x0 = y0 = float("inf")
     x1 = y1 = float("-inf")
     for M in mats:
-        k_x, k_y, tx, ty = M[0, 0], M[1, 1], M[0, 2], M[1, 2]
-        x0, x1 = min(x0, -tx / k_x), max(x1, (out_w - tx) / k_x)
-        y0, y1 = min(y0, -ty / k_y), max(y1, (out_h - ty) / k_y)
+        if M[0, 1] == 0 and M[1, 0] == 0:
+            k_x, k_y, tx, ty = M[0, 0], M[1, 1], M[0, 2], M[1, 2]
+            x0, x1 = min(x0, -tx / k_x), max(x1, (out_w - tx) / k_x)
+            y0, y1 = min(y0, -ty / k_y), max(y1, (out_h - ty) / k_y)
+        else:  # rotated (face lock with roll): bounding box of the four output corners in source space
+            Mi = cv2.invertAffineTransform(M)
+            c = Mi @ np.array([[0, out_w, 0, out_w], [0, 0, out_h, out_h], [1, 1, 1, 1]], dtype=np.float64)
+            x0, x1 = min(x0, c[0].min()), max(x1, c[0].max())
+            y0, y1 = min(y0, c[1].min()), max(y1, c[1].max())
     xa = max(0, int(np.floor(x0)) - CROP_PAD) // 2 * 2
     ya = max(0, int(np.floor(y0)) - CROP_PAD) // 2 * 2
     xb = min(src_w, int(np.ceil(x1)) + CROP_PAD)
@@ -133,7 +140,10 @@ class _FramePipe:
 
 class FrameRenderer:
     def __init__(self, tl: Timeline, resolve, source_info: dict[str, dict], out_w: int, out_h: int,
-                 use_proxies: bool, quality: str = "final", crop: bool = True):
+                 use_proxies: bool, quality: str = "final", crop: bool = True, locks: dict | None = None):
+        self.locks = locks or {}  # source id -> face-lock path (analysis/facelock.py), for camera moves with `lock`
+        self._smoothed: dict = {}
+        self.lock_report: dict[str, dict] = {}  # move id -> {"zoom_floor", "clamped_frames"}
         self.crop = crop  # decode only the visible window (identical output; False = legacy full-frame path)
         self.tl, self.resolve, self.info = tl, resolve, source_info
         self.w, self.h, self.use_proxies = out_w, out_h, use_proxies
@@ -148,6 +158,50 @@ class FrameRenderer:
         if tau > clip.duration:
             return clip.src_out + (tau - clip.duration) * (clip.speed_ramp[-1].speed if clip.speed_ramp else clip.speed)
         return clip.src_at(tau)
+
+    def _locks(self, clip, gs, times, sw, sh, last_frame):
+        """Per frame: None or (move id, locked source point, output point, roll) for camera moves with a face lock,
+        and {move id: base zoom} (auto_zoom: the constant zoom at which this clip's lock never clamps; the move's
+        own scales multiply it, so a punch-in stays a punch-in)."""
+        tl, fps = self.tl, self.tl.output.fps
+        out: list = [None] * len(gs)
+        if not any(m.lock for m in tl.camera):
+            return out, {}
+        from ..analysis.facelock import lock_at, smoothed
+        path = self.locks.get(clip.source)
+        groups: dict[str, list[int]] = {}
+        for j, g in enumerate(gs):
+            m = move_at(tl, min(max(g, 0), last_frame) / fps)
+            if m is None or m.lock is None:
+                continue
+            if path is None:
+                raise P1MError(f"camera move {m.id} has a face lock but there is no face-lock path for source "
+                               f"{clip.source} (run `p1m facelock`)")
+            key = (clip.source, m.lock.smoothing)
+            if key not in self._smoothed:
+                self._smoothed[key] = smoothed(path, m.lock.smoothing)
+            p = lock_at(self._smoothed[key], times[j])
+            if p is None:
+                continue
+            out[j] = (m.id, (p[0], p[1]), tuple(m.lock.at), p[2] if m.lock.rotate else 0.0)
+            groups.setdefault(m.id, []).append(j)
+        floors: dict[str, float] = {}
+        for mid, js in groups.items():
+            lock = next(m.lock for m in tl.camera if m.id == mid)
+            if lock.strength < 1.0:  # follow only part of the motion, around the mean position in this clip
+                mx = float(np.mean([out[j][1][0] for j in js]))
+                my = float(np.mean([out[j][1][1] for j in js]))
+                for j in js:
+                    a, (x, y), at, r = out[j]
+                    out[j] = (a, (mx + lock.strength * (x - mx), my + lock.strength * (y - my)), at,
+                              r * lock.strength)
+            need = lock_zoom_needed(sw, sh, self.w, self.h, [out[j][1] for j in js], lock.at,
+                                    [out[j][3] for j in js], clip.reframe.mode)
+            if lock.auto_zoom:
+                floors[mid] = min(4.0, max(1.0, need * 1.003))
+            rep = self.lock_report.setdefault(mid, {"zoom_needed": 0.0, "auto_zoom": lock.auto_zoom})
+            rep["zoom_needed"] = round(max(rep["zoom_needed"], need), 4)
+        return out, floors
 
     def _clip_stream(self, clip, f0: int, n: int, pre: int, post: int, t0: float):
         """Yield (global_frame, BGR frame, info) for global frames [f0 - pre, f0 + n + post): the clip's own frames
@@ -165,14 +219,23 @@ class FrameRenderer:
         times = [min(max(self._src_time(clip, (g - f0) / fps), 0.0), max(0.0, src_dur - 1.0 / fps)) for g in gs]
         b = max(self.w / sw, self.h / sh) if clip.reframe.mode == "cover" else min(self.w / sw, self.h / sh)
         zmax = max_zoom_in_range(tl, max(0.0, t0 - pre / fps), t0 + clip.duration + post / fps, fps)
+        last_frame = max(0, round(tl.duration * fps) - 1)
+        locks, floors = self._locks(clip, gs, times, sw, sh, last_frame)
+        if floors:
+            zmax = zmax * max(floors.values())
         f = min(1.0, b * zmax * 1.02)
         dw, dh = max(2, int(round(sw * f / 2)) * 2), max(2, int(round(sh * f / 2)) * 2)
         lut = src.input_lut if (tl.color.apply_input_transforms and src.input_lut) else None
-        last_frame = max(0, round(tl.duration * fps) - 1)
         mats = []
-        for g in gs:
+        for j, g in enumerate(gs):
             zoom, anchor = camera_at(tl, min(max(g, 0), last_frame) / fps)
-            mats.append(affine_for(dw, dh, self.w, self.h, clip.reframe.focus, zoom, anchor, clip.reframe.mode))
+            lk = locks[j]
+            if lk is None:
+                mats.append(affine_for(dw, dh, self.w, self.h, clip.reframe.focus, zoom, anchor, clip.reframe.mode))
+            else:
+                mid, pt, at, roll = lk
+                mats.append(affine_for(dw, dh, self.w, self.h, clip.reframe.focus, zoom * floors.get(mid, 1.0),
+                                       anchor, clip.reframe.mode, lock=(pt, at), roll=roll))
         cx, cy, cw, ch = visible_window(mats, self.w, self.h, dw, dh) if self.crop else (0, 0, dw, dh)
         hdr = None
         if tl.color.apply_input_transforms and src.input_transform == "hdr_to_sdr" and not lut:

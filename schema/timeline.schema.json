@@ -79,6 +79,67 @@
       "title": "CameraKey",
       "type": "object"
     },
+    "CameraLock": {
+      "additionalProperties": false,
+      "description": "Face lock (\"stabilizer\" point-lock on the face): hold the presenter's nose at one screen point for the whole\nmove, so the head stays put and the room moves around it. The path comes from analysis/<source>.facelock.json\n(computed on first render, cached). The move's scale still applies (zoom about the locked point).",
+      "properties": {
+        "target": {
+          "const": "nose",
+          "default": "nose",
+          "title": "Target",
+          "type": "string"
+        },
+        "at": {
+          "default": [
+            0.5,
+            0.42
+          ],
+          "description": "Output point the nose is held at",
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "At",
+          "type": "array"
+        },
+        "smoothing": {
+          "default": 0.0,
+          "description": "Seconds of low-pass on the nose path before locking: 0 = rigid lock (the nose never moves on screen); 0.3-0.8 = a camera operator following the head (the nose drifts a little on fast moves and settles back)",
+          "maximum": 3.0,
+          "minimum": 0,
+          "title": "Smoothing",
+          "type": "number"
+        },
+        "strength": {
+          "default": 1.0,
+          "description": "1 = full lock; 0.5 = the frame follows half of the head's motion (relative to its mean position in the move)",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Strength",
+          "type": "number"
+        },
+        "rotate": {
+          "default": false,
+          "description": "Also cancel head roll (keep the eye line level); the room tilts",
+          "title": "Rotate",
+          "type": "boolean"
+        },
+        "auto_zoom": {
+          "default": true,
+          "description": "Base zoom (constant per clip, never per frame) just large enough that the lock never runs into a frame edge; the move's scales multiply it (a x1.2 punch stays a x1.2 punch). false = no base zoom: the lock gives way at the frame edges",
+          "title": "Auto Zoom",
+          "type": "boolean"
+        }
+      },
+      "title": "CameraLock",
+      "type": "object"
+    },
     "CameraMove": {
       "additionalProperties": false,
       "properties": {
@@ -182,6 +243,18 @@
           "default": null,
           "title": "Keys"
         },
+        "lock": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CameraLock"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Face lock: the nose is held at lock.at (anchor ignored)"
+        },
         "reason": {
           "description": "Creative purpose (emphasis, hook, reveal...)",
           "minLength": 3,
@@ -221,6 +294,65 @@
         }
       },
       "title": "CaptionBackground",
+      "type": "object"
+    },
+    "CaptionFollow": {
+      "additionalProperties": false,
+      "description": "Captions move with the presenter's nose as it moves on screen: the caption's designed position (x 0.5,\nposition_y) is where it sits when the nose is at `ref`; it is shifted by (nose on screen - ref) every frame.",
+      "properties": {
+        "target": {
+          "const": "nose",
+          "default": "nose",
+          "title": "Target",
+          "type": "string"
+        },
+        "ref": {
+          "default": [
+            0.5,
+            0.42
+          ],
+          "description": "Screen point of the nose at which captions sit at their designed position (use the camera lock's `at`)",
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Ref",
+          "type": "array"
+        },
+        "strength": {
+          "default": 1.0,
+          "description": "Fraction of the nose motion the captions copy",
+          "maximum": 1.5,
+          "minimum": 0,
+          "title": "Strength",
+          "type": "number"
+        },
+        "axes": {
+          "default": "xy",
+          "enum": [
+            "xy",
+            "x",
+            "y"
+          ],
+          "title": "Axes",
+          "type": "string"
+        },
+        "smoothing": {
+          "default": 0.1,
+          "description": "Seconds of low-pass on the caption motion",
+          "maximum": 1.0,
+          "minimum": 0,
+          "title": "Smoothing",
+          "type": "number"
+        }
+      },
+      "title": "CaptionFollow",
       "type": "object"
     },
     "CaptionItem": {
@@ -478,6 +610,18 @@
           ],
           "title": "Platform",
           "type": "string"
+        },
+        "follow": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CaptionFollow"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Captions ride the presenter's head: every caption moves with the tracked nose on screen (renders through the compositor)"
         }
       },
       "title": "CaptionStyle",

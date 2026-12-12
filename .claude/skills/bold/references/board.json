@@ -13,14 +13,14 @@
    "id": "01",
    "title": "How to do the captions",
    "timestamp": "0:01-0:36",
-   "description": "Running captions are a single white word at a time, lowercase as spoken (sentence-start capitals and punctuation kept: 'Just', 'asking.'), centred at chest height just under the chin. They swap on every word onset with a hard cut, so the eye never reads ahead.",
+   "description": "Running captions are a single white word at a time, lowercase as spoken (sentence-start capitals and punctuation kept: 'Just', 'asking.'), just under the chin - and they RIDE THE HEAD: each caption is pinned 0.125 below the nose, so whenever the head moves on screen the caption moves with it; it is never parked in one screen position. They swap on every word onset with a hard cut, so the eye never reads ahead.",
    "breakdown": {
     "frame": 367,
     "caption": "'asking.' - one word, white Montserrat ~800, soft dark drop shadow, centred at y 0.56 under the chin.",
     "annotate": {
      "what": "One spoken word on screen at a time, white heavy geometric sans, lowercase, punctuation kept, soft shadow.",
      "why": "Zero reading load: the viewer hears and sees the same word, so the bold hero stacks are the only thing that 'reads' as design.",
-     "how": "caption track mode 'word', max_words 1, Montserrat 800, font_size 0.115 (tested), white, shadow 0 3 10 rgba(0,0,0,.35), position_y 0.555, animation 'none' (hard swap, no entrance), start = word start (measured median lead +0.03 s)."
+     "how": "caption track mode 'word', max_words 1, Montserrat 800, font_size 0.115 (tested), white, shadow 0 3 10 rgba(0,0,0,.35), position_y = nose y + 0.125 (0.565 here; ~0.18 below the nose in a close-up), follow {target 'nose', ref [0.5, 0.44]} (captions move with the tracked nose), animation 'none' (hard swap), start = word start (median lead +0.03 s)."
     }
    },
    "principles": [
@@ -30,7 +30,7 @@
     },
     {
      "heading": "Placement & readability",
-     "body": "Centre x 0.5, centre y 0.53-0.56 (measured on all 68 OCR events) - on the shirt, just below the chin, never on the face. A soft dark shadow keeps white readable on the white shirt (observed #367, #1018)."
+     "body": "Centre x = nose x, centre y 0.125 below the nose (caption x vs nose x r=0.76; caption 0.5655 vs nose 0.439 mean, measured every 3rd frame). Where the head moves (shot 2) the caption copies the nose's motion within ~0.2 % ('because' #256: caption -0.042/-0.023 vs nose -0.041/-0.023; 'house' #274: +0.043/+0.026 vs +0.041/+0.027). On the shirt, just below the chin, never on the face; a soft dark shadow keeps white readable on the white shirt (#367, #1018)."
     },
     {
      "heading": "Timing & behavior",
@@ -65,10 +65,18 @@
     {
      "frame": 1018,
      "label": "'somebody' on the close-up"
+    },
+    {
+     "frame": 256,
+     "label": "'because' - caption moves with the head (shot 2)"
+    },
+    {
+     "frame": 274,
+     "label": "'house' - same offset under the nose after the head moved"
     }
    ],
    "reference_note": "Every caption frame in the reel looks like these: the system never changes, only the hero stacks do.",
-   "rule": "One white word at a time at chest height; hide it only while a chest stack takes its place."
+   "rule": "One white word at a time pinned just under the nose (it moves with the head); hide it only while a chest stack takes its place."
   },
   {
    "id": "02",
@@ -301,24 +309,24 @@
    "id": "07",
    "title": "Zooms & camera moves",
    "timestamp": "0:03.7, 0:05.1, 0:10.3, 0:16.4, 0:21.3, 0:33.3",
-   "description": "Three locked-off angles kept alive with fast digital punch-ins and pull-outs (measured 7 events, 4.4-6.5 % scale per frame at peak), each landing on a hero stack or a key line; slow +26 % creep on the opening wide shot.",
+   "description": "A face-lock stabilizer on every shot: the speaker's NOSE is held at the frame centre (x 0.50, y 0.44; s.d. 0.44-0.51 % of the width over shots 1 and 3, measured every 3rd frame) while the room moves around him (background up to 13 % of the width). On top, fast digital punch-ins and pull-outs about the nose (7 events, 4.4-6.5 % scale per frame at peak) land on hero stacks or key lines; slow +26 % creep on the opening wide shot.",
    "breakdown": {
     "frame": 124,
     "caption": "End of the 3.7 s punch-in: x1.43 in 25 frames as 'just couldn't sell!' lands.",
     "annotate": {
      "what": "Fast punch-in (ease-out) synced with the hero stack entrance, later undone by a fast pull-out as the stack leaves.",
      "why": "The camera move doubles the type's punch and fakes a second camera angle from a single locked shot.",
-     "how": "camera punch_in on the payoff word: to_scale 1.25-1.43, 0.4-0.8 s, ease_out (anchor on the face); punch_out x0.8 over ~0.4 s on the stack's exit."
+     "how": "every camera move: lock {at [0.5, 0.44], smoothing 0.4} (nose tracked per frame: keypoint R-CNN + optical flow; base zoom added automatically); punch on the payoff word: scale 1.25-1.43, 0.4-0.8 s, ease_out, about the locked nose; pull-out x0.8 over ~0.4 s on the stack's exit."
     }
    },
    "principles": [
     {
-     "heading": "Trigger & purpose",
-     "body": "In: 'couldn't sell' (3.7 s, x1.43), 'doesn't' + B&W (10.3 s, x1.22), 'right' (16.4 s, x1.25), 'send this to somebody' CTA close (33.3 s, x1.41). Out: after 'sell!' (5.1 s, x0.81) and after '60 days' (21.3 s, x0.80). All measured (measure.json)."
+     "heading": "Face lock (stabilizer)",
+     "body": "The nose never leaves the centre: x 0.4939 / 0.5029 mean, s.d. 0.0044 / 0.0051 in shots 1 and 3 while the plate pans -0.05..+0.13 W (measured: nose by keypoint R-CNN, background by frame-to-frame ORB transforms). Shot 2 (8.3-12.6 s, after the spin cut) is looser (s.d. 2.3 %) and the captions follow the head there. No roll lock evident. Observed #390-#1035: monitors slide behind a fixed head."
     },
     {
-     "heading": "Build & movement",
-     "body": "12-25 frames per move, peak 4.4-6.5 %/frame, ease-out into the new framing (observed #110->#124, #490->#501). The opening wide shot also creeps in ~+26 % over 8 s between the punches (measured residual)."
+     "heading": "Trigger & purpose",
+     "body": "In: 'couldn't sell' (3.7 s, x1.43), 'doesn't' + B&W (10.3 s, x1.22), 'right' (16.4 s, x1.25), 'send this to somebody' CTA close (33.3 s, x1.41). Out: after 'sell!' (5.1 s, x0.81) and after '60 days' (21.3 s, x0.80). All measured (measure.json). 12-25 frames per move, peak 4.4-6.5 %/frame, ease-out into the new framing (observed #110->#124, #490->#501). The opening wide shot also creeps in ~+26 % over 8 s between the punches (measured residual)."
     },
     {
      "heading": "Finish & restraint",
@@ -326,6 +334,22 @@
     }
    ],
    "reference": [
+    {
+     "frame": 433,
+     "label": "nose on centre, room left"
+    },
+    {
+     "frame": 605,
+     "label": "nose on centre, room shifted"
+    },
+    {
+     "frame": 820,
+     "label": "nose on centre, room right"
+    },
+    {
+     "frame": 992,
+     "label": "nose on centre, late in the shot"
+    },
     {
      "frame": 110,
      "label": "before the punch"
@@ -364,7 +388,7 @@
     }
    ],
    "reference_note": "Every move has a reason: the line it lands on.",
-   "rule": "Punch in fast on the payoff line (x1.2-1.45, 0.4-0.8 s, ease-out); pull out when the stack leaves."
+   "rule": "Lock the nose at the centre (0.50, 0.44) for every shot; punch in fast about it on the payoff line (x1.2-1.45, 0.4-0.8 s, ease-out); pull out when the stack leaves."
   },
   {
    "id": "08",
@@ -740,7 +764,19 @@
    "confidence": "observed"
   },
   {
-   "rule": "Show the running caption as ONE white word at a time, lowercase as spoken, centred at y 0.555, swapped with a hard cut on each word.",
+   "rule": "Face-lock every shot: hold the speaker's nose at (0.50, 0.44) so the head stays centred and the room moves; the running caption and the stacks ride the same nose track.",
+   "evidence": [
+    256,
+    274,
+    433,
+    605,
+    820,
+    992
+   ],
+   "confidence": "measured"
+  },
+  {
+   "rule": "Show the running caption as ONE white word at a time, lowercase as spoken, 0.125 below the nose (y ~0.565) and moving with it, swapped with a hard cut on each word.",
    "evidence": [
     22,
     100,
@@ -946,7 +982,15 @@
    "uppercase": false,
    "animation": "none",
    "lead_s": 0.0,
-   "font_size_note": "engine caption font_size, tested on a draft (2026-12-10); 0.115-0.13"
+   "font_size_note": "engine caption font_size, tested on a draft (2026-12-10); 0.115-0.13",
+   "follow": {
+    "target": "nose",
+    "ref": [
+     0.5,
+     0.44
+    ],
+    "drop_below_nose": 0.125
+   }
   },
   "motion": {
    "stack_enter_frames": [
@@ -976,7 +1020,17 @@
    ],
    "punch_out_scale": 0.8,
    "easing": "ease_out",
-   "creep_wide": "+26 % over 8 s"
+   "creep_wide": "+26 % over 8 s",
+   "face_lock": {
+    "target": "nose",
+    "at": [
+     0.5,
+     0.44
+    ],
+    "smoothing_s": 0.4,
+    "rotate": false,
+    "nose_sd_w": 0.0045
+   }
   },
   "transitions": {
    "cuts_per_10s": 0.84,

@@ -94,7 +94,7 @@ reference analysis (§3), colour grading (§9), and 5 of 7 presets (§11).
 | Word-level transcription | ✅ | GPU, verified on a real iPhone recording (IMG_0088: 12/12 words, conf ≥ 0.89) |
 | Pauses, fillers, repeated takes, dialogue cut points | ✅ | test_dialogue_*; real Whisper fillers cut correctly; 🔵 retakes not yet on real speech |
 | Detect subjects, faces, positions | ✅ | `p1m/analysis/tracking.py` (Keypoint R-CNN, GPU) in `p1m analyze`: person box + face (centre, radius) per sample; visualised on IMG_0088 (all correct) |
-| Track subject movement | ✅ | interpolated + smoothed subject/face track; arbitrary feature points via `p1m track-point` (LK, forward-backward checked, < 1 % error vs known trajectory, occlusion flagged) |
+| Track subject movement | ✅ | interpolated + smoothed subject/face track; arbitrary feature points via `p1m track-point` (LK, forward-backward checked, < 1 % error vs known trajectory, occlusion flagged); per-frame nose path for the face-lock camera + captions that follow the head (`p1m facelock`, partial: one fixture) |
 | Shot-change detection | ✅ | test_scene_cuts |
 | Identify usable B-roll | ❌ | Shots are listed, but there's no usability scoring (sharpness, shake, exposure, content) |
 | Audio levels, music beats, transients | ✅ | test_loudness, test_onsets_and_silence, beat grid ±25 ms |
@@ -815,6 +815,51 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
     this change (one channel off by 5 vs a tolerance of 4; this container's ffmpeg), so it was deselected.
 - **Status: partial** — the style renders end to end on one fixture; not yet used on owner footage. Fonts
   (Montserrat) are inferred; the house icon helper is written but was not in the test (no house in that dialogue).
+
+#### Face lock + captions that ride the head (2026-12-11/12, cloud session)
+- **Owner's note:** "the face tracking keeps the speaker's head in the center of the frame the whole time (looks
+  like his nose is centered) and the captions follow that same tracking" (like a tracking stabilizer plugin).
+- **Measured on the reel** (every 3rd frame; nose: keypoint R-CNN; caption: RapidOCR; background: measure.json ORB
+  transforms):
+  - Shots 1 and 3: nose at (0.50, 0.44), s.d. 0.44-0.51 % of the width, while the background moves up to 13 %.
+  - Shot 2 (8.3-12.6 s): looser lock; captions copy the nose's motion within ~0.2 %.
+  - Captions sit 0.125 below the nose. No roll lock evident.
+- **Engine (new):**
+  - `p1m/analysis/facelock.py`: per-frame nose path, detector anchors (keypoint R-CNN at 4 fps, internal size
+    480) fused with LK optical flow (flow + median-filtered, 1 s-smoothed correction; flow breaks start new
+    segments). Cached as `analysis/<src>.facelock.json`; computed on first render or with `p1m facelock <p>`
+    (31 s of 1080x1920 = 2 min on this CPU; median frame-to-frame jitter < 2 px @1080).
+  - `CameraMove.lock` (`CameraLock`: target nose, `at`, `smoothing` s, `strength`, `rotate`, `auto_zoom`).
+    `affine_for(..., lock=, roll=)` places the nose exactly on `at`; `lock_zoom_needed` (exact, corner-based)
+    gives the constant per-clip base zoom; the move's scales multiply it, so punches stay punches.
+    `visible_window` handles rotated frames.
+  - `captions.style.follow` (`CaptionFollow`): the compositor resolves the nose on screen per frame (through the
+    same camera transform as the plate) and exports offsets as `job.tracks.__captions__`; `Captions.tsx`
+    translates the caption. A timeline with `follow` renders through the compositor.
+  - Track target `nose` for elements (falls back to the 6 fps face centre if there is no face-lock path).
+  - Ops `lock_face` / `unlock_face`.
+  - Tests: `tests/test_facelock.py`, 11 tests:
+    - exact lock with and without roll, plus the no-border guarantee at the needed zoom;
+    - 16:9 source into 9:16 output;
+    - path interpolation and smoothing, and outlier rejection;
+    - FrameRenderer holding a moving nose on the lock point;
+    - caption follow offsets and renderer choice;
+    - the `lock_face` op.
+- **Bold template:**
+  - `make_plan.py` locks every shot at (0.5, 0.44) with smoothing 0.4 s; that leaves the reel's residual head
+    motion (s.d. ~0.45 %), and the captions and stacks ride it.
+  - `CAPTION_DROP` sets the caption height below the nose: 0.125 in the reel's mid shot, 0.18 in a close-up.
+  - Stack positions are nose-relative.
+  - Board 01/07, rules and tokens updated and republished.
+- **Fixture re-run** (hormozi-dialed v48):
+  - Nose on the centre line in every checked frame; base zoom x1.18 / x1.23.
+  - Caption offsets range +-2.6 %.
+  - Draft QA passed.
+- **Not built:** the Remotion Studio's plain-timeline preview (`TimelineComposition`, `camera.ts`) does not apply
+  the lock (the plate is engine-rendered; parity for unlocked moves unchanged). A tighter lock on 1080p sources
+  costs resolution (base zoom ~x1.2 before punches).
+- **Status: partial:** tested on one fixture; not yet used on owner footage or a 16:9 source with a moving
+  presenter.
 
 ### Kinetic toolkit + 16:9 promos (2026-11-27)
 - **What it is:** `p1m/graphics/kinetic.py`, a reusable kinetic-motion toolkit.

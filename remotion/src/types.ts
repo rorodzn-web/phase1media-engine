@@ -4,7 +4,9 @@ export type Point = [number, number];
 export type Clip = {id: string; source: string; src_in: number; src_out: number; reframe: {mode: 'cover' | 'contain'; focus: Point}};
 export type CameraKey = {t: number; scale: number; anchor: Point; easing: Easing};
 export type CameraMove = {id: string; kind: string; start: number; end: number; from_scale: number; to_scale: number;
-  anchor: Point; easing: Easing; ramp: number | null; keys: CameraKey[] | null; reason: string};
+  anchor: Point; easing: Easing; ramp: number | null; keys: CameraKey[] | null; reason: string;
+  /** face lock (engine-rendered plate only: the Studio's plain-timeline preview does not apply it) */
+  lock?: {target: 'nose'; at: Point; smoothing: number; strength: number; rotate: boolean; auto_zoom: boolean} | null};
 export type CaptionWord = {text: string; start: number; end: number; emphasis: boolean; color: string | null; scale: number | null};
 /** Resolved per-word typography from the engine (p1m.captions.ass.resolve_word), added by remotion-sync. */
 export type WordTypo = {text: string; family: string; weight: number; italic: boolean; color: string;
@@ -21,6 +23,8 @@ export type CaptionStyle = {mode: 'highlight' | 'karaoke' | 'word' | 'phrase' | 
   font_family: string; font_weight: number; font_size: number; uppercase: boolean; primary_color: string;
   highlight_color: string; emphasis_color: string; emphasis_scale: number; emphasis_font_family: string | null;
   outline_color: string; outline_width: number; shadow: number; position_y: number;
+  /** captions ride the presenter's nose; offsets arrive per frame in job.tracks.__captions__ */
+  follow?: {target: 'nose'; ref: Point; strength: number; axes: 'xy' | 'x' | 'y'; smoothing: number} | null;
   background: {color: string; opacity: number; padding: number} | null};
 // ---- Phase 2 compositions (mirror of p1m/timeline/schema.py Element / Motion / Keyframe / Track)
 export type Motion = {preset: string; duration: number; delay: number; easing: string; unit: 'element' | 'word' | 'char' | 'line';

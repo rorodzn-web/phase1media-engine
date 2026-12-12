@@ -70,7 +70,10 @@ def render(tl: Timeline, out_path: Path, base_dir: Path, *, mode: str = "draft",
 
     log("[render] rendering frames")
     total_frames = round(tl.duration * tl.output.fps)
-    fr = FrameRenderer(tl, resolve, source_info, w, h, use_proxies, quality="final" if mode == "final" else "draft")
+    from ..analysis.facelock import ensure_for_timeline
+    locks = ensure_for_timeline(tl, base_dir, resolve, log)
+    fr = FrameRenderer(tl, resolve, source_info, w, h, use_proxies, quality="final" if mode == "final" else "draft",
+                       locks=locks)
     final_path = out_path.with_suffix(".mov") if codec == "prores" else out_path
     encode(fr.clip_frames(), total_frames, w, h, tl.output.fps, audio["path"], ass_path, final_path,
            crf, preset, tl.export.audio_bitrate, codec)

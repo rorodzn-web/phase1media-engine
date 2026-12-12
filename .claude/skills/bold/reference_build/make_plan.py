@@ -11,6 +11,11 @@ Copy this file for a new edit and replace BEATS (the beats must be things the sp
     p1m timeline batch <project> plan_bold.json --dry-run && p1m timeline batch <project> plan_bold.json
 Times are phrase anchors ({"$phrase": ..}) so the plan survives the base cut.
 
+Face lock (the reel's stabilizer look, measured 2026-12-11): the camera holds the speaker's NOSE at (0.50, 0.44)
+for every shot (nose s.d. 0.5 % of the width while the room moves up to 13 %), and the running captions ride the
+nose (0.125 below it): where the head moves on screen, the caption moves with it. Every shot_camera() move carries
+the lock; the caption style carries `follow`; stacks are tracked to the nose too (RIDE_HEAD).
+
 Light backdrops (white walls, cycloramas): the white tier becomes INK (#141414) wherever it sits on the backdrop
 (upper stacks); orange stays the payoff; the running caption and lower stacks stay white on the clothes.
 """
@@ -28,6 +33,14 @@ SHADOW = {"x": 0, "y": 4, "blur": 14, "color": "rgba(0,0,0,0.35)"}
 LIGHT_BACKDROP = True                 # hormozi-dialed: white cyclorama
 UPPER_SETUP = INK if LIGHT_BACKDROP else WHITE
 BOOM = "library/sfx/real/bass_boom_lordhannes_hit.wav"   # CC0 (library/sfx/index.json)
+NOSE_AT = (0.5, 0.44)                 # face lock: where the nose is held (reference: 0.50, 0.44)
+CAPTION_DROP = 0.18                   # caption centre below the nose: just under the chin, on the chest. Reference
+                                      # (mid shot, small face) 0.125; close-ups (face r ~0.2: hormozi-dialed) ~0.18
+CAPTION_Y = NOSE_AT[1] + CAPTION_DROP
+LOCK = {"at": list(NOSE_AT), "smoothing": 0.4}   # 0.4 s leaves the reference's residual head motion on screen
+                                                 # (nose s.d. ~0.45 % of the width); the captions ride it.
+                                                 # 0 = rigid (head frozen, captions then never move on screen)
+RIDE_HEAD = True                      # stacks/graphics tracked to the nose too (same tracking as the captions)
 
 steps: list[dict] = []
 
@@ -65,6 +78,8 @@ def text(id_: str, start, end, y: float, spans: list, why: str, layer: str, ente
         props["fit_width"] = fit
     el = {"id": id_, "type": "text", "start": start, "end": end, "layer": layer, "x": x, "y": y,
           "props": props, "enter": enter, "exit": exit_, "reason": why}
+    if RIDE_HEAD:  # position = nose on screen + this offset (with the lock on, the nose sits on NOSE_AT)
+        el["track"] = {"target": "nose", "offset": [x - NOSE_AT[0], y - NOSE_AT[1]], "smoothing": 0.0}
     if sfx:
         el["sfx"] = sfx
     S("add_graphic", why, element=el)
@@ -75,7 +90,7 @@ def boom(gain_db: float = -14.0) -> list:
 
 
 def stack(key: str, start, end, setup: str, payoff: str, why: str, payoff_color: str = ORANGE,
-          y: float = 0.30, fit: float = 0.86, side: str = "rise", hit: bool = True):
+          y: float = NOSE_AT[1] - 0.085, fit: float = 0.86, side: str = "rise", hit: bool = True):
     """Upper stack BEHIND the head: small setup word overlapping the top of a huge payoff word.
     Long payoff (5+ letters): centre on the head top so the head cuts one or two middle letters.
     Short payoff (<= 3 letters): raise it so the head only cuts the bottom of the letters (else it vanishes)."""
@@ -89,7 +104,7 @@ def stack(key: str, start, end, setup: str, payoff: str, why: str, payoff_color:
          dict(enter, delay=0.08), out)
 
 
-def lower(key: str, start, end, lines: list[tuple[str, str, float]], why: str, y: float = 0.60,
+def lower(key: str, start, end, lines: list[tuple[str, str, float]], why: str, y: float = CAPTION_Y,
           side: str = "rise", hit: bool = False):
     """Lower stack IN FRONT of the chest (hides the running caption while it is up). lines = (text, colour, size)."""
     enter = {"rise": motion("rise", 0.2, "out_expo"), "left": motion("slide_right", 0.14, "out_expo"),
@@ -104,15 +119,18 @@ def lower(key: str, start, end, lines: list[tuple[str, str, float]], why: str, y
     S("hide_captions", f"the lower stack carries: {why}", start=start, end=end)
 
 
-def K(t, scale: float, easing: str = "ease_out", face_y: float = 0.36) -> dict:
-    """Camera key: zoom about the face so the head stays put (anchor = face position in the plate)."""
-    return {"t": t, "scale": scale, "anchor": [0.5, face_y], "easing": easing}
+def K(t, scale: float, easing: str = "ease_out") -> dict:
+    """Camera key. Under the face lock the zoom is about the locked nose (anchor ignored), so the head stays put."""
+    return {"t": t, "scale": scale, "anchor": list(NOSE_AT), "easing": easing}
 
 
 def shot_camera(start, end, keys: list, why: str):
     """One keyframed move per shot: punches HOLD until the next pull-out or cut (the reel never bounces back).
-    Punch = +18-45 % over 0.4-0.8 s, ease_out, landing on the payoff word; pull-out x0.8 as its stack leaves."""
-    S("add_camera_move", why, kind="keyframes", start=start, end=end, keys=keys)
+    Punch = +18-45 % over 0.4-0.8 s, ease_out, landing on the payoff word; pull-out x0.8 as its stack leaves.
+    Every shot is face-locked (nose held on NOSE_AT); the engine adds the base zoom the lock needs and the key
+    scales multiply it, so cover the WHOLE timeline with shot_camera moves (or finish with lock_face)."""
+    S("add_camera_move", why + " - face-locked: nose held at %.2f, %.2f" % NOSE_AT, kind="keyframes", start=start,
+      end=end, keys=keys, lock=LOCK)
 
 
 def bw(start, end, why: str, ramp: float = 0.23):
@@ -124,7 +142,7 @@ def bw(start, end, why: str, ramp: float = 0.23):
         "exit": {"preset": "none", "duration": 0.01}, "reason": why})
 
 
-def slash(start, end, why: str, y0: float = 0.22, y1: float = 0.40):
+def slash(start, end, why: str, y0: float = NOSE_AT[1] - 0.165, y1: float = NOSE_AT[1] + 0.015):
     """Diagonal slash drawn upper-left -> lower-right (crossing out), ~8 frames. White; ink on light backdrops."""
     S("add_graphic", why, element={
         "id": "slash", "type": "line", "start": start, "end": end, "layer": "behind_subject", "x": 0.0, "y": y0,
@@ -133,7 +151,7 @@ def slash(start, end, why: str, y0: float = 0.22, y1: float = 0.40):
         "exit": {"preset": "fade", "duration": 0.1}, "reason": why})
 
 
-def house(start, end, why: str, cx: float = 0.5, top: float = 0.17, w: float = 0.62, h: float = 0.36):
+def house(start, end, why: str, cx: float = 0.5, top: float = NOSE_AT[1] - 0.215, w: float = 0.62, h: float = 0.36):
     """Stroked house (roof + walls) drawn on from the roof apex down both sides, behind the head.
     Only when the speaker talks about a home/property."""
     hw = w / 2
@@ -149,10 +167,12 @@ def house(start, end, why: str, cx: float = 0.5, top: float = 0.17, w: float = 0
 
 
 # ------------------------------------------------------------------ base: captions + loudness
-S("set_caption_style", "Bold running captions: one white Montserrat 800 word at a time at chest height, hard swap",
+S("set_caption_style", "Bold running captions: one white Montserrat 800 word at a time at chest height, hard swap, "
+  "riding the nose (they move with the head, never parked)",
   mode="word", max_words=1, font_family=FONT, font_weight=800, font_size=0.115, uppercase=False,
   primary_color=WHITE, highlight_color=WHITE, emphasis_color=WHITE, emphasis_scale=1.0, outline_width=0.0,
-  shadow=0.006, position_y=0.60, animation="none")
+  shadow=0.006, position_y=CAPTION_Y, animation="none",
+  follow={"target": "nose", "ref": list(NOSE_AT), "strength": 1.0, "axes": "xy", "smoothing": 0.0})
 
 # ------------------------------------------------------------------ BEATS (hormozi-dialed engine test, 0-11.5 s)
 # 1. hook stack on frame 1 (upper only: the running captions keep going under it)
@@ -163,9 +183,9 @@ lower("crush", P("this crushes", offset=-0.04), P("crushes", "end", 0.45),
       [("this", WHITE, 0.10), ("crushes", ORANGE, 0.20)], "'this crushes' claim, orange payoff at the chest", hit=True)
 # 3. spoken number as a double stack: upper from the left, lower from the right
 stack("six", P("six months", offset=-0.04), P("later", "end", 0.3), "months", "six",
-      "spoken duration 'six months later' - orange number behind the head", y=0.215, fit=0.72, side="left")
+      "spoken duration 'six months later' - orange number behind the head", y=NOSE_AT[1] - 0.17, fit=0.72, side="left")
 lower("later", P("six months", offset=-0.04), P("later", "end", 0.3), [("later", WHITE, 0.15)],
-      "'later' in front at the chest, opposite side", y=0.62, side="right")
+      "'later' in front at the chest, opposite side", y=CAPTION_Y + 0.02, side="right")
 # 4. the negative line: B&W drain + slash + punch, held to the end
 bw(P("isn't", offset=-0.05), P("anymore", "end", 0.2), "negative line 'isn't what they're doing anymore' -> B&W")
 slash(P("isn't", offset=-0.05), P("anymore", "end", 0.2), "white slash crossing out 'the whole system' on 'isn't'")

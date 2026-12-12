@@ -133,6 +133,32 @@ def analyze(project: str, only: tuple[str, ...], force: bool, sheet_frames: int,
                    f"-> analysis/{sid}.report.json")
 
 
+@main.command("facelock")
+@click.argument("project")
+@click.option("--source", "only", multiple=True)
+@click.option("--force", is_flag=True)
+def facelock_cmd(project, only, force) -> None:
+    """Per-frame nose path (face-lock camera / captions that follow the head). Renders compute it on demand; run
+    this to precompute it and see how much zoom a full lock needs."""
+    from .analysis.facelock import load_or_compute
+    from .render.camera import lock_zoom_needed
+    proj = Project.open(project)
+    for sid, s in proj.meta["sources"].items():
+        if (only and sid not in only) or not s.get("has_video"):
+            continue
+        media = proj.resolve(s["proxy"]) if s.get("proxy") else Path(s["original"])
+        d = load_or_compute(proj.dir("analysis"), sid, media, log=click.echo, force=force)
+        pts = [(q[1], q[2]) for q in d["samples"]]
+        lost = sum(1 for q in d["samples"] if not q[4])
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        v = (s.get("probe") or {}).get("video") or {}
+        z = lock_zoom_needed(v.get("width") or 1080, v.get("height") or 1920, 1080, 1920, pts, (0.5, 0.42)) \
+            if v.get("width") else None
+        click.echo(f"  {sid}: {len(pts)} frames ({d['detections']} detections, {lost} far from a detection); "
+                   f"nose x {min(xs):.3f}-{max(xs):.3f}, y {min(ys):.3f}-{max(ys):.3f}"
+                   + (f"; a full lock at (0.5, 0.42) in 9:16 needs zoom {z:.3f}" if z else ""))
+
+
 @main.command("track-point")
 @click.argument("project")
 @click.argument("source")

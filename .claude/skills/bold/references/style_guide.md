@@ -8,12 +8,12 @@ Use this file to rebuild the style 1:1 on new footage. Techniques only: never co
 
 ## 01 · How to do the captions
 - **Typography & emphasis:** Montserrat ExtraBold (inferred from the double-storey a, single-storey g, round dots), lowercase, tight default tracking. White #FEFEFE only; the running caption is never orange except the CTA number. OCR text height 4.4-8 % H incl. descenders (measured).
-- **Placement & readability:** Centre x 0.5, centre y 0.53-0.56 (measured on all 68 OCR events) - on the shirt, just below the chin, never on the face. A soft dark shadow keeps white readable on the white shirt (observed #367, #1018).
+- **Placement & readability:** Centre x = nose x, centre y 0.125 below the nose (caption x vs nose x r=0.76; caption 0.5655 vs nose 0.439 mean, measured every 3rd frame). Where the head moves (shot 2) the caption copies the nose's motion within ~0.2 % ('because' #256: caption -0.042/-0.023 vs nose -0.041/-0.023; 'house' #274: +0.043/+0.026 vs +0.041/+0.027). On the shirt, just below the chin, never on the face; a soft dark shadow keeps white readable on the white shirt (#367, #1018).
 - **Timing & behavior:** One word per caption page, swapped with a hard cut on each word onset (median lead +0.03 s, measured). The caption keeps running under an upper (behind-head) stack (#22 'we' under 'Last year', #283 'house' under the icon) and is hidden only while a lower stack fills the chest band (#46, #138, #188, #730).
 
-Frames: #22 @ 0.70s ('we' running under the held 'Last year' stack), #100 @ 3.30s ('agents' wide shot), #283 @ 9.41s ('house' with the icon behind), #345 @ 11.48s ('worth' in the B&W section), #496 @ 16.52s ('right' during a punch-in), #690 @ 22.99s ('listed'), #1018 @ 33.93s ('somebody' on the close-up)
+Frames: #22 @ 0.70s ('we' running under the held 'Last year' stack), #100 @ 3.30s ('agents' wide shot), #283 @ 9.41s ('house' with the icon behind), #345 @ 11.48s ('worth' in the B&W section), #496 @ 16.52s ('right' during a punch-in), #690 @ 22.99s ('listed'), #1018 @ 33.93s ('somebody' on the close-up), #256 @ 8.51s ('because' - caption moves with the head (shot 2)), #274 @ 9.11s ('house' - same offset under the nose after the head moved)
 
-**Core rule:** One white word at a time at chest height; hide it only while a chest stack takes its place.
+**Core rule:** One white word at a time pinned just under the nose (it moves with the head); hide it only while a chest stack takes its place.
 
 ## 02 · On-screen UI listicles
 *Not used in this reel.* No list, pills, checklists or UI cards anywhere in the 1067 frames; the only graphic is one stroked house icon (section 03).
@@ -56,13 +56,13 @@ Frames: #46 @ 1.50s ('Last year' behind + 'four properties' front), #188 @ 6.24s
 **Core rule:** Two colours, one font, one hero idea at a time.
 
 ## 07 · Zooms & camera moves
-- **Trigger & purpose:** In: 'couldn't sell' (3.7 s, x1.43), 'doesn't' + B&W (10.3 s, x1.22), 'right' (16.4 s, x1.25), 'send this to somebody' CTA close (33.3 s, x1.41). Out: after 'sell!' (5.1 s, x0.81) and after '60 days' (21.3 s, x0.80). All measured (measure.json).
-- **Build & movement:** 12-25 frames per move, peak 4.4-6.5 %/frame, ease-out into the new framing (observed #110->#124, #490->#501). The opening wide shot also creeps in ~+26 % over 8 s between the punches (measured residual).
+- **Face lock (stabilizer):** The nose never leaves the centre: x 0.4939 / 0.5029 mean, s.d. 0.0044 / 0.0051 in shots 1 and 3 while the plate pans -0.05..+0.13 W (measured: nose by keypoint R-CNN, background by frame-to-frame ORB transforms). Shot 2 (8.3-12.6 s, after the spin cut) is looser (s.d. 2.3 %) and the captions follow the head there. No roll lock evident. Observed #390-#1035: monitors slide behind a fixed head.
+- **Trigger & purpose:** In: 'couldn't sell' (3.7 s, x1.43), 'doesn't' + B&W (10.3 s, x1.22), 'right' (16.4 s, x1.25), 'send this to somebody' CTA close (33.3 s, x1.41). Out: after 'sell!' (5.1 s, x0.81) and after '60 days' (21.3 s, x0.80). All measured (measure.json). 12-25 frames per move, peak 4.4-6.5 %/frame, ease-out into the new framing (observed #110->#124, #490->#501). The opening wide shot also creeps in ~+26 % over 8 s between the punches (measured residual).
 - **Finish & restraint:** About one move every 5 s; never two moves inside one stack; the punch is held until the next pull-out or cut (no bounce back).
 
-Frames: #110 @ 3.64s (before the punch), #116 @ 3.84s (punch starting), #124 @ 4.10s (punch landed), #160 @ 5.31s (pull-out with the stack exit), #308 @ 10.24s (before the 10.3 s punch), #319 @ 10.61s (landed + B&W), #492 @ 16.38s ('right' punch), #645 @ 21.49s (after the 21.3 s pull-out), #1020 @ 34.00s (CTA close-up)
+Frames: #433 @ 14.41s (nose on centre, room left), #605 @ 20.15s (nose on centre, room shifted), #820 @ 27.33s (nose on centre, room right), #992 @ 33.07s (nose on centre, late in the shot), #110 @ 3.64s (before the punch), #116 @ 3.84s (punch starting), #124 @ 4.10s (punch landed), #160 @ 5.31s (pull-out with the stack exit), #308 @ 10.24s (before the 10.3 s punch), #319 @ 10.61s (landed + B&W), #492 @ 16.38s ('right' punch), #645 @ 21.49s (after the 21.3 s pull-out), #1020 @ 34.00s (CTA close-up)
 
-**Core rule:** Punch in fast on the payoff line (x1.2-1.45, 0.4-0.8 s, ease-out); pull out when the stack leaves.
+**Core rule:** Lock the nose at the centre (0.50, 0.44) for every shot; punch in fast about it on the payoff line (x1.2-1.45, 0.4-0.8 s, ease-out); pull out when the stack leaves.
 
 ## 08 · Cuts & transitions
 - **Trigger & purpose:** Cuts only at story-section boundaries: story -> lesson (8.3 s), lesson (B&W) -> proof (12.65 s). Inside sections the zooms do the work of cuts.
@@ -93,7 +93,8 @@ Frames: #118 @ 3.90s (4.0 s hit), #316 @ 10.51s (10.5 s hit with the B&W drain),
 
 ## Rulebook (do this, in this order of priority)
 - [observed] Use one font family only (Montserrat 800 captions, 900 heroes) and two colours only: white #FEFEFE and orange #F15A07. (#13, #138, #367, #730, #870)
-- [measured] Show the running caption as ONE white word at a time, lowercase as spoken, centred at y 0.555, swapped with a hard cut on each word. (#22, #100, #367, #496, #1018)
+- [measured] Face-lock every shot: hold the speaker's nose at (0.50, 0.44) so the head stays centred and the room moves; the running caption and the stacks ride the same nose track. (#256, #274, #433, #605, #820, #992)
+- [measured] Show the running caption as ONE white word at a time, lowercase as spoken, 0.125 below the nose (y ~0.565) and moving with it, swapped with a hard cut on each word. (#22, #100, #367, #496, #1018)
 - [observed] Hide the running caption only while a lower (chest) stack fills its band; under an upper-only stack or the icon it keeps running. (#22, #283, #46, #138, #188, #730)
 - [observed] Build every key phrase as a two-tier stack: small white setup word overlapping the top of a huge payoff word (negative leading). (#7, #46, #188, #730)
 - [observed] Make the payoff word orange when it is the point (year, sell!, every, six); keep setup and connective tiers white. (#13, #124, #220, #730)
@@ -137,7 +138,15 @@ Frames: #118 @ 3.90s (4.0 s hit), #316 @ 10.51s (10.5 s hit with the B&W drain),
     "uppercase": false,
     "animation": "none",
     "lead_s": 0.0,
-    "font_size_note": "engine caption font_size, tested on a draft (2026-12-10); 0.115-0.13"
+    "font_size_note": "engine caption font_size, tested on a draft (2026-12-10); 0.115-0.13",
+    "follow": {
+      "target": "nose",
+      "ref": [
+        0.5,
+        0.44
+      ],
+      "drop_below_nose": 0.125
+    }
   },
   "motion": {
     "stack_enter_frames": [
@@ -167,7 +176,17 @@ Frames: #118 @ 3.90s (4.0 s hit), #316 @ 10.51s (10.5 s hit with the B&W drain),
     ],
     "punch_out_scale": 0.8,
     "easing": "ease_out",
-    "creep_wide": "+26 % over 8 s"
+    "creep_wide": "+26 % over 8 s",
+    "face_lock": {
+      "target": "nose",
+      "at": [
+        0.5,
+        0.44
+      ],
+      "smoothing_s": 0.4,
+      "rotate": false,
+      "nose_sd_w": 0.0045
+    }
   },
   "transitions": {
     "cuts_per_10s": 0.84,

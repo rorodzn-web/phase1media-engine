@@ -167,6 +167,25 @@ class CameraKey(Model):
     _v = field_validator("anchor")(lambda cls, v: _norm_point(v))
 
 
+class CameraLock(Model):
+    """Face lock ("stabilizer" point-lock on the face): hold the presenter's nose at one screen point for the whole
+    move, so the head stays put and the room moves around it. The path comes from analysis/<source>.facelock.json
+    (computed on first render, cached). The move's scale still applies (zoom about the locked point)."""
+    target: Literal["nose"] = "nose"
+    at: Point = Field((0.5, 0.42), description="Output point the nose is held at")
+    smoothing: float = Field(0.0, ge=0, le=3.0, description="Seconds of low-pass on the nose path before locking: "
+                             "0 = rigid lock (the nose never moves on screen); 0.3-0.8 = a camera operator following "
+                             "the head (the nose drifts a little on fast moves and settles back)")
+    strength: float = Field(1.0, ge=0, le=1, description="1 = full lock; 0.5 = the frame follows half of the head's "
+                            "motion (relative to its mean position in the move)")
+    rotate: bool = Field(False, description="Also cancel head roll (keep the eye line level); the room tilts")
+    auto_zoom: bool = Field(True, description="Base zoom (constant per clip, never per frame) just large enough that "
+                            "the lock never runs into a frame edge; the move's scales multiply it (a x1.2 punch stays "
+                            "a x1.2 punch). false = no base zoom: the lock gives way at the frame edges")
+
+    _v = field_validator("at")(lambda cls, v: _norm_point(v))
+
+
 class CameraMove(Model):
     id: str
     kind: Literal["push_in", "punch_in", "punch_out", "progressive", "keyframes"]
@@ -179,6 +198,7 @@ class CameraMove(Model):
     ramp: Optional[float] = Field(None, ge=0, description="Seconds to reach to_scale, then hold. "
                                   "Default: whole move for push_in/progressive, 0.12 s for punches")
     keys: Optional[list[CameraKey]] = None
+    lock: Optional[CameraLock] = Field(None, description="Face lock: the nose is held at lock.at (anchor ignored)")
     reason: str = Field(..., min_length=3, description="Creative purpose (emphasis, hook, reveal...)")
 
     _v = field_validator("anchor")(lambda cls, v: _norm_point(v))
@@ -250,6 +270,19 @@ class WordRole(Model):
                                "'real estate' / 'agent in 2027'); following words continue on that line")
 
 
+class CaptionFollow(Model):
+    """Captions move with the presenter's nose as it moves on screen: the caption's designed position (x 0.5,
+    position_y) is where it sits when the nose is at `ref`; it is shifted by (nose on screen - ref) every frame."""
+    target: Literal["nose"] = "nose"
+    ref: Point = Field((0.5, 0.42), description="Screen point of the nose at which captions sit at their designed "
+                       "position (use the camera lock's `at`)")
+    strength: float = Field(1.0, ge=0, le=1.5, description="Fraction of the nose motion the captions copy")
+    axes: Literal["xy", "x", "y"] = "xy"
+    smoothing: float = Field(0.1, ge=0, le=1.0, description="Seconds of low-pass on the caption motion")
+
+    _v = field_validator("ref")(lambda cls, v: _norm_point(v))
+
+
 class CaptionStyle(Model):
     mode: Literal["highlight", "karaoke", "word", "phrase", "reveal"] = Field(
         "highlight", description="reveal = words appear as spoken; layout is fixed for the whole caption page")
@@ -282,6 +315,8 @@ class CaptionStyle(Model):
     end_page_on_emphasis: bool = Field(False, description="Close a caption page after each emphasis word, so the "
                                        "keyword lands as the payoff line of its page (editorial stacks)")
     platform: Literal["reels", "tiktok", "shorts", "generic"] = "reels"
+    follow: Optional[CaptionFollow] = Field(None, description="Captions ride the presenter's head: every caption "
+                                              "moves with the tracked nose on screen (renders through the compositor)")
 
 
 class CaptionTrack(Model):

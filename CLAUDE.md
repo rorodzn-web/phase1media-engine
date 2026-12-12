@@ -63,6 +63,8 @@ If ingest reports `s-log3*`, attach a conversion LUT before rendering:
 | "Break the caption before/after X" | `split_caption {"item_id":"cap003","before_word":2}` / `merge_captions {"item_ids":["cap003","cap004"]}` |
 | HDR footage looks wrong / turn off conversion | `set_input_transform {"source":"<id>","transform":"hdr_to_sdr"}` (or `null`) |
 | Change aspect | `set_output {"width":1080,"height":1350}` |
+| "Keep the head centred the whole time" / stabilizer face lock | `lock_face {"at":[0.5,0.44],"smoothing":0.4}` (per move: `add_camera_move ... "lock":{...}`; `unlock_face` undoes) |
+| "Make the captions follow the head" | `set_caption_style {"follow":{"target":"nose","ref":[0.5,0.44]}}` (`"follow":null` undoes) |
 
 ## Phase 2: compositions, depth and motion graphics
 - **Read `effects/registry.json` before adding graphics** (`p1m effects` lists it; it is generated from code, every

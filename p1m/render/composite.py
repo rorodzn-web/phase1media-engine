@@ -35,7 +35,11 @@ MIN_BAD_RUN = 3  # consecutive unreliable mask frames that trigger the foregroun
 
 
 def uses_remotion(tl: Timeline) -> bool:
-    return tl.export.renderer == "remotion" or (tl.export.renderer == "auto" and bool(tl.graphics))
+    follow = tl.captions.enabled and tl.captions.style.follow is not None and bool(tl.captions.items)
+    return tl.export.renderer == "remotion" or (tl.export.renderer == "auto" and (bool(tl.graphics) or follow))
+
+
+CAPTIONS_KEY = "__captions__"  # job.tracks key of the caption follow offsets [[frame, dx, dy], ...]
 
 
 # ------------------------------------------------------------------ element time helpers
@@ -58,6 +62,9 @@ def track_specs(tl: Timeline) -> dict[str, tuple[Track, float, float, bool]]:
     Element tracks use the element id; quad corners use QUAD_KEY. Quad corners with static `corners` as a fallback
     are optional (no data -> the static corner is used)."""
     out: dict[str, tuple[Track, float, float, bool]] = {}
+    fol = tl.captions.style.follow
+    if fol is not None and tl.captions.enabled and tl.captions.items:
+        out[CAPTIONS_KEY] = (Track(target=fol.target, smoothing=0.0), 0.0, tl.duration, True)
     for e, a, b, _ in abs_walk(tl):
         if e.track:
             out[e.id] = (e.track, a, b, True)
@@ -151,8 +158,36 @@ def apply_mask_fallbacks(tl: Timeline, masks) -> tuple[Timeline, list[str]]:
 
 
 # ------------------------------------------------------------------ tracking -> screen
-def _track_point(track: dict | None, src_t: float, target: str, points: dict | None = None):
+def caption_follow_offsets(samples: list, follow, fps: float) -> list:
+    """Nose screen positions [[frame, x, y], ...] -> caption offsets [[frame, dx, dy], ...]: (nose - ref) x strength,
+    on the chosen axes, smoothed with a centred moving average of `follow.smoothing` seconds."""
+    if not samples:
+        return []
+    arr = np.array(samples, dtype=np.float64)
+    dx = (arr[:, 1] - follow.ref[0]) * follow.strength
+    dy = (arr[:, 2] - follow.ref[1]) * follow.strength
+    if follow.axes == "y":
+        dx[:] = 0
+    if follow.axes == "x":
+        dy[:] = 0
+    win = int(round(follow.smoothing * fps))
+    if win > 1:
+        pad = win // 2
+        ker = np.ones(win) / win
+        dx = np.convolve(np.pad(dx, (pad, pad), mode="edge"), ker, mode="valid")[:len(arr)]
+        dy = np.convolve(np.pad(dy, (pad, pad), mode="edge"), ker, mode="valid")[:len(arr)]
+    return [[int(f), round(float(a), 5), round(float(b), 5)] for f, a, b in zip(arr[:, 0], dx, dy)]
+
+
+def _track_point(track: dict | None, src_t: float, target: str, points: dict | None = None,
+                 lock: dict | None = None):
     from ..analysis.tracking import subject_at
+    if target == "nose":
+        if lock:
+            from ..analysis.facelock import lock_at
+            p = lock_at(lock, src_t)
+            return None if p is None else (p[0], p[1])
+        target = "face"  # no face-lock path: the detector's face centre (6 fps) is the fallback
     if target.startswith("point:"):
         from ..analysis.points import point_at
         return point_at(points or {}, target.split(":", 1)[1], src_t)
@@ -379,6 +414,8 @@ def prepare_job(tl: Timeline, base_dir: Path, *, mode: str, w: int, h: int, reso
     log("[composite] rendering plate + subject layer")
     tracked = track_specs(tl)
     src_tracks = {sid: _report(base_dir, sid).get("track") for sid in {c.source for c in tl.clips}}
+    from ..analysis.facelock import ensure_for_timeline
+    locks = ensure_for_timeline(tl, base_dir, resolve, log)
     src_points = {sid: (read_json(base_dir / "analysis" / f"{sid}.points.json")
                         if (base_dir / "analysis" / f"{sid}.points.json").exists() else {})
                   for sid in {c.source for c in tl.clips}}
@@ -391,7 +428,9 @@ def prepare_job(tl: Timeline, base_dir: Path, *, mode: str, w: int, h: int, reso
     from .segcache import plate_key
     used = sorted({c.source for c in tl.clips})
     blobs = [f.read_bytes() for sid in used for f in (base_dir / "analysis" / f"{sid}.report.json",
-                                                      base_dir / "analysis" / f"{sid}.points.json") if f.exists()]
+                                                      base_dir / "analysis" / f"{sid}.points.json",
+                                                      base_dir / "analysis" / f"{sid}.facelock.json")
+             if f.exists() and (f.suffixes[-2:] != [".facelock", ".json"] or sid in locks)]
     pkey = plate_key(tl.model_dump(mode="json"), w=w, h=h, mode=mode, use_proxies=use_proxies, intervals=intervals,
                      mask_dirs=[f"{s.model_dump_json()}|{q.dir.name}" for s, q in masks],
                      tracked={k: [v[0].model_dump(mode="json"), v[1], v[2], v[3]] for k, v in tracked.items()},
@@ -403,22 +442,32 @@ def prepare_job(tl: Timeline, base_dir: Path, *, mode: str, w: int, h: int, reso
         st = read_json(state_f)
         tracks_out, subject_frames = st["tracks"], st["subject_frames"]
         face_screen = {int(k): tuple(v) for k, v in st["face_screen"].items()}
+        lock_report = st.get("lock_report", {})
         report["plate_cache"] = "hit"
         os.utime(pdir)  # recently used -> kept by prune_jobs
         log(f"[composite] plate + subject layer reused from cache (plate_{pkey})")
     else:
         report["plate_cache"] = "miss"
+        lock_report: dict = {}
         tmp = JOBS_DIR / f"plate_{pkey}.tmp"
         shutil.rmtree(tmp, ignore_errors=True)
         (tmp / "subject").mkdir(parents=True)
         _plate_pass(tl, tmp, resolve=resolve, source_info=source_info, w=w, h=h, mode=mode, use_proxies=use_proxies,
                     fps=fps, total=total, intervals=intervals, masks=masks, tracked=tracked, src_tracks=src_tracks,
                     src_points=src_points, tracks_out=tracks_out, subject_frames=subject_frames,
-                    face_screen=face_screen)
+                    face_screen=face_screen, locks=locks, lock_report=lock_report)
         write_json(tmp / "state.json", {"tracks": tracks_out, "subject_frames": subject_frames,
-                                        "face_screen": {str(k): list(v) for k, v in face_screen.items()}})
+                                        "face_screen": {str(k): list(v) for k, v in face_screen.items()},
+                                        "lock_report": lock_report})
         shutil.rmtree(pdir, ignore_errors=True)
         tmp.rename(pdir)
+    if lock_report:
+        report["face_lock"] = lock_report
+        for mid, r in lock_report.items():
+            log(f"[composite] face lock {mid}: zoom needed {r['zoom_needed']:.3f}"
+                + ("" if r["auto_zoom"] else " (auto_zoom off: the lock gives way at the frame edges)"))
+    if tracks_out.get(CAPTIONS_KEY):
+        tracks_out[CAPTIONS_KEY] = caption_follow_offsets(tracks_out[CAPTIONS_KEY], tl.captions.style.follow, fps)
     missing = [k for k, v in tracks_out.items() if not v and tracked[k][3]]
     tracks_out = {k: v for k, v in tracks_out.items() if v}
     if missing:
@@ -446,11 +495,13 @@ def prepare_job(tl: Timeline, base_dir: Path, *, mode: str, w: int, h: int, reso
 
 
 def _plate_pass(tl: Timeline, pdir: Path, *, resolve, source_info, w, h, mode, use_proxies, fps, total, intervals,
-                masks, tracked, src_tracks, src_points, tracks_out, subject_frames, face_screen) -> None:
+                masks, tracked, src_tracks, src_points, tracks_out, subject_frames, face_screen,
+                locks=None, lock_report=None) -> None:
     """One pass over every output frame: plate video, subject RGBA frames (depth ranges), tracked positions and
     face positions (same transform for everything). Fills the passed containers; writes into `pdir`."""
     from .video import FrameRenderer, encode
-    fr = FrameRenderer(tl, resolve, source_info, w, h, use_proxies, quality="final" if mode == "final" else "draft")
+    fr = FrameRenderer(tl, resolve, source_info, w, h, use_proxies, quality="final" if mode == "final" else "draft",
+                       locks=locks)
 
     def frames():
         smooth: dict[str, tuple[float, float]] = {}
@@ -464,8 +515,9 @@ def _plate_pass(tl: Timeline, pdir: Path, *, resolve, source_info, w, h, mode, u
                     if s and s.get("face"):
                         M = info["M"]
                         fx, fy = s["face"]["x"] * info["dw"], s["face"]["y"] * info["dh"]
-                        face_screen[gi] = ((M[0, 0] * fx + M[0, 2]) / w, (M[1, 1] * fy + M[1, 2]) / h,
-                                           s["face"]["r"] * info["dw"] * M[0, 0] / w)
+                        face_screen[gi] = ((M[0, 0] * fx + M[0, 1] * fy + M[0, 2]) / w,
+                                           (M[1, 0] * fx + M[1, 1] * fy + M[1, 2]) / h,
+                                           s["face"]["r"] * info["dw"] * float(np.hypot(M[0, 0], M[1, 0])) / w)
             if intervals and any(a <= t < b for a, b in intervals):
                 hit = next(((s, q) for s, q in masks if s.source == info["source"] and q.covers(info["src_t"])), None)
                 if hit:
@@ -483,7 +535,7 @@ def _plate_pass(tl: Timeline, pdir: Path, *, resolve, source_info, w, h, mode, u
             for eid, (trk, a, b, _req) in tracked.items():
                 if a - 0.1 <= t <= b + 0.1:
                     pt = _track_point(src_tracks.get(info["source"]), info["src_t"], trk.target,
-                                      src_points.get(info["source"]))
+                                      src_points.get(info["source"]), (locks or {}).get(info["source"]))
                     if pt is None:
                         continue
                     M = info["M"]
@@ -498,6 +550,8 @@ def _plate_pass(tl: Timeline, pdir: Path, *, resolve, source_info, w, h, mode, u
             yield gi, frame
     encode(frames(), total, w, h, fps, None, None, pdir / "plate.mp4", crf=12 if mode == "final" else 20,
            preset="medium" if mode == "final" else "veryfast", audio_bitrate="192k", codec="h264")
+    if lock_report is not None:
+        lock_report.update(fr.lock_report)
 
 
 def render_composite(tl: Timeline, out_path: Path, base_dir: Path, *, mode: str, w: int, h: int, resolve,

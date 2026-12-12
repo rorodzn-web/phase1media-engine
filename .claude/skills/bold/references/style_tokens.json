@@ -20,7 +20,15 @@
     "uppercase": false,
     "animation": "none",
     "lead_s": 0.0,
-    "font_size_note": "engine caption font_size, tested on a draft (2026-12-10); 0.115-0.13"
+    "font_size_note": "engine caption font_size, tested on a draft (2026-12-10); 0.115-0.13",
+    "follow": {
+      "target": "nose",
+      "ref": [
+        0.5,
+        0.44
+      ],
+      "drop_below_nose": 0.125
+    }
   },
   "motion": {
     "stack_enter_frames": [
@@ -50,7 +58,17 @@
     ],
     "punch_out_scale": 0.8,
     "easing": "ease_out",
-    "creep_wide": "+26 % over 8 s"
+    "creep_wide": "+26 % over 8 s",
+    "face_lock": {
+      "target": "nose",
+      "at": [
+        0.5,
+        0.44
+      ],
+      "smoothing_s": 0.4,
+      "rotate": false,
+      "nose_sd_w": 0.0045
+    }
   },
   "transitions": {
     "cuts_per_10s": 0.84,

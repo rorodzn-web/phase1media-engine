@@ -110,7 +110,8 @@ def find_words(tl: Timeline, transcripts: dict[str, dict], query: str) -> list[d
 # ------------------------------------------------------------------ camera
 def add_camera_move(tl: Timeline, *, kind: str, start: float, end: float, reason: str, to_scale: float = 1.15,
                     from_scale: float = 1.0, anchor: tuple[float, float] = (0.5, 0.4), easing: str = "ease_in_out",
-                    ramp: float | None = None, replace_overlapping: bool = True, keys: list | None = None) -> Timeline:
+                    ramp: float | None = None, replace_overlapping: bool = True, keys: list | None = None,
+                    lock: dict | None = None) -> Timeline:
     d = _copy(tl)
     end = min(end, tl.duration)
     new_id = _uid("cam", (c["id"] for c in d["camera"]))  # never reuse the id of a replaced move
@@ -118,9 +119,49 @@ def add_camera_move(tl: Timeline, *, kind: str, start: float, end: float, reason
         d["camera"] = [c for c in d["camera"] if c["end"] <= start or c["start"] >= end]
     mv = CameraMove(id=new_id, kind=kind, start=round(start, 3),
                     end=round(end, 3), from_scale=from_scale, to_scale=to_scale, anchor=anchor, easing=easing,
-                    ramp=ramp, keys=keys, reason=reason)
+                    ramp=ramp, keys=keys, lock=lock, reason=reason)
     d["camera"].append(mv.model_dump())
     d["camera"].sort(key=lambda c: c["start"])
+    return Timeline.model_validate(d)
+
+
+def lock_face(tl: Timeline, *, start: float = 0.0, end: float | None = None, at: tuple[float, float] = (0.5, 0.42),
+              smoothing: float = 0.0, strength: float = 1.0, rotate: bool = False, auto_zoom: bool = True,
+              reason: str = "face lock: keep the presenter's nose centred (stabilizer look)") -> Timeline:
+    """'Keep the head centred the whole time': put a face lock on every camera move inside [start, end] and fill
+    the gaps with plain (x1.0) locked moves. Moves that only partly overlap the range are locked whole.
+    Use unlock_face to remove it."""
+    from .schema import CameraLock
+    end = tl.duration if end is None else min(end, tl.duration)
+    lock = CameraLock(at=at, smoothing=smoothing, strength=strength, rotate=rotate, auto_zoom=auto_zoom).model_dump()
+    d = _copy(tl)
+    for c in d["camera"]:
+        if c["end"] > start and c["start"] < end:
+            c["lock"] = lock
+    t, gaps = start, []
+    for c in sorted(d["camera"], key=lambda c: c["start"]):
+        if c["end"] <= start or c["start"] >= end:
+            continue
+        if c["start"] > t + 1e-3:
+            gaps.append((t, c["start"]))
+        t = max(t, c["end"])
+    if end > t + 1e-3:
+        gaps.append((t, end))
+    for a, b in gaps:
+        new_id = _uid("cam", (c["id"] for c in d["camera"]))
+        d["camera"].append(CameraMove(id=new_id, kind="keyframes", start=round(a, 3), end=round(b, 3),
+                                      keys=[{"t": round(a, 3), "scale": 1.0}], lock=lock, reason=reason).model_dump())
+    d["camera"].sort(key=lambda c: c["start"])
+    return Timeline.model_validate(d)
+
+
+def unlock_face(tl: Timeline, *, start: float = 0.0, end: float | None = None) -> Timeline:
+    """Remove the face lock from the camera moves inside [start, end] (the moves themselves stay)."""
+    end = tl.duration if end is None else end
+    d = _copy(tl)
+    for c in d["camera"]:
+        if c["end"] > start and c["start"] < end:
+            c["lock"] = None
     return Timeline.model_validate(d)
 
 
