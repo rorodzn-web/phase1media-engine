@@ -217,3 +217,23 @@ def test_sync_through_the_worker(worker, tmp_path):
     assert (b.root / "footage" / "IMG_1.MOV").read_bytes() == original.read_bytes()
     assert S.status(b, be)["files"] == {}
     assert a.root.name in S.read_index(be)["projects"]
+
+
+def test_lovable_jobs_are_findable_and_revisions_share_the_project(tmp_path):
+    be = DirBackend(tmp_path / "vault")
+    a, _ = _make_project(tmp_path)
+    S.tag_project(a, job="11111111-aaaa", client="Smith Realty", tags=["holiday"])
+    _q(a, be)
+    idx = S.read_index(be)
+    assert S.find_projects(idx, job="11111111-aaaa") == [a.root.name]
+    assert S.find_projects(idx, text="smith") == [a.root.name]
+    assert S.find_projects(idx, job="nope") == []
+    # a revision job pulls the parent's project, records itself, pushes back to the same project
+    b = Project(_p(a.root.name, be, tmp_path / "B")["root"])
+    S.tag_project(b, job="22222222-bbbb", kind="revision")
+    S.tag_project(b, job="22222222-bbbb", kind="revision")     # idempotent
+    _q(b, be)
+    idx = S.read_index(be)
+    assert S.find_projects(idx, job="22222222-bbbb") == [a.root.name]
+    assert idx["projects"][a.root.name]["jobs"] == ["11111111-aaaa", "22222222-bbbb"]
+    assert idx["projects"][a.root.name]["client"] == "Smith Realty"

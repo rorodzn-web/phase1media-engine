@@ -555,10 +555,13 @@ def sync_status(projects, all_, as_json) -> None:
                 click.echo(f"    {k:<12} {rel}")
 
 
-@main.command("projects")
+@main.group("projects", invoke_without_command=True)
 @click.option("--json", "as_json", is_flag=True)
-def projects_cmd(as_json) -> None:
+@click.pass_context
+def projects_cmd(ctx, as_json) -> None:
     """List projects in the vault (index.json) and which of them are on this machine."""
+    if ctx.invoked_subcommand:
+        return
     from .storage.sync import local_projects, read_index
     from .storage.vault import backend_from_env
     idx = read_index(backend_from_env())["projects"]
@@ -573,6 +576,35 @@ def projects_cmd(as_json) -> None:
     for slug in sorted(here - set(idx)):
         click.echo(f"  {slug:<36} (not in the vault yet: p1m sync push {slug})")
     click.echo("* = on this machine")
+
+
+@projects_cmd.command("find")
+@click.argument("text", required=False)
+@click.option("--job", help="a Lovable Editor project_id (finds the project a job or its revisions live in)")
+def projects_find(text, job) -> None:
+    """Print matching vault project slugs, newest first (one per line; exit 1 when none)."""
+    from .storage.sync import find_projects, read_index
+    from .storage.vault import backend_from_env
+    if not text and not job:
+        raise click.UsageError("give TEXT or --job")
+    hits = find_projects(read_index(backend_from_env()), job=job, text=text)
+    for s in hits:
+        click.echo(s)
+    if not hits:
+        sys.exit(1)
+
+
+@projects_cmd.command("tag")
+@click.argument("project")
+@click.option("--job", help="Lovable Editor project_id this project was made for")
+@click.option("--revision", is_flag=True, help="the job is a revision of this project")
+@click.option("--client")
+@click.option("--tag", "tags", multiple=True)
+def projects_tag(project, job, revision, client, tags) -> None:
+    """Record client / tags / Lovable job ids in project.json (they show in the vault index after a push)."""
+    from .storage.sync import tag_project
+    meta = tag_project(Project.open(project), job, "revision" if revision else "new", client, list(tags))
+    click.echo(json.dumps({k: meta.get(k) for k in ("client", "tags", "jobs")}, indent=1))
 
 
 @main.command("remux-audio")

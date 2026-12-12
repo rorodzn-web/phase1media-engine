@@ -417,7 +417,36 @@ def summarize(proj: Project) -> dict:
     return {"name": meta.get("name", proj.root.name), "created": meta.get("created"),
             "sources": len(meta.get("sources", {})), "footage_seconds": round(dur, 1),
             "latest_timeline": tl[-1].stem if tl else None, "latest_export": ex[-1].name if ex else None,
-            "client": meta.get("client"), "tags": meta.get("tags")}
+            "client": meta.get("client"), "tags": meta.get("tags"),
+            "jobs": [j.get("project_id") for j in meta.get("jobs", [])] or None}
+
+
+def tag_project(proj: Project, job: str | None = None, kind: str = "new", client: str | None = None,
+                tags: list[str] | None = None) -> dict:
+    """Record who/what a project is for in project.json (shows in the vault index): the client, free tags, and the
+    Lovable Editor job ids that produced it (a revision job is appended to its parent's project)."""
+    meta = proj.meta
+    if client:
+        meta["client"] = client
+    if tags:
+        meta["tags"] = sorted(set(meta.get("tags") or []) | set(tags))
+    if job and job not in [j.get("project_id") for j in meta.get("jobs", [])]:
+        meta.setdefault("jobs", []).append({"project_id": job, "kind": kind, "at": _now()})
+    proj.save_meta(meta)
+    return meta
+
+
+def find_projects(idx: dict, job: str | None = None, text: str | None = None) -> list[str]:
+    """Vault projects that hold a Lovable job id, or whose slug/name/client/tags contain `text`."""
+    out = []
+    for slug, p in idx.get("projects", {}).items():
+        if job and job in (p.get("jobs") or []):
+            out.append(slug)
+        elif text and not job:
+            hay = " ".join(str(x) for x in [slug, p.get("name"), p.get("client"), *(p.get("tags") or [])]).lower()
+            if text.lower() in hay:
+                out.append(slug)
+    return sorted(out, key=lambda s: idx["projects"][s].get("pushed_at") or "", reverse=True)
 
 
 def update_index(be, slug: str, manifest: dict) -> dict:

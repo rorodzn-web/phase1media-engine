@@ -84,6 +84,14 @@ You need Node.js 18 or later on the PC. Run these in PowerShell inside the engin
 | Compare this machine with the vault | `p1m sync status [<project>]` |
 | Small machine: no footage or proxies | `p1m sync pull <project> --no-footage --no-proxies` |
 | Also keep draft renders | `--previews` |
+| Find a project | `p1m projects find smith` or `p1m projects find --job <Lovable project id>` |
+| Label a project | `p1m projects tag <project> --client "Smith Realty" --tag holiday` |
+
+**Lovable Editor jobs**
+- They save their project here after delivery.
+- A revision continues the same project.
+- `p1m sync pull` brings any job's edit, footage and final onto your PC.
+- The cloud environment the routine runs in needs `P1M_VAULT_URL` and the token, the same as step 7.
 
 **What is synced**
 - `project.json`, plan scripts and notes at the project root.

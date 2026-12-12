@@ -902,6 +902,16 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
   - edits both ways, kept local edits, conflicts on push and pull, `--force`;
   - footage safety and media retention, the hash cache and dry run;
   - the real Worker under miniflare: auth, a 12 MB multipart upload in 5 MB parts, full sync.
+- **Lovable jobs use the vault** (P7 job state):
+  - `p1m projects tag <p> --job <project_id> [--revision] [--client] [--tag]` records the job ids in project.json
+    and the index.
+  - `p1m projects find --job <id>` / `find <text>` look projects up.
+  - `p1m-cloud-job` names projects `YYYY-MM_<name>_<id8>` and pushes after delivery.
+  - Revisions pull the parent's project (footage included), continue it as a new version and push it back.
+  - The git-branch bundle remains as a fallback.
+  - Test: `test_lovable_jobs_are_findable_and_revisions_share_the_project`.
+  - Not run with a real Lovable job yet.
+  - The routine's cloud environment needs `P1M_VAULT_URL` plus the token secret.
 - **Status: partial.** Pending the owner's Cloudflare deploy and a first real push from the PC (`p1m sync push --all`).
   - Once deployed: set `P1M_VAULT_URL` on the cloud environment and save the token as a network secret for the
     workers.dev host (request_credential, never in chat).
