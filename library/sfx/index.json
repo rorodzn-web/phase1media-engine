@@ -1332,5 +1332,107 @@
     "attribution": "\"Free Trap Beat - Bass\" by TekDer is licensed under CC BY 3.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/3.0/.",
     "sha256": "18b010cb0efc1ed9843eb958c2cb6e19fdcec5bd2f00775f590b0308b97936ac",
     "manifest": "real/manifest/music_free_trap_bass_tekder.json"
+  },
+  {
+    "file": "real/jingle_bells_toddcircle.mp3",
+    "tags": [
+      "bells",
+      "jingle",
+      "holiday",
+      "christmas",
+      "intro"
+    ],
+    "description": "jingle bells jingling (CC0)",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/toddcircle/sounds/451639",
+    "creator": "toddcircle",
+    "attribution": "\"jingle bells jingling 5\" by toddcircle is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "sha256": "aa2ccbf01dd24c264d91272b1952a547b1e76b25fff6ad4568b15d8b746b9259",
+    "manifest": "real/manifest/jingle_bells_toddcircle.json"
+  },
+  {
+    "file": "real/sleigh_bells_zott820.mp3",
+    "tags": [
+      "bells",
+      "sleigh",
+      "holiday",
+      "christmas",
+      "intro"
+    ],
+    "description": "sleigh bells (CC0)",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/Zott820/sounds/261006",
+    "creator": "Zott820",
+    "attribution": "\"Sleigh Bells\" by Zott820 is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "sha256": "5355fc7566d86d883547e991148a662a142f1e224ccabee2a314599e05d98ec8",
+    "manifest": "real/manifest/sleigh_bells_zott820.json"
+  },
+  {
+    "file": "real/musicbox_wish_merry_xmas_maestroalf.mp3",
+    "tags": [
+      "music",
+      "holiday",
+      "christmas",
+      "music_box",
+      "bed"
+    ],
+    "description": "music box We Wish You a Merry Christmas (CC0)",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/MaestroALF/sounds/399114",
+    "creator": "MaestroALF",
+    "attribution": "\"Music Box We Wish You a Merry Christmas\" by MaestroALF is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "sha256": "e461686bcad41510d79cf6ea044a341fa616235661a662eeff66f937a81c907f",
+    "manifest": "real/manifest/musicbox_wish_merry_xmas_maestroalf.json"
+  },
+  {
+    "file": "real/musicbox_jingle_bells_mjvgent.mp3",
+    "tags": [
+      "music",
+      "holiday",
+      "christmas",
+      "music_box",
+      "bed"
+    ],
+    "description": "Jingle Bells on a music box (CC0)",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/MJvGent/sounds/546207",
+    "creator": "MJvGent",
+    "attribution": "\"Jingle Bells on a Music Box.wav\" by MJvGent is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "sha256": "14178fcda838a6235c82d23ed330349cd009033a7cb433dc526f884ffe5d557d",
+    "manifest": "real/manifest/musicbox_jingle_bells_mjvgent.json"
+  },
+  {
+    "file": "real/musicbox_xmas_tree_shaunlolz.mp3",
+    "tags": [
+      "music",
+      "holiday",
+      "christmas",
+      "music_box",
+      "bed"
+    ],
+    "description": "Christmas tree music box (CC0)",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/shaunlolz/sounds/328652",
+    "creator": "shaunlolz",
+    "attribution": "\"Christmas tree music box\" by shaunlolz is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "sha256": "6b95f00f0edf15fbe3e811cb7a37fd3dc71ec0442fe9f1d74a07112cab4e922c",
+    "manifest": "real/manifest/musicbox_xmas_tree_shaunlolz.json"
+  },
+  {
+    "file": "real/xmas_bells_120bpm_phantastonia.mp3",
+    "tags": [
+      "music",
+      "holiday",
+      "christmas",
+      "bells",
+      "bed"
+    ],
+    "description": "xmas bells loop 120 BPM (CC0)",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/phantastonia/sounds/337126",
+    "creator": "phantastonia",
+    "attribution": "\"xmas bellis2_120BPM.WAV\" by phantastonia is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "sha256": "d3c6f1443bb17e9138e1c3ff7ce53c02bf3ea4005166a361730d3f0e15a481ec",
+    "manifest": "real/manifest/xmas_bells_120bpm_phantastonia.json"
   }
 ]

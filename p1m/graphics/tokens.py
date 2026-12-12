@@ -34,9 +34,10 @@ FONTS = {
 }
 SHADOW_SOFT = {"x": 0, "y": 6, "blur": 22, "color": "rgba(0,0,0,0.35)"}
 
-# Volumetric light rays (P4, owner ref: Pixel Film Studios ProRays). OWNER-APPROVED intensity 2026-11-27
-# ("i think that intensity is perfect") on flare-ref-test v7. Rendered by RaysView (remotion/src/elements/ElementView.tsx).
-LIGHT_RAYS = {"length": 1.6, "steps": 64, "color": "#FF8A1E", "intensity": 1.0, "blur": 4, "decay": 1.5,
+# Volumetric light rays (P4, owner ref: Pixel Film Studios ProRays). Intensity 1.0 was approved 2026-11-27 on
+# flare-ref-test v7; on 2026-12-10 the owner found 1.0 "too strong" on the img5842 holiday promo and approved 0.4
+# ("the light ray intensity is correct. Save that intensity going forward for this style") -> default 0.4. Rendered by RaysView (remotion/src/elements/ElementView.tsx).
+LIGHT_RAYS = {"length": 1.6, "steps": 64, "color": "#FF8A1E", "intensity": 0.4, "blur": 4, "decay": 1.5,
               "delay": 0.12, "ramp": 0.45}
 
 

@@ -74,9 +74,9 @@ media.
 - **Light rays (owner-approved look, 2026-11-27).** Volumetric rays stream out of the letters themselves,
   ProRays-style, from a light behind the word that travels left → right.
   - `p1m timeline apply <p> set_light_rays '{"id":"<element id>"}'` uses the owner-approved defaults
-    (`tokens.LIGHT_RAYS`: length 1.6, 64 copies, #FF8A1E, intensity 1.0). Override with `rays`, `origin` and
+    (`tokens.LIGHT_RAYS`: length 1.6, 64 copies, #FF8A1E, intensity 0.4). Override with `rays`, `origin` and
     `origin_to`; `"off":true` removes them.
-  - Owner: "i think that intensity is perfect". Don't change the intensity without being asked.
+  - Intensity: 1.0 was approved 2026-11-27; on 2026-12-10 the owner found it "too strong" and approved **0.4** ("Save that intensity going forward for this style"), now the default. Don't change it without being asked.
   - Put it on **one** element of a stack, e.g. the `color` layer of a `colorized_difference` instance, **with
     `{"rays":{"knockout":true}}`**. Without the knockout the rays wash recipe C letters to pale cream; with it the
     letters keep their exact colour and the rays stream out around them. Used on all 7 front words of V2 v41

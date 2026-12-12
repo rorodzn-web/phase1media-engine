@@ -40,3 +40,6 @@ catalog/previews/
 
 # owner / client source footage never goes into the public repo
 /footage_src/
+
+# third-party reference builds (transcript text, source timecodes) stay on the PC
+/.claude/skills/gold-page-simple/reference_build/

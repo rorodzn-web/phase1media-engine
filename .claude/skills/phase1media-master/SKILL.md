@@ -39,12 +39,14 @@ Reference videos are **inspiration, not templates**. Never copy another creator'
 | The same payload with a `revision` block | **p1m-cloud-job** (revision section), **phase1media-editor** | Change only `requested_changes`. Sound-only → `p1m remux-audio`, no re-render |
 | "Premium Reel", "make it premium", "like my Figma/training board", kinetic captions, depth text, UI listicles | **premium-reel**, **phase1media-editor**, **p1m-motion**, **p1m-sound** | The owner's default style for talking-head reels |
 | "Gold Page", "the EyeFly style", paper-page cutaways, gold words behind the head + textured page cutaways | **gold-page-cutaway**, **phase1media-editor**, **p1m-motion**, **p1m-sound** | Owner-approved own edit (EyeFly v12); board `References/style_boards/p1m-gold-page` |
+| "Gold Page Simple", simple gold captions, gold words behind the head + bold white chest captions, Gold Page on a podcast / multi-speaker clip, "like the GaryVee reels" | **gold-page-simple**, **gold-page-cutaway**, **phase1media-editor**, **p1m-motion**, **p1m-sound** | Owner-approved caption rules (2026-12-07); speaker-cut plate method |
 | "Swiss Split", speaker in the bottom third / card with graphics above, typed Swiss titles, the EyeFly v2 look | **swiss-split**, **phase1media-editor**, **p1m-motion**, **p1m-sound** | Combined from two owner reels; board `References/style_boards/p1m-swiss-split` |
 | "Gold Dusk", the dusk reel look, stacked headline lockups with one gold payoff word, warm dusk grade | **gold-dusk**, **phase1media-editor**, **p1m-motion**, **p1m-sound** | From an owner-picked reel + owner overrides; board `References/style_boards/DfSU1lKPC2w`; generator `p1m recipe --style gold_dusk` |
 | "KB Fast", fast montage / hype edit cut to the beat, training / sport / event b-roll, "like the kickboxing reel" | **kb-fast**, **phase1media-editor**, **p1m-motion**, **p1m-sound** | From an owner-picked reel; no reference grade; board `References/style_boards/DfsCvTYIsVV`; generator `p1m/recipes/styles/kb_fast.py` |
 | Editor app selections (style / caption style / effects / intensity) or "build it with the recipe" | **phase1media-editor** (`p1m recipe`, `p1m catalog`), then the style skill the selection names | Recipes live in `p1m/recipes/`; the beat sheet (hero words, pages, lockups) is still your judgement |
 | "Edit like the <name> board" (any style board) | that board's `style_guide.md` (+ its skill if listed in `References/style_boards/INDEX.md`), **phase1media-editor**, **p1m-motion**, **p1m-sound** | Board rules + owner overrides in INDEX.md |
 | "P1M1", "my editorial/luxury look", "Premium Editorial Reel" | **p1m1**, **phase1media-editor** | The older editorial style (serif heroes, lavender) |
+| "Bold", "Bold style/captions", "like the Bold board", one white word at a time + big stacks around the head | **bold**, **phase1media-editor**, **p1m-motion**, **p1m-sound** | The owner's Bold caption style (2026-12-10). Payoff colour per video; no black text; no B&W unless asked |
 | "Phase1Media style/look", property footage: listing or neighbourhood promo, virtual staging, property stats | **phase1media-style**, **phase1media-editor**, **p1m-motion** | Real-estate house style. Property facts come from the dialogue or the owner; ask, never invent |
 | Ingest / transcribe / cut / trim / pacing / captions text / reframe / render / QA / "what changed" | **phase1media-editor** | Engine operations only |
 | Sound effects, risers, chimes, taps, music, loudness, "the sound is…" | **p1m-sound** (+ **phase1media-editor** to apply) | Licence gate. The owner auditions SFX choices |
@@ -146,6 +148,7 @@ The job's `creative_direction` can always override.
 | `p1m1` | style | Premium Editorial Reel (older), `styles/premium_editorial_reel.json` |
 | `phase1media-style` | style | real-estate house style from 4 reels |
 | `gold-page-cutaway` | style | owner-approved EyeFly edit: gold behind-head heroes + paper-page cutaways; reference build + board |
+| `gold-page-simple` | style | Gold Page variant: gold words only behind the head, bold white chest captions, no support line; speaker-cut plates, mask QA |
 | `swiss-split` | style | speaker card in the bottom third + Swiss typed-title stage, interface sounds; reference build + board |
 | `gold-dusk` | style | stacked dusk lockups, gold payoff word behind the head, warm dusk grade; generator + reference build + board |
 | `kb-fast` | style | beat-cut action montage (speed-ramp hangs, punch-ins, whips, music-led, no grade); clip scorer + generator + board |

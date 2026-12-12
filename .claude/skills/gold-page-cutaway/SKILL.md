@@ -18,6 +18,10 @@ The owner's own approved edit, saved as a style ("That edit is great. Let's save
 Authority: owner's words > this skill / its board > premium-reel defaults. Everything in `premium-reel` that this
 skill doesn't override still applies (hard rules, safe area, never invent data, sound decisions).
 
+**Simpler caption variant:** the owner's 2026-12-07 rules (gold words only, always behind the head; every other
+word a bold white chest caption; no support line above the head) are the **gold-page-simple** skill. Use it for
+podcasts / multi-speaker clips or when the owner asks for simple captions.
+
 ## 1. The look in one paragraph
 Two alternating worlds. **On the speaker:** a huge honey-gold (or white for names / non-payoff words) League
 Spartan 900 word sits *behind* his head on the SAM 2 matte, a small white Poppins 500 support line sits above it,
@@ -81,4 +85,6 @@ on the spoken words, then slides out left. Roughly 1 page every 7-8 s, 3-4 s eac
 3. Copy `reference_build/eyefly_make_plan.py`, change BASE/END and the sections, run, `p1m timeline batch`.
 4. Draft render, frame QA (entry/middle/exit of every hero and page). The face-overlap warnings for text on a
    page are false positives (the page covers the plate); everything else must be fixed.
-5. Final render; check loudness and send a <=25 MB preview.
+5. Read the render report: `composite.warnings` must not say "unreliable … moved … to foreground" (a behind-head
+   word silently moved in front). Fix it (end the word away from a cut, add mask prompts) before delivery.
+6. Final render; check loudness and send a <=25 MB preview.
