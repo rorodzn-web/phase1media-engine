@@ -41,6 +41,19 @@ LOCK = {"at": list(NOSE_AT), "smoothing": 0.4}   # 0.4 s leaves the reference's 
                                                  # (nose s.d. ~0.45 % of the width); the captions ride it.
                                                  # 0 = rigid (head frozen, captions then never move on screen)
 RIDE_HEAD = True                      # stacks/graphics tracked to the nose too (same tracking as the captions)
+FOLLOW_LOWPASS = 0.5                  # s of zero-phase low-pass on everything riding the head: the head's real
+                                      # moves stay, the tracker's frame-to-frame jitter (reads as choppy) goes
+# Stack sway (measured on the reel, 2026-12-12): a held stack never sits still - after its slide-in it keeps
+# creeping ~1-2 px/frame @720 (about 2 % W / 1.2 % H over a 1.5 s hold), grows/shrinks ~2-3 %, and tilts
+# ~0.5-1 deg, smoothly (no jitter). Idle sine starting at its fastest = the entrance's ease-out tail continuing.
+SWAY = {"float_x": 0.018, "float_y": 0.010, "rotate": 0.8, "scale": 0.025, "period": 5.0}
+_sway_n = [0]
+
+
+def sway() -> dict:
+    """Sway for one stack (shared by its setup + payoff, so the stack moves as one); direction alternates."""
+    _sway_n[0] += 1
+    return dict(SWAY, phase=3.14159 * (_sway_n[0] % 2) + 0.7 * _sway_n[0])
 
 steps: list[dict] = []
 
@@ -72,14 +85,17 @@ _n = [0]
 
 
 def text(id_: str, start, end, y: float, spans: list, why: str, layer: str, enter: dict, exit_: dict,
-         fit: float | None = None, x: float = 0.5, sfx: list | None = None):
+         fit: float | None = None, x: float = 0.5, sfx: list | None = None, idle: dict | None = None):
     props = {"spans": spans, "align": "center", "line_height": 1.0}
     if fit:
         props["fit_width"] = fit
     el = {"id": id_, "type": "text", "start": start, "end": end, "layer": layer, "x": x, "y": y,
           "props": props, "enter": enter, "exit": exit_, "reason": why}
     if RIDE_HEAD:  # position = nose on screen + this offset (with the lock on, the nose sits on NOSE_AT)
-        el["track"] = {"target": "nose", "offset": [x - NOSE_AT[0], y - NOSE_AT[1]], "smoothing": 0.0}
+        el["track"] = {"target": "nose", "offset": [x - NOSE_AT[0], y - NOSE_AT[1]], "smoothing": 0.0,
+                       "lowpass": FOLLOW_LOWPASS}
+    if idle:
+        el["idle"] = idle
     if sfx:
         el["sfx"] = sfx
     S("add_graphic", why, element=el)
@@ -97,11 +113,12 @@ def stack(key: str, start, end, setup: str, payoff: str, why: str, payoff_color:
     enter = {"rise": motion("rise", 0.2, "out_expo"), "left": motion("slide_right", 0.14, "out_expo"),
              "right": motion("slide_left", 0.14, "out_expo")}[side]
     out = motion("slide_right" if side != "right" else "slide_left", 0.16, "in_expo")
+    sw = sway()
     text(f"{key}_pay", start, end, y, [span(payoff, 0.30, payoff_color)], why + " (payoff)", "behind_subject",
-         enter, out, fit=fit, sfx=boom() if hit else None)
+         enter, out, fit=fit, sfx=boom() if hit else None, idle=sw)
     # setup ~0.5x the payoff, overlapping its top by ~35 % of its own height; lands 2-3 frames after the payoff
     text(f"{key}_set", start, end, y - 0.085, [span(setup, 0.13, UPPER_SETUP)], why + " (setup)", "behind_subject",
-         dict(enter, delay=0.08), out)
+         dict(enter, delay=0.08), out, idle=sw)
 
 
 def lower(key: str, start, end, lines: list[tuple[str, str, float]], why: str, y: float = CAPTION_Y,
@@ -111,9 +128,10 @@ def lower(key: str, start, end, lines: list[tuple[str, str, float]], why: str, y
              "right": motion("slide_left", 0.14, "out_expo")}[side]
     out = motion("slide_left" if side == "right" else "slide_right", 0.16, "in_expo")
     yy = y
+    sw = sway()
     for i, (t, c, size) in enumerate(lines):
         text(f"{key}_{i}", start, end, yy, [span(t, size, c, shadow=SHADOW)], why, "foreground",
-             dict(enter, delay=0.04 * i), out, sfx=boom() if (hit and i == len(lines) - 1) else None)
+             dict(enter, delay=0.04 * i), out, sfx=boom() if (hit and i == len(lines) - 1) else None, idle=sw)
         if i + 1 < len(lines):                     # next line overlaps slightly (negative leading)
             yy += (0.36 * size + 0.42 * lines[i + 1][2]) * 9 / 16
     S("hide_captions", f"the lower stack carries: {why}", start=start, end=end)
@@ -172,7 +190,7 @@ S("set_caption_style", "Bold running captions: one white Montserrat 800 word at 
   mode="word", max_words=1, font_family=FONT, font_weight=800, font_size=0.115, uppercase=False,
   primary_color=WHITE, highlight_color=WHITE, emphasis_color=WHITE, emphasis_scale=1.0, outline_width=0.0,
   shadow=0.006, position_y=CAPTION_Y, animation="none",
-  follow={"target": "nose", "ref": list(NOSE_AT), "strength": 1.0, "axes": "xy", "smoothing": 0.0})
+  follow={"target": "nose", "ref": list(NOSE_AT), "strength": 1.0, "axes": "xy", "smoothing": FOLLOW_LOWPASS})
 
 # ------------------------------------------------------------------ BEATS (hormozi-dialed engine test, 0-11.5 s)
 # 1. hook stack on frame 1 (upper only: the running captions keep going under it)

@@ -344,9 +344,9 @@
           "type": "string"
         },
         "smoothing": {
-          "default": 0.1,
-          "description": "Seconds of low-pass on the caption motion",
-          "maximum": 1.0,
+          "default": 0.3,
+          "description": "Seconds of zero-phase (Gaussian, no lag) low-pass on the caption motion: keeps the head's real moves, removes the tracker's frame-to-frame jitter (0 = copy every frame: reads as choppy)",
+          "maximum": 2.0,
           "minimum": 0,
           "title": "Smoothing",
           "type": "number"
@@ -1111,7 +1111,7 @@
             }
           ],
           "default": null,
-          "description": "looping drift: {float_y, float_x, period, rotate}",
+          "description": "looping drift (sway): {float_x, float_y (fractions of W/H), rotate (deg), scale (fraction, e.g. 0.025), period (s), phase (rad, offsets every term)}; starts from rest position at its fastest, so it continues an entrance's ease-out as a slow creep",
           "title": "Idle"
         },
         "keyframes": {
@@ -2121,6 +2121,14 @@
           "maximum": 1,
           "minimum": 0,
           "title": "Smoothing",
+          "type": "number"
+        },
+        "lowpass": {
+          "default": 0.0,
+          "description": "Seconds of zero-phase (Gaussian, no lag) low-pass on the resolved screen path: removes tracker jitter so the element glides with the subject (0.2-0.4 for text riding a head); applied after `smoothing`",
+          "maximum": 2.0,
+          "minimum": 0,
+          "title": "Lowpass",
           "type": "number"
         }
       },

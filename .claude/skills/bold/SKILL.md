@@ -60,7 +60,17 @@ cut brings the colour back. A low boom lands on each of those big moments and no
   scales multiply it, so punches stay punches. Smoothing 0.4 s leaves the reel's residual head motion (nose s.d.
   ~0.45 % of the width) and the captions/stacks ride it; 0 = rigid (head frozen on screen). Shortcut for a whole
   edit: `lock_face {"at":[0.5,0.44],"smoothing":0.4}` (locks every move and fills camera gaps). Stacks use
-  `track {"target":"nose", "offset":[x-0.5, y-0.44]}` so they ride the same path (template: RIDE_HEAD).
+  `track {"target":"nose", "offset":[x-0.5, y-0.44], "lowpass":0.5}` so they ride the same path (template:
+  RIDE_HEAD).
+- **Ride the head smoothly, never 1:1.** Copying the tracked nose every frame copies the tracker's jitter and
+  reads as choppy (owner, 2026-12-12). Captions: `follow.smoothing` 0.5; stacks: `track.lowpass` 0.5 (zero-phase
+  Gaussian: no lag, the head's real moves stay). Result on the fixture: captions glide at 0.34 px/frame median
+  @1080 (reel: 0-1.5), max 1.9.
+- **Stack sway (measured):** a held stack never sits still. After its slide-in it keeps creeping ~1-2 px/frame
+  @720 (about 2 % W / 1.2 % H over a 1.5 s hold), grows or shrinks ~2-3 % and tilts ~0.5-1 deg, smoothly
+  (#135-160, #211-249, #705-740, #925-956). Engine: element `idle {float_x 0.018, float_y 0.010, rotate 0.8,
+  scale 0.025, period 5, phase}` shared by a stack's pieces (it moves as one), direction alternating per stack
+  (template `sway()`). The running caption does NOT sway in the reel (0-1 px/frame): it only rides the head.
 - Camera: one `keyframes` move per shot. Punch +18-45 % over 0.4-0.8 s, `ease_out`, about the locked nose, landing
   on the payoff word; **hold** it; pull out (to ~x1.0) as the stack leaves. About one camera event every 5 s.
   End on a close punch (~x1.4) for the share/CTA line. Every key needs a reason (the move's `reason`).

@@ -278,7 +278,9 @@ class CaptionFollow(Model):
                        "position (use the camera lock's `at`)")
     strength: float = Field(1.0, ge=0, le=1.5, description="Fraction of the nose motion the captions copy")
     axes: Literal["xy", "x", "y"] = "xy"
-    smoothing: float = Field(0.1, ge=0, le=1.0, description="Seconds of low-pass on the caption motion")
+    smoothing: float = Field(0.3, ge=0, le=2.0, description="Seconds of zero-phase (Gaussian, no lag) low-pass on "
+                             "the caption motion: keeps the head's real moves, removes the tracker's frame-to-frame "
+                             "jitter (0 = copy every frame: reads as choppy)")
 
     _v = field_validator("ref")(lambda cls, v: _norm_point(v))
 
@@ -398,6 +400,9 @@ class Track(Model):
                         "(id of an analysis point track)")
     offset: Point = Field((0.0, 0.0), description="output-normalised offset from the target")
     smoothing: float = Field(0.5, ge=0, le=1)
+    lowpass: float = Field(0.0, ge=0, le=2.0, description="Seconds of zero-phase (Gaussian, no lag) low-pass on the "
+                           "resolved screen path: removes tracker jitter so the element glides with the subject "
+                           "(0.2-0.4 for text riding a head); applied after `smoothing`")
 
 
 class Quad(Model):
@@ -460,7 +465,10 @@ class Element(Model):
     style: dict[str, Any] = Field(default_factory=dict)
     enter: Optional[Motion] = None
     exit: Optional[Motion] = None
-    idle: Optional[dict[str, float]] = Field(None, description="looping drift: {float_y, float_x, period, rotate}")
+    idle: Optional[dict[str, float]] = Field(None, description="looping drift (sway): {float_x, float_y (fractions "
+                                             "of W/H), rotate (deg), scale (fraction, e.g. 0.025), period (s), phase "
+                                             "(rad, offsets every term)}; starts from rest position at its fastest, "
+                                             "so it continues an entrance's ease-out as a slow creep")
     keyframes: list[Keyframe] = Field(default_factory=list)
     sfx: list[SfxCue] = Field(default_factory=list)
     children: list["Element"] = Field(default_factory=list)

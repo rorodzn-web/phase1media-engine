@@ -54,6 +54,9 @@ media.
   - mask_reveal, typewriter, draw, grow, stretch, swing, flip, zoom_through.
 - Motion fields: `duration`, `delay`, `easing` (out_expo, in_expo, out_cubic, out_back, silk, …), `unit`
   (element, word, char or line) plus `stagger`, `blur`, `distance`, `motion_blur`.
+- `idle`: looping sway `{float_x, float_y (W/H fractions), rotate (deg), scale (fraction), period (s), phase (rad)}`;
+  starts at rest at its fastest, so it continues an entrance as a slow creep (Bold stacks: 0.018/0.010/0.8/0.025/5).
+- `track.lowpass` (s): zero-phase low-pass on a tracked path; use 0.3-0.5 for text riding a head (no jitter, no lag).
 - `keyframes[]`: `{t (s from element start), x, y, scale, rotate, opacity, easing}` for paths (diagonals, drifts,
   punch scales).
 - **Owner rule: every big word gets its own entrance and exit, and consecutive words never share a direction.**

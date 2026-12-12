@@ -855,6 +855,19 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
   - Nose on the centre line in every checked frame; base zoom x1.18 / x1.23.
   - Caption offsets range +-2.6 %.
   - Draft QA passed.
+- **Choppy follow fixed + stack sway (2026-12-12, owner: "the caption movement … looks a bit choppy").**
+  - Cause: the follow copied the tracked nose 1:1 per frame (24p), including tracker jitter: 6.3 direction
+    reversals/s.
+  - Reel measured per frame: running captions steady (0-1 px/frame @720); held stacks creep ~1-2 px/frame,
+    scale 2-3 %, tilt 0.5-1 deg, smoothly.
+  - Engine:
+    - zero-phase Gaussian `lowpass` for `captions.style.follow.smoothing` (default 0.3) and new `Track.lowpass`;
+    - element `idle` gains `scale` and `phase` (ElementView).
+  - Bold: follow/track low-pass 0.5 s, `sway()` on stacks.
+  - Fixture v52: caption step median 0.34 px/frame @1080 (max 1.9, was 4.97 at 0.3 s and jittery at 0); stacks
+    creep 0.5-1.2 px/frame without reversals. QA passed.
+  - Tests: `test_lowpass_is_zero_phase_and_removes_jitter`, `test_caption_follow_smoothing_glides`.
+  - The output stays at the source frame rate (23.976): motion is smooth per frame, not 60 fps.
 - **Not built:** the Remotion Studio's plain-timeline preview (`TimelineComposition`, `camera.ts`) does not apply
   the lock (the plate is engine-rendered; parity for unlocked moves unchanged). A tighter lock on 1080p sources
   costs resolution (base zoom ~x1.2 before punches).

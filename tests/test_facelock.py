@@ -143,3 +143,32 @@ def test_lock_face_op_locks_moves_and_fills_gaps():
     assert spans == [(0.0, 1.0), (1.0, 2.0), (2.0, 4.0)]
     tl = ops.unlock_face(tl, start=1.5, end=1.6)
     assert [m.lock is None for m in sorted(tl.camera, key=lambda m: m.start)] == [False, True, False]
+
+
+def test_lowpass_is_zero_phase_and_removes_jitter():
+    from p1m.render.composite import lowpass, lowpass_track
+    fps = 24.0
+    n = 120
+    ramp = np.linspace(0, 1, n)
+    out = lowpass(ramp, 0.5, fps)
+    assert np.allclose(out[20:-20], ramp[20:-20], atol=1e-9)  # a steady move is kept exactly: no lag
+    rng = np.random.default_rng(1)
+    noisy = ramp + rng.normal(0, 0.01, n)
+    sm = lowpass(noisy, 0.5, fps)
+    assert np.abs(np.diff(sm, 2)).mean() < 0.1 * np.abs(np.diff(noisy, 2)).mean()
+    assert lowpass(noisy, 0.0, fps) is noisy
+    tr = [[i, float(noisy[i]), 0.5] for i in range(50)] + [[i, float(noisy[i]), 0.5] for i in range(60, n)]
+    out = lowpass_track(tr, 0.5, fps)
+    assert [p[0] for p in out] == [p[0] for p in tr]  # per contiguous run, frames preserved
+    assert abs(out[50][1] - noisy[60]) < 0.05  # the second run starts at its own data, not smeared from the first
+
+
+def test_caption_follow_smoothing_glides():
+    from p1m.render.composite import caption_follow_offsets
+    tl = _tl(captions={"style": {"follow": {"ref": [0.5, 0.42], "smoothing": 0.5}},
+                       "items": [{"id": "cap001", "start": 0, "end": 1, "words": [{"text": "hi", "start": 0, "end": 1}]}]})
+    rng = np.random.default_rng(2)
+    samples = [[i, 0.5 + rng.normal(0, 0.002), 0.42] for i in range(96)]
+    off = np.array(caption_follow_offsets(samples, tl.captions.style.follow, 24))
+    raw = np.array([s[1] - 0.5 for s in samples])
+    assert np.abs(np.diff(off[:, 1])).max() < 0.35 * np.abs(np.diff(raw)).max()

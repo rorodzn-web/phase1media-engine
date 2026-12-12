@@ -158,9 +158,40 @@ def apply_mask_fallbacks(tl: Timeline, masks) -> tuple[Timeline, list[str]]:
 
 
 # ------------------------------------------------------------------ tracking -> screen
+def lowpass(x: np.ndarray, seconds: float, fps: float) -> np.ndarray:
+    """Zero-phase Gaussian low-pass (sigma = seconds / 2.5, edge-padded): no lag, no overshoot."""
+    sigma = seconds * fps / 2.5
+    if sigma < 0.5 or len(x) < 2:
+        return x
+    r = int(np.ceil(3 * sigma))
+    k = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2)
+    k /= k.sum()
+    return np.convolve(np.pad(x, (r, r), mode="edge"), k, mode="valid")[:len(x)]
+
+
+def lowpass_track(samples: list, seconds: float, fps: float) -> list:
+    """[[frame, x, y], ...] low-passed per contiguous run of frames."""
+    if seconds <= 0 or len(samples) < 3:
+        return samples
+    out, run = [], []
+
+    def flush():
+        if run:
+            a = np.array(run, dtype=np.float64)
+            xs, ys = lowpass(a[:, 1], seconds, fps), lowpass(a[:, 2], seconds, fps)
+            out.extend([int(f), round(float(x), 5), round(float(y), 5)] for f, x, y in zip(a[:, 0], xs, ys))
+    for p in samples:
+        if run and p[0] != run[-1][0] + 1:
+            flush()
+            run = []
+        run.append(p)
+    flush()
+    return out
+
+
 def caption_follow_offsets(samples: list, follow, fps: float) -> list:
     """Nose screen positions [[frame, x, y], ...] -> caption offsets [[frame, dx, dy], ...]: (nose - ref) x strength,
-    on the chosen axes, smoothed with a centred moving average of `follow.smoothing` seconds."""
+    on the chosen axes, zero-phase low-passed over `follow.smoothing` seconds."""
     if not samples:
         return []
     arr = np.array(samples, dtype=np.float64)
@@ -170,12 +201,7 @@ def caption_follow_offsets(samples: list, follow, fps: float) -> list:
         dx[:] = 0
     if follow.axes == "x":
         dy[:] = 0
-    win = int(round(follow.smoothing * fps))
-    if win > 1:
-        pad = win // 2
-        ker = np.ones(win) / win
-        dx = np.convolve(np.pad(dx, (pad, pad), mode="edge"), ker, mode="valid")[:len(arr)]
-        dy = np.convolve(np.pad(dy, (pad, pad), mode="edge"), ker, mode="valid")[:len(arr)]
+    dx, dy = lowpass(dx, follow.smoothing, fps), lowpass(dy, follow.smoothing, fps)
     return [[int(f), round(float(a), 5), round(float(b), 5)] for f, a, b in zip(arr[:, 0], dx, dy)]
 
 
@@ -466,6 +492,9 @@ def prepare_job(tl: Timeline, base_dir: Path, *, mode: str, w: int, h: int, reso
         for mid, r in lock_report.items():
             log(f"[composite] face lock {mid}: zoom needed {r['zoom_needed']:.3f}"
                 + ("" if r["auto_zoom"] else " (auto_zoom off: the lock gives way at the frame edges)"))
+    for k, (trk, _a, _b, _r) in tracked.items():
+        if trk.lowpass > 0 and tracks_out.get(k):
+            tracks_out[k] = lowpass_track(tracks_out[k], trk.lowpass, fps)
     if tracks_out.get(CAPTIONS_KEY):
         tracks_out[CAPTIONS_KEY] = caption_follow_offsets(tracks_out[CAPTIONS_KEY], tl.captions.style.follow, fps)
     missing = [k for k, v in tracks_out.items() if not v and tracked[k][3]]

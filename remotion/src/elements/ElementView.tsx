@@ -149,17 +149,18 @@ const ElementBase: React.FC<{el: ElementT; base: number; boxW: number; boxH: num
   const tr = el.track ? trackAt(job?.tracks?.[el.id], frame) : null;
   if (tr) { x = tr[0]; y = tr[1]; } // tracked positions are already in output-frame coordinates
   const idle = el.idle;
-  let idleY = 0, idleX = 0, idleR = 0;
+  let idleY = 0, idleX = 0, idleR = 0, idleS = 1;
   if (idle) {
-    const per = idle.period ?? 4;
-    idleY = (idle.float_y ?? 0) * H * Math.sin((2 * Math.PI * t) / per);
-    idleX = (idle.float_x ?? 0) * W * Math.sin((2 * Math.PI * t) / per + 1.3);
-    idleR = (idle.rotate ?? 0) * Math.sin((2 * Math.PI * t) / per + 0.6);
+    const per = idle.period ?? 4, ph = idle.phase ?? 0;
+    idleY = (idle.float_y ?? 0) * H * Math.sin((2 * Math.PI * t) / per + ph);
+    idleX = (idle.float_x ?? 0) * W * Math.sin((2 * Math.PI * t) / per + 1.3 + ph);
+    idleR = (idle.rotate ?? 0) * Math.sin((2 * Math.PI * t) / per + 0.6 + ph);
+    idleS = 1 + (idle.scale ?? 0) * Math.sin((2 * Math.PI * t) / per + 0.3 + ph);
   }
   // element-level motion (text with word/char/line units animates inside TextEl instead)
   const unitMotion = el.type === 'text' && ((el.enter && el.enter.unit !== 'element') || (el.exit && el.exit.unit !== 'element'));
   const ms = unitMotion ? IDENTITY : unitState(el.enter, el.exit, t, dur, W, H);
-  const scale = (kf.scale ?? el.scale);
+  const scale = (kf.scale ?? el.scale) * idleS;
   const rotation = (kf.rotation ?? el.rotation) + idleR;
   const rx = (kf.rotate_x ?? el.rotate_x), ry = (kf.rotate_y ?? el.rotate_y);
   const opacity = (kf.opacity ?? el.opacity) * ms.opacity;
