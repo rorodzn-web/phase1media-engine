@@ -952,6 +952,30 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
   - Editor parity: `captions.style.follow` (engine-only, unset) is left out of the fixture summary, so the app's
     fixtures stay valid.
 
+### Bold 1 on owner footage: the holiday promo, rendered in the cloud with the PC's masks (2026-12-12)
+- **Owner's choice:** "Full Bold 1 look" (orange stacks + B&W beat + movement) and "Upload PC masks".
+- **What happened:**
+  - The PC ran `p1m sync push img5842-gold --masks`; the cloud pulled 13 SAM 2 large mask sequences.
+  - `projects/img5842-gold/build/make_bold1.py` turns v0032 (Bold 2, kept) into v0033; frame QA fixes are in
+    `plan_bold1_qa.json`, giving v0034. Stack timing is kept, so every depth range is an exact cache hit.
+  - Draft render: "masks (SAM 2, cached)", face lock zoom x1.13-1.16 per take, QA PASSED, -14.8 LUFS.
+  - Pushed to the vault (revision a5f65cf2602f).
+- **Engine fixes this needed (tested):**
+  - `sam2_masks.generate` checks the exact cache entry for the requested model before the CPU fallback.
+    Previously, a CPU host asked for "large" looked up a "small" key, missed the PC's masks and recomputed them
+    (`test_exact_pulled_mask_is_used_even_without_cuda`).
+  - `render.pipeline.absolutize_assets`: music, SFX, LUT and graphic SFX paths that are relative resolve against
+    the project folder, then the engine root. A vault pull stores the project's own files project-relative, so the
+    preflight failed on `audio/jingle_bells_intro.wav` and `luts/wb_look.cube`
+    (`test_render_resolves_project_relative_assets`).
+- **Adaptations to tell the owner about:**
+  - The script has no negative line, so the B&W beat is a contrast beat: "martial arts journey with us" drains to
+    B&W, and a white flash brings colour back on "$50 off". No slash, because there is nothing to cross out.
+  - Stickers and cards were removed: snowflakes, gift box, coins, gift card, calendar.
+  - White setups were kept (the owner's "no black text" for this video).
+  - The iPhone taps and bells stay; stack hits became the Bold boom.
+- **Tests:** 435 passed, 7 skipped, 2 deselected (bt709, gold_dusk; both known in this container).
+
 ### Kinetic toolkit + 16:9 promos (2026-11-27)
 - **What it is:** `p1m/graphics/kinetic.py`, a reusable kinetic-motion toolkit.
   - 3D camera-rig scenes: push / orbit / tilt / dutch, whip / flip / zoom / tilt_down transitions, shake.

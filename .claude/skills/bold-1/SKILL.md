@@ -127,4 +127,20 @@ nose. No head-roll lock is evident (the `rotate` option exists, off). Engine: Ca
 `captions.style.follow`, track target `nose`, ops `lock_face`/`unlock_face`, `p1m facelock`. Fixture re-run
 (v48): nose on the centre line in every checked frame, base zoom x1.18/x1.23, caption offsets range +-2.6 % across
 the cut, QA passed.
-Status: partial (one fixture, no owner footage yet). See DEVELOPMENT.md ("Bold style").
+**Owner footage (2026-12-12): the img5842 holiday promo** (mid shot, three takes, light wall + tree), built from
+the Bold 2 edit by `projects/img5842-gold/build/make_bold1.py`. This is the pattern for turning an existing Bold 2
+edit into Bold 1:
+- Re-colour the payoffs to flat orange; a double stack's lower line goes white.
+- Track every stack and running caption to the nose: offset = old y - the old on-screen nose y.
+- Add the stack sway and replace the camera with face-locked keyframe moves.
+- Remove stickers.
+- Keep the stack timing, so the PC's masks are reused (`p1m sync push --masks` on the PC).
+
+What the frame check found:
+- Mid shot: caption drop 0.14, lower stacks 0.16. The face lock needed only x1.13-1.16.
+- The hook stack must start at 0.0, and long payoffs sit about 0.10 above the nose, so the head tucks into them.
+- With no negative line, the B&W beat can serve as contrast for the reward line: it ends in a white flash on the
+  payoff (the owner hasn't reviewed this yet).
+
+Status: partial, pending the owner's review of the holiday-promo draft. See DEVELOPMENT.md ("Bold style",
+"Bold 1 on owner footage").

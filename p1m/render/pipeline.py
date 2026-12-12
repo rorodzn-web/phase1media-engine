@@ -24,6 +24,38 @@ def make_resolver(base_dir: Path):
     return resolve
 
 
+def absolutize_assets(tl: Timeline, base_dir: Path) -> Timeline:
+    """Relative music / SFX / LUT paths -> absolute. A project pulled from the vault (or a bundle) stores its own
+    files project-relative ("audio/x.wav", "luts/look.cube") and engine files as "library/..."; resolve them
+    against the project folder first, then the engine root, so the render never depends on the working directory."""
+    from ..project import ENGINE_ROOT
+
+    def fix(p):
+        if not p or Path(p).is_absolute():
+            return p
+        for root in (base_dir, ENGINE_ROOT):
+            if (Path(root) / p).exists():
+                return str(Path(root) / p)
+        return p
+
+    d = tl.model_dump()
+    for m in d["audio"]["music"]:
+        m["path"] = fix(m["path"])
+    for e in d["audio"]["sfx"]:
+        e["path"] = fix(e["path"])
+    d["color"]["lut"] = fix(d["color"]["lut"])
+    for s in d["sources"].values():
+        s["input_lut"] = fix(s.get("input_lut"))
+
+    def walk(es):
+        for e in es:
+            for cue in e.get("sfx") or []:
+                cue["path"] = fix(cue.get("path"))
+            walk(e.get("children") or [])
+    walk(d["graphics"])
+    return Timeline.model_validate(d)
+
+
 def draft_size(w: int, h: int, long_side: int = DRAFT_LONG_SIDE) -> tuple[int, int]:
     s = min(1.0, long_side / max(w, h))
     return max(2, int(round(w * s / 2)) * 2), max(2, int(round(h * s / 2)) * 2)
@@ -33,6 +65,7 @@ def render(tl: Timeline, out_path: Path, base_dir: Path, *, mode: str = "draft",
            source_info: dict[str, dict] | None = None, validate: bool = True, log=print) -> dict:
     """mode: 'draft' (proxies, <=960px, fast encode) | 'final' (originals, full res, high quality)."""
     t_start = time.time()
+    tl = absolutize_assets(tl, base_dir)
     resolve = make_resolver(base_dir)
     use_proxies = mode == "draft" or tl.export.use_proxies
     workdir = workdir or out_path.parent / f".work_{out_path.stem}"
