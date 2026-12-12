@@ -984,6 +984,10 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
     to the cloud. To renew: run setup-token again, update the env var, restart the "Phase1Media render worker"
     task.
   - The worker's window is the scheduled task's `cmd.exe`, and it reopens when the task restarts.
+  - The owner asked for no window, so `install_worker_task.ps1` now runs the worker hidden by default
+    (`conhost.exe --headless`; `-Visible` gives the old window).
+  - **Status: untested on Windows** (written in the cloud). Check `LastTaskResult` and `jobs\worker.log` after
+    reinstalling.
 - **Owner review of the v34 draft:**
   - "The colour is WAY off (mainly the skin tone)."
   - "There should be no Black & White transitions."
