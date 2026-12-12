@@ -109,3 +109,64 @@ def test_plate_key_follows_lut_file_contents(tmp_path):
     k = plate_key(tl, **kw)
     lut.write_text("LUT_3D_SIZE 2\n0.1 0 0\n", encoding="utf-8")     # same path, re-tuned grade
     assert plate_key(tl, **kw) != k
+
+
+def test_exact_pulled_mask_is_used_even_without_cuda(tmp_path):
+    """The PC's SAM 2 large masks with owner prompts (pulled with `p1m sync pull --masks`) serve a CPU host as-is:
+    the exact cache entry wins before the CPU model fallback, so nothing is recomputed."""
+    import pytest
+    pytest.importorskip("torch")
+    from p1m.masking.sam2_masks import generate
+    prompts = [{"t": 1.0, "box": [0.1, 0.3, 0.9, 1.0], "points": [[0.5, 0.42, 1.0]]}]
+    pc = _mask(tmp_path, "fp1", 1.0, 4.0, "large", prompts=prompts)
+    got = generate(tmp_path / "missing.mov", "fp1", 1.0, 4.0, FPS, prompts, tmp_path, model="large",
+                   allow_superset=False, log=lambda *_: None)
+    assert got == pc
+
+
+def test_render_resolves_project_relative_assets(tmp_path):
+    from p1m.project import ENGINE_ROOT
+    from p1m.render.pipeline import absolutize_assets
+    from p1m.timeline.schema import Timeline
+    (tmp_path / "audio").mkdir()
+    (tmp_path / "audio" / "bells.wav").write_bytes(b"RIFF")
+    (tmp_path / "luts").mkdir()
+    (tmp_path / "luts" / "look.cube").write_text("LUT_3D_SIZE 2\n")
+    tl = Timeline.model_validate({
+        "project": "t", "output": {"width": 1080, "height": 1920, "fps": 30},
+        "sources": {"a": {"path": "footage/a.mov"}},
+        "clips": [{"id": "c1", "source": "a", "src_in": 0, "src_out": 2}],
+        "color": {"lut": "luts/look.cube"},
+        "audio": {"sfx": [{"id": "s1", "path": "audio/bells.wav", "at": 0.0},
+                          {"id": "s2", "path": "library/sfx/real/bass_boom_lordhannes_hit.wav", "at": 1.0}]}})
+    out = absolutize_assets(tl, tmp_path)
+    assert out.audio.sfx[0].path == str(tmp_path / "audio" / "bells.wav")
+    assert out.audio.sfx[1].path == str(ENGINE_ROOT / "library/sfx/real/bass_boom_lordhannes_hit.wav")
+    assert out.color.lut == str(tmp_path / "luts" / "look.cube")
+    assert out.sources["a"].path == "footage/a.mov"           # sources keep their own resolver
+
+
+def test_plate_key_follows_the_hdr_converter(monkeypatch):
+    from p1m.env import gpu
+    kw = dict(w=540, h=960, mode="draft", use_proxies=True, intervals=[], mask_dirs=[], tracked={},
+              source_fingerprints={}, analysis_blobs=[])
+    hdr = {"sources": {"a": {"path": "a.mov", "input_transform": "hdr_to_sdr"}}, "color": {"apply_input_transforms": True}}
+    sdr = {"sources": {"a": {"path": "a.mov"}}, "color": {"apply_input_transforms": True}}
+    monkeypatch.setattr(gpu, "libplacebo_available", lambda: True)
+    monkeypatch.setattr(gpu, "vulkan_is_software", lambda: False)
+    k_placebo, k_sdr = plate_key(hdr, **kw), plate_key(sdr, **kw)
+    monkeypatch.setattr(gpu, "libplacebo_available", lambda: False)
+    assert plate_key(hdr, **kw) != k_placebo          # zscale frames are never reused as libplacebo frames
+    assert plate_key(sdr, **kw) == k_sdr              # SDR edits are unaffected
+    monkeypatch.setattr(gpu, "libplacebo_available", lambda: True)
+    monkeypatch.setattr(gpu, "vulkan_is_software", lambda: True)
+    assert plate_key(hdr, **kw) != k_placebo          # lavapipe frames (no contrast recovery) are kept apart too
+
+
+def test_software_vulkan_turns_off_contrast_recovery(monkeypatch):
+    from p1m.env import gpu
+    from p1m.render.video import hdr_to_sdr_chain
+    monkeypatch.setattr(gpu, "vulkan_is_software", lambda: False)
+    assert "contrast_recovery" not in hdr_to_sdr_chain({}, "libplacebo")[-1]     # the PC's GPU path is unchanged
+    monkeypatch.setattr(gpu, "vulkan_is_software", lambda: True)
+    assert hdr_to_sdr_chain({}, "libplacebo")[-1].endswith(":contrast_recovery=0")

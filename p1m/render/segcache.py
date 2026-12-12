@@ -66,9 +66,26 @@ def plate_key(tl_dump: dict, *, w: int, h: int, mode: str, use_proxies: bool, in
     d = strip_editor_only(d)
     d["export"] = {k: v for k, v in (d.get("export") or {}).items()
                    if not any(a in k for a in ("loudness", "peak", "audio"))}
+    extra = [hdr_engine(tl_dump)] if hdr_engine(tl_dump) else []   # only HDR edits: other caches stay valid
     return params_key("plate-v1", plate_code_hash(), d, w, h, mode, use_proxies, intervals, sorted(mask_dirs),
                       tracked, source_fingerprints, [hashlib.sha256(b).hexdigest() for b in analysis_blobs],
-                      lut_hashes(tl_dump))
+                      lut_hashes(tl_dump), *extra)
+
+
+def hdr_engine(tl_dump: dict) -> str | None:
+    """Which HDR->SDR converter this host uses for the edit's HLG/PQ sources ('libplacebo' on a GPU or Mesa's
+    software Vulkan, else the 'zscale' fallback). They look different (zscale/mobius is flatter and greyer), so a
+    plate made with one must never be reused by a host that has the other."""
+    from ..env import gpu
+    color = tl_dump.get("color") or {}
+    if not color.get("apply_input_transforms", True):
+        return None
+    if not any((s or {}).get("input_transform") == "hdr_to_sdr" and not (s or {}).get("input_lut")
+               for s in (tl_dump.get("sources") or {}).values()):
+        return None
+    if not gpu.libplacebo_available():
+        return "zscale"
+    return "libplacebo-sw" if gpu.vulkan_is_software() else "libplacebo"
 
 
 # Fields that never change the picture: per-clip dialogue level / mute (manual-edit faders) and the editor's track

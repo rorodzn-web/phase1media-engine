@@ -133,6 +133,11 @@ def generate(src: Path, fingerprint: str, t0: float, t1: float, fps: float, prom
     allow_superset (automatic prompts only): reuse a cached sequence that covers the range with an equal or
     better model (`find_reusable`)."""
     import torch
+    # The exact sequence the timeline asks for (e.g. the PC's SAM 2 large masks pulled with `p1m sync pull`) is
+    # used as-is, even on a CPU host that could not make it itself.
+    asked = cache_root / mask_key(fingerprint, t0, t1, fps, prompts, model, max_side)
+    if (asked / "meta.json").exists() and not force:
+        return asked
     eff = effective_model(model, torch.cuda.is_available())
     if eff != model:
         log(f"  [mask] no CUDA: using SAM 2.1 '{eff}' instead of '{model}' (set P1M_SAM2_CPU_MODEL to change)")

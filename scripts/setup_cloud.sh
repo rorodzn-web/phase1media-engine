@@ -3,7 +3,7 @@
 # Integration plan P0 (docs/INTEGRATION_PLAN.md). Idempotent: safe to re-run in the same container.
 #
 # What it installs (all free / open licences):
-#   apt:    ffmpeg (with libass + libx264), fonts/libs Chrome needs, git
+#   apt:    ffmpeg (with libass + libx264), fonts/libs Chrome needs, git, mesa-vulkan-drivers (HDR colour)
 #   python: ./.venv with CPU-only torch, p1m[asr,dev], SAM 2 (Meta, Apache-2.0)
 #   models: SAM 2.1 'small' checkpoint (~185 MB, Apache-2.0) -> models/sam2/
 #           Whisper weights download on first `p1m transcribe` (Hugging Face, MIT)
@@ -27,6 +27,9 @@ if command -v apt-get >/dev/null; then
     libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 >/dev/null 2>&1 \
   || $SUDO apt-get install -y -qq --no-install-recommends ffmpeg git ca-certificates curl python3-venv \
     python3-pip fontconfig libnss3 libgbm1 libasound2 >/dev/null
+  # software Vulkan (lavapipe): libplacebo HDR->SDR on CPU, so iPhone HLG colour matches the PC's GPU renders
+  # (without it renders fall back to zscale: grey, flat skin - rejected by the owner 2026-12-12)
+  $SUDO apt-get install -y -qq mesa-vulkan-drivers >/dev/null 2>&1 || echo "warning: mesa-vulkan-drivers not installed"
 fi
 # capture first: under pipefail, `ffmpeg | grep -q` fails (grep exits early -> ffmpeg SIGPIPE 141) even when found
 FILTERS=$(ffmpeg -hide_banner -filters 2>/dev/null || true)

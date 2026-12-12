@@ -57,6 +57,22 @@ def cuda_device_count() -> int:
 
 
 @lru_cache(maxsize=1)
+def vulkan_is_software() -> bool:
+    """True if FFmpeg's Vulkan device is a CPU implementation (Mesa lavapipe / llvmpipe, e.g. a cloud container with
+    `mesa-vulkan-drivers`). libplacebo's contrast-recovery pass draws a grid of lines there (seen 2026-12-12)."""
+    ff = shutil.which("ffmpeg")
+    if not ff:
+        return False
+    try:
+        p = subprocess.run([ff, "-hide_banner", "-v", "verbose", "-init_hw_device", "vulkan", "-f", "lavfi", "-i",
+                            "color=black:s=64x64:d=0.04", "-f", "null", "-"], capture_output=True, timeout=30)
+        sel = [ln for ln in p.stderr.decode("utf-8", "replace").splitlines() if "selected:" in ln]
+        return bool(sel) and ("(software)" in sel[0] or "llvmpipe" in sel[0].lower())
+    except Exception:
+        return False
+
+
+@lru_cache(maxsize=1)
 def libplacebo_available() -> bool:
     """True if FFmpeg can init a Vulkan device and run the libplacebo filter (GPU HDR tonemapping)."""
     ff = shutil.which("ffmpeg")

@@ -952,6 +952,52 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
   - Editor parity: `captions.style.follow` (engine-only, unset) is left out of the fixture summary, so the app's
     fixtures stay valid.
 
+### Bold 1 on owner footage: the holiday promo, rendered in the cloud with the PC's masks (2026-12-12)
+- **Owner's choice:** "Full Bold 1 look" (orange stacks + B&W beat + movement) and "Upload PC masks".
+- **What happened:**
+  - The PC ran `p1m sync push img5842-gold --masks`; the cloud pulled 13 SAM 2 large mask sequences.
+  - `projects/img5842-gold/build/make_bold1.py` turns v0032 (Bold 2, kept) into v0033; frame QA fixes are in
+    `plan_bold1_qa.json`, giving v0034. Stack timing is kept, so every depth range is an exact cache hit.
+  - Draft render: "masks (SAM 2, cached)", face lock zoom x1.13-1.16 per take, QA PASSED, -14.8 LUFS.
+  - Pushed to the vault (revision a5f65cf2602f).
+- **Engine fixes this needed (tested):**
+  - `sam2_masks.generate` checks the exact cache entry for the requested model before the CPU fallback.
+    Previously, a CPU host asked for "large" looked up a "small" key, missed the PC's masks and recomputed them
+    (`test_exact_pulled_mask_is_used_even_without_cuda`).
+  - `render.pipeline.absolutize_assets`: music, SFX, LUT and graphic SFX paths that are relative resolve against
+    the project folder, then the engine root. A vault pull stores the project's own files project-relative, so the
+    preflight failed on `audio/jingle_bells_intro.wav` and `luts/wb_look.cube`
+    (`test_render_resolves_project_relative_assets`).
+- **Adaptations to tell the owner about:**
+  - The script has no negative line, so the B&W beat is a contrast beat: "martial arts journey with us" drains to
+    B&W, and a white flash brings colour back on "$50 off". No slash, because there is nothing to cross out.
+  - Stickers and cards were removed: snowflakes, gift box, coins, gift card, calendar.
+  - White setups were kept (the owner's "no black text" for this video).
+  - The iPhone taps and bells stay; stack hits became the Bold boom.
+- **Tests:** 435 passed, 7 skipped, 2 deselected (bt709, gold_dusk; both known in this container).
+- **Owner review of the v34 draft:**
+  - "The colour is WAY off (mainly the skin tone)."
+  - "There should be no Black & White transitions."
+- **What changed:**
+  - v35 removes the B&W beat and its flash. Bold 1 now drops the B&W beat for this owner unless asked.
+  - Cause of the colour: the cloud container had no Vulkan device, so the iPhone HLG footage went through the
+    zscale/mobius fallback. That renders flatter and greyer than the PC's libplacebo (BT.2390) path, and the
+    project's white-balance LUT, tuned on libplacebo output, made it worse.
+  - The fix is `apt-get install -y mesa-vulkan-drivers`, which gives software Vulkan (lavapipe). libplacebo then
+    runs on the CPU: the v35 draft took 106 s, and its frames match v32's colour.
+  - The owner declined adding the install to the cloud environment's setup script. Install it per session before
+    rendering HDR footage.
+- **Engine changes:**
+  - The render warns loudly on the zscale HDR fallback.
+  - `segcache.hdr_engine` puts the HDR converter into the plate key (HDR edits only), so a zscale plate is never
+    reused as a libplacebo plate (`test_plate_key_follows_the_hdr_converter`).
+  - On lavapipe, libplacebo's contrast-recovery pass draws a grid of horizontal and vertical lines over the
+    picture. It showed in the first v35 final; frame tests ruled out the output format, dithering and peak
+    detection.
+  - `gpu.vulkan_is_software()` (ffmpeg's selected device is "(software)" or llvmpipe) adds `contrast_recovery=0`
+    on software Vulkan only. The PC's GPU chain is unchanged. The plate and card cache keys tell the two apart
+    (`test_software_vulkan_turns_off_contrast_recovery`).
+
 ### Kinetic toolkit + 16:9 promos (2026-11-27)
 - **What it is:** `p1m/graphics/kinetic.py`, a reusable kinetic-motion toolkit.
   - 3D camera-rig scenes: push / orbit / tilt / dutch, whip / flip / zoom / tilt_down transitions, shake.
