@@ -28,9 +28,10 @@ from ..util import P1MError
 from .vault import sha256_file
 
 FORMAT = "p1m-sync/1"
-ALWAYS_DIRS = ("timelines", "analysis", "transcripts", "sfx", "references", "build")
-JSON_DIRS = ("timelines", "analysis", "transcripts", "build", "")     # "" = project root
-ROOT_SUFFIXES = (".json", ".py", ".md", ".txt", ".cube", ".srt", ".vtt")
+# Everything in a project travels except what is rebuilt on demand (masks, frames, cache), the draft renders
+# (renders/previews only with --previews) and incoming/ (cloud-job downloads; footage/ links to them). Custom folders
+# (audio/, luts/, graphics/, music/, ...) are included: timelines reference them.
+EXCLUDE_DIRS = {"masks", "frames", "cache", "renders", "incoming", "node_modules", "__pycache__"}
 SKIP_NAMES = {".DS_Store", "Thumbs.db", "desktop.ini"}
 MAX_JSON_REWRITE = 32 * 2**20
 MEDIA_DIRS = ("footage", "proxies", "exports", "renders")
@@ -85,10 +86,8 @@ def _save_state(root: Path, st: dict) -> None:
 
 
 def _is_json_rewritten(rel: str) -> bool:
-    if not rel.endswith(".json"):
-        return False
-    top = rel.split("/")[0] if "/" in rel else ""
-    return top in JSON_DIRS
+    """JSON travels in portable form (paths rewritten), except inside media folders."""
+    return rel.endswith(".json") and not ("/" in rel and rel.split("/")[0] in MEDIA_DIRS)
 
 
 def _walk_dir(d: Path):
@@ -111,22 +110,22 @@ def local_files(proj: Project, opt: Options) -> dict[str, Path]:
         if p.is_file():
             out[p.relative_to(root).as_posix()] = p
 
+    wanted = {"footage": opt.footage, "proxies": opt.proxies, "exports": opt.exports}
+    dirs = []
     for f in sorted(root.iterdir()):
-        if f.is_file() and f.suffix.lower() in ROOT_SUFFIXES and f.name not in SKIP_NAMES:
-            add(f)
-    dirs = list(ALWAYS_DIRS)
-    if opt.proxies:
-        dirs.append(SUBDIRS["proxies"])
-    if opt.exports:
-        dirs.append(SUBDIRS["exports"])
+        if f.name.startswith(".") or f.name in SKIP_NAMES:
+            continue
+        if f.is_file():
+            if not f.name.endswith((".part", ".tmp")):
+                add(f)
+        elif f.is_dir() and f.name not in EXCLUDE_DIRS and wanted.get(f.name, True):
+            dirs.append(f)
     if opt.previews:
-        dirs.append(SUBDIRS["previews"])
+        dirs.append(root / SUBDIRS["previews"])
     for d in dirs:
-        for f in _walk_dir(root / d):
+        for f in _walk_dir(d):
             add(f)
     if opt.footage:
-        for f in _walk_dir(root / SUBDIRS["footage"]):
-            add(f)
         # a source whose original was never linked into footage/ (ingested by absolute path) travels too
         for s in proj.meta.get("sources", {}).values():
             src = Path(s.get("linked") or s["original"])

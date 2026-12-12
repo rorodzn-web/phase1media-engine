@@ -95,10 +95,12 @@ You need Node.js 18 or later on the PC. Run these in PowerShell inside the engin
 - The cloud environment the routine runs in needs `P1M_VAULT_URL` and the token, the same as step 7.
 
 **What is synced**
-- `project.json`, plan scripts and notes at the project root.
-- `timelines/`, `analysis/`, `transcripts/`, `sfx/`, `references/` and `build/`.
-- `footage/`, `proxies/` and `exports/`.
-- Not synced: `masks/`, `frames/` and `cache/`, which are rebuilt on demand. Neither are draft previews unless you pass `--previews`.
+- Everything in the project folder, including your own folders such as `audio/`, `luts/`, `graphics/` and `music/`.
+- Footage, proxies and exports are included unless you pass `--no-footage`, `--no-proxies` or `--no-exports`.
+- Not synced:
+  - `masks/`, `frames/` and `cache/`, which are rebuilt on demand;
+  - draft renders in `renders/`, unless you pass `--previews`;
+  - `incoming/` (a job's downloads; `footage/` already has them).
 
 **Paths are made portable on the way up**
 - Footage becomes `footage/<file>`.

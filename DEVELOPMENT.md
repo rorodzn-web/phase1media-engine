@@ -902,6 +902,13 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
   - edits both ways, kept local edits, conflicts on push and pull, `--force`;
   - footage safety and media retention, the hash cache and dry run;
   - the real Worker under miniflare: auth, a 12 MB multipart upload in 5 MB parts, full sync.
+- **Live (2026-12-12):**
+  - The Worker is deployed at `p1m-vault.phase1media.workers.dev`.
+  - The PC pushed its projects, and the cloud pulled `img5842-gold` (896 MB, checksums OK).
+  - Fixes from the first real use:
+    - the client sends its own User-Agent (Cloudflare 403s Python's default);
+    - every project folder now syncs except masks, frames, cache, renders and incoming. The first version left
+      `audio/`, `luts/` and `graphics/` behind, so 22 files of the holiday promo's v0032 were missing.
 - **Lovable jobs use the vault** (P7 job state):
   - `p1m projects tag <p> --job <project_id> [--revision] [--client] [--tag]` records the job ids in project.json
     and the index.
