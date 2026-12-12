@@ -464,6 +464,117 @@ def bundle_import(bundle_dir, force) -> None:
     click.echo(f"  -> {proj.root}")
 
 
+def _sync_opts(f):
+    for opt in reversed([
+        click.option("--no-footage", is_flag=True, help="skip footage originals"),
+        click.option("--no-proxies", is_flag=True, help="skip proxies (rebuilt by `p1m ingest` if needed)"),
+        click.option("--no-exports", is_flag=True, help="skip exports/"),
+        click.option("--previews", is_flag=True, help="include renders/previews (drafts)"),
+    ]):
+        f = opt(f)
+    return f
+
+
+def _opts(no_footage, no_proxies, no_exports, previews):
+    from .storage.sync import Options
+    return Options(footage=not no_footage, proxies=not no_proxies, exports=not no_exports, previews=previews)
+
+
+@main.group("sync")
+def sync_cmd() -> None:
+    """Keep projects in the R2 vault (cloud/vault) so any machine or cloud session can open them."""
+
+
+@sync_cmd.command("push")
+@click.argument("projects", nargs=-1)
+@click.option("--all", "all_", is_flag=True, help="every project under the projects root")
+@click.option("--force", is_flag=True, help="overwrite vault copies that changed elsewhere")
+@click.option("--dry-run", is_flag=True)
+@_sync_opts
+def sync_push(projects, all_, force, dry_run, no_footage, no_proxies, no_exports, previews) -> None:
+    from .storage.sync import local_projects, push
+    from .storage.vault import backend_from_env
+    be = backend_from_env()
+    roots = local_projects() if all_ else [Project.open(p).root for p in projects]
+    if not roots:
+        raise click.UsageError("name a project or pass --all")
+    bad = 0
+    for r in roots:
+        res = push(Project(r), be, _opts(no_footage, no_proxies, no_exports, previews), force, dry_run,
+                   log=click.echo)
+        bad += len(res["plan"].conflicts)
+    if bad:
+        sys.exit(3)
+
+
+@sync_cmd.command("pull")
+@click.argument("projects", nargs=-1)
+@click.option("--all", "all_", is_flag=True, help="every project in the vault")
+@click.option("--force", is_flag=True, help="take the vault's copy of files that also changed here (not footage)")
+@click.option("--dry-run", is_flag=True)
+@_sync_opts
+def sync_pull(projects, all_, force, dry_run, no_footage, no_proxies, no_exports, previews) -> None:
+    from .storage.sync import pull, read_index
+    from .storage.vault import backend_from_env
+    be = backend_from_env()
+    slugs = sorted(read_index(be)["projects"]) if all_ else list(projects)
+    if not slugs:
+        raise click.UsageError("name a project or pass --all")
+    bad = 0
+    for s in slugs:
+        res = pull(s, be, None, _opts(no_footage, no_proxies, no_exports, previews), force, dry_run, log=click.echo)
+        bad += len(res["plan"].conflicts)
+    if bad:
+        sys.exit(3)
+
+
+@sync_cmd.command("status")
+@click.argument("projects", nargs=-1)
+@click.option("--all", "all_", is_flag=True)
+@click.option("--json", "as_json", is_flag=True)
+def sync_status(projects, all_, as_json) -> None:
+    from collections import Counter
+    from .storage.sync import local_projects, read_index, status
+    from .storage.vault import backend_from_env
+    be = backend_from_env()
+    if all_ or not projects:
+        slugs = sorted({p.name for p in local_projects()} | set(read_index(be)["projects"]))
+    else:
+        slugs = [Project.open(p).root.name if (Path(p) / "project.json").exists() else p for p in projects]
+    rows = [status(s, be) for s in slugs]
+    if as_json:
+        click.echo(json.dumps(rows, indent=1))
+        return
+    for r in rows:
+        where = "local+vault" if r["local"] and r["remote"] else ("local only" if r["local"] else "vault only")
+        c = Counter(r["files"].values())
+        state = ", ".join(f"{n} {k}" for k, n in sorted(c.items())) or "in sync"
+        click.echo(f"{r['project']:<36} {where:<12} {state}")
+        if projects:
+            for rel, k in sorted(r["files"].items()):
+                click.echo(f"    {k:<12} {rel}")
+
+
+@main.command("projects")
+@click.option("--json", "as_json", is_flag=True)
+def projects_cmd(as_json) -> None:
+    """List projects in the vault (index.json) and which of them are on this machine."""
+    from .storage.sync import local_projects, read_index
+    from .storage.vault import backend_from_env
+    idx = read_index(backend_from_env())["projects"]
+    here = {p.name for p in local_projects()}
+    if as_json:
+        click.echo(json.dumps({"vault": idx, "local": sorted(here)}, indent=1))
+        return
+    for slug, p in sorted(idx.items(), key=lambda kv: kv[1].get("pushed_at") or "", reverse=True):
+        mark = "*" if slug in here else " "
+        click.echo(f"{mark} {slug:<36} {(p.get('pushed_at') or '')[:10]}  {p.get('bytes', 0) / 2**20:>8.0f} MB  "
+                   f"{p.get('latest_timeline') or '-':<6} {p.get('latest_export') or ''}")
+    for slug in sorted(here - set(idx)):
+        click.echo(f"  {slug:<36} (not in the vault yet: p1m sync push {slug})")
+    click.echo("* = on this machine")
+
+
 @main.command("remux-audio")
 @click.argument("project")
 @click.option("--version", "-v", type=int, help="timeline with the new sound (default: latest)")

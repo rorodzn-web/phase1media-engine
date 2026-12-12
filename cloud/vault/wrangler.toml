@@ -1,0 +1,12 @@
+# Deploy from this folder on the PC (see cloud/vault/README.md):
+#   npx wrangler login
+#   npx wrangler r2 bucket create phase1media
+#   npx wrangler secret put VAULT_TOKEN
+#   npx wrangler deploy
+name = "p1m-vault"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "phase1media"

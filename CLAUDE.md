@@ -38,6 +38,8 @@ p1m timeline show <name>                     # review; refine with `p1m timeline
 p1m render <name>                            # draft (proxies, 960 px) + automatic QA
 p1m render <name> --final                    # full-res from originals
 ```
+**Projects live in the R2 vault** (`cloud/vault/README.md`): `p1m projects` lists them, `p1m sync pull <p>` opens one
+on this machine (also in a cloud session), `p1m sync push <p>` after work. Name projects `YYYY-MM_<client>_<slug>`.
 HLG/PQ (phone HDR) sources get `input_transform: hdr_to_sdr` from the planner automatically (tag-driven).
 If ingest reports `s-log3*`, attach a conversion LUT before rendering:
 `p1m timeline apply <name> set_input_lut '{"source":"<id>","lut":"library/luts/<sony>.cube"}'`.

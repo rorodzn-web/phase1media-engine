@@ -61,6 +61,31 @@ def _sha256(p: Path) -> str:
     return h.hexdigest()
 
 
+def portable_fixer(proj: Project):
+    """(fix, footage) for a project: `fix(str)` rewrites one path string to its portable form; `footage` maps each
+    source's normalised original/linked path to "footage/<file>". Shared by bundles and `p1m sync`."""
+    footage: dict[str, str] = {}
+    for s in proj.meta.get("sources", {}).values():
+        src = Path(s.get("linked") or s["original"])
+        for k in ("original", "linked"):
+            if s.get(k):
+                footage[_norm(s[k])] = f"footage/{src.name}"
+    proj_root, engine_root = _norm(str(proj.root.resolve())), _norm(str(ENGINE_ROOT))
+    return (lambda v: _portable(v, footage, proj_root, engine_root)), footage
+
+
+def portable_json(path: Path, fix) -> bytes:
+    return json.dumps(_walk(json.loads(path.read_text(encoding="utf-8-sig")), fix), indent=1).encode("utf-8")
+
+
+def localize_json(path: Path) -> None:
+    """Expand ${P1M_ENGINE} in a JSON file pulled from a bundle / the vault."""
+    engine = str(ENGINE_ROOT).replace("\\", "/")
+    expand = lambda v: v.replace(TOKEN, engine) if TOKEN in v else v  # noqa: E731
+    path.write_text(json.dumps(_walk(json.loads(path.read_text(encoding="utf-8-sig")), expand), indent=1),
+                    encoding="utf-8")
+
+
 def export_bundle(proj: Project, out_dir: Path, footage_mode: str = "copy", crf: int = 16,
                   with_masks: bool = False, log=print) -> Path:
     """footage_mode: 'copy' (bit-exact) | 'reencode' (x264 CRF `crf`, audio copied - for size-limited transport)
@@ -133,13 +158,11 @@ def import_bundle(bundle_dir: Path, projects_root: Path | None = None, force: bo
             raise P1MError(f"{dest} exists (use --force to replace it)")
         shutil.rmtree(dest)
     shutil.copytree(bundle_dir, dest)
-    engine = str(ENGINE_ROOT).replace("\\", "/")
-    expand = lambda v: v.replace(TOKEN, engine) if TOKEN in v else v  # noqa: E731
     for f in [dest / "project.json"] + sorted(dest.glob("*.json")) + sorted((dest / "timelines").glob("*.json")) \
             + sorted((dest / "analysis").glob("*.json")):
         if f.name == "bundle.json" or not f.exists():
             continue
-        f.write_text(json.dumps(_walk(json.loads(f.read_text(encoding="utf-8")), expand), indent=1), encoding="utf-8")
+        localize_json(f)
     proj = Project(dest)
     meta = proj.meta
     from .media.probe import probe

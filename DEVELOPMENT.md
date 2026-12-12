@@ -290,6 +290,7 @@ effects in `p1m/graphics/effects.py`; every effect example validates (test). Sta
 | CLI: generate masks | 🟡 | Masks are generated automatically by `p1m render` for the ranges that need them (cached); no standalone `p1m mask` command yet |
 | Caching: transcription, analysis | ✅ | Cache keys include fingerprint + params |
 | Caching: masking | ✅ | content-keyed mask cache (fingerprint + range + prompts + model); card media cache |
+| Projects reachable from any machine (owner request 2026-12-12, extends §13) | 🟡 | `p1m sync push/pull/status`, `p1m projects` + R2 vault Worker (`cloud/vault`); tested against a folder backend and the Worker under miniflare (`tests/test_sync.py`); the owner's real Cloudflare deploy is pending |
 
 ### §14 Development requirements
 | Requirement | Status | Evidence / gap |
@@ -873,6 +874,37 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
   costs resolution (base zoom ~x1.2 before punches).
 - **Status: partial:** tested on one fixture; not yet used on owner footage or a 16:9 source with a moving
   presenter.
+
+### Project vault: R2 + `p1m sync` (2026-12-12, cloud session)
+- **Owner request:** reach projects from anywhere. The owner approved paid Cloudflare R2 ($0.015/GB-month).
+- **Design:**
+  - `cloud/vault/worker.js` is a Worker in front of one R2 bucket and uses a bearer token.
+  - Cloud sessions can only hold header-injected secrets, so S3 request signing is impossible there.
+  - The Worker has no delete endpoint.
+  - It does multipart uploads for large footage.
+  - Setup guide: `cloud/vault/README.md`.
+- **Engine:**
+  - `p1m/storage/vault.py`:
+    - `VaultBackend` (urllib, with retries and multipart above 80 MB in 64 MB parts);
+    - `DirBackend`;
+    - configured from `P1M_VAULT_URL`, `P1M_VAULT_TOKEN` (or the proxy-injected secret) or `P1M_VAULT_DIR`.
+  - `p1m/storage/sync.py`:
+    - each project has a manifest (sha256 + size, written last) and a bucket `index.json`/`INDEX.md`;
+    - JSON is stored portable (`bundle.portable_fixer`/`localize_json`, now shared with bundles);
+    - `cache/sync.json` holds a hash cache and the last-synced base, which drives three-way conflict detection;
+    - footage is never overwritten, and symlinks are never written through;
+    - media entries are never dropped by a machine that doesn't hold them;
+    - masks, frames and cache are not synced.
+  - CLI: `p1m sync push|pull|status [--all] [--force] [--dry-run] [--no-footage --no-proxies --no-exports --previews]`
+    and `p1m projects`.
+- **Tests:** `tests/test_sync.py` (7) covers:
+  - two-machine round trip (portable paths, ${P1M_ENGINE});
+  - edits both ways, kept local edits, conflicts on push and pull, `--force`;
+  - footage safety and media retention, the hash cache and dry run;
+  - the real Worker under miniflare: auth, a 12 MB multipart upload in 5 MB parts, full sync.
+- **Status: partial.** Pending the owner's Cloudflare deploy and a first real push from the PC (`p1m sync push --all`).
+  - Once deployed: set `P1M_VAULT_URL` on the cloud environment and save the token as a network secret for the
+    workers.dev host (request_credential, never in chat).
 
 ### Kinetic toolkit + 16:9 promos (2026-11-27)
 - **What it is:** `p1m/graphics/kinetic.py`, a reusable kinetic-motion toolkit.

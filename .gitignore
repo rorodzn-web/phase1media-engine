@@ -30,3 +30,7 @@ exports_sfx/
 
 # engine temp (renders, bundles) - kept on the engine's drive, see p1m.cli.use_engine_tmp
 .tmp/
+
+# vault worker dev deps
+cloud/vault/node_modules/
+cloud/vault/.wrangler/
