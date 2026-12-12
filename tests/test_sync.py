@@ -276,3 +276,25 @@ def test_vault_client_identifies_itself_and_explains_refusals(monkeypatch):
         assert len(seen) == 3 and all(ua == V.USER_AGENT for ua in seen)
     finally:
         srv.shutdown()
+
+
+def test_custom_project_folders_travel(tmp_path):
+    """Timelines reference project folders beyond the standard ones (audio/, luts/, graphics/, music/): all of
+    them sync; only rebuildable folders (masks, frames, cache), draft renders and incoming/ stay behind."""
+    be = DirBackend(tmp_path / "vault")
+    a, _ = _make_project(tmp_path)
+    for rel, data in {"audio/jingle.wav": b"wav", "luts/look.cube": b"LUT", "graphics/snow.png": b"png",
+                      "music/track.mp3": b"mp3", "incoming/IMG_1.MOV": b"dup", "renders/previews/d.mp4": b"d",
+                      "cache/x.bin": b"c", "notes.txt": b"hi"}.items():
+        (a.root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (a.root / rel).write_bytes(data)
+    (a.root / "graphics" / "layout.json").write_text(json.dumps({"img": str(a.root / "graphics" / "snow.png")}))
+    files = _q(a, be)["manifest"]["files"]
+    for rel in ("audio/jingle.wav", "luts/look.cube", "graphics/snow.png", "music/track.mp3", "notes.txt",
+                "graphics/layout.json"):
+        assert rel in files, rel
+    assert not any(k.startswith(("incoming/", "renders/", "cache/", "masks/", "frames/")) for k in files)
+    b = Project(_p(a.root.name, be, tmp_path / "B")["root"])
+    assert (b.root / "luts" / "look.cube").read_bytes() == b"LUT"
+    assert json.loads((b.root / "graphics" / "layout.json").read_text())["img"] == "graphics/snow.png"
+    assert S.status(b, be)["files"] == {} and S.status(a, be)["files"] == {}
