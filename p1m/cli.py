@@ -470,14 +470,17 @@ def _sync_opts(f):
         click.option("--no-proxies", is_flag=True, help="skip proxies (rebuilt by `p1m ingest` if needed)"),
         click.option("--no-exports", is_flag=True, help="skip exports/"),
         click.option("--previews", is_flag=True, help="include renders/previews (drafts)"),
+        click.option("--masks/--no-masks", default=None,
+                     help="SAM 2 mask caches (push: only with --masks; pull: taken unless --no-masks)"),
     ]):
         f = opt(f)
     return f
 
 
-def _opts(no_footage, no_proxies, no_exports, previews):
+def _opts(no_footage, no_proxies, no_exports, previews, masks=None):
     from .storage.sync import Options
-    return Options(footage=not no_footage, proxies=not no_proxies, exports=not no_exports, previews=previews)
+    return Options(footage=not no_footage, proxies=not no_proxies, exports=not no_exports, previews=previews,
+                   masks=masks)
 
 
 @main.group("sync")
@@ -491,7 +494,7 @@ def sync_cmd() -> None:
 @click.option("--force", is_flag=True, help="overwrite vault copies that changed elsewhere")
 @click.option("--dry-run", is_flag=True)
 @_sync_opts
-def sync_push(projects, all_, force, dry_run, no_footage, no_proxies, no_exports, previews) -> None:
+def sync_push(projects, all_, force, dry_run, no_footage, no_proxies, no_exports, previews, masks) -> None:
     from .storage.sync import local_projects, push
     from .storage.vault import backend_from_env
     be = backend_from_env()
@@ -500,7 +503,7 @@ def sync_push(projects, all_, force, dry_run, no_footage, no_proxies, no_exports
         raise click.UsageError("name a project or pass --all")
     bad = 0
     for r in roots:
-        res = push(Project(r), be, _opts(no_footage, no_proxies, no_exports, previews), force, dry_run,
+        res = push(Project(r), be, _opts(no_footage, no_proxies, no_exports, previews, masks), force, dry_run,
                    log=click.echo)
         bad += len(res["plan"].conflicts)
     if bad:
@@ -513,7 +516,7 @@ def sync_push(projects, all_, force, dry_run, no_footage, no_proxies, no_exports
 @click.option("--force", is_flag=True, help="take the vault's copy of files that also changed here (not footage)")
 @click.option("--dry-run", is_flag=True)
 @_sync_opts
-def sync_pull(projects, all_, force, dry_run, no_footage, no_proxies, no_exports, previews) -> None:
+def sync_pull(projects, all_, force, dry_run, no_footage, no_proxies, no_exports, previews, masks) -> None:
     from .storage.sync import pull, read_index
     from .storage.vault import backend_from_env
     be = backend_from_env()
@@ -522,7 +525,7 @@ def sync_pull(projects, all_, force, dry_run, no_footage, no_proxies, no_exports
         raise click.UsageError("name a project or pass --all")
     bad = 0
     for s in slugs:
-        res = pull(s, be, None, _opts(no_footage, no_proxies, no_exports, previews), force, dry_run, log=click.echo)
+        res = pull(s, be, None, _opts(no_footage, no_proxies, no_exports, previews, masks), force, dry_run, log=click.echo)
         bad += len(res["plan"].conflicts)
     if bad:
         sys.exit(3)

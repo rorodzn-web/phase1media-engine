@@ -909,6 +909,11 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
     - the client sends its own User-Agent (Cloudflare 403s Python's default);
     - every project folder now syncs except masks, frames, cache, renders and incoming. The first version left
       `audio/`, `luts/` and `graphics/` behind, so 22 files of the holiday promo's v0032 were missing.
+- **`--masks`:**
+  - `p1m sync push --masks` uploads the PC's SAM 2 caches; masks are keyed by footage fingerprint, so they stay
+    valid on pulled bit-exact footage.
+  - A plain push never drops them, and pull takes them unless `--no-masks`.
+  - Test: `test_masks_travel_only_when_asked_and_are_kept`.
 - **Lovable jobs use the vault** (P7 job state):
   - `p1m projects tag <p> --job <project_id> [--revision] [--client] [--tag]` records the job ids in project.json
     and the index.

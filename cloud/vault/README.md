@@ -85,6 +85,7 @@ You need Node.js 18 or later on the PC. Run these in PowerShell inside the engin
 | Compare this machine with the vault | `p1m sync status [<project>]` |
 | Small machine: no footage or proxies | `p1m sync pull <project> --no-footage --no-proxies` |
 | Also keep draft renders | `--previews` |
+| Share the PC's SAM 2 masks (saves a cloud session up to ~3 s per masked frame) | `p1m sync push <project> --masks` |
 | Find a project | `p1m projects find smith` or `p1m projects find --job <Lovable project id>` |
 | Label a project | `p1m projects tag <project> --client "Smith Realty" --tag holiday` |
 
@@ -98,7 +99,9 @@ You need Node.js 18 or later on the PC. Run these in PowerShell inside the engin
 - Everything in the project folder, including your own folders such as `audio/`, `luts/`, `graphics/` and `music/`.
 - Footage, proxies and exports are included unless you pass `--no-footage`, `--no-proxies` or `--no-exports`.
 - Not synced:
-  - `masks/`, `frames/` and `cache/`, which are rebuilt on demand;
+  - `masks/` unless you push with `--masks` (masks pushed once stay in the vault, and pull takes them unless
+    `--no-masks`);
+  - `frames/` and `cache/`, which are rebuilt on demand;
   - draft renders in `renders/`, unless you pass `--previews`;
   - `incoming/` (a job's downloads; `footage/` already has them).
 
