@@ -15,6 +15,10 @@ Load `phase1media-master` first; this skill is the job contract. The look follow
 - **Cloud:** `"cloud"`; the payload is in the routine message.
   - CPU only; SAM 2 takes ~3 s per masked frame.
   - Run `bash scripts/setup_cloud.sh` first if `.venv` is missing.
+  - **Before any render (draft or final):** make sure software Vulkan is installed, or iPhone HDR footage
+    renders with grey, flat skin. Check with `ls /usr/share/vulkan/icd.d/lvp_icd.json`; if it is missing, run
+    `apt-get install -y -q mesa-vulkan-drivers` (add `apt-get update -q` first if needed). A render that prints
+    "WARNING: HDR (HLG/PQ) footage but no Vulkan device" must not be delivered: install it and render again.
 
 **Status:**
 - **Tested:** the `p1m job` commands, against a local fake app and real footage.
