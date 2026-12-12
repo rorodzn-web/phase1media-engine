@@ -65,7 +65,12 @@ and save it through `TimelineStore.save` - never overwrite version files.
   edits reproducible. To rebuild: `p1m timeline revert <p> <base>`, then batch.
 - **Sound-only revision:** `p1m remux-audio <p> -v <new> --base <rendered>`. It reuses the rendered picture
   (seconds, not minutes) and refuses if the picture changed. See the `p1m-sound` skill.
-- **Move a project PC ↔ cloud:**
+- **Open a project on any machine (preferred):** the R2 vault (`cloud/vault/README.md`).
+  - `p1m projects` lists the vault (`p1m projects find <text>` / `--job <lovable id>`, `p1m projects tag <p> --client X`); `p1m sync pull <p>` brings one here (footage, proxies, exports included;
+    `--no-footage --no-proxies` for a light copy); `p1m sync push <p>` after work; `p1m sync status` compares.
+  - Conflicts (changed here and in the vault) are skipped and reported; footage is never overwritten.
+  - Needs `P1M_VAULT_URL`; on the PC also `P1M_VAULT_TOKEN`; in a cloud session the token is a network secret.
+- **Move a project PC ↔ cloud as a folder (no vault):**
   - `p1m bundle export <p> <dir> [--footage copy|reencode|none] [--with-masks]`.
   - `p1m bundle import <dir> [--force]`.
   - The bundle has portable paths, and the footage is sha256-checked.

@@ -55,6 +55,13 @@ def move_state(m: CameraMove, t: float) -> tuple[float, tuple[float, float]]:
     return m.from_scale + (m.to_scale - m.from_scale) * p, m.anchor
 
 
+def move_at(tl: Timeline, t: float) -> CameraMove | None:
+    for m in tl.camera:
+        if m.start <= t < m.end:
+            return m
+    return None
+
+
 def camera_at(tl: Timeline, t: float) -> tuple[float, tuple[float, float]]:
     for m in tl.camera:
         if m.start <= t < m.end:
@@ -63,18 +70,44 @@ def camera_at(tl: Timeline, t: float) -> tuple[float, tuple[float, float]]:
 
 
 def affine_for(src_w: int, src_h: int, out_w: int, out_h: int, focus: tuple[float, float],
-               zoom: float, anchor: tuple[float, float], mode: str = "cover") -> np.ndarray:
+               zoom: float, anchor: tuple[float, float], mode: str = "cover",
+               lock: tuple[tuple[float, float], tuple[float, float]] | None = None, roll: float = 0.0) -> np.ndarray:
     """2x3 matrix mapping source pixel coords -> output pixel coords.
 
     1. Base fit: 'cover' scales the source to fill the output (crop), centred on `focus` (normalised
        source point) and clamped so no borders appear. 'contain' letterboxes.
     2. Zoom about `anchor` (normalised OUTPUT point): the source pixel under the anchor stays put.
-    3. Result is clamped again so zoomed frames never reveal borders (cover mode)."""
+    3. Result is clamped again so zoomed frames never reveal borders (cover mode).
+
+    Face lock: `lock` = (source point, output point), both normalised: the source point (the tracked nose) is
+    placed exactly on the output point at this zoom (focus/anchor are ignored), then clamped like any frame.
+    `roll` (degrees, lock only) rotates the picture about the locked point; the clamp then keeps the rotated
+    output rectangle inside the source."""
     if mode == "cover":
         b = max(out_w / src_w, out_h / src_h)
     else:
         b = min(out_w / src_w, out_h / src_h)
     cx, cy = out_w / 2.0, out_h / 2.0
+    if lock is not None:
+        (sx, sy), (lx, ly) = lock
+        k = b * zoom
+        ax, ay = lx * out_w, ly * out_h
+        th = math.radians(roll)
+        c, s = math.cos(th), math.sin(th)
+        # source point that lands on the output centre (rotation about the locked point)
+        dx, dy = (cx - ax) / k, (cy - ay) / k
+        P = (sx * src_w, sy * src_h)
+        px, py = P[0] + c * dx + s * dy, P[1] - s * dx + c * dy
+        if mode == "cover" or zoom >= 1.0:
+            rw = (out_w * abs(c) + out_h * abs(s)) / (2 * k)
+            rh = (out_w * abs(s) + out_h * abs(c)) / (2 * k)
+            if rw * 2 <= src_w:
+                px = _clamp(px, rw, src_w - rw)
+            if rh * 2 <= src_h:
+                py = _clamp(py, rh, src_h - rh)
+        # output = k * R(-roll) * (src - p) + centre
+        return np.array([[k * c, -k * s, cx - k * (c * px - s * py)],
+                         [k * s, k * c, cy - k * (s * px + c * py)]], dtype=np.float64)
     # source point at output centre at zoom 1
     p0x, p0y = focus[0] * src_w, focus[1] * src_h
     if mode == "cover":
@@ -108,3 +141,27 @@ def max_zoom_in_range(tl: Timeline, t0: float, t1: float, fps: float) -> float:
             for t in np.linspace(max(m.start, t0), min(m.end, t1) - 1e-6, n):
                 z = max(z, move_state(m, float(t))[0])
     return z
+
+
+def lock_zoom_needed(src_w: int, src_h: int, out_w: int, out_h: int, points, at: tuple[float, float],
+                     rolls=None, mode: str = "cover") -> float:
+    """Smallest zoom at which every locked frame (normalised source points `points`, held at output point `at`,
+    optional per-frame roll in degrees) stays clear of the frame edges (no clamping). Exact: each output corner
+    maps to src = P + R(roll)^-1 (corner - at) / k, which is linear in 1/k."""
+    if mode != "cover" or not len(points):
+        return 1.0
+    b = max(out_w / src_w, out_h / src_h)
+    ax, ay = at[0] * out_w, at[1] * out_h
+    corners = [(x - ax, y - ay) for x in (0.0, out_w) for y in (0.0, out_h)]
+    k_req = b
+    for i, (sx, sy) in enumerate(points):
+        th = math.radians(rolls[i]) if rolls is not None else 0.0
+        c, s = math.cos(th), math.sin(th)
+        P = (sx * src_w, sy * src_h)
+        for dx, dy in corners:
+            for u, p0, size in ((c * dx + s * dy, P[0], src_w), (-s * dx + c * dy, P[1], src_h)):
+                if u < 0:
+                    k_req = max(k_req, -u / max(p0, 1e-6))
+                elif u > 0:
+                    k_req = max(k_req, u / max(size - p0, 1e-6))
+    return k_req / b

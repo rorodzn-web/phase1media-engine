@@ -39,7 +39,7 @@ export const Composite: React.FC<CompositeProps> = ({timeline, job}) => {
         {subject ? <Img src={staticFile(`${job.subjectDir}/${pad6(frame)}.png`)}
           style={{position: 'absolute', inset: 0, width: '100%', height: '100%'}} /> : null}
         <Layer els={by('foreground')} />
-        {timeline.captions.enabled ? <Captions tl={{...timeline, fonts: job.fonts}} /> : null}
+        {timeline.captions.enabled ? <Captions tl={{...timeline, fonts: job.fonts}} follow={job.tracks?.['__captions__'] as number[][] | undefined} /> : null}
         <Layer els={by('overlay')} />
       </AbsoluteFill>
     </CompCtx.Provider>

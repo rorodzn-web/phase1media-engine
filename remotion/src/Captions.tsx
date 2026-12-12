@@ -25,13 +25,17 @@ const Item: React.FC<{item: CaptionItem; style: CaptionStyle; t: number; fonts?:
   const {width, height, fps} = useVideoConfig();
   const st = {...style, ...(item.style as Partial<CaptionStyle>)};
   const typo = item.typo ?? legacyTypo(item, st);
-  const fit = item.layout?.fit ?? 1;
-  const lines = item.layout?.lines ?? [{y: item.layout?.y ?? item.position?.[1] ?? st.position_y, words: item.words.map((_, i) => i)}];
-  const cx = (item.layout?.x ?? item.position?.[0] ?? 0.5) * width;
   const n = item.words.length;
   // index of the word being spoken (highlight / reveal step) - same step boundaries as the ASS events
   let active = -1;
   for (let i = 0; i < n; i++) if (t >= (i === 0 ? item.start : item.words[i].start)) active = i;
+  // word mode: libass lays each word out on its own, so use that word's layout (fit, centre), not the page's
+  const wl = st.mode === 'word' ? item.word_layouts?.[Math.max(active, 0)] : undefined;
+  const lay = wl ?? item.layout;
+  const fit = lay?.fit ?? 1;
+  const lines = wl ? [{y: wl.lines?.[0]?.y ?? wl.y, words: [Math.max(active, 0)]}]
+    : item.layout?.lines ?? [{y: item.layout?.y ?? item.position?.[1] ?? st.position_y, words: item.words.map((_, i) => i)}];
+  const cx = (lay?.x ?? item.position?.[0] ?? 0.5) * width;
   const ageOf = (i: number) => t - (i === 0 ? item.start : item.words[i].start);
   const lineAge = t - item.start;
   const linePop = st.animation === 'pop' && st.mode !== 'reveal'
@@ -81,11 +85,29 @@ const Item: React.FC<{item: CaptionItem; style: CaptionStyle; t: number; fonts?:
   );
 };
 
-export const Captions: React.FC<{tl: Timeline}> = ({tl}) => {
+/** Caption offset at a frame from the engine's follow track ([[frame, dx, dy], ...] sorted by frame). */
+const followAt = (follow: number[][] | undefined, frame: number): [number, number] => {
+  if (!follow || !follow.length) return [0, 0];
+  let lo = 0, hi = follow.length - 1;
+  if (frame <= follow[0][0]) return [follow[0][1], follow[0][2]];
+  if (frame >= follow[hi][0]) return [follow[hi][1], follow[hi][2]];
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (follow[mid][0] <= frame) lo = mid; else hi = mid; }
+  const a = follow[lo], b = follow[hi], f = (frame - a[0]) / Math.max(1, b[0] - a[0]);
+  return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+};
+
+// `follow` (captions.style.follow): the engine resolves the presenter's nose on screen per frame (through the same
+// camera transform as the plate) and exports the caption offsets as job.tracks.__captions__.
+export const Captions: React.FC<{tl: Timeline; follow?: number[][]}> = ({tl, follow}) => {
   const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
+  const {fps, width, height} = useVideoConfig();
   useEngineFonts(tl.fonts);
   const t = frame / fps;
   const item = tl.captions.items.find((i) => i.burn_in !== false && t >= i.start && t < i.end);
-  return item ? <Item item={item} style={tl.captions.style} t={t} fonts={tl.fonts} /> : null;
+  if (!item) return null;
+  const [dx, dy] = followAt(follow, frame);
+  const body = <Item item={item} style={tl.captions.style} t={t} fonts={tl.fonts} />;
+  return dx || dy
+    ? <div style={{position: 'absolute', inset: 0, transform: `translate(${dx * width}px, ${dy * height}px)`}}>{body}</div>
+    : body;
 };

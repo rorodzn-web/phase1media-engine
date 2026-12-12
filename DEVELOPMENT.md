@@ -94,7 +94,7 @@ reference analysis (§3), colour grading (§9), and 5 of 7 presets (§11).
 | Word-level transcription | ✅ | GPU, verified on a real iPhone recording (IMG_0088: 12/12 words, conf ≥ 0.89) |
 | Pauses, fillers, repeated takes, dialogue cut points | ✅ | test_dialogue_*; real Whisper fillers cut correctly; 🔵 retakes not yet on real speech |
 | Detect subjects, faces, positions | ✅ | `p1m/analysis/tracking.py` (Keypoint R-CNN, GPU) in `p1m analyze`: person box + face (centre, radius) per sample; visualised on IMG_0088 (all correct) |
-| Track subject movement | ✅ | interpolated + smoothed subject/face track; arbitrary feature points via `p1m track-point` (LK, forward-backward checked, < 1 % error vs known trajectory, occlusion flagged) |
+| Track subject movement | ✅ | interpolated + smoothed subject/face track; arbitrary feature points via `p1m track-point` (LK, forward-backward checked, < 1 % error vs known trajectory, occlusion flagged); per-frame nose path for the face-lock camera + captions that follow the head (`p1m facelock`, partial: one fixture) |
 | Shot-change detection | ✅ | test_scene_cuts |
 | Identify usable B-roll | ❌ | Shots are listed, but there's no usability scoring (sharpness, shake, exposure, content) |
 | Audio levels, music beats, transients | ✅ | test_loudness, test_onsets_and_silence, beat grid ±25 ms |
@@ -290,6 +290,7 @@ effects in `p1m/graphics/effects.py`; every effect example validates (test). Sta
 | CLI: generate masks | 🟡 | Masks are generated automatically by `p1m render` for the ranges that need them (cached); no standalone `p1m mask` command yet |
 | Caching: transcription, analysis | ✅ | Cache keys include fingerprint + params |
 | Caching: masking | ✅ | content-keyed mask cache (fingerprint + range + prompts + model); card media cache |
+| Projects reachable from any machine (owner request 2026-12-12, extends §13) | 🟡 | `p1m sync push/pull/status`, `p1m projects` + R2 vault Worker (`cloud/vault`); tested against a folder backend and the Worker under miniflare (`tests/test_sync.py`); the owner's real Cloudflare deploy is pending |
 
 ### §14 Development requirements
 | Requirement | Status | Evidence / gap |
@@ -787,6 +788,133 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
   - Known limit: ORB can lock onto big moving text, and frames with < 25 % inliers count as no motion.
   - SFX are not classified: transients fire on consonants.
   - Fonts are inferred.
+
+### Bold style — from a liked reel (2026-12-10, cloud session)
+- **What it is:** a new style named "Bold" from instagram.com/reel/DgKjt71xR3c (owner request). Skill
+  `.claude/skills/bold/` (SKILL.md, `references/` = style_guide.md + style_tokens.json + board.json,
+  `reference_build/make_plan.py` = plan template with helpers `stack`, `lower`, `shot_camera`/`K`, `bw`, `slash`,
+  `house`). Router row + skill map entry in `phase1media-master`. Board: `References/style_boards/p1m-bold`
+  (outside git; published as a private artifact).
+- **Board:** 1067 frames measured, 2 cuts (spin blur #250, flash #380), 7 zoom events, 20 rules with evidence;
+  `p1m ref-board render` check passed. Instagram rate-limits cloud IPs (HTTP 429), so the owner uploaded the
+  MP4 and `fetch` measured it in place (it skips the download when `source.mp4` exists).
+  - The cloud venv lacked `yt-dlp` and `rapidocr_onnxruntime` + `onnxruntime` (analyze-ref); installed with pip.
+- **Engine test** (`make_plan.py` on the `hormozi-dialed` fixture, first 11.5 s, draft 540x960):
+  - Tested and working: hook stack behind the head from frame 1 (SAM 2 small, 0 flagged frames), running one-word
+    captions continuing under an upper-only stack and hidden under chest stacks, keyframed punches that hold and
+    pull out, whole-frame B&W via a grey overlay shape with `style.blend: "saturation"`, CC0 boom cues, QA PASSED
+    (-14.4 LUFS).
+  - Fixed after the first draft: caption `font_size` 0.072 -> 0.115 (Montserrat 800 word mode), lower-stack line
+    spacing, short payoffs ("six") raised above the head top, slash in ink on light backdrops.
+  - **Engine fix (caption parity):** in word mode the Remotion compositor used the whole page's layout, so words
+    on a long page were shrunk to fit it (and could sit on another line's y), while libass lays out each word
+    alone. `composite.export_captions` now exports `word_layouts` (one single-word layout per word) and
+    `Captions.tsx` draws the active word with it. Tests: `test_word_mode_exports_single_word_layouts_like_libass`,
+    `test_non_word_modes_export_no_word_layouts`. Re-rendered: captions the same size throughout.
+  - Not built: the reel's rotational spin blur (use `set_transition zoom`), the orange-over-white shimmer sweep.
+  - `pytest -q`: 245 passed, 4 skipped; `test_render.py::test_colour_matrix_is_bt709` fails here with and without
+    this change (one channel off by 5 vs a tolerance of 4; this container's ffmpeg), so it was deselected.
+- **Status: partial** — the style renders end to end on one fixture; not yet used on owner footage. Fonts
+  (Montserrat) are inferred; the house icon helper is written but was not in the test (no house in that dialogue).
+
+#### Face lock + captions that ride the head (2026-12-11/12, cloud session)
+- **Owner's note:** "the face tracking keeps the speaker's head in the center of the frame the whole time (looks
+  like his nose is centered) and the captions follow that same tracking" (like a tracking stabilizer plugin).
+- **Measured on the reel** (every 3rd frame; nose: keypoint R-CNN; caption: RapidOCR; background: measure.json ORB
+  transforms):
+  - Shots 1 and 3: nose at (0.50, 0.44), s.d. 0.44-0.51 % of the width, while the background moves up to 13 %.
+  - Shot 2 (8.3-12.6 s): looser lock; captions copy the nose's motion within ~0.2 %.
+  - Captions sit 0.125 below the nose. No roll lock evident.
+- **Engine (new):**
+  - `p1m/analysis/facelock.py`: per-frame nose path, detector anchors (keypoint R-CNN at 4 fps, internal size
+    480) fused with LK optical flow (flow + median-filtered, 1 s-smoothed correction; flow breaks start new
+    segments). Cached as `analysis/<src>.facelock.json`; computed on first render or with `p1m facelock <p>`
+    (31 s of 1080x1920 = 2 min on this CPU; median frame-to-frame jitter < 2 px @1080).
+  - `CameraMove.lock` (`CameraLock`: target nose, `at`, `smoothing` s, `strength`, `rotate`, `auto_zoom`).
+    `affine_for(..., lock=, roll=)` places the nose exactly on `at`; `lock_zoom_needed` (exact, corner-based)
+    gives the constant per-clip base zoom; the move's scales multiply it, so punches stay punches.
+    `visible_window` handles rotated frames.
+  - `captions.style.follow` (`CaptionFollow`): the compositor resolves the nose on screen per frame (through the
+    same camera transform as the plate) and exports offsets as `job.tracks.__captions__`; `Captions.tsx`
+    translates the caption. A timeline with `follow` renders through the compositor.
+  - Track target `nose` for elements (falls back to the 6 fps face centre if there is no face-lock path).
+  - Ops `lock_face` / `unlock_face`.
+  - Tests: `tests/test_facelock.py`, 11 tests:
+    - exact lock with and without roll, plus the no-border guarantee at the needed zoom;
+    - 16:9 source into 9:16 output;
+    - path interpolation and smoothing, and outlier rejection;
+    - FrameRenderer holding a moving nose on the lock point;
+    - caption follow offsets and renderer choice;
+    - the `lock_face` op.
+- **Bold template:**
+  - `make_plan.py` locks every shot at (0.5, 0.44) with smoothing 0.4 s; that leaves the reel's residual head
+    motion (s.d. ~0.45 %), and the captions and stacks ride it.
+  - `CAPTION_DROP` sets the caption height below the nose: 0.125 in the reel's mid shot, 0.18 in a close-up.
+  - Stack positions are nose-relative.
+  - Board 01/07, rules and tokens updated and republished.
+- **Fixture re-run** (hormozi-dialed v48):
+  - Nose on the centre line in every checked frame; base zoom x1.18 / x1.23.
+  - Caption offsets range +-2.6 %.
+  - Draft QA passed.
+- **Choppy follow fixed + stack sway (2026-12-12, owner: "the caption movement … looks a bit choppy").**
+  - Cause: the follow copied the tracked nose 1:1 per frame (24p), including tracker jitter: 6.3 direction
+    reversals/s.
+  - Reel measured per frame: running captions steady (0-1 px/frame @720); held stacks creep ~1-2 px/frame,
+    scale 2-3 %, tilt 0.5-1 deg, smoothly.
+  - Engine:
+    - zero-phase Gaussian `lowpass` for `captions.style.follow.smoothing` (default 0.3) and new `Track.lowpass`;
+    - element `idle` gains `scale` and `phase` (ElementView).
+  - Bold: follow/track low-pass 0.5 s, `sway()` on stacks.
+  - Fixture v52: caption step median 0.34 px/frame @1080 (max 1.9, was 4.97 at 0.3 s and jittery at 0); stacks
+    creep 0.5-1.2 px/frame without reversals. QA passed.
+  - Tests: `test_lowpass_is_zero_phase_and_removes_jitter`, `test_caption_follow_smoothing_glides`.
+  - The output stays at the source frame rate (23.976): motion is smooth per frame, not 60 fps.
+- **Not built:** the Remotion Studio's plain-timeline preview (`TimelineComposition`, `camera.ts`) does not apply
+  the lock (the plate is engine-rendered; parity for unlocked moves unchanged). A tighter lock on 1080p sources
+  costs resolution (base zoom ~x1.2 before punches).
+- **Status: partial:** tested on one fixture; not yet used on owner footage or a 16:9 source with a moving
+  presenter.
+
+### Project vault: R2 + `p1m sync` (2026-12-12, cloud session)
+- **Owner request:** reach projects from anywhere. The owner approved paid Cloudflare R2 ($0.015/GB-month).
+- **Design:**
+  - `cloud/vault/worker.js` is a Worker in front of one R2 bucket and uses a bearer token.
+  - Cloud sessions can only hold header-injected secrets, so S3 request signing is impossible there.
+  - The Worker has no delete endpoint.
+  - It does multipart uploads for large footage.
+  - Setup guide: `cloud/vault/README.md`.
+- **Engine:**
+  - `p1m/storage/vault.py`:
+    - `VaultBackend` (urllib, with retries and multipart above 80 MB in 64 MB parts);
+    - `DirBackend`;
+    - configured from `P1M_VAULT_URL`, `P1M_VAULT_TOKEN` (or the proxy-injected secret) or `P1M_VAULT_DIR`.
+  - `p1m/storage/sync.py`:
+    - each project has a manifest (sha256 + size, written last) and a bucket `index.json`/`INDEX.md`;
+    - JSON is stored portable (`bundle.portable_fixer`/`localize_json`, now shared with bundles);
+    - `cache/sync.json` holds a hash cache and the last-synced base, which drives three-way conflict detection;
+    - footage is never overwritten, and symlinks are never written through;
+    - media entries are never dropped by a machine that doesn't hold them;
+    - masks, frames and cache are not synced.
+  - CLI: `p1m sync push|pull|status [--all] [--force] [--dry-run] [--no-footage --no-proxies --no-exports --previews]`
+    and `p1m projects`.
+- **Tests:** `tests/test_sync.py` (7) covers:
+  - two-machine round trip (portable paths, ${P1M_ENGINE});
+  - edits both ways, kept local edits, conflicts on push and pull, `--force`;
+  - footage safety and media retention, the hash cache and dry run;
+  - the real Worker under miniflare: auth, a 12 MB multipart upload in 5 MB parts, full sync.
+- **Lovable jobs use the vault** (P7 job state):
+  - `p1m projects tag <p> --job <project_id> [--revision] [--client] [--tag]` records the job ids in project.json
+    and the index.
+  - `p1m projects find --job <id>` / `find <text>` look projects up.
+  - `p1m-cloud-job` names projects `YYYY-MM_<name>_<id8>` and pushes after delivery.
+  - Revisions pull the parent's project (footage included), continue it as a new version and push it back.
+  - The git-branch bundle remains as a fallback.
+  - Test: `test_lovable_jobs_are_findable_and_revisions_share_the_project`.
+  - Not run with a real Lovable job yet.
+  - The routine's cloud environment needs `P1M_VAULT_URL` plus the token secret.
+- **Status: partial.** Pending the owner's Cloudflare deploy and a first real push from the PC (`p1m sync push --all`).
+  - Once deployed: set `P1M_VAULT_URL` on the cloud environment and save the token as a network secret for the
+    workers.dev host (request_credential, never in chat).
 
 ### Kinetic toolkit + 16:9 promos (2026-11-27)
 - **What it is:** `p1m/graphics/kinetic.py`, a reusable kinetic-motion toolkit.

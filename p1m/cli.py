@@ -133,6 +133,32 @@ def analyze(project: str, only: tuple[str, ...], force: bool, sheet_frames: int,
                    f"-> analysis/{sid}.report.json")
 
 
+@main.command("facelock")
+@click.argument("project")
+@click.option("--source", "only", multiple=True)
+@click.option("--force", is_flag=True)
+def facelock_cmd(project, only, force) -> None:
+    """Per-frame nose path (face-lock camera / captions that follow the head). Renders compute it on demand; run
+    this to precompute it and see how much zoom a full lock needs."""
+    from .analysis.facelock import load_or_compute
+    from .render.camera import lock_zoom_needed
+    proj = Project.open(project)
+    for sid, s in proj.meta["sources"].items():
+        if (only and sid not in only) or not s.get("has_video"):
+            continue
+        media = proj.resolve(s["proxy"]) if s.get("proxy") else Path(s["original"])
+        d = load_or_compute(proj.dir("analysis"), sid, media, log=click.echo, force=force)
+        pts = [(q[1], q[2]) for q in d["samples"]]
+        lost = sum(1 for q in d["samples"] if not q[4])
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        v = (s.get("probe") or {}).get("video") or {}
+        z = lock_zoom_needed(v.get("width") or 1080, v.get("height") or 1920, 1080, 1920, pts, (0.5, 0.42)) \
+            if v.get("width") else None
+        click.echo(f"  {sid}: {len(pts)} frames ({d['detections']} detections, {lost} far from a detection); "
+                   f"nose x {min(xs):.3f}-{max(xs):.3f}, y {min(ys):.3f}-{max(ys):.3f}"
+                   + (f"; a full lock at (0.5, 0.42) in 9:16 needs zoom {z:.3f}" if z else ""))
+
+
 @main.command("track-point")
 @click.argument("project")
 @click.argument("source")
@@ -436,6 +462,149 @@ def bundle_import(bundle_dir, force) -> None:
     from .bundle import import_bundle
     proj = import_bundle(Path(bundle_dir), force=force, log=click.echo)
     click.echo(f"  -> {proj.root}")
+
+
+def _sync_opts(f):
+    for opt in reversed([
+        click.option("--no-footage", is_flag=True, help="skip footage originals"),
+        click.option("--no-proxies", is_flag=True, help="skip proxies (rebuilt by `p1m ingest` if needed)"),
+        click.option("--no-exports", is_flag=True, help="skip exports/"),
+        click.option("--previews", is_flag=True, help="include renders/previews (drafts)"),
+    ]):
+        f = opt(f)
+    return f
+
+
+def _opts(no_footage, no_proxies, no_exports, previews):
+    from .storage.sync import Options
+    return Options(footage=not no_footage, proxies=not no_proxies, exports=not no_exports, previews=previews)
+
+
+@main.group("sync")
+def sync_cmd() -> None:
+    """Keep projects in the R2 vault (cloud/vault) so any machine or cloud session can open them."""
+
+
+@sync_cmd.command("push")
+@click.argument("projects", nargs=-1)
+@click.option("--all", "all_", is_flag=True, help="every project under the projects root")
+@click.option("--force", is_flag=True, help="overwrite vault copies that changed elsewhere")
+@click.option("--dry-run", is_flag=True)
+@_sync_opts
+def sync_push(projects, all_, force, dry_run, no_footage, no_proxies, no_exports, previews) -> None:
+    from .storage.sync import local_projects, push
+    from .storage.vault import backend_from_env
+    be = backend_from_env()
+    roots = local_projects() if all_ else [Project.open(p).root for p in projects]
+    if not roots:
+        raise click.UsageError("name a project or pass --all")
+    bad = 0
+    for r in roots:
+        res = push(Project(r), be, _opts(no_footage, no_proxies, no_exports, previews), force, dry_run,
+                   log=click.echo)
+        bad += len(res["plan"].conflicts)
+    if bad:
+        sys.exit(3)
+
+
+@sync_cmd.command("pull")
+@click.argument("projects", nargs=-1)
+@click.option("--all", "all_", is_flag=True, help="every project in the vault")
+@click.option("--force", is_flag=True, help="take the vault's copy of files that also changed here (not footage)")
+@click.option("--dry-run", is_flag=True)
+@_sync_opts
+def sync_pull(projects, all_, force, dry_run, no_footage, no_proxies, no_exports, previews) -> None:
+    from .storage.sync import pull, read_index
+    from .storage.vault import backend_from_env
+    be = backend_from_env()
+    slugs = sorted(read_index(be)["projects"]) if all_ else list(projects)
+    if not slugs:
+        raise click.UsageError("name a project or pass --all")
+    bad = 0
+    for s in slugs:
+        res = pull(s, be, None, _opts(no_footage, no_proxies, no_exports, previews), force, dry_run, log=click.echo)
+        bad += len(res["plan"].conflicts)
+    if bad:
+        sys.exit(3)
+
+
+@sync_cmd.command("status")
+@click.argument("projects", nargs=-1)
+@click.option("--all", "all_", is_flag=True)
+@click.option("--json", "as_json", is_flag=True)
+def sync_status(projects, all_, as_json) -> None:
+    from collections import Counter
+    from .storage.sync import local_projects, read_index, status
+    from .storage.vault import backend_from_env
+    be = backend_from_env()
+    if all_ or not projects:
+        slugs = sorted({p.name for p in local_projects()} | set(read_index(be)["projects"]))
+    else:
+        slugs = [Project.open(p).root.name if (Path(p) / "project.json").exists() else p for p in projects]
+    rows = [status(s, be) for s in slugs]
+    if as_json:
+        click.echo(json.dumps(rows, indent=1))
+        return
+    for r in rows:
+        where = "local+vault" if r["local"] and r["remote"] else ("local only" if r["local"] else "vault only")
+        c = Counter(r["files"].values())
+        state = ", ".join(f"{n} {k}" for k, n in sorted(c.items())) or "in sync"
+        click.echo(f"{r['project']:<36} {where:<12} {state}")
+        if projects:
+            for rel, k in sorted(r["files"].items()):
+                click.echo(f"    {k:<12} {rel}")
+
+
+@main.group("projects", invoke_without_command=True)
+@click.option("--json", "as_json", is_flag=True)
+@click.pass_context
+def projects_cmd(ctx, as_json) -> None:
+    """List projects in the vault (index.json) and which of them are on this machine."""
+    if ctx.invoked_subcommand:
+        return
+    from .storage.sync import local_projects, read_index
+    from .storage.vault import backend_from_env
+    idx = read_index(backend_from_env())["projects"]
+    here = {p.name for p in local_projects()}
+    if as_json:
+        click.echo(json.dumps({"vault": idx, "local": sorted(here)}, indent=1))
+        return
+    for slug, p in sorted(idx.items(), key=lambda kv: kv[1].get("pushed_at") or "", reverse=True):
+        mark = "*" if slug in here else " "
+        click.echo(f"{mark} {slug:<36} {(p.get('pushed_at') or '')[:10]}  {p.get('bytes', 0) / 2**20:>8.0f} MB  "
+                   f"{p.get('latest_timeline') or '-':<6} {p.get('latest_export') or ''}")
+    for slug in sorted(here - set(idx)):
+        click.echo(f"  {slug:<36} (not in the vault yet: p1m sync push {slug})")
+    click.echo("* = on this machine")
+
+
+@projects_cmd.command("find")
+@click.argument("text", required=False)
+@click.option("--job", help="a Lovable Editor project_id (finds the project a job or its revisions live in)")
+def projects_find(text, job) -> None:
+    """Print matching vault project slugs, newest first (one per line; exit 1 when none)."""
+    from .storage.sync import find_projects, read_index
+    from .storage.vault import backend_from_env
+    if not text and not job:
+        raise click.UsageError("give TEXT or --job")
+    hits = find_projects(read_index(backend_from_env()), job=job, text=text)
+    for s in hits:
+        click.echo(s)
+    if not hits:
+        sys.exit(1)
+
+
+@projects_cmd.command("tag")
+@click.argument("project")
+@click.option("--job", help="Lovable Editor project_id this project was made for")
+@click.option("--revision", is_flag=True, help="the job is a revision of this project")
+@click.option("--client")
+@click.option("--tag", "tags", multiple=True)
+def projects_tag(project, job, revision, client, tags) -> None:
+    """Record client / tags / Lovable job ids in project.json (they show in the vault index after a push)."""
+    from .storage.sync import tag_project
+    meta = tag_project(Project.open(project), job, "revision" if revision else "new", client, list(tags))
+    click.echo(json.dumps({k: meta.get(k) for k in ("client", "tags", "jobs")}, indent=1))
 
 
 @main.command("remux-audio")

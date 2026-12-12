@@ -1,0 +1,14 @@
+{
+  "name": "p1m-vault",
+  "private": true,
+  "description": "Cloudflare Worker in front of the Phase1Media R2 bucket (see README.md)",
+  "type": "module",
+  "scripts": {
+    "dev": "node dev_server.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "miniflare": "^3.20250718.3",
+    "wrangler": "^3.90.0"
+  }
+}
