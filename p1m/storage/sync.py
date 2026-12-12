@@ -31,10 +31,11 @@ FORMAT = "p1m-sync/1"
 # Everything in a project travels except what is rebuilt on demand (masks, frames, cache), the draft renders
 # (renders/previews only with --previews) and incoming/ (cloud-job downloads; footage/ links to them). Custom folders
 # (audio/, luts/, graphics/, music/, ...) are included: timelines reference them.
-EXCLUDE_DIRS = {"masks", "frames", "cache", "renders", "incoming", "node_modules", "__pycache__"}
+EXCLUDE_DIRS = {"frames", "cache", "renders", "incoming", "node_modules", "__pycache__"}
 SKIP_NAMES = {".DS_Store", "Thumbs.db", "desktop.ini"}
 MAX_JSON_REWRITE = 32 * 2**20
 MEDIA_DIRS = ("footage", "proxies", "exports", "renders")
+KEEP_DIRS = MEDIA_DIRS + ("masks",)   # never dropped from a manifest just because this machine lacks them
 
 
 @dataclass
@@ -43,6 +44,7 @@ class Options:
     proxies: bool = True
     exports: bool = True
     previews: bool = False
+    masks: bool | None = None   # SAM 2 mask caches: push sends them only when True; pull takes them unless False
 
 
 @dataclass
@@ -110,7 +112,7 @@ def local_files(proj: Project, opt: Options) -> dict[str, Path]:
         if p.is_file():
             out[p.relative_to(root).as_posix()] = p
 
-    wanted = {"footage": opt.footage, "proxies": opt.proxies, "exports": opt.exports}
+    wanted = {"footage": opt.footage, "proxies": opt.proxies, "exports": opt.exports, "masks": bool(opt.masks)}
     dirs = []
     for f in sorted(root.iterdir()):
         if f.name.startswith(".") or f.name in SKIP_NAMES:
@@ -213,7 +215,7 @@ def push(proj: Project, be, opt: Options | None = None, force: bool = False, dry
     # remote files this machine never saw (added elsewhere) stay; files deleted here drop out of the manifest
     # (media - footage, proxies, exports, previews - is never dropped: a machine may simply not hold it)
     keep_remote = {rel: e for rel, e in rfiles.items()
-                   if rel not in entries and (rel not in base or rel.split("/")[0] in MEDIA_DIRS)}
+                   if rel not in entries and (rel not in base or rel.split("/")[0] in KEEP_DIRS)}
     for rel in plan.conflicts + plan.remote_only_changes:
         entries[rel] = rfiles[rel]     # don't clobber the other machine's version
     up_bytes = sum(entries[r]["size"] for r in plan.upload)
@@ -278,7 +280,7 @@ def pull(slug: str, be, projects_root: Path | None = None, opt: Options | None =
     for rel, e in remote["files"].items():
         top = rel.split("/")[0]
         if (top == "footage" and not opt.footage) or (top == "proxies" and not opt.proxies) \
-                or (top == "exports" and not opt.exports) or (rel.startswith("renders/previews/") and not opt.previews):
+                or (top == "exports" and not opt.exports) or (top == "masks" and opt.masks is False) or (rel.startswith("renders/previews/") and not opt.previews):
             continue
         wanted[rel] = e
         p = root / rel
@@ -396,7 +398,7 @@ def status(proj_or_slug, be, projects_root: Path | None = None, opt: Options | N
             out["files"][rel] = "conflict"
     for rel in rfiles:
         if rel not in files:
-            out["files"][rel] = "remote-only" if rel not in base or rel.split("/")[0] in MEDIA_DIRS \
+            out["files"][rel] = "remote-only" if rel not in base or rel.split("/")[0] in KEEP_DIRS \
                 else "deleted-here"
     _save_state(root, st)
     return out

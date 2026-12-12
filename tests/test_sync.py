@@ -298,3 +298,23 @@ def test_custom_project_folders_travel(tmp_path):
     assert (b.root / "luts" / "look.cube").read_bytes() == b"LUT"
     assert json.loads((b.root / "graphics" / "layout.json").read_text())["img"] == "graphics/snow.png"
     assert S.status(b, be)["files"] == {} and S.status(a, be)["files"] == {}
+
+
+def test_masks_travel_only_when_asked_and_are_kept(tmp_path):
+    """SAM 2 masks cost minutes per range on a CPU: `push --masks` sends the PC's, a later plain push keeps them in
+    the vault, and pull takes them unless --no-masks."""
+    be = DirBackend(tmp_path / "vault")
+    a, _ = _make_project(tmp_path)
+    m = a.root / "masks" / "img_1" / "abc123"
+    m.mkdir(parents=True)
+    (m / "00000.png").write_bytes(b"png")
+    (m / "meta.json").write_text(json.dumps({"source": str(a.root / "footage" / "IMG_1.MOV"), "fingerprint": "f"}))
+    assert not any(k.startswith("masks/") for k in _q(a, be)["manifest"]["files"])
+    files = _q(a, be, opt=S.Options(masks=True))["manifest"]["files"]
+    assert "masks/img_1/abc123/00000.png" in files
+    assert "masks/img_1/abc123/00000.png" in _q(a, be)["manifest"]["files"]        # plain push keeps them
+    b_root = _p(a.root.name, be, tmp_path / "B")["root"]
+    assert (b_root / "masks" / "img_1" / "abc123" / "00000.png").read_bytes() == b"png"
+    assert json.loads((b_root / "masks" / "img_1" / "abc123" / "meta.json").read_text())["fingerprint"] == "f"
+    c_root = _p(a.root.name, be, tmp_path / "C", opt=S.Options(masks=False))["root"]
+    assert not (c_root / "masks" / "img_1").exists()
