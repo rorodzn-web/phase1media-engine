@@ -1,0 +1,60 @@
+{
+ "_comment": "EyeFly v2 (owner-approved) as a Swiss Split beat sheet for p1m.recipes (style swiss_split). Word indices are into the timeline's caption words (projects/eyefly-swiss base v10). make_plan('eyefly-swiss', {'style': 'swiss_split'}, this, version=10) reproduces plan.json.",
+ "heroes": [],
+ "lines": [],
+ "extra": {
+  "series": "MASTERCLASS",
+  "counter": true,
+  "layout": {"full_head_top": 0.234},
+  "scenes": [
+   {"start": 0.0, "mode": "split", "field": "black", "stage": [
+     {"type": "guides", "y": [0.26, 0.34], "nodes": [0.105, 0.895], "at": 0.0, "why": "hook: hairline guides from frame 1"},
+     {"type": "typed", "spans": ["Welcome to the"], "at": {"w": 0}, "to": {"w": 2, "off": 0.1}, "y": 0.215, "size": 0.06, "why": "hook: setup line typed on frame 1"},
+     {"type": "typed", "spans": [{"b": "Masterclass"}], "dot": true, "at": {"w": 3}, "to": {"w": 3, "off": 0.62}, "y": 0.30, "size": 0.14, "caret": true, "hold": 0.25, "why": "hook: key word typed, orange caret -> orange full stop"},
+     {"type": "dots", "x": 0.5, "y": 0.47, "d": 0.62, "at": 0.35, "opacity": 0.28, "color": "white", "why": "hook: faint dotted circle in the stage"}]},
+   {"start": 2.38, "mode": "split", "field": "grey", "stage": [
+     {"type": "typed", "spans": ["How to ", {"b": "build"}], "at": {"w": 9}, "to": {"w": 11, "off": 0.24}, "y": 0.155, "size": 0.1, "caret": true, "hold": 0.4, "why": "title typed on the words"},
+     {"type": "steps", "at": {"w": 11, "off": 0.05}, "highlight": {"w": 15, "off": -0.02}, "arrow": {"w": 13, "off": -0.02}, "base": 0.47},
+     {"type": "typed", "spans": ["a successful ", {"b": "coaching practice"}], "dot": true, "at": {"w": 12}, "to": {"w": 15, "off": 0.3}, "y": 0.56, "size": 0.052, "gain": -24.0, "why": "support line typed: a successful coaching practice."}]},
+   {"start": 5.22, "mode": "full", "push": 19},
+   {"start": 7.06, "mode": "split", "field": "cobalt", "stage": [
+     {"type": "typed", "spans": ["My name is"], "at": {"w": 26}, "to": {"w": 28, "off": 0.1}, "y": 0.235, "size": 0.055, "until": 8.95, "exit": "fade", "why": "name setup typed"},
+     {"type": "guides", "y": [0.295, 0.365], "nodes": [0.1, 0.9], "at": {"w": 29, "off": -0.2}, "until": 8.95, "why": "guides around the name"},
+     {"type": "typed", "spans": ["Eric ", {"b": "Edmeades"}], "dot": true, "at": {"w": 29}, "to": {"w": 31}, "y": 0.33, "size": 0.12, "caret": true, "hold": 0.2, "shrink": [8.98, 9.36], "why": "name typed, orange full stop"},
+     {"type": "label", "text": "YOUR HOST", "x": 0.5, "y": 0.40, "size": 0.03, "opacity": 0.85, "at": {"w": 33}, "until": 8.95, "typed": true, "clicks": 9, "click_db": -26.0, "why": "'I'll be your host' label"}]},
+   {"start": 9.38, "mode": "split", "field": "orange", "stage": [
+     {"type": "typed", "spans": ["Here's ", {"b": "why"}], "dot": true, "at": {"w": 36}, "to": {"w": 37, "off": 0.18}, "y": 0.33, "size": 0.16, "caret": true, "hold": 0.2, "why": "typed on the orange field, white accent"}]},
+   {"start": 10.12, "mode": "full", "push": 43},
+   {"start": 11.62, "mode": "split", "field": "black", "stage": [
+     {"type": "dots", "x": 0.5, "y": 0.36, "d": 0.66, "opacity": 0.3, "why": "dotted circle behind the swap"},
+     {"type": "typed", "spans": ["It means that you're"], "at": {"w": 46}, "to": {"w": 49, "off": 0.12}, "y": 0.22, "size": 0.055, "why": "setup typed"},
+     {"type": "swap", "y": 0.36, "size": 0.16, "words": [{"text": "Curious", "at": {"w": 50, "off": -0.04}}, {"text": "Intrigued", "at": {"w": 52, "off": -0.04}, "dot": true}]},
+     {"type": "label", "text": "OR", "x": 0.5, "y": 0.47, "size": 0.026, "at": {"w": 51}, "until": {"w": 52, "off": 0.3}, "why": "'or' between the two words"}]},
+   {"start": 13.62, "mode": "split", "field": "grey", "stage": [
+     {"type": "typed", "spans": ["Either"], "at": {"w": 54}, "to": {"w": 54, "off": 0.3}, "left": 0.17, "y": 0.165, "size": 0.05, "why": "'either' typed"},
+     {"type": "label", "text": "A", "x": 0.1, "y": 0.245, "size": 0.03, "at": {"w": 55}, "why": "option letter A"},
+     {"type": "typed", "spans": [{"b": "Growing"}], "at": {"w": 55}, "to": {"w": 55, "off": 0.42}, "left": 0.17, "y": 0.245, "size": 0.1, "caret": true, "hold": 0.3, "why": "option A typed"},
+     {"type": "label", "text": "YOUR EXISTING COACHING PRACTICE", "x": 0.17, "y": 0.30, "size": 0.024, "anchor": "left", "at": {"w": 56}, "typed": true, "clicks": 10, "click_db": -27.0, "why": "option A detail (spoken)"},
+     {"type": "divider", "y": 0.36, "at": {"w": 60}},
+     {"type": "label", "text": "OR", "x": 0.86, "y": 0.34, "size": 0.022, "anchor": "right", "at": {"w": 60}, "why": "'or' label"},
+     {"type": "label", "text": "B", "x": 0.1, "y": 0.445, "size": 0.03, "at": {"w": 61}, "why": "option letter B"},
+     {"type": "typed", "spans": [{"b": "Starting one"}], "dot": true, "at": {"w": 61}, "to": {"w": 62, "off": 0.25}, "left": 0.17, "y": 0.445, "size": 0.095, "caret": true, "hold": 0.2, "why": "option B typed, orange full stop"}]},
+   {"start": 16.84, "mode": "full", "push": 78},
+   {"start": 20.48, "mode": "split", "field": "cobalt", "stage": [
+     {"type": "typed", "spans": ["You like to"], "at": {"w": 83}, "to": {"w": 85, "off": 0.12}, "y": 0.14, "size": 0.065, "why": "setup typed"},
+     {"type": "typed", "spans": [{"b": "help people"}], "dot": true, "at": {"w": 86}, "to": {"w": 87, "off": 0.3}, "y": 0.215, "size": 0.12, "caret": true, "hold": 0.2, "why": "key phrase typed, orange full stop"},
+     {"type": "bars", "items": [{"w": [95, 96], "y": 0.36, "fill": 0.55}, {"w": [97, 98], "y": 0.47, "fill": 0.80, "accent": true}]}]},
+   {"start": 24.76, "mode": "split", "field": "black", "stage": [
+     {"type": "dots", "x": 0.62, "y": 0.36, "d": 0.72, "opacity": 0.25, "why": "dotted circle behind the wheel"},
+     {"type": "wheel", "x": 0.43, "y": 0.36, "lead_x": 0.385,
+      "leads": [{"text": "maybe in their"}, {"text": "or in their", "at": {"w": 113, "off": -0.04}}],
+      "items": [{"text": "Business", "at": {"w": 102}}, {"text": "Health & Fitness", "at": {"w": 106}}, {"text": "Relationship", "at": {"w": 112}}, {"text": "Parenting", "at": {"w": 116}}]}]},
+   {"start": 29.10, "mode": "full", "push": 118},
+   {"start": 29.56, "mode": "split", "field": "grey", "stage": [
+     {"type": "typed", "spans": ["What you want to do is"], "at": {"w": 119}, "to": {"w": 124, "off": 0.1}, "y": 0.165, "size": 0.045, "gain": -25.0, "why": "setup typed"},
+     {"type": "typed", "spans": ["help people have a better"], "at": {"w": 125}, "to": {"w": 129, "off": 0.1}, "y": 0.215, "size": 0.062, "gain": -24.0, "why": "setup typed"},
+     {"type": "circles", "items": ["BUSINESS", "HEALTH", "RELATIONSHIP", "PARENTING"], "at": {"w": 125}, "x": 0.5, "y": 0.435, "d": 0.34},
+     {"type": "typed", "spans": ["Quality of ", {"b": "life"}], "dot": true, "at": {"w": 130}, "to": {"w": 132, "off": 0.12}, "y": 0.435, "size": 0.075, "caret": true, "hold": 0.15, "boom": true, "why": "finale typed in the centre, orange full stop"}]}
+  ]
+ }
+}

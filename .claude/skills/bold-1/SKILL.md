@@ -1,11 +1,13 @@
 ---
-name: bold
-description: "Bold" - Phase1Media talking-head style from the owner's liked agent reel (Instagram DgKjt71xR3c, 2026-12-10). One heavy lowercase geometric sans (Montserrat 800/900) in two colours only, white + hot orange #F15A07; running captions are ONE white word at a time at chest height; key phrases become two-tier hero stacks that sandwich the head (small setup word over a huge payoff word behind the head, optional second stack in front of the chest); spoken numbers become stacks; fast digital punch-ins that hold until a pull-out; one black-and-white beat for the negative line with a white slash; one drawn orange icon at most; only 2 dressed cuts (spin blur, white flash); low boom hits on the big events only. Use when the owner says "Bold", "the Bold style", "orange and white stacks", or "like that agent reel with the orange words". Not premium-reel mode A ("bold kinetic").
+name: bold-1
+description: "Bold 1" - the FULL Bold look, talking-head style from the owner's liked reel (Instagram DgKjt71xR3c, 2026-12-10). One heavy lowercase geometric sans (Montserrat 800/900) in two colours only, white + hot orange #F15A07; running captions are ONE white word at a time at chest height; key phrases become two-tier hero stacks that sandwich the head (small setup word over a huge payoff word behind the head, optional second stack in front of the chest); spoken numbers become stacks; fast digital punch-ins that hold until a pull-out; one black-and-white beat for the negative line with a white slash; spin-blur / white-flash cuts; low booms on big events only. Face-locked camera (nose held centred) with captions that ride the head and a subtle sway on the stacks. Use when the owner says "Bold 1", "full Bold", "the whole Bold look", or "like that agent reel with the orange words"; plain "Bold" = ask Bold 1 or Bold 2 (bold-2 = captions only). Not premium-reel mode A ("bold kinetic").
 ---
 
-# Bold
+# Bold 1 (the full Bold look)
 
-Saved as a style from the owner's liked reel (2026-12-10: "Create a new style for this called Bold").
+Saved as a style from the owner's liked reel (2026-12-10: "Create a new style for this called Bold"). On 2026-12-12
+the owner split it into **Bold 1** (this skill: the whole reel look) and **Bold 2** (`bold-2`: the captions-only version
+first used on the holiday promo - colour per video, no black text, no B&W beat).
 - **Style board (outside git):** `References/style_boards/p1m-bold/` (`board.html` with 64 cited frames,
   `style_guide.md`, `style_tokens.json`, `check.json`). Text copies in `references/` here (no reel frames).
 - **Plan template + engine test:** `reference_build/make_plan.py` (helpers `stack`, `lower`, `shot_camera`/`K`,

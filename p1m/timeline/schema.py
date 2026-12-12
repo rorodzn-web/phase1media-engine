@@ -70,7 +70,8 @@ class Reframe(Model):
     _v = field_validator("focus")(lambda cls, v: _norm_point(v))
 
 
-TRANSITION_KINDS = ("dissolve", "flash", "dip_black", "whip_left", "whip_right", "zoom", "glitch", "light_leak")
+TRANSITION_KINDS = ("dissolve", "flash", "dip_black", "whip_left", "whip_right", "zoom", "glitch", "light_leak",
+                    "wipe_left", "wipe_right", "flicker")
 
 
 class Transition(Model):
@@ -99,6 +100,9 @@ class Clip(Model):
         "speed curve over the clip (piecewise linear in output time; overrides `speed`); e.g. "
         "[{u:0,speed:1},{u:0.4,speed:4},{u:0.6,speed:4},{u:1,speed:1}]. Dialogue of ramped clips is muted."))
     transition: Optional[Transition] = Field(None, description="transition into the next clip")
+    gain_db: float = Field(0.0, ge=-60, le=12, description="this clip's dialogue level relative to the bus (manual "
+                           "edit fader); the bus is still normalised as a whole")
+    muted: bool = Field(False, description="silence this clip's dialogue")
 
     @model_validator(mode="after")
     def check_range(self) -> "Clip":
@@ -345,6 +349,8 @@ class MusicClip(Model):
     fade_out: float = Field(1.5, ge=0)
     duck: Duck = Field(default_factory=Duck)
     license: Optional[str] = Field(None, description="Usage-rights note (required for music you did not create)")
+    muted: bool = False
+    lane: int = Field(0, ge=0, le=31, description="editor track row (UI only; the mix ignores it)")
 
 
 class SfxEvent(Model):
@@ -357,6 +363,8 @@ class SfxEvent(Model):
     fade_out: float = Field(0.0, ge=0)
     tag: Optional[str] = None
     reason: Optional[str] = None
+    muted: bool = False
+    lane: int = Field(0, ge=0, le=31, description="editor track row (UI only; the mix ignores it)")
 
 
 # ------------------------------------------------------------------ Phase 2: compositions (graphics) + masks
@@ -475,6 +483,7 @@ class Element(Model):
     reason: str = Field(..., min_length=3, description="Creative purpose, tied to the dialogue")
     effect: Optional[str] = Field(None, description="registry effect id that built this element")
     effect_params: dict[str, Any] = Field(default_factory=dict)
+    lane: int = Field(0, ge=0, le=31, description="editor track row (UI only; `layer` and `z` decide drawing order)")
 
     @model_validator(mode="after")
     def check(self) -> "Element":

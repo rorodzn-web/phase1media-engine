@@ -33,7 +33,7 @@ def test_every_kind_is_deterministic_and_spans_a_to_b(kind):
     assert all(o.shape == a.shape and o.dtype == np.uint8 for o in out)
     again = T.apply(kind, a, b, 0.5, step=1)
     assert np.array_equal(again, out[1])
-    if kind in ("dissolve", "light_leak"):   # early frames look like A, late ones like B
+    if kind in ("dissolve", "light_leak", "wipe_left", "wipe_right", "flicker"):   # early ~A, late ~B
         assert np.abs(out[0].astype(int) - a).mean() < np.abs(out[0].astype(int) - b).mean()
         assert np.abs(out[2].astype(int) - b).mean() < np.abs(out[2].astype(int) - a).mean()
 

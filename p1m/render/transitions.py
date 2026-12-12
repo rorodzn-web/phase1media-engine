@@ -120,8 +120,51 @@ def light_leak(a, b, w, color=None, **_):
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
+def _wipe(a, b, w, sign: int):
+    """Soft wipe (Editor rework 'Soft Wipe'): B is revealed behind a feathered vertical edge that travels across
+    the frame (sign +1 = edge moves right to left, B enters from the right); the edge is ~12 % of the width wide and
+    both frames drift 3 % with the edge, so it reads as a push rather than a flat card wipe."""
+    h, wd = a.shape[:2]
+    e = _smooth(w)
+    feather = wd * 0.12
+    edge = (1 - e) * (wd + 2 * feather) - feather if sign > 0 else e * (wd + 2 * feather) - feather
+    xs = np.arange(wd, dtype=np.float32)
+    m = np.clip((xs - edge) / feather + 0.5, 0, 1) if sign > 0 else np.clip((edge - xs) / feather + 0.5, 0, 1)
+    drift = int(sign * wd * 0.03)
+    a2 = _shift(a, int(-e * drift))
+    b2 = _shift(b, int((1 - e) * drift))
+    out = a2.astype(np.float32) * (1 - m[None, :, None]) + b2.astype(np.float32) * m[None, :, None]
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
+def wipe_left(a, b, w, **_):
+    return _wipe(a, b, w, +1)
+
+
+def wipe_right(a, b, w, **_):
+    return _wipe(a, b, w, -1)
+
+
+# flicker: a fixed 8-beat exposure pattern (A, bright, A-dim, B, bright, B-dim, B, B) stretched over the duration,
+# like a film-gate / light-bulb flicker; the image switches to B half way, so the cut lands inside the flicker.
+_FLICKER = ((0, 1.0), (0, 1.9), (0, 0.45), (1, 1.0), (1, 1.7), (1, 0.5), (1, 1.25), (1, 1.0))
+
+
+def flicker(a, b, w, color=None, **_):
+    """Flicker cut (Editor rework 'Flicker Cut'): 2-4 frame bright/dark exposure flicker around the cut."""
+    src, gain = _FLICKER[min(int(w * len(_FLICKER)), len(_FLICKER) - 1)]
+    img = (a if src == 0 else b).astype(np.float32)
+    if gain > 1.0:                                   # bright: lift toward the tint (white by default)
+        tint = _hex_bgr(color)[None, None, :]
+        img = img + (tint - img) * min(gain - 1.0, 0.95) * 0.75
+    else:
+        img = img * gain
+    return np.clip(img, 0, 255).astype(np.uint8)
+
+
 KINDS = {"dissolve": dissolve, "flash": flash, "dip_black": dip_black, "whip_left": whip_left,
-         "whip_right": whip_right, "zoom": zoom, "glitch": glitch, "light_leak": light_leak}
+         "whip_right": whip_right, "zoom": zoom, "glitch": glitch, "light_leak": light_leak,
+         "wipe_left": wipe_left, "wipe_right": wipe_right, "flicker": flicker}
 
 
 def apply(kind: str, a: np.ndarray, b: np.ndarray, w: float, step: int = 0, color: str | None = None) -> np.ndarray:
