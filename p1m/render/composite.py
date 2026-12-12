@@ -362,7 +362,8 @@ def condition_card_media(src: Path, cache_dir: Path) -> Path:
     hdr = None
     if trc in ("arib-std-b67", "smpte2084"):
         hdr = "libplacebo" if libplacebo_available() else "zscale"
-    key = params_key(fingerprint(src), "card-v1", hdr)
+    from ..env.gpu import vulkan_is_software
+    key = params_key(fingerprint(src), "card-v1", hdr, *(["sw"] if hdr == "libplacebo" and vulkan_is_software() else []))
     out = cache_dir / f"card_{key}.mp4"
     if out.exists():
         return out

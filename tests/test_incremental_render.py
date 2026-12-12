@@ -144,3 +144,29 @@ def test_render_resolves_project_relative_assets(tmp_path):
     assert out.audio.sfx[1].path == str(ENGINE_ROOT / "library/sfx/real/bass_boom_lordhannes_hit.wav")
     assert out.color.lut == str(tmp_path / "luts" / "look.cube")
     assert out.sources["a"].path == "footage/a.mov"           # sources keep their own resolver
+
+
+def test_plate_key_follows_the_hdr_converter(monkeypatch):
+    from p1m.env import gpu
+    kw = dict(w=540, h=960, mode="draft", use_proxies=True, intervals=[], mask_dirs=[], tracked={},
+              source_fingerprints={}, analysis_blobs=[])
+    hdr = {"sources": {"a": {"path": "a.mov", "input_transform": "hdr_to_sdr"}}, "color": {"apply_input_transforms": True}}
+    sdr = {"sources": {"a": {"path": "a.mov"}}, "color": {"apply_input_transforms": True}}
+    monkeypatch.setattr(gpu, "libplacebo_available", lambda: True)
+    monkeypatch.setattr(gpu, "vulkan_is_software", lambda: False)
+    k_placebo, k_sdr = plate_key(hdr, **kw), plate_key(sdr, **kw)
+    monkeypatch.setattr(gpu, "libplacebo_available", lambda: False)
+    assert plate_key(hdr, **kw) != k_placebo          # zscale frames are never reused as libplacebo frames
+    assert plate_key(sdr, **kw) == k_sdr              # SDR edits are unaffected
+    monkeypatch.setattr(gpu, "libplacebo_available", lambda: True)
+    monkeypatch.setattr(gpu, "vulkan_is_software", lambda: True)
+    assert plate_key(hdr, **kw) != k_placebo          # lavapipe frames (no contrast recovery) are kept apart too
+
+
+def test_software_vulkan_turns_off_contrast_recovery(monkeypatch):
+    from p1m.env import gpu
+    from p1m.render.video import hdr_to_sdr_chain
+    monkeypatch.setattr(gpu, "vulkan_is_software", lambda: False)
+    assert "contrast_recovery" not in hdr_to_sdr_chain({}, "libplacebo")[-1]     # the PC's GPU path is unchanged
+    monkeypatch.setattr(gpu, "vulkan_is_software", lambda: True)
+    assert hdr_to_sdr_chain({}, "libplacebo")[-1].endswith(":contrast_recovery=0")

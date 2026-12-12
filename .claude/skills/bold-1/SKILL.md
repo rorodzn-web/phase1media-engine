@@ -87,7 +87,13 @@ cut brings the colour back. A low boom lands on each of those big moments and no
 
 ## 5. Colour and cuts
 - Grade: bright, natural, normal contrast (reel L 59-65). No look LUT unless the owner asks.
-- **B&W beat** (once per reel): `bw()` = full-frame grey shape on the overlay layer with `style.blend:"saturation"`,
+- **Owner override (2026-12-12, holiday promo review): "there should be no Black & White transitions."** Do not
+  add the B&W beat (or its flash) unless the owner asks for it in that edit. The negative line keeps its slash and
+  punch-in only.
+- **HDR colour (cloud):** iPhone HLG needs libplacebo. Without a GPU, run `apt-get install -y mesa-vulkan-drivers`
+  (software Vulkan) before rendering. The zscale fallback gives grey, flat skin; the owner rejected it. On software Vulkan the engine
+  switches off libplacebo's contrast recovery, which draws line grids there.
+- **B&W beat** (only when the owner asks; once per reel): `bw()` = full-frame grey shape on the overlay layer with `style.blend:"saturation"`,
   0.23 s fade in, held to the end of the negative line; return to colour on a cut, dressed with
   `set_transition flash` if the edit has one there.
 - Real cuts only at section boundaries (~1 per 15 s), each dressed once: `set_transition zoom` (closest to the
@@ -142,5 +148,5 @@ What the frame check found:
 - With no negative line, the B&W beat can serve as contrast for the reward line: it ends in a white flash on the
   payoff (the owner hasn't reviewed this yet).
 
-Status: partial, pending the owner's review of the holiday-promo draft. See DEVELOPMENT.md ("Bold style",
+Status: partial. The owner's first review rejected the B&W beat and the zscale colour (v34); v35 fixes both and awaits review. See DEVELOPMENT.md ("Bold style",
 "Bold 1 on owner footage").

@@ -34,9 +34,13 @@ def hdr_to_sdr_chain(probe_video: dict, engine: str) -> list[str]:
     cs = probe_video.get("color_space") or "bt2020nc"
     rng = "pc" if probe_video.get("color_range") == "pc" else "tv"
     if engine == "libplacebo":
+        from ..env.gpu import vulkan_is_software
+        # software Vulkan (lavapipe): contrast recovery draws a grid of lines over the picture -> off there only;
+        # it is a subtle detail pass, the tone mapping (and so the colour) is the same as on the PC's GPU
+        cr = ":contrast_recovery=0" if vulkan_is_software() else ""
         return [f"setparams=color_primaries={prim}:color_trc={trc}:colorspace={cs}:range={rng}",
                 "libplacebo=tonemapping=bt.2390:colorspace=bt709:color_primaries=bt709:color_trc=bt709"
-                ":range=tv:format=yuv420p10le"]
+                f":range=tv:format=yuv420p10le{cr}"]
     return [f"zscale=tin={trc}:min={cs}:pin={prim}:rin={rng}:t=linear:npl=100", "format=gbrpf32le",
             "zscale=p=bt709", "tonemap=tonemap=mobius:desat=0", "zscale=t=bt709:m=bt709:r=tv", "format=yuv420p10le"]
 

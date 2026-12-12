@@ -66,6 +66,11 @@ def render(tl: Timeline, out_path: Path, base_dir: Path, *, mode: str = "draft",
     """mode: 'draft' (proxies, <=960px, fast encode) | 'final' (originals, full res, high quality)."""
     t_start = time.time()
     tl = absolutize_assets(tl, base_dir)
+    from .segcache import hdr_engine
+    if hdr_engine(tl.model_dump(mode="json")) == "zscale":
+        log("WARNING: HDR (HLG/PQ) footage but no Vulkan device for libplacebo: falling back to zscale, which renders "
+            "flatter, greyer skin than the PC. Install a Vulkan driver (cloud/CPU: `apt-get install -y "
+            "mesa-vulkan-drivers`) and render again.")
     resolve = make_resolver(base_dir)
     use_proxies = mode == "draft" or tl.export.use_proxies
     workdir = workdir or out_path.parent / f".work_{out_path.stem}"

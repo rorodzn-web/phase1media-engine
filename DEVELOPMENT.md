@@ -975,6 +975,28 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
   - White setups were kept (the owner's "no black text" for this video).
   - The iPhone taps and bells stay; stack hits became the Bold boom.
 - **Tests:** 435 passed, 7 skipped, 2 deselected (bt709, gold_dusk; both known in this container).
+- **Owner review of the v34 draft:**
+  - "The colour is WAY off (mainly the skin tone)."
+  - "There should be no Black & White transitions."
+- **What changed:**
+  - v35 removes the B&W beat and its flash. Bold 1 now drops the B&W beat for this owner unless asked.
+  - Cause of the colour: the cloud container had no Vulkan device, so the iPhone HLG footage went through the
+    zscale/mobius fallback. That renders flatter and greyer than the PC's libplacebo (BT.2390) path, and the
+    project's white-balance LUT, tuned on libplacebo output, made it worse.
+  - The fix is `apt-get install -y mesa-vulkan-drivers`, which gives software Vulkan (lavapipe). libplacebo then
+    runs on the CPU: the v35 draft took 106 s, and its frames match v32's colour.
+  - The owner declined adding the install to the cloud environment's setup script. Install it per session before
+    rendering HDR footage.
+- **Engine changes:**
+  - The render warns loudly on the zscale HDR fallback.
+  - `segcache.hdr_engine` puts the HDR converter into the plate key (HDR edits only), so a zscale plate is never
+    reused as a libplacebo plate (`test_plate_key_follows_the_hdr_converter`).
+  - On lavapipe, libplacebo's contrast-recovery pass draws a grid of horizontal and vertical lines over the
+    picture. It showed in the first v35 final; frame tests ruled out the output format, dithering and peak
+    detection.
+  - `gpu.vulkan_is_software()` (ffmpeg's selected device is "(software)" or llvmpipe) adds `contrast_recovery=0`
+    on software Vulkan only. The PC's GPU chain is unchanged. The plate and card cache keys tell the two apart
+    (`test_software_vulkan_turns_off_contrast_recovery`).
 
 ### Kinetic toolkit + 16:9 promos (2026-11-27)
 - **What it is:** `p1m/graphics/kinetic.py`, a reusable kinetic-motion toolkit.
