@@ -237,3 +237,42 @@ def test_lovable_jobs_are_findable_and_revisions_share_the_project(tmp_path):
     assert S.find_projects(idx, job="22222222-bbbb") == [a.root.name]
     assert idx["projects"][a.root.name]["jobs"] == ["11111111-aaaa", "22222222-bbbb"]
     assert idx["projects"][a.root.name]["client"] == "Smith Realty"
+
+
+def test_vault_client_identifies_itself_and_explains_refusals(monkeypatch):
+    """Cloudflare answers 403 (error 1010) to Python's default User-Agent; the client sends its own, and every
+    refusal names its real cause instead of retrying."""
+    import http.server
+    import threading
+    seen, replies = [], {}
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            seen.append(self.headers.get("User-Agent"))
+            code, body = replies["r"]
+            self.send_response(code)
+            self.end_headers()
+            self.wfile.write(body.encode())
+
+        def log_message(self, *a):
+            pass
+
+    srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    for k in [k for k in os.environ if k.lower() in ("http_proxy", "https_proxy")]:
+        monkeypatch.delenv(k)
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+    be = VaultBackend(f"http://127.0.0.1:{srv.server_address[1]}", "t", retries=2)
+    try:
+        replies["r"] = (500, '{"error":"VAULT_TOKEN secret is not set on the Worker"}')
+        with pytest.raises(Exception, match="no password yet"):
+            be.list("")
+        replies["r"] = (401, '{"error":"unauthorized"}')
+        with pytest.raises(Exception, match="refused the password"):
+            be.list("")
+        replies["r"] = (403, "error code: 1010")
+        with pytest.raises(Exception, match="Cloudflare blocked.*1010"):
+            be.list("")
+        assert len(seen) == 3 and all(ua == V.USER_AGENT for ua in seen)
+    finally:
+        srv.shutdown()

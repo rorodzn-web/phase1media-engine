@@ -83,6 +83,16 @@ class DirBackend:
         return out
 
 
+USER_AGENT = "p1m-sync/1 (Phase1Media engine)"
+
+
+def _body(e: urllib.error.HTTPError) -> str:
+    try:
+        return e.read(2000).decode("utf-8", "replace")
+    except Exception:  # noqa: BLE001 - only used for the error message
+        return ""
+
+
 class VaultBackend:
     """The p1m vault Worker (bearer token) in front of the R2 bucket."""
 
@@ -95,7 +105,8 @@ class VaultBackend:
 
     def _req(self, method: str, path: str, data=None, headers: dict | None = None, length: int | None = None,
              ok404: bool = False):
-        h = {"Authorization": f"Bearer {self.token}", **(headers or {})}
+        # an explicit User-Agent: Cloudflare's bot filter answers 403 (error 1010) to Python's default one
+        h = {"Authorization": f"Bearer {self.token}", "User-Agent": USER_AGENT, "Accept": "*/*", **(headers or {})}
         if length is not None:
             h["Content-Length"] = str(length)
         last = None
@@ -107,12 +118,20 @@ class VaultBackend:
             except urllib.error.HTTPError as e:
                 if e.code == 404 and ok404:
                     return None
-                if e.code in (401, 403):
-                    raise P1MError(f"vault refused the request ({e.code}): check P1M_VAULT_TOKEN on this machine, "
-                                   f"or the network secret for {urllib.parse.urlparse(self.url).hostname} in a "
-                                   f"cloud environment") from None
+                detail = _body(e)
+                host = urllib.parse.urlparse(self.url).hostname
+                if "VAULT_TOKEN secret is not set" in detail:
+                    raise P1MError("the vault has no password yet: in cloud/vault run `npx wrangler secret put "
+                                   "VAULT_TOKEN`") from None
+                if e.code == 401 or (e.code == 403 and '"unauthorized"' in detail):
+                    raise P1MError(f"vault refused the password ({e.code}): P1M_VAULT_TOKEN on this machine (or the "
+                                   f"network secret for {host} in a cloud environment) must equal the Worker's "
+                                   f"VAULT_TOKEN") from None
+                if e.code == 403:
+                    raise P1MError(f"Cloudflare blocked the request before it reached the vault (403): "
+                                   f"{detail[:200]}") from None
                 if e.code < 500 and e.code != 429:
-                    raise P1MError(f"vault {method} {path}: HTTP {e.code} {e.read()[:300]!r}") from None
+                    raise P1MError(f"vault {method} {path}: HTTP {e.code} {detail[:300]}") from None
                 last = e
             except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
                 last = e

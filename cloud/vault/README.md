@@ -49,7 +49,8 @@ You need Node.js 18 or later on the PC. Run these in PowerShell inside the engin
      ```
      python -c "import secrets; print(secrets.token_urlsafe(32))"
      ```
-   - Store it in the Worker. `wrangler` will ask you to paste the token:
+   - Store it in the Worker. Run this **inside `cloud\vault`** (elsewhere wrangler can't tell which Worker you
+     mean). `wrangler` will ask you to paste the token:
      ```
      npx wrangler secret put VAULT_TOKEN
      ```
