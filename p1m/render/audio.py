@@ -89,7 +89,7 @@ def dialogue_bus(tl: Timeline, resolve, use_proxies: bool = False) -> np.ndarray
     for clip, (s0, s1) in zip(tl.clips, bounds):
         src = tl.sources[clip.source]
         n = s1 - s0
-        if not src.has_audio or n <= 0:
+        if not src.has_audio or n <= 0 or clip.muted:
             continue
         if clip.speed_ramp:
             continue  # ramped clips (b-roll speed ramps) carry no dialogue: their sound would warble
@@ -98,7 +98,7 @@ def dialogue_bus(tl: Timeline, resolve, use_proxies: bool = False) -> np.ndarray
                             tempo=clip.speed), n)
         else:
             x = _fit(decode(resolve(src, use_proxies), clip.src_in, n / SR + 0.05, ds.highpass_hz), n)
-        bus[s0:s1] = _fade(x, ds.cut_fade_ms / 1000, ds.cut_fade_ms / 1000)
+        bus[s0:s1] = _fade(x, ds.cut_fade_ms / 1000, ds.cut_fade_ms / 1000) * db(clip.gain_db)
     return bus
 
 
@@ -158,6 +158,8 @@ def render_audio(tl: Timeline, resolve, workdir: Path, use_proxies: bool = False
 
     music_bus = np.zeros_like(mix)
     for mc in tl.audio.music:
+        if mc.muted:
+            continue
         start = int(round(mc.start * SR))
         if start >= total:
             continue
@@ -171,6 +173,8 @@ def render_audio(tl: Timeline, resolve, workdir: Path, use_proxies: bool = False
     mix += music_bus
 
     for ev in list(tl.audio.sfx) + list(extra_sfx or []):
+        if getattr(ev, "muted", False):
+            continue
         start = int(round(ev.at * SR))
         if start >= total:
             continue

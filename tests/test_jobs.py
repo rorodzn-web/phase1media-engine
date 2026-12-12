@@ -1,0 +1,266 @@
+"""Editor rework R3/R4: job contract v2 parsing, progress/percent reports, superseded attempts, delivery, job state
+and the PC worker - against a local fake of the app's endpoints (no network, no Claude, no GPU)."""
+import json
+import threading
+import zipfile
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+import pytest
+
+from p1m import jobs
+from p1m.jobs import worker as W
+from p1m.util import P1MError
+
+TOKEN = "a" * 64
+WTOKEN = "b" * 64
+PID = "11111111-2222-3333-4444-555555555555"
+
+
+class App:
+    """Records every call; tokens/attempts behave like the real app (a replaced token gets 401)."""
+
+    def __init__(self):
+        self.calls, self.uploads, self.current_token, self.queue = [], {}, TOKEN, []
+        self.filters = False             # True = the app routes jobs by the worker's capabilities
+
+    def handler(app):
+        class H(BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def _send(self, code, data):
+                b = json.dumps(data).encode()
+                self.send_response(code)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(b)))
+                self.end_headers()
+                self.wfile.write(b)
+
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])) or b"{}")
+                auth = self.headers.get("Authorization", "")
+                app.calls.append((self.path, body))
+                base = f"http://127.0.0.1:{self.server.server_port}"
+                if self.path.startswith("/api/public/worker-"):
+                    if auth != f"Bearer {WTOKEN}":
+                        return self._send(401, {"error": "Unauthorized"})
+                    if self.path.endswith("heartbeat"):
+                        return self._send(200, {"ok": True, "paused": False,
+                                                **({"capabilities_supported": True} if app.filters else {})})
+                    caps = body.get("capabilities") or ["video_edit", "manual_edit"]
+                    if app.filters:
+                        for k, j in enumerate(app.queue):
+                            if j.get("job", "video_edit") in caps:
+                                return self._send(200, {"job": app.queue.pop(k)})
+                        return self._send(200, {"job": None})
+                    return self._send(200, {"job": app.queue.pop(0) if app.queue else None})
+                if auth != f"Bearer {app.current_token}":
+                    return self._send(401, {"error": "Unauthorized"})
+                if self.path.endswith("edit-progress"):
+                    return self._send(200, {"accepted": True})
+                if self.path.endswith("edit-output"):
+                    return self._send(200, {"upload_url": f"{base}/upload/video", "method": "PUT"})
+                if self.path.endswith("jobstate"):
+                    if body["op"] == "upload":
+                        return self._send(200, {"upload_url": f"{base}/upload/state"})
+                    return self._send(404, {"error": "none"})
+                return self._send(404, {})
+
+            def do_PUT(self):
+                app.uploads[self.path] = self.rfile.read(int(self.headers["Content-Length"]))
+                self._send(200, {})
+        return H
+
+
+@pytest.fixture()
+def app(tmp_path, monkeypatch):
+    a = App()
+    srv = HTTPServer(("127.0.0.1", 0), a.handler())
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    a.base = f"http://127.0.0.1:{srv.server_port}"
+    monkeypatch.setattr(jobs, "JOBS_ROOT", tmp_path / "jobs")
+    monkeypatch.setattr(W, "JOBS_ROOT", tmp_path / "jobs")
+    monkeypatch.setattr(jobs.time, "sleep", lambda s: None)
+    yield a
+    srv.shutdown()
+
+
+def payload(base, v=2, **kw):
+    hdr = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
+    p = {"job": "video_edit", "project_id": PID, "project_name": "Spring Promo!",
+         "progress_reporting": {"url": f"{base}/api/public/edit-progress", "headers": hdr},
+         "video_delivery": {"url": f"{base}/api/public/edit-output", "headers": hdr},
+         "editing_style": "Talking Head", "settings": {"aspect": ["9:16"]}, "creative_direction": "keep it calm",
+         "footage": [{"name": "b.mov", "url": f"{base}/f/b", "size": 3}, {"name": "a.mov", "url": f"{base}/f/a"}]}
+    if v == 2:
+        p.update(payload_version=2, attempt={"id": "att-1", "runner": "pc"}, upload_mode="sequence",
+                 clips=[{"order": 2, "name": "Outro", "kind": "footage", "url": f"{base}/f/2"},
+                        {"order": 1, "name": "Intro", "kind": "footage", "url": f"{base}/f/1"},
+                        {"order": 1, "name": "ref", "kind": "reference", "url": f"{base}/f/r"}],
+                 selection={"style": "page_cuts", "captions": None, "effects": ["whip_pan"], "intensity": "light"},
+                 output={"aspect": "9:16", "resolution": "1080p", "music": "none"}, notes="end on the logo",
+                 job_state={"url": f"{base}/api/public/jobstate", "headers": hdr})
+    p.update(kw)
+    return p
+
+
+def test_v2_payload_orders_clips_and_keeps_secrets_out_of_public_view(app):
+    job = jobs.parse_payload(payload(app.base))
+    assert [c["name"] for c in job.clips] == ["Intro", "Outro"] and len(job.references) == 1
+    assert job.selection["style"] == "page_cuts" and job.runner == "pc" and job.notes == "end on the logo"
+    assert job.slug == f"spring-promo-{PID[:8]}"
+    pub = json.dumps(job.public())
+    assert TOKEN not in pub and "/f/" not in pub                       # no token, no signed URLs
+
+
+def test_v1_payload_maps_the_old_create_page(app):
+    job = jobs.parse_payload(payload(app.base, v=1))
+    assert job.version == 1 and [c["order"] for c in job.clips] == [1, 2]
+    assert job.selection == {"style": "talking_head", "captions": None, "effects": None, "intensity": "balanced"}
+    assert job.output["aspect"] == "9:16" and job.notes == "keep it calm" and job.endpoints["jobstate"] is None
+
+
+@pytest.mark.parametrize("bad", [{"job": "other"}, {"project_id": "x"},
+                                 {"progress_reporting": {"url": "u", "headers": {"Authorization": "Bearer short"}}},
+                                 {"footage": [], "clips": []}])
+def test_invalid_payloads_are_refused(app, bad):
+    with pytest.raises(P1MError):
+        jobs.parse_payload(payload(app.base, **bad))
+
+
+def test_report_maps_stage_fractions_to_the_overall_bar(app):
+    job = jobs.parse_payload(payload(app.base))
+    assert jobs.overall("footage", 0.5) == 8 and jobs.overall("rendering", 1.0) == 98
+    assert jobs.overall("completed", None) == 100 and jobs.overall("failed", 0.3) is None
+    assert jobs.report(job, "editing", "Building the edit", jobs.overall("editing", 0.5))
+    assert app.calls[-1] == ("/api/public/edit-progress",
+                             {"project_id": PID, "stage": "editing", "message": "Building the edit", "percent": 38})
+
+
+def test_replaced_token_means_superseded_and_nothing_is_uploaded(app, tmp_path):
+    job = jobs.parse_payload(payload(app.base))
+    jobs.save_job(job)
+    app.current_token = "c" * 64                                     # the app moved the job to the cloud
+    with pytest.raises(jobs.SupersededError):
+        jobs.report(job, "rendering", "x")
+    video = tmp_path / "v.mp4"
+    video.write_bytes(b"mp4")
+    with pytest.raises(jobs.SupersededError):
+        jobs.deliver(PID, video, "done")
+    assert not app.uploads
+
+
+def test_deliver_uploads_then_reports_completed(app, tmp_path):
+    jobs.save_job(jobs.parse_payload(payload(app.base)))
+    video = tmp_path / "v.mp4"
+    video.write_bytes(b"\x00mp4data")
+    jobs.deliver(PID, video, "Your 30 s Page Cuts edit is ready.")
+    assert app.uploads["/upload/video"] == b"\x00mp4data"
+    paths = [c[0] for c in app.calls]
+    assert paths.index("/api/public/edit-output") < len(paths) - 1
+    assert app.calls[-1][1]["stage"] == "completed" and app.calls[-1][1]["percent"] == 100
+
+
+def test_state_pull_without_parent_is_none_and_zip_traversal_is_refused(app, tmp_path, monkeypatch):
+    jobs.save_job(jobs.parse_payload(payload(app.base)))
+    assert jobs.state_pull(PID, log=lambda *_: None) is None
+    bad = tmp_path / "bad.zip"
+    with zipfile.ZipFile(bad, "w") as z:
+        z.writestr("../evil.txt", "x")
+    monkeypatch.setattr(jobs, "post_retry", lambda url, auth, body, tries=3: (200, {"download_url": "x"}))
+    monkeypatch.setattr(jobs, "_download", lambda url, dest, size: dest.write_bytes(bad.read_bytes()))
+    with pytest.raises(P1MError, match="unsafe path"):
+        jobs.state_pull(PID, log=lambda *_: None)
+    assert not (tmp_path / "jobs" / "evil.txt").exists()
+
+
+def test_worker_heartbeat_claim_and_dry_run_saves_the_job_without_secrets_in_logs(app):
+    app.queue.append(payload(app.base))
+    lines = []
+    w = W.Worker({"P1M_WORKER_TOKEN": WTOKEN, "P1M_WORKER_MACHINE": "studio-pc", "P1M_APP_URL": app.base},
+                 dry_run=True, log=lines.append)
+    w.loop(once=True)
+    paths = [c[0] for c in app.calls]
+    assert paths[:2] == ["/api/public/worker-heartbeat", "/api/public/worker-claim"]
+    assert app.calls[0][1]["status"] == "idle" and app.calls[0][1]["machine_id"] == "studio-pc"
+    assert (jobs.job_dir(PID) / "payload.json").exists() and (jobs.job_dir(PID) / "job.json").exists()
+    assert TOKEN not in (jobs.job_dir(PID) / "job.json").read_text()
+    assert not any(TOKEN in ln or WTOKEN in ln for ln in lines)
+
+
+def test_worker_with_a_wrong_token_never_claims(app):
+    lines = []
+    W.Worker({"P1M_WORKER_TOKEN": "d" * 64, "P1M_WORKER_MACHINE": "studio-pc", "P1M_APP_URL": app.base},
+             dry_run=True, log=lines.append).loop(once=True)
+    assert [c[0] for c in app.calls] == ["/api/public/worker-heartbeat"]
+    assert any("heartbeat refused (HTTP 401)" in ln for ln in lines)
+
+
+def test_worker_without_a_signed_in_claude_stays_offline(app, monkeypatch):
+    monkeypatch.setattr(W, "find_claude", lambda env: None)
+    app.queue.append(payload(app.base))
+    lines = []
+    W.Worker({"P1M_WORKER_TOKEN": WTOKEN, "P1M_WORKER_MACHINE": "studio-pc", "P1M_APP_URL": app.base},
+             log=lines.append).loop(once=True)
+    # one heartbeat says what this PC can run; this (older) app can't route by it, so the PC goes offline
+    assert [c[0] for c in app.calls] == ["/api/public/worker-heartbeat"] and app.queue
+    assert app.calls[0][1]["capabilities"] == ["manual_edit"]
+    assert any("staying offline" in ln for ln in lines)
+
+
+def test_worker_without_claude_takes_only_manual_edits_when_the_app_routes_by_capability(app, monkeypatch):
+    monkeypatch.setattr(W, "find_claude", lambda env: None)
+    app.filters = True
+    app.queue += [payload(app.base), payload(app.base, job="manual_edit", manual_edit={"base_version": 2, "steps": []})]
+    ran = []
+    w = W.Worker({"P1M_WORKER_TOKEN": WTOKEN, "P1M_WORKER_MACHINE": "studio-pc", "P1M_APP_URL": app.base},
+                 log=lambda *a: None)
+    monkeypatch.setattr(w, "_run", lambda d, cmd, name: ran.append(name) or 0)
+    w.loop(once=True)
+    assert [c[0] for c in app.calls] == ["/api/public/worker-heartbeat", "/api/public/worker-claim"]
+    assert app.calls[1][1]["capabilities"] == ["manual_edit"]
+    assert ran == ["manual.log"] and app.queue[0]["job"] == "video_edit"      # the AI edit stays for the cloud
+
+
+def test_worker_env_requires_a_token(tmp_path, monkeypatch):
+    monkeypatch.setattr(W, "ENV_FILE", tmp_path / ".env.worker")
+    monkeypatch.delenv("P1M_WORKER_TOKEN", raising=False)
+    with pytest.raises(P1MError, match="no worker token"):
+        W.load_env()
+
+
+def test_my_track_music_clip_is_parsed_kept_out_of_footage_and_never_public():
+    p = {"job": "video_edit", "payload_version": 2, "project_id": PID,
+         "progress_reporting": {"headers": {"Authorization": f"Bearer {TOKEN}"}},
+         "clips": [{"order": 1, "name": "a.mov", "kind": "footage", "url": "https://x/a?token=SECRET"},
+                   {"order": 2, "name": "beat.mp3", "kind": "music", "url": "https://x/m?token=SECRET", "size": 9}],
+         "output": {"music": "my_track", "music_license": "CC BY 4.0 - Someone"}}
+    job = jobs.parse_payload(p)
+    assert [c["name"] for c in job.clips] == ["a.mov"]
+    assert job.output["track"]["name"] == "beat.mp3"
+    assert "SECRET" not in json.dumps(job.public())
+
+
+def test_manual_edit_payload_runs_without_claude(app, monkeypatch):
+    steps = [{"op": "set_caption_text", "args": {"item_id": "cap1", "words": ["hi"]}}]
+    p = payload(app.base, job="manual_edit", manual_edit={"base_version": 7, "steps": steps})
+    job = jobs.parse_payload(p)
+    assert job.manual["base_version"] == 7 and job.public()["manual_edit"] == {"base_version": 7, "steps": 1}
+    assert jobs.parse_payload(payload(app.base)).manual is None
+    monkeypatch.setattr(W, "find_claude", lambda env: None)           # Claude isn't needed for a manual edit
+    ran = []
+    w = W.Worker({"P1M_WORKER_TOKEN": WTOKEN, "P1M_WORKER_MACHINE": "studio-pc", "P1M_APP_URL": app.base},
+                 log=lambda *a: None)
+    monkeypatch.setattr(w, "_run", lambda d, cmd, name: ran.append((cmd[-3:], name)) or 0)
+    assert w.run_job(p) == 0
+    assert ran == [(["job", "manual", PID], "manual.log")]
+
+
+def test_manual_edit_works_in_its_workspace_folder(app):
+    ws = {"project_id": "1234abcd-0000-0000-0000-000000000000", "project_name": "Spring Promo - revision 1"}
+    p = payload(app.base, job="manual_edit", project_name="Spring Promo - manual edit 1",
+                manual_edit={"base_version": 3, "steps": [], "workspace": ws})
+    assert jobs.parse_payload(p).slug == "spring-promo-revision-1-1234abcd"
+    p["manual_edit"].pop("workspace")
+    assert jobs.parse_payload(p).slug == f"spring-promo-manual-edit-1-{PID[:8]}"
+    assert jobs.parse_payload(payload(app.base)).slug == f"spring-promo-{PID[:8]}"   # normal jobs unchanged

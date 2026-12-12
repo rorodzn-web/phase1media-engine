@@ -24,7 +24,8 @@ def _strip_sfx(x):
 
 
 def picture_key(tl: Timeline) -> dict:
-    d = tl.model_dump(mode="json")
+    from .segcache import strip_editor_only
+    d = strip_editor_only(tl.model_dump(mode="json"))
     for k in ("audio", "version", "meta"):
         d.pop(k, None)
     d["graphics"] = _strip_sfx(d.get("graphics"))

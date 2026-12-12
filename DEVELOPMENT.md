@@ -791,7 +791,7 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
 
 ### Bold style — from a liked reel (2026-12-10, cloud session)
 - **What it is:** a new style named "Bold" from instagram.com/reel/DgKjt71xR3c (owner request). Skill
-  `.claude/skills/bold/` (SKILL.md, `references/` = style_guide.md + style_tokens.json + board.json,
+  `.claude/skills/bold-1/` (SKILL.md, `references/` = style_guide.md + style_tokens.json + board.json,
   `reference_build/make_plan.py` = plan template with helpers `stack`, `lower`, `shot_camera`/`K`, `bw`, `slash`,
   `house`). Router row + skill map entry in `phase1media-master`. Board: `References/style_boards/p1m-bold`
   (outside git; published as a private artifact).
@@ -916,6 +916,30 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
   - Once deployed: set `P1M_VAULT_URL` on the cloud environment and save the token as a network secret for the
     workers.dev host (request_credential, never in chat).
 
+### PC work merged + Bold 1 / Bold 2 (2026-12-12, cloud session)
+- **Merged in:** the studio PC's 26 commits that were never pushed (branch `pc-backup-2026-12-12`):
+  - editor rework R1-R8 (job contract v2, `p1m job`, PC worker, recipes, catalog, manual edits);
+  - KB Fast, Gold Dusk, Gold Page Simple;
+  - the holiday-promo Bold build and Christmas SFX (CC0).
+- **Conflicts resolved:**
+  - `.gitignore` and `cli.py`: both sides kept.
+  - Router: both sides' rows kept.
+  - `p1m-cloud-job`: the PC's v2 contract kept, plus a vault push after `p1m job state push` and a vault restore
+    for cloud revisions.
+- **Bold split (owner, 2026-12-12: "Can we do Bold 1 and Bold 2?"):**
+  - `bold-1` = the full reel look (face lock, captions riding the head, sway, punch-ins, B&W beat; `make_plan.py`).
+  - `bold-2` = the PC's captions-only version (colour per video, no black text, no B&W; `reference_build/make.py`
+    from the holiday promo).
+  - Plain "Bold": ask; in a job, use Bold 2.
+- **Tests after the merge (cloud container):**
+  - 430 passed, 7 skipped.
+  - Deselected: `test_colour_matrix_is_bt709` (known in this container).
+  - Failing: `test_recipe_gold_dusk::test_reproduces_the_approved_0088_plan`. It also fails on the PC branch alone
+    here: a lockup x is 0.2715 vs 0.2719, because text widths are measured with the installed fonts, which differ from
+    the PC's. It passes on the PC.
+  - Editor parity: `captions.style.follow` (engine-only, unset) is left out of the fixture summary, so the app's
+    fixtures stay valid.
+
 ### Kinetic toolkit + 16:9 promos (2026-11-27)
 - **What it is:** `p1m/graphics/kinetic.py`, a reusable kinetic-motion toolkit.
   - 3D camera-rig scenes: push / orbit / tilt / dutch, whip / flip / zoom / tilt_down transitions, shake.
@@ -934,3 +958,165 @@ Plan: `docs/INTEGRATION_PLAN.md` (owner-approved; repo audit of 17 sources, clou
   (her voice, word-synced, 21.2 s).
   - 1920×1080 at 60 fps. Draft renders take 4–5 min each on the PC.
   - Status: drafts sent to the owner; finals pending their pick. The CTA copy is a placeholder.
+
+## Editor rework R1: option catalog + style recipes (2026-12-01)
+Plan: `docs/EDITOR_REWORK_PLAN.md` (owner-approved rework of the Lovable Editor app into a 6-step visual wizard).
+- **`p1m/recipes/`** turns the app's selections (style, caption style, effects, intensity) plus a beat sheet into
+  one batch plan: the reusable form of the approved per-project `make_plan.py` scripts.
+  - `context.py`: words in timeline time, the head position in output coords (from the analysis track, mapped
+    through the clip and reframe), cuts. `kit.py`: helpers lifted from the approved scripts. `beats.py`: beat
+    sheet + `auto_beats` (heuristic hero picks scaled by intensity; never shows an unsaid word).
+  - `captions.py`: Bold Pop, Behind Subject, Gold Heroes, Clean Lower Third, No Captions. `effects.py`: Subtle
+    Zoom, 7 transitions, Light Rays, Speed Ramp; Light / Balanced / Energetic = premium-reel modes D / B / A.
+  - `styles/`: talking_head (premium-reel), page_cuts (gold-page-cutaway), swiss_split (+ `_swiss_prep.py`
+    prepare/finalize), gold_dusk (new skill `gold-dusk`), editorial (p1m1), property_promo (phase1media-style).
+  - `catalog.py` → `p1m catalog --write` → `catalog/options.json` (the app's cards, compatibility, preview paths).
+  - CLI: `p1m recipe <p> --style … [--captions …] [--effects a,b] [--intensity …] [--beats f] [--apply]`.
+- **New transitions:** `wipe_left` / `wipe_right` (Soft Wipe) and `flicker` (Flicker Cut).
+- **Tests:** `tests/test_recipes.py` (every style × caption × intensity builds a valid plan; no unsaid words on
+  screen; every effect card applies) + `test_recipe_page_cuts.py`, `test_recipe_swiss_split.py`,
+  `test_recipe_gold_dusk.py`. Full suite: 360 passed.
+- **Faithfulness (plan-level, with beat sheets rebuilt from the approved plans):**
+  - Page Cuts vs EyeFly v12: 76/76 page elements identical (2 start times moved on purpose); 7/7 whooshes.
+  - Swiss Split vs EyeFly v2: 221/221 graphics, 292/292 SFX, 4/4 camera moves.
+  - Gold Dusk vs gold-dusk-0088 v11 (the owner-reviewed state): 18/18 graphics, 0 timeline differences.
+- **Rendered on real footage (drafts, all QA PASSED, frames checked):** `projects/r1-options-test` (copy of the
+  MPMA 4-clip base): Talking Head with each caption preset, every transition, Light Rays, Editorial, Property
+  Promo, Page Cuts (auto pages), Gold Dusk (auto lockups). `projects/r1-swiss-test` (copy of eyefly-swiss): the
+  Swiss Split recipe matches the approved v14 final frame for frame (one word 0.02 s apart from input timing).
+- Fixed from the test frames: the property price card no longer claims "Listed at" unless a listing price is
+  said; front heroes with no headroom drop to the torso instead of touching the face.
+- **Status:**
+  - tested: recipes, catalog, CLI, new transitions.
+  - partial: auto beats are heuristic (fine for previews and first drafts; real jobs should pass a beat sheet);
+    face-overlap warnings on paper pages / zoomed Dusk lockups are known false positives (checked by eye).
+  - pending: Swiss Split `prepare()` (plates) and Page Cuts `make_plate()` have only run on synthetic clips, not
+    on real footage; no approved reference for 9:16 sources in Swiss Split.
+
+## Editor rework R2: option-card previews (2026-12-01)
+- `scripts/build_previews.py` + `scripts/previews_manifest.json`: a poster JPG and a silent hover loop (MP4 H.264
+  + WebM VP9, 540x960, 30 fps, 0.12 s fades) for every catalog card (6 styles, 9 caption styles, 10 effects),
+  cut from real engine renders. `--check` verifies every card has its files within budget.
+- Output `catalog/previews/<group>/<id>.*` + `index.json` (source render, footage owner, sizes). **Gitignored**:
+  client / third-party footage, public repo. The app serves them from its own storage (R5).
+- Result: 25 cards, 20.0 MB total; loops 0.24-0.64 MB, posters 21-79 KB (budget 1.5 MB / 250 KB). Every loop
+  checked frame by frame (`catalog/previews/_qa_*.jpg`).
+- Sources: `projects/r1-options-test` v2-v16 (MPMA, owner footage) incl. v13 = transitions showcase
+  (`make_transitions_showcase.py`: MPMA cut with the EyeFly plate so each transition reads), `projects/r1-swiss-test`
+  v16 (EyeFly, third-party speaker), `p4-transitions-demo` v2 (Hormozi, third-party) for Speed Ramp.
+  **Swap the third-party clips before a public launch (plan R7).**
+- Engine fixes found while checking the previews:
+  - front hero words (Bold Pop) may sit over the hair but never below the forehead: the limit is the face top,
+    not the head top (they were dropping to the chest on the full-body MPMA shots);
+  - Light Rays read the background brightness behind the word (`Ctx.luma`, 70th-percentile luma of the proxy) and
+    switch to normal blend above 0.62, so they show on bright walls (p1m-motion §4); dark scenes keep the
+    owner-approved screen blend.
+
+## Editor rework R3 + R4: job contract v2, `p1m job`, PC worker (2026-12-01)
+Contract: `docs/JOB_CONTRACT_V2.md` (payload v2, app endpoints, per-attempt tokens, PC-first routing + failover).
+- **`p1m/jobs/`** + `p1m job init|show|report|recipe|render|deliver|state`: parse v1/v2 payloads (v1 = the old
+  Create page, mapped to catalog ids), keep secrets in the gitignored `jobs/<project_id>/` (never printed),
+  download clips in their numbered order, init/ingest/transcribe/analyze/plan, percent reports mapped to the
+  overall bar, render with live percent parsed from the render log, deliver (upload, then `completed`), job state
+  zip to/from the app's private `jobstate` bucket (zip traversal refused). A 401 from the app = the attempt was
+  superseded (PC -> cloud failover): exit code 3, stop without delivering.
+- **`p1m worker`** (`p1m/jobs/worker.py`): heartbeat every 30 s, claim when idle, run `claude -p` (standalone
+  Claude Code CLI, own sign-in) in the engine folder with the `p1m-cloud-job` skill, heartbeat while busy, keep
+  the PC awake (`SetThreadExecutionState`), 3 h timeout. Token in the gitignored `.env.worker` (the app stores
+  only its SHA-256). `scripts/install_worker_task.ps1` registers it at logon (not installed yet - owner's call).
+- **Skill:** `p1m-cloud-job` rewritten for both runners and the `p1m job` commands.
+- **Tests:** `tests/test_jobs.py` (13) against a local fake of the app: v1/v2 parsing, clip order, no secrets in
+  public views or logs, percent mapping, superseded token -> no upload, deliver order, worker heartbeat/claim/dry
+  run, wrong worker token never claims. `p1m job init` dry-run on two real MPMA clips via a local fake app:
+  ordered downloads, 6 progress reports 0 -> 15 %, transcript + base cut. Full suite: 373 passed.
+- **App side (Lovable, 2026-12-01):**
+  - Built: `render_machines`, `edit_job_attempts`, `app_settings`; heartbeat, claim, jobstate and dispatch-tick
+    routes; per-attempt token rotation; PC-first routing; the failover rules; the 2-revision cap. 35 + 5 vitest
+    pass.
+  - Verified live from the PC: a heartbeat with the real token (200; the PC shows as seen in the DB); wrong tokens
+    get 401 on heartbeat, claim and jobstate; a claim on an empty queue returns `job: null`; `p1m worker --once`.
+- **Failover schedule:**
+  - The managed cron posts to the unpublished production host, so it returns 404 every minute.
+  - Lovable can't target the dev host or create its own cron.
+  - Safety net: the check also runs from the signed-in polling, at most every 30 s; it ran at 22:39 UTC.
+  - **Publishing the app makes the cron work** (the owner's decision; needs invite-only sign-up first, R5).
+- **Worker:** stays offline (no heartbeat) while the standalone Claude CLI is missing or not signed in, so jobs go
+  straight to the cloud instead of waiting 5 minutes.
+- **Status:**
+  - Pending: a real PC claim / render / delivery and a real cloud fallback (R6). Not run: they would start Claude
+    runs, and the PC's standalone CLI isn't signed in yet (owner).
+
+## KB Fast style + kickboxing montage (2026-12-01)
+- **Board:** `References/style_boards/DfsCvTYIsVV`, check OK, artifact https://claude.ai/artifact/CqkgFejWE4PzESkNTbHWUQ.
+  - The reference has no speech and no text.
+  - 28 cuts in 16.9 s, landing on the eighth notes of a 130 BPM track (19 of 28 within 60 ms).
+  - Speed-ramp hangs, punch-ins ×1.1–1.6, whips.
+  - Owner override: none of its colour grade.
+- **Code:**
+  - `p1m/recipes/montage.py`: per-clip motion scores (Farneback flow, subject motion vs camera motion). Labels come
+    from the action-to-camera ratio, which was checked by eye on 45 clips.
+  - `p1m/recipes/styles/kb_fast.py`: `assemble()` builds a beat-grid montage (hang ramps, licensed music on the drop,
+    no ducking); `pick_shots` / `order_shots`; the recipe adds punch-ins, final push, whips and whooshes.
+  - Skill `kb-fast`; catalog card + preview (27 cards). `tests/test_kb_fast.py` (4).
+  - Fix: `hide_captions` is skipped when a timeline has no caption items. It failed on a montage.
+- **Kickboxing edit:** `projects/kb-kickboxing`.
+  - 13 of 45 clips used. Walk-throughs, side pans and blocked shots were dropped; 4 were cut after draft review.
+  - **Music:** three licensed tracks for audition: 3M4 hard trap at 133 BPM (v9), TekDer trap at 140 (v11), JH drift
+    phonk at 96 (v13). All finals PASS at −14 LUFS.
+  - **Cut-to-beat alignment** in the exports: median 23 / 14 / 8 ms.
+  - **Status:** owner picked Version A (3M4 trap, 133 BPM, v9) as the final (2026-12-01).
+
+## Editor rework R8 E1: timeline editor, engine side (2026-12-05)
+Plan: `docs/TIMELINE_EDITOR_PLAN.md`. Contract: `docs/JOB_CONTRACT_V2.md` §7.
+
+**Owner decisions:**
+- every member edits their own edits, and the owner edits all of them;
+- manual renders don't use the 2 AI revisions.
+
+**Schema:**
+- `Clip.gain_db` / `Clip.muted`: the per-clip dialogue fader, applied in `dialogue_bus`.
+- `muted` and `lane` on `MusicClip` / `SfxEvent`; `lane` on `Element` (the editor's track row only).
+- `strip_editor_only()` drops these from the plate, segment and picture keys. A fader or lane change therefore
+  reuses the plate and every segment, and `remux-audio` accepts it. Old caches stay valid.
+
+**New ops:**
+- `split_clip`: a blade cut. It also splits speed ramps, so every frame keeps its source moment.
+- `move_clip`: captions, camera and SFX travel with the clip.
+- `set_clip_volume`, `update_music`, `update_sfx`, `remove_sfx`, `set_caption_timing`, `set_caption_item_style`.
+- `set_caption_text` now keeps each word's timing, emphasis and colour when the word count is unchanged (a
+  spelling fix).
+
+**Editor pack** (`p1m/jobs/editor_pack.py`; `p1m editor-pack <project>` and `p1m job editor-pack <id>`):
+- contents: proxies, peaks, filmstrips, AAC audio, media, fonts, and a path-free timeline plus manifest;
+- upload through the payload's `editor_pack` endpoint, which the app doesn't have yet (E2);
+- tested on kb-kickboxing v13: 47 files, 20.5 MB, built in ~5 s, no local paths.
+
+**Manual edit job** (`p1m/jobs/manual_edit.py`, `p1m job manual <id | payload.json>`):
+- the allow-listed steps are applied as one version on `base_version`;
+- a sound-only change goes through `remux-audio`; anything else renders;
+- then deliver, editor pack and state push. The PC worker runs it directly, with no Claude.
+- **Real run on a copy of kb-kickboxing:**
+  - sound-only: a muted clip, the music −22 dB and an SFX −30 dB, remixed in **1.9 s**, QA PASS;
+  - picture: a cut through a ramped clip, a new ramp, a moved clip and a removed SFX, final render in **54 s**,
+    QA PASS, frames checked.
+
+**Known limit:** the worker stays offline while the standalone Claude CLI isn't signed in, so until then manual
+edits go to the cloud too.
+
+**Tests:** `tests/test_manual_edit.py` (8) and a worker test in `tests/test_jobs.py`.
+**Next:** E2, the app side (Lovable): the `editor-pack` endpoint plus a read-only timeline.
+
+### R8 E2 (2026-12-05): read-only timeline in the app
+- **Lovable commit c48d890** (108 vitest): the `editor-pack` endpoint (per-job token, or the worker token for
+  completed edits), the `editor-packs` bucket (200 MB per file), `edit_editor_packs`, `getEditorPack`, the Edit
+  button and `/edits/$id/timeline` (read-only).
+- **Engine:** `p1m editor-pack <project> --attach-to <edit id>` backfills a pack with the worker token.
+- **Live checks:**
+  - the real pack uploaded complete (48 files);
+  - the refusals return 401 / 400 as specified.
+- **Page:** not yet browser-checked by me; it needs a sign-in and a re-publish.
+- **Fix (Lovable 7aa9f20, 110 vitest):** the page hung on "Loading the timeline…".
+  - **Cause:** the storage policy's `storage.foldername(name)` resolved to `edit_projects.name` (column
+    shadowing), so no pack file was readable.
+  - **Fix:** the policy now uses `objects.name`, and the page shows an error when no timeline link comes back.
+  - **Re-checked in SQL as role authenticated:** the owner sees 48 objects and a stranger sees 0.

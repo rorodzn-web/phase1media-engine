@@ -785,6 +785,20 @@
           ],
           "default": null,
           "description": "transition into the next clip"
+        },
+        "gain_db": {
+          "default": 0.0,
+          "description": "this clip's dialogue level relative to the bus (manual edit fader); the bus is still normalised as a whole",
+          "maximum": 12,
+          "minimum": -60,
+          "title": "Gain Db",
+          "type": "number"
+        },
+        "muted": {
+          "default": false,
+          "description": "silence this clip's dialogue",
+          "title": "Muted",
+          "type": "boolean"
         }
       },
       "required": [
@@ -1158,6 +1172,14 @@
           "additionalProperties": true,
           "title": "Effect Params",
           "type": "object"
+        },
+        "lane": {
+          "default": 0,
+          "description": "editor track row (UI only; `layer` and `z` decide drawing order)",
+          "maximum": 31,
+          "minimum": 0,
+          "title": "Lane",
+          "type": "integer"
         }
       },
       "required": [
@@ -1701,6 +1723,19 @@
           "default": null,
           "description": "Usage-rights note (required for music you did not create)",
           "title": "License"
+        },
+        "muted": {
+          "default": false,
+          "title": "Muted",
+          "type": "boolean"
+        },
+        "lane": {
+          "default": 0,
+          "description": "editor track row (UI only; the mix ignores it)",
+          "maximum": 31,
+          "minimum": 0,
+          "title": "Lane",
+          "type": "integer"
         }
       },
       "required": [
@@ -1964,6 +1999,19 @@
           ],
           "default": null,
           "title": "Reason"
+        },
+        "muted": {
+          "default": false,
+          "title": "Muted",
+          "type": "boolean"
+        },
+        "lane": {
+          "default": 0,
+          "description": "editor track row (UI only; the mix ignores it)",
+          "maximum": 31,
+          "minimum": 0,
+          "title": "Lane",
+          "type": "integer"
         }
       },
       "required": [
@@ -2152,7 +2200,10 @@
             "whip_right",
             "zoom",
             "glitch",
-            "light_leak"
+            "light_leak",
+            "wipe_left",
+            "wipe_right",
+            "flicker"
           ],
           "title": "Kind",
           "type": "string"

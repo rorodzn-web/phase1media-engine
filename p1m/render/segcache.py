@@ -63,11 +63,29 @@ def remotion_code_hash() -> str:
 def plate_key(tl_dump: dict, *, w: int, h: int, mode: str, use_proxies: bool, intervals: list, mask_dirs: list[str],
               tracked: dict, source_fingerprints: dict, analysis_blobs: list[bytes]) -> str:
     d = {k: v for k, v in tl_dump.items() if k not in _LOCAL_TL_KEYS + _IGNORED_TL_KEYS}
+    d = strip_editor_only(d)
     d["export"] = {k: v for k, v in (d.get("export") or {}).items()
                    if not any(a in k for a in ("loudness", "peak", "audio"))}
     return params_key("plate-v1", plate_code_hash(), d, w, h, mode, use_proxies, intervals, sorted(mask_dirs),
                       tracked, source_fingerprints, [hashlib.sha256(b).hexdigest() for b in analysis_blobs],
                       lut_hashes(tl_dump))
+
+
+# Fields that never change the picture: per-clip dialogue level / mute (manual-edit faders) and the editor's track
+# row. Dropped from the plate key so a fader move reuses the plate, and so old caches stay valid.
+_CLIP_AUDIO_KEYS = ("gain_db", "muted")
+
+
+def strip_editor_only(x):
+    if isinstance(x, dict):
+        out = {k: strip_editor_only(v) for k, v in x.items() if k != "lane"}
+        if isinstance(out.get("clips"), list):
+            out["clips"] = [{k: v for k, v in c.items() if k not in _CLIP_AUDIO_KEYS} if isinstance(c, dict) else c
+                            for c in out["clips"]]
+        return out
+    if isinstance(x, list):
+        return [strip_editor_only(v) for v in x]
+    return x
 
 
 def lut_hashes(tl_dump: dict) -> dict:
@@ -93,7 +111,7 @@ def segment_plan(props: dict, fps: float, total: int, seg_frames: int | None = N
     their keys across timeline versions."""
     seg = seg_frames or max(1, round(SEG_SECONDS * fps))
     job = props["job"]
-    tl = props["timeline"]
+    tl = strip_editor_only(props["timeline"])
     jid = job["id"]
     glob_tl = {k: v for k, v in tl.items() if k not in _LOCAL_TL_KEYS + _IGNORED_TL_KEYS}
     glob_tl["captions"] = {k: v for k, v in tl.get("captions", {}).items() if k != "items"}

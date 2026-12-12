@@ -1,0 +1,218 @@
+"""Shared building blocks for style recipes, lifted from the owner-approved per-project scripts
+(projects/eyefly-reel/make_plan.py = Gold Page v12, projects/img5039-gold/make_plan.py, hormozi-dialed V2) so a
+recipe reproduces the approved look instead of re-inventing it.
+
+Every function appends ops to `ctx.steps` (batch-plan format) and returns the element it made."""
+from __future__ import annotations
+
+from ..graphics.effects import _text_w
+from ..project import LIBRARY_ROOT
+from .context import Ctx
+
+REAL = LIBRARY_ROOT / "sfx" / "real"
+
+# ------------------------------------------------------------------ palette (owner board + approved styles)
+WHITE = "#FFFFFF"
+GOLD = {"colors": ["#FFE07A", "#F5A524"], "angle": 90}            # Gold Page honey gold
+GOLD_GLOW = "#F5A52466"
+SUNSET = {"colors": ["#FF7835", "#FFA500"], "angle": 90}          # Figma board "Sunset"
+ELECTRIC = {"colors": ["#00A8FF", "#00E5FF"], "angle": 90}        # Figma board "Electric"
+ACCENTS = {"gold": (GOLD, GOLD_GLOW), "sunset": (SUNSET, "#FF783566"), "electric": (ELECTRIC, "#00A8FF66")}
+
+HERO_F, MICRO_F, THIN_F = "League Spartan", "Poppins", "Inter"
+SHADOW = {"x": 0, "y": 4, "blur": 14, "color": "rgba(0,0,0,0.55)"}
+NONE = {"preset": "none", "duration": 0}
+
+# safe area at 1080x1920 (premium-reel 3.3): top 220, bottom 380, left 75, right 150 px
+SAFE_TOP, SAFE_BOTTOM = 220 / 1920, 1 - 380 / 1920
+
+
+def mv(preset, dur, ease="out_expo", blur=16, dist=0.09, mb=False) -> dict:
+    return {"preset": preset, "duration": dur, "easing": ease, "blur": blur, "distance": dist, "motion_blur": mb}
+
+
+# Owner rule: every big word gets its own entrance and exit, consecutive words never share a direction.
+MOVES = [(mv("zoom_through", 0.22), mv("slide_right", 0.14, "in_expo", dist=0.12)),
+         (mv("stretch", 0.22), mv("drop", 0.14, "in_expo", dist=0.10)),
+         (mv("slide_left", 0.2, dist=0.12), mv("rise", 0.14, "in_expo", dist=0.10)),
+         (mv("rise", 0.2, dist=0.10), mv("slide_left", 0.14, "in_expo", dist=0.12)),
+         (mv("swing", 0.26, "out_back"), mv("zoom_through", 0.18, "in_expo")),
+         (mv("drop", 0.2, dist=0.10), mv("slide_right", 0.14, "in_expo", dist=0.12))]
+
+
+def next_move(ctx: Ctx) -> tuple[dict, dict]:
+    m = MOVES[ctx.n_move % len(MOVES)]
+    ctx.n_move += 1
+    return m
+
+
+def span(text, size, font, weight, color=None, grad=None, glow=None, tracking=-0.02, shadow=True) -> dict:
+    sp = {"text": text, "font": font, "weight": weight, "size": size, "tracking": tracking}
+    if shadow:
+        sp["shadow"] = SHADOW
+    if grad:
+        sp["gradient"] = grad
+    else:
+        sp["color"] = color or WHITE
+    if glow:
+        sp["glow"] = glow
+    return sp
+
+
+def element(ctx: Ctx, kind, start, end, why, **kw) -> dict:
+    start = round(max(0.0, start), 3)
+    end = round(min(end, ctx.end), 3)
+    if end < start + 0.12:                     # overlapping word timings: keep every word on screen >= 0.12 s
+        end = round(min(start + 0.12, ctx.end), 3)
+    if end <= start:                           # starts at the very end of the edit: nothing to show
+        start = round(max(0.0, end - 0.12), 3)
+    e = {"id": ctx.next_id(), "type": kind, "start": start, "end": end, "reason": why}
+    e.update(kw)
+    ctx.S("add_graphic", why, element=e)
+    return e
+
+
+def word(ctx: Ctx, text, start, end, x, y, size, *, font=MICRO_F, weight=700, color=WHITE, grad=None, glow=None,
+         layer="foreground", enter=None, exit=None, z=4, why="", tracking=-0.02, shadow=True, opacity=1.0) -> dict:
+    return element(ctx, "text", start, end, why or f"'{text}'", layer=layer, z=z, x=round(x, 4), y=round(y, 4),
+                   opacity=opacity,
+                   props={"spans": [span(text, size, font, weight, color, grad, glow, tracking, shadow)],
+                          "align": "center", "line_height": 1.25},
+                   enter=enter or mv("blur", 0.12, blur=14), exit=exit or NONE)
+
+
+def text_w(text, size, font=MICRO_F, weight=700) -> float:
+    return _text_w(text, font, weight, size)
+
+
+def fit(text, width, font=HERO_F, weight=900) -> float:
+    """Font size (fraction of frame width) that makes `text` exactly `width` wide."""
+    return round(width / max(_text_w(text, font, weight, 1.0), 1e-6), 4)
+
+
+def micro_line(ctx: Ctx, idx: list[int], end: float, *, y=0.70, size=0.08, font=MICRO_F, weight=700,
+               color=WHITE, tap_db: float | None = -12.0, why="micro") -> list[dict]:
+    """Spoken words `idx` on one centred line, each appearing on its own onset (word-by-word build); they leave
+    together at `end`. Adds an iPhone tap per word (owner-approved) unless tap_db is None."""
+    texts = [ctx.words[i]["text"] for i in idx]
+    t0s = [ctx.T(i) for i in idx]
+    sp = text_w(" ", size, font, weight)
+    ws = [text_w(t, size, font, weight) for t in texts]
+    total = sum(ws) + sp * (len(ws) - 1)
+    scale = min(1.0, 0.84 / total) if total > 0 else 1.0          # keep long lines inside the safe width
+    size, ws, sp = size * scale, [w * scale for w in ws], sp * scale
+    x = 0.5 - (sum(ws) + sp * (len(ws) - 1)) / 2
+    out = []
+    for t, t0, wd in zip(texts, t0s, ws):
+        out.append(word(ctx, t, max(0.0, t0 - 0.02), end, x + wd / 2, y, size, font=font, weight=weight, color=color,
+                        exit=mv("blur", 0.1, "in_cubic", blur=12), why=f"{why}: '{t}' on its onset"))
+        x += wd + sp
+    if tap_db is not None:
+        ctx.taps.extend((t0, tap_db) for t0 in t0s)
+    return out
+
+
+def hero_behind(ctx: Ctx, text: str, i: int, end: float, *, width=0.8, accent: str | None = "gold", hold=False,
+                impact_db: float | None = -18.0, why="") -> dict:
+    """Hero word behind the speaker's head (SAM 2 matte): centred on the head x inside 0.04 margins, its middle on
+    the head top (accent) or just below it (white). Accent words get the approved gradient + glow and a subtle
+    impact; white words a faint white glow. Sizes/offsets are the owner-approved Gold Page values (2026-12-01)."""
+    start = ctx.T(i) - 0.06
+    ent, ext = next_move(ctx)
+    h = ctx.head_mean(start, min(end, ctx.end))
+    hpx = ctx.height / ctx.width
+    if accent:
+        width = min(round(width * 1.15, 3), 0.92)
+        size = fit(text, width)
+        half_cap = size * 0.7 / hpx / 2
+        y = min(max(h.top, max(0.10, SAFE_TOP * 0.9) + half_cap), 0.30)
+        grad, glow = ACCENTS[accent]
+        color = None
+    else:
+        size = fit(text, width)
+        y = min(max(h.top + 0.035, 0.17), 0.30)
+        grad, glow, color = None, "#FFFFFF33", WHITE
+    x = min(max(h.x, 0.04 + width / 2), 0.96 - width / 2)
+    e = word(ctx, text, start, end, x, y, size, font=HERO_F, weight=900, grad=grad, color=color,
+             glow={"color": glow, "blur": 14}, layer="behind_subject", z=4, enter=ent, exit=NONE if hold else ext,
+             why=why or f"hero: {text} ({accent or 'white'}) behind the speaker's head (SAM 2 matte)")
+    if accent and impact_db is not None:
+        e["sfx"] = [{"on": "enter", "tag": "impact", "gain_db": impact_db}]
+    return e
+
+
+def hero_front(ctx: Ctx, text: str, i: int, end: float, *, width=0.78, accent: str | None = "sunset",
+               why="") -> dict:
+    """Hero word in FRONT, above the head (no matte needed: fast on the cloud). Sits in the headroom between the
+    safe top and the head top; never over the face."""
+    start = ctx.T(i) - 0.06
+    ent, ext = next_move(ctx)
+    h = ctx.head_mean(start, min(end, ctx.end))
+    hs = [ctx.head(start + (min(end, ctx.end) - start) * k / 5) for k in range(6)]
+    top = min(x.top for x in hs)                      # highest the head gets while the word is up
+    k = ctx.width / ctx.height
+    # Front text may sit over the hair, never over the face: the limit is the forehead, not the head top.
+    face_top = min(x.face_y - 0.75 * x.face_r * k for x in hs) - 0.015
+    lo = SAFE_TOP + 0.01
+    room = face_top - lo
+    size = fit(text, width)
+    cap = size * 0.72 * k
+    if cap > room:                                    # shrink to the room, down to 55 % of the width
+        size = max(room / (0.72 * k), fit(text, width * 0.55))
+        cap = size * 0.72 * k
+        width = text_w(text, size, HERO_F, 900)
+    if cap <= room:
+        # prefer clear of the hair; slide down over the hair only as far as needed
+        y = max(lo + cap / 2, min(top - 0.035 - cap / 2, face_top - cap / 2))
+    else:                                             # no headroom: torso band, between the face and the captions
+        face_bottom = max(x.face_y + x.face_r * k for x in hs)
+        y = face_bottom + 0.03 + cap / 2
+    x = min(max(h.x, 0.06 + width / 2), 0.94 - width / 2)
+    grad, glow = ACCENTS.get(accent or "", (None, "#FFFFFF33"))
+    return word(ctx, text, start, end, x, y, size, font=HERO_F, weight=900, grad=grad,
+                color=None if grad else WHITE, glow={"color": glow, "blur": 12}, z=5, enter=ent, exit=ext,
+                why=why or f"hero: {text} above the head (front layer)")
+
+
+def camera_keys(ctx: Ctx, beats: list[tuple[float, float, str]], *, start=0.0, end=None, why="") -> None:
+    """One keyframed camera move. beats = [(t, scale, easing)]; every key is anchored on the speaker's head so the
+    head stays put during punches (owner rule: every move has a reason)."""
+    end = ctx.end if end is None else end
+    keys = []
+    for t, s, e in sorted(beats):
+        if start <= t <= end:
+            h = ctx.head(t)
+            keys.append({"t": round(t, 3), "scale": round(s, 3), "anchor": [round(h.x, 4), round(h.top, 4)],
+                         "easing": e})
+    if len(keys) >= 2:
+        ctx.S("add_camera_move", why or "punch-ins on the hero words, anchored on the speaker's head",
+              kind="keyframes", start=round(start, 3), end=round(end, 3), keys=keys)
+
+
+def texture(ctx: Ctx, vignette=0.16, grain=0.07) -> None:
+    """Owner-accepted 'minimal texture' (grain 0.07, vignette 0.16)."""
+    if vignette:
+        ctx.S("add_effect", "minimal vignette", effect="vignette",
+              params={"start": 0.0, "end": ctx.end, "strength": vignette})
+    if grain:
+        ctx.S("add_effect", "minimal film grain", effect="grain", params={"start": 0.0, "end": ctx.end, "opacity": grain})
+
+
+def flush_taps(ctx: Ctx) -> None:
+    """Approved real iPhone taps (iphone_typing_caitlin_01..06), rotated so neighbours differ, >= 70 ms apart."""
+    last = -1.0
+    for k, (t, g) in enumerate(sorted(ctx.taps)):
+        t = max(t, last + 0.07)
+        if t >= ctx.end:
+            break
+        last = t
+        ctx.S("add_sfx", f"word tap {k}", path=str(REAL / f"iphone_typing_caitlin_0{k % 6 + 1}.wav"), at=round(t, 3),
+              gain_db=g, tag="tick")
+    ctx.taps.clear()
+
+
+def whoosh(ctx: Ctx, t: float, gain_db=-15.0, why="whoosh") -> None:
+    """Owner-approved whoosh (peaks at 0.10 s), anchored so the peak lands on t."""
+    at = round(t - 0.10, 3)
+    if at >= 0:
+        ctx.S("add_sfx", why, path=str(REAL / "swoosh_air_qubodup.mp3"), at=at, gain_db=gain_db, tag="whoosh")
