@@ -40,9 +40,9 @@ class Rule:
 
 RULES: dict[str, Rule] = {r.event: r for r in [
     Rule("running_caption_word", "Running captions", "each word of the small running captions, on its onset",
-         ("owner/tap_deep_01.wav", "owner/tap_deep_02.wav", "owner/tap_deep_03.wav"), -25.0,
+         ("owner/tap_deep_01.wav", "owner/tap_deep_02.wav", "owner/tap_deep_03.wav"), -19.0,
          fallback=tuple(f"real/iphone_typing_caitlin_0{k}.wav" for k in range(1, 7)), fallback_gain_db=-12.0,
-         fallback_peak=0.0, note="subtle: about 6 dB quieter than the old tap (matched by short-term loudness); "
+         fallback_peak=0.0, note="the owner raised it 6 dB after the first draft (2026-12-12): about as loud as the old tap; "
          "taps stay at least 70 ms apart"),
     Rule("hero_word", "Big hero words", "a big hero word coming in (its peak lands on the word)",
          ("owner/page_swish.wav", "owner/page_swish.wav", "owner/woosh.wav"), -16.0,

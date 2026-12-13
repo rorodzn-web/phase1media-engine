@@ -1293,7 +1293,7 @@ the HQ Editor agree on which sound goes with which moment.
 - **Rules** (`p1m/sound_rules.py`, `RULES`):
   | Event | Sound | Level |
   |---|---|---|
-  | `running_caption_word` | deep taps, rotated | −25 dB at balanced (≈6 dB quieter than the old tap by 50 ms loudness) |
+  | `running_caption_word` | deep taps, rotated | −19 dB at balanced (owner raised the first draft's −25 by 6 dB) |
   | `hero_word` | page swish, page swish, woosh | −16 dB, peak on the word |
   | `ui_enter` | woosh | −16 dB |
   | `music_start` | finger snap | −8 dB, only after ≥0.5 s with no music |
@@ -1321,6 +1321,6 @@ the HQ Editor agree on which sound goes with which moment.
   - HQ: `sound-rules.test.ts`, `sound-rules-list.test.tsx` and `AdvancedTools.test.tsx`; vitest, tsc, eslint and
     build all pass.
   - Render: capsys-test copied to `Z:\Phase1Media-Editor\sfx-test-projects\sfx-owner-test`. It uses the
-    talking_head recipe with a CC0 demo bed starting at 4.0 s. v11 has 125 deep taps, 5 hero sounds
+    talking_head recipe with a CC0 demo bed starting at 4.0 s. v11 (taps −25 dB) and v12 (taps −19 dB, owner: "6 dB up") have 125 deep taps, 5 hero sounds
     (4 swish, 1 woosh) and 1 snap at 3.941 s. Draft QA passed (−14.3 LUFS, −0.8 dBTP). An SFX-only mix confirms each
     peak lands on its event. **Status: tested on the PC; the owner hasn't listened to it yet.**

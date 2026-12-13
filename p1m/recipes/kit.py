@@ -202,7 +202,7 @@ def texture(ctx: Ctx, vignette=0.16, grain=0.07) -> None:
 
 def flush_taps(ctx: Ctx) -> None:
     """Word taps on the running captions, >= 70 ms apart. Owner rule (2026-12-12): the deep iPhone tap at a subtle
-    level (sound_rules "running_caption_word", ~6 dB quieter than the old tap); where the owner's files are missing, the
+    level (sound_rules "running_caption_word", -19 dB, set by the owner); where the owner's files are missing, the
     approved CC0 taps (iphone_typing_caitlin_01..06) at the old level, rotated so neighbours differ."""
     last = -1.0
     for k, (t, g) in enumerate(sorted(ctx.taps)):

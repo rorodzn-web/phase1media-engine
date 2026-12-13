@@ -39,7 +39,7 @@ def test_owner_sounds_win_and_rotate(owner_lib):
     assert taps == ["owner/tap_deep_01.wav", "owner/tap_deep_02.wav", "owner/tap_deep_03.wav", "owner/tap_deep_01.wav"]
     heroes = [sr.pick("hero_word", k).file for k in range(3)]
     assert heroes == ["owner/page_swish.wav", "owner/page_swish.wav", "owner/woosh.wav"]
-    assert sr.pick("running_caption_word", 0).gain_db == -25.0                  # subtle
+    assert sr.pick("running_caption_word", 0).gain_db == -19.0                  # owner level
     c = sr.cue("hero_word", 0)
     assert c["offset"] == -0.456 and c["on"] == "enter"                       # the swish peaks on the word
     assert sr.resolve_tag("ui_enter")[0].endswith("woosh.wav")
@@ -71,7 +71,7 @@ def test_recipe_kit_uses_the_rules(owner_lib):
     kit.flush_taps(ctx)
     ats = [a["at"] for _, a in steps]
     assert ats == [0.98, 1.05, 1.98]                         # peak on the onset, >= 70 ms apart
-    assert [a["gain_db"] for _, a in steps] == [-25.0, -25.0, -29.0]
+    assert [a["gain_db"] for _, a in steps] == [-19.0, -19.0, -23.0]
     assert all("owner" in a["path"] for _, a in steps)
     assert kit.hero_cue(ctx, -18.0)["path"].endswith("page_swish.wav")
     steps.clear()
