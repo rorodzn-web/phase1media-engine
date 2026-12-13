@@ -1261,3 +1261,18 @@ Status: **partial**. Code and unit tests are done; no video has been rendered. N
     running caption with glow, and a dragged + resized group on eyefly-reel / capsys-test.
   - Check the frames, then add the names to `RENDER_CHECKED`, run `p1m catalog --write` and `--publish`.
   - Still to build: to-do step 5 (16 more placements) and step 9 (graphics). Step 4 (caption styles) is on hold.
+
+### Caption system v2: studio-PC render check (2026-12-13, PC session) - **tested**
+Rendered on `projects/capsys-test` (talking_head + custom captions, no effects, final 1080x1920, QA pass on every
+render). Scripts and frames: `projects/capsys-test/check/v2/` (`run_checks.py`, `run_batch.py`, `sheet_*.jpg`,
+`grab_*.jpg`). `RENDER_CHECKED` now lists all six features, so the catalog advertises them to HQ.
+- **looks_v2:** swiss (v7, Inter + flat white, lower third), pp_default (v8, Montserrat honey glow behind the head),
+  pp_data (v9 centred; v15 behind_chest in Bebas Neue / Electric glow), pp_premium (v10/v14, DM Serif Display),
+  pp_hype (v11, Anton above the head + Permanent Marker captions). All fonts render in Remotion, none falls back.
+- **fonts:** Caveat 700 big words + JetBrains Mono 600 running captions (v12).
+- **white_flat:** v7. **custom_colors:** gradient #FF5F6D→#FFC371 on the key words (v9).
+  **small_colors:** aqua #7FE3FF running captions with Soft glow (v8).
+- **offsets:** big words dx +0.06 / dy −0.05 / s 1.3, running captions dx −0.04 / dy +0.06 / s 0.8.
+  **Bug found and fixed:** at 130 % long words ran off both frame edges (clipped). `apply_offsets` now caps a group's
+  scale at 94 % of the frame width and moves the group back inside as a whole (3 % side margin), with a note.
+  Re-render v14 is clean. Test: `test_resized_groups_never_clip_a_word`.

@@ -1597,6 +1597,111 @@
         "default_color": "sunsetdeep",
         "default_finish": "glow",
         "default_placement": "above_head"
+      },
+      {
+        "id": "swiss",
+        "label": "Swiss Typed",
+        "blurb": "Clean typed sans for both, no shouting.",
+        "pay": {
+          "f": "Inter",
+          "w": 700,
+          "case": "none",
+          "tr": -0.02
+        },
+        "small": {
+          "f": "Inter",
+          "w": 400,
+          "case": "none",
+          "tr": -0.01
+        },
+        "default_color": "swissorange",
+        "default_finish": "flat",
+        "default_placement": "lower_third",
+        "source": "library"
+      },
+      {
+        "id": "pp_default",
+        "label": "Default",
+        "blurb": "Heavy caps big words with crisp semibold captions.",
+        "pay": {
+          "f": "Montserrat",
+          "w": 900,
+          "case": "upper",
+          "tr": -0.02
+        },
+        "small": {
+          "f": "Inter",
+          "w": 600,
+          "case": "none",
+          "tr": -0.01
+        },
+        "default_color": "honey",
+        "default_finish": "glow",
+        "default_placement": "behind_chest",
+        "source": "pack"
+      },
+      {
+        "id": "pp_data",
+        "label": "Data driven",
+        "blurb": "Tall condensed numbers and facts with a technical sans.",
+        "pay": {
+          "f": "Bebas Neue",
+          "w": 400,
+          "case": "upper",
+          "tr": 0.01
+        },
+        "small": {
+          "f": "Space Grotesk",
+          "w": 500,
+          "case": "none",
+          "tr": -0.01
+        },
+        "default_color": "electric",
+        "default_finish": "standard",
+        "default_placement": "centered",
+        "source": "pack"
+      },
+      {
+        "id": "pp_premium",
+        "label": "Premium",
+        "blurb": "A display serif for the big words, quiet captions.",
+        "pay": {
+          "f": "DM Serif Display",
+          "w": 400,
+          "case": "none",
+          "tr": 0.0
+        },
+        "small": {
+          "f": "Inter",
+          "w": 400,
+          "case": "none",
+          "tr": -0.01
+        },
+        "default_color": "champagne",
+        "default_finish": "standard",
+        "default_placement": "behind_chest",
+        "source": "pack"
+      },
+      {
+        "id": "pp_hype",
+        "label": "Hype mode",
+        "blurb": "Loud condensed caps with marker captions.",
+        "pay": {
+          "f": "Anton",
+          "w": 400,
+          "case": "upper",
+          "tr": 0.0
+        },
+        "small": {
+          "f": "Permanent Marker",
+          "w": 400,
+          "case": "none",
+          "tr": 0.0
+        },
+        "default_color": "fire",
+        "default_finish": "glow",
+        "default_placement": "above_head",
+        "source": "pack"
       }
     ],
     "default_look": "gold_page",
@@ -1969,6 +2074,11 @@
         "id": "glow",
         "label": "Soft glow",
         "blurb": "A gentle halo in the caption colour. Best on darker footage."
+      },
+      {
+        "id": "flat",
+        "label": "Flat",
+        "blurb": "No shadow or glow."
       }
     ],
     "words": [
@@ -2249,7 +2359,198 @@
       "y": 4,
       "blur": 14,
       "color": "rgba(0,0,0,0.55)"
-    }
+    },
+    "fonts": {
+      "pay": [
+        {
+          "id": "montserrat",
+          "family": "Montserrat",
+          "weight": 900
+        },
+        {
+          "id": "league_spartan",
+          "family": "League Spartan",
+          "weight": 900
+        },
+        {
+          "id": "anton",
+          "family": "Anton",
+          "weight": 400
+        },
+        {
+          "id": "bebas",
+          "family": "Bebas Neue",
+          "weight": 400
+        },
+        {
+          "id": "archivo_black",
+          "family": "Archivo Black",
+          "weight": 400
+        },
+        {
+          "id": "poppins",
+          "family": "Poppins",
+          "weight": 700
+        },
+        {
+          "id": "manrope",
+          "family": "Manrope",
+          "weight": 800
+        },
+        {
+          "id": "space_grotesk",
+          "family": "Space Grotesk",
+          "weight": 700
+        },
+        {
+          "id": "inter",
+          "family": "Inter",
+          "weight": 800
+        },
+        {
+          "id": "dm_serif",
+          "family": "DM Serif Display",
+          "weight": 400
+        },
+        {
+          "id": "dm_serif_italic",
+          "family": "DM Serif Display",
+          "weight": 400,
+          "italic": true
+        },
+        {
+          "id": "bodoni",
+          "family": "Bodoni Moda",
+          "weight": 700
+        },
+        {
+          "id": "cormorant",
+          "family": "Cormorant Garamond",
+          "weight": 700
+        },
+        {
+          "id": "instrument_serif",
+          "family": "Instrument Serif",
+          "weight": 400,
+          "italic": true
+        },
+        {
+          "id": "playfair_italic",
+          "family": "Playfair Display",
+          "weight": 700,
+          "italic": true
+        },
+        {
+          "id": "permanent_marker",
+          "family": "Permanent Marker",
+          "weight": 400
+        },
+        {
+          "id": "caveat",
+          "family": "Caveat",
+          "weight": 700
+        },
+        {
+          "id": "jetbrains_mono",
+          "family": "JetBrains Mono",
+          "weight": 700
+        }
+      ],
+      "small": [
+        {
+          "id": "poppins",
+          "family": "Poppins",
+          "weights": [
+            500,
+            700
+          ]
+        },
+        {
+          "id": "montserrat",
+          "family": "Montserrat",
+          "weights": [
+            300,
+            400,
+            500,
+            600,
+            700,
+            800,
+            900
+          ]
+        },
+        {
+          "id": "inter",
+          "family": "Inter",
+          "weights": [
+            300,
+            400,
+            500,
+            600,
+            700,
+            800
+          ]
+        },
+        {
+          "id": "league_spartan",
+          "family": "League Spartan",
+          "weights": [
+            400,
+            500,
+            600,
+            700,
+            800,
+            900
+          ]
+        },
+        {
+          "id": "manrope",
+          "family": "Manrope",
+          "weights": [
+            400,
+            500,
+            600,
+            700,
+            800
+          ]
+        },
+        {
+          "id": "space_grotesk",
+          "family": "Space Grotesk",
+          "weights": [
+            400,
+            500,
+            600,
+            700
+          ]
+        },
+        {
+          "id": "archivo_black",
+          "family": "Archivo Black",
+          "weights": [
+            400
+          ]
+        },
+        {
+          "id": "jetbrains_mono",
+          "family": "JetBrains Mono",
+          "weights": [
+            500,
+            600,
+            700
+          ]
+        },
+        {
+          "id": "caveat",
+          "family": "Caveat",
+          "weights": [
+            700
+          ]
+        }
+      ]
+    },
+    "custom_colors": true,
+    "small_colors": true,
+    "offsets": true
   },
   "reference": {
     "accepts": [

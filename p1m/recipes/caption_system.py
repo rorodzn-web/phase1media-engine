@@ -101,7 +101,7 @@ SMALL_FONTS = {
 
 # v2 features the catalog advertises. Add a name only after a real test render on the studio PC was checked
 # (ground rule of the HQ caption to-do): "looks_v2", "fonts", "white_flat", "custom_colors", "small_colors", "offsets".
-RENDER_CHECKED: set[str] = set()
+RENDER_CHECKED: set[str] = {"looks_v2", "fonts", "white_flat", "custom_colors", "small_colors", "offsets"}   # 2026-12-13 PC
 
 # ---------- colours: the 25 engine colours of the Caption Style Library ----------
 COLORS = [
@@ -654,8 +654,22 @@ def apply_offsets(ctx: Ctx, steps: list[dict], offsets: dict) -> None:
             continue
         sc, dx, dy = o.get("s", 1.0), o.get("dx", 0.0), o.get("dy", 0.0)
         boxes = [_el_box(e, aspect) for e in g]
-        cx = (min(e["x"] - b[0] for e, b in zip(g, boxes)) + max(e["x"] + b[0] for e, b in zip(g, boxes))) / 2
-        cy = (min(e["y"] - b[1] for e, b in zip(g, boxes)) + max(e["y"] + b[1] for e, b in zip(g, boxes))) / 2
+        x0, x1 = min(e["x"] - b[0] for e, b in zip(g, boxes)), max(e["x"] + b[0] for e, b in zip(g, boxes))
+        y0, y1 = min(e["y"] - b[1] for e, b in zip(g, boxes)), max(e["y"] + b[1] for e, b in zip(g, boxes))
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        # never clip a word (owner rule): a group grows at most to 96 % of the frame width / height
+        fit = min(0.94 / max(x1 - x0, 1e-6), 0.96 / max(y1 - y0, 1e-6))
+        if sc > fit:
+            sc = max(min(sc, fit), min(1.0, fit))
+            if (role, "fit") not in noted:
+                noted.add((role, "fit"))
+                ctx.notes.append(f"{'Big words' if role == 'pay' else 'Running captions'}: a long word was kept at "
+                                 f"the frame width instead of the full {o.get('s', 1.0):.0%} size.")
+        # move the group as a whole back inside the frame (2 % side margin) so its words keep their spacing
+        nx0, nx1 = cx + (x0 - cx) * sc + dx, cx + (x1 - cx) * sc + dx
+        ny0, ny1 = cy + (y0 - cy) * sc + dy, cy + (y1 - cy) * sc + dy
+        dx += max(0.0, 0.03 - nx0) - max(0.0, nx1 - 0.97)
+        dy += max(0.0, 0.01 - ny0) - max(0.0, ny1 - 0.99)
         for e, (hw, hh) in zip(g, boxes):
             sp = e["props"]["spans"][0]
             if sc != 1:

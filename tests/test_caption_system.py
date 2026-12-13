@@ -52,7 +52,7 @@ def test_split_lines_caps_words_on_screen():
 def test_catalog_exports_the_caption_system_and_the_custom_card():
     sec = catalog_section()
     assert len(sec["colors"]) == len(COLORS) == 25
-    assert {l["id"] for l in sec["looks"]} == {k for k, v in LOOKS.items() if "source" not in v}
+    assert {l["id"] for l in sec["looks"]} == set(LOOKS)                        # v2 looks are render-checked
     assert {p["id"] for p in sec["placements"]} == set(PLACEMENTS)
     cat = catalog()
     assert "caption_system" in cat
@@ -240,6 +240,8 @@ def test_new_looks_build_valid_plans_everywhere(tmp_path, look, placement):
 
 
 def test_catalog_v2_is_gated_until_render_checked(monkeypatch):
+    assert CS.RENDER_CHECKED == {"looks_v2", "fonts", "white_flat", "custom_colors", "small_colors", "offsets"}
+    monkeypatch.setattr(CS, "RENDER_CHECKED", set())
     sec = catalog_section()
     assert sec["version"] == 2
     assert sec["safe_zone"] == {"top": 0.1146, "bottom": 0.2188, "left": 0.0556, "right": 0.1296}
@@ -255,3 +257,15 @@ def test_catalog_v2_is_gated_until_render_checked(monkeypatch):
     assert {"italic": True} .items() <= next(f for f in sec["fonts"]["pay"] if f["id"] == "instrument_serif").items()
     assert sec["custom_colors"] and sec["small_colors"] and sec["offsets"]
     assert any(f["id"] == "flat" for f in sec["white_finishes"])
+
+
+def test_resized_groups_never_clip_a_word(tmp_path):
+    """Render check 2026-12-13: big words at 130 % ran off both edges. A group grows at most to the frame width and
+    is moved back inside as a whole."""
+    from p1m.recipes import kit
+    ctx = _run(tmp_path, {"look": "pp_premium", "placement": "behind_chest",
+                          "offsets": {"pay": {"dx": 0.3, "dy": 0.0, "s": 1.6}}})
+    for e in _els(ctx):
+        sp = _span(e)
+        w = kit.text_w(sp["text"], sp["size"], sp.get("font", kit.MICRO_F), sp.get("weight", 700))
+        assert e["x"] - w / 2 >= 0.03 - 1e-3 and e["x"] + w / 2 <= 0.97 + 1e-3, sp["text"]
