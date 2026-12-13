@@ -211,11 +211,17 @@ def _unique(kids: list[dict], tag: str) -> list[dict]:
     return kids
 
 
-def _group(ctx: Ctx, start, end, x, y, w, h, why, kids, *, z=30, enter=None, exit=None) -> dict:
+def _group(ctx: Ctx, start, end, x, y, w, h, why, kids, *, z=30, enter=None, exit=None, sound=False) -> dict:
     kids = _unique(kids, f"gp{len(ctx.steps):03d}")
+    extra = {}
+    if sound:                                    # owner rule (2026-12-12): the woosh when a graphic comes in
+        cue = kit.ui_cue(ctx)
+        if cue:
+            extra["sfx"] = [cue]
     return kit.element(ctx, "group", start, end, why, layer="foreground", z=z, x=round(x, 4), y=round(y, 4),
                        width=round(w, 4), height=round(h, 4), children=kids,
-                       enter=enter or _mv("rise", 0.32, dist=0.04), exit=exit or _mv("fade", 0.18, "in_cubic"))
+                       enter=enter or _mv("rise", 0.32, dist=0.04), exit=exit or _mv("fade", 0.18, "in_cubic"),
+                       **extra)
 
 
 def _ui_band(ctx: Ctx, start: float, end: float, h: float) -> float:
@@ -412,7 +418,7 @@ def numbered_stack(p: Plan, lst: list[dict], checklist=False) -> None:
                          props={"align": "left", "spans": [_txt(_say(ctx, m["item"]), 0.036, st.body, BONE)]},
                          enter=_mv("blur", 0.22)))
     _group(ctx, a, b, 0.5, y, 0.8, h, f"{'checklist' if checklist else 'numbered stack'}: the list the speaker says",
-           kids)
+           kids, sound=True)
 
 
 def big_stat(p: Plan, num: dict) -> None:
@@ -440,7 +446,8 @@ def big_stat(p: Plan, num: dict) -> None:
                          z=1, props={"align": "center",
                                      "spans": [_txt(num["label"].upper(), 0.03, st.body, BONE, tracking=0.08)]},
                          enter=_mv("fade", 0.2)))
-    _group(ctx, a, b, 0.5, y, 0.56, h, f"big stat: {prefix}{v:g}{suffix} (said at {num['at']:.2f}s)", kids)
+    _group(ctx, a, b, 0.5, y, 0.56, h, f"big stat: {prefix}{v:g}{suffix} (said at {num['at']:.2f}s)", kids,
+           sound=True)
 
 
 def goal_progress(p: Plan, num: dict) -> None:
@@ -462,7 +469,7 @@ def goal_progress(p: Plan, num: dict) -> None:
         kids.append(_kid("label", "text", 0.25, b - a, "label in the speaker's words", x=1.0, y=0.22, anchor=(1, 0.5),
                          z=2, props={"align": "right", "spans": [_txt(num["label"], 0.03, st.body, BONE)]},
                          enter=_mv("fade", 0.2)))
-    _group(ctx, a, b, 0.5, y, 0.72, h, f"goal progress: {v:g}% (said at {num['at']:.2f}s)", kids)
+    _group(ctx, a, b, 0.5, y, 0.72, h, f"goal progress: {v:g}% (said at {num['at']:.2f}s)", kids, sound=True)
 
 
 def card(p: Plan, a: float, b: float, label: str, body: str, why: str, *, notif=False) -> None:
@@ -481,10 +488,10 @@ def card(p: Plan, a: float, b: float, label: str, body: str, why: str, *, notif=
         _kid("body", "text", 0.16, b - a, "the speaker's own words", x=0.06, y=0.66, anchor=(0, 0.5), z=1,
              props={"align": "left", "spans": [_txt(body, 0.034, st.body, BONE)]}, enter=_mv("blur", 0.22)),
     ]
-    _group(ctx, a, b, 0.5, y, 0.82, h, why, kids)
+    _group(ctx, a, b, 0.5, y, 0.82, h, why, kids, sound=True)
 
 
-def pill(p: Plan, a, b, x, y, text, why, *, icon=None, fill=None, color=None, w=None) -> None:
+def pill(p: Plan, a, b, x, y, text, why, *, icon=None, fill=None, color=None, w=None, sound=False) -> None:
     ctx, st = p.ctx, p.st
     fill = fill or st.accent
     color = color or _ink_on(fill)
@@ -503,7 +510,7 @@ def pill(p: Plan, a, b, x, y, text, why, *, icon=None, fill=None, color=None, w=
         tx = 0.5 + 0.03 / w
     kids.append(_kid("t", "text", 0.1, b - a, text, x=round(tx, 4), y=0.5, z=1,
                      props={"align": "center", "spans": [_txt(text, size, st.body, color)]}, enter=_mv("fade", 0.15)))
-    _group(ctx, a, b, x, y, w, h, why, kids)
+    _group(ctx, a, b, x, y, w, h, why, kids, sound=sound)
 
 
 def progress_bar(p: Plan) -> None:
@@ -607,7 +614,7 @@ def build_graphics(ctx: Ctx, beats: Beats, graphics: dict | None) -> None:
             a, b = 0.15, min(2.6, ctx.end)
             if t and p.free("overlays", a, b):
                 pill(p, a, b, 0.5, round(kit.SAFE_TOP + 0.035, 4), t, "hook banner in the first seconds",
-                     fill=BONE, color=INK)
+                     fill=BONE, color=INK, sound=True)
                 p.add("overlays", "hook_banner", a, b)
         if want("sound_on", bool(ctx.tl.audio.music)):
             first_hero = min([ctx.T(h.word) for h in beats.heroes] or [ctx.end])
