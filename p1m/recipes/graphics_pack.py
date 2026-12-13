@@ -70,12 +70,17 @@ FONT_ALIASES = {"bebas_neue": "bebas"}
 TEXT_LIMITS = {"name": 40, "role": 60, "place": 40, "text": 60}
 
 # ids with a builder below; the catalog advertises them once a render was checked on the studio PC
-BUILT = {"numbered_stack", "checklist", "big_stat", "goal_progress", "pro_tip", "notification", "name_tag",
+BUILT = {"step_progress", "countdown_hero", "before_after_stat", "ab_bars", "kpi_card", "event_card", "search_bar",
+         "speaker_id",
+         "numbered_stack", "checklist", "big_stat", "goal_progress", "pro_tip", "notification", "name_tag",
          "follow_cta", "progress_bar", "hook_banner", "location_tag", "sound_on", "countdown", "save_prompt"}
-# render-checked on capsys-test 2026-12-13 (check/v2/grab_graphics_*): save_prompt never showed in a check render
+# render-checked on capsys-test 2026-12-13 (check/v2/grab_graphics_*, grab_batch2_*)
 GRAPHICS_CHECKED: set[str] = {"numbered_stack", "checklist", "big_stat", "goal_progress", "pro_tip", "notification",
                               "name_tag", "follow_cta", "progress_bar", "hook_banner", "location_tag", "sound_on",
-                              "countdown", "looks"}
+                              "countdown", "looks",
+                              # batch 2
+                              "step_progress", "countdown_hero", "before_after_stat", "ab_bars", "kpi_card",
+                              "event_card", "search_bar", "speaker_id", "save_prompt"}
 CHROME = {"progress_bar", "logo_bug", "countdown"}       # small corner / edge pieces, not counted
 
 
@@ -270,11 +275,14 @@ def find_lists(ctx: Ctx) -> list[dict]:
         w = _w(ctx, i)
         prev = _w(ctx, i - 1) if i else ""
         if w in ("first", "firstly", "second", "secondly", "third", "thirdly", "fourth", "fifth") or \
-                (prev in ("number", "step", "tip", "reason") and w in ORD):
+                (prev in ("step", "tip", "reason") and w in ORD):
             n = ORD[w]
-            item = [j for j in _phrase(ctx, i + 1, 4, ends) if _w(ctx, j) not in (",", "is", "the", "a")][:4]
+            step = prev == "step" or (i + 1 < len(ctx.words) and _w(ctx, i + 1) in ("step", "steps"))
+            start = i + 2 if step and prev != "step" else i + 1
+            item = [j for j in _phrase(ctx, start, 4, ends) if _w(ctx, j) not in (",", "is", "the", "a")][:4]
             if item:
-                marks.append({"n": n, "at": ctx.T(i), "item": item, "kind": prev if prev in ("step",) else "list"})
+                marks.append({"n": n, "at": ctx.T(i - 1 if prev == "step" else i), "item": item,
+                              "kind": "step" if step else "list"})
     lists, cur = [], []
     for m in marks:
         if cur and (m["n"] != cur[-1]["n"] + 1 or m["at"] - cur[-1]["at"] > 12):
@@ -367,6 +375,134 @@ def _say(ctx: Ctx, idx: list[int]) -> str:
     return t[:1].upper() + t[1:]
 
 
+# ---------- batch 2 readers (2026-12-13) ----------
+WEEKDAYS = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
+MONTHS = {"january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+          "november", "december", "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec"}
+QUESTION_STARTS = {"how", "what", "why", "where", "when", "which", "should", "can", "is", "are", "do", "does"}
+UP_WORDS = {"up", "increase", "increased", "grew", "grown", "growth", "rose", "jumped", "doubled", "higher", "more",
+            "gained", "boosted"}
+DOWN_WORDS = {"down", "dropped", "fell", "lower", "less", "decreased", "cut", "lost", "shrank"}
+STOP = {"the", "a", "an", "and", "of", "to", "is", "was", "were", "in", "on", "at", "for", "it", "that", "this",
+        "we", "i", "you", "they", "he", "she", "our", "my", "your", "their", "so", "but", "or", "with"}
+
+
+def find_countdowns(ctx: Ctx) -> list[list[dict]]:
+    """'Number three … number two … number one': at least three markers counting down to one, each item the words
+    after the marker."""
+    from .beats import phrase_ends
+    ends = phrase_ends(ctx)
+    marks = []
+    for i in range(1, len(ctx.words)):
+        if _w(ctx, i - 1) in ("number", "no") and _w(ctx, i) in ORD:
+            item = [j for j in _phrase(ctx, i + 1, 4, ends) if _w(ctx, j) not in ("is", "the", "a")][:4]
+            if item:
+                marks.append({"n": ORD[_w(ctx, i)], "at": ctx.T(i - 1), "item": item, "kind": "countdown"})
+    out, cur = [], []
+    for m in marks:
+        if cur and (m["n"] != cur[-1]["n"] - 1 or m["at"] - cur[-1]["at"] > 15):
+            cur = []
+        cur.append(m)
+        if m["n"] == 1 and len(cur) >= 3:
+            out.append(cur)
+            cur = []
+    return out
+
+
+def find_before_after(ctx: Ctx) -> list[dict]:
+    """'from 40 to 120 homes' / 'went from 3 percent to 9 percent': both numbers said, in that order."""
+    from ..graphics.suggest import parse_number
+    toks = [w["text"] for w in ctx.words]
+    out = []
+    for i, t in enumerate(toks):
+        if clean(t).lower() != "from":
+            continue
+        a = parse_number(toks[i + 1:i + 3])
+        if not a:
+            continue
+        j0 = i + 1 + a[1]
+        for j in range(j0, min(j0 + 5, len(toks))):
+            if clean(toks[j]).lower() == "to":
+                b = parse_number(toks[j + 1:j + 3])
+                if not b or b[0] == a[0]:
+                    break
+                k = j + 1 + b[1]
+                nxt = [clean(x).lower() for x in toks[k:k + 2]]
+                mid = [clean(x).lower() for x in toks[j0:j]]
+                pct = "%" in toks[i + 1] or "%" in toks[j + 1] or "percent" in nxt[:1] + mid[:1]
+                money = "$" in toks[i + 1] or "$" in toks[j + 1]
+                unit = next((u for u in nxt[:1] + mid[:1] if u in UNITS), "")
+                if pct or money or unit:
+                    out.append({"from": a[0], "to": b[0], "pct": pct, "money": money, "unit": unit,
+                                "at": ctx.T(i), "end": ctx.E(min(len(toks) - 1, k)), "word": i})
+                break
+    return out
+
+
+def find_comparisons(ctx: Ctx, nums: list[dict]) -> list[tuple[dict, dict, list[int], list[int]]]:
+    """Two figures with the same unit (or both %) said within 8 s: each bar is labelled with up to 3 words the
+    speaker said just before its number."""
+    out = []
+    for x, y in zip(nums, nums[1:]):
+        same = (x["label"] and x["label"] == y["label"]) or (x["pct"] and y["pct"]) or (x["money"] and y["money"])
+        if same and y["at"] - x["at"] <= 8 and x["value"] != y["value"]:
+            def lead(n):
+                k = n["word"] - 1
+                words = []
+                while k >= 0 and len(words) < 3 and n["word"] - k <= 5:
+                    if _w(ctx, k) and _w(ctx, k) not in STOP:
+                        words.insert(0, k)
+                    k -= 1
+                return words
+            out.append((x, y, lead(x), lead(y)))
+    return out
+
+
+def find_growth(ctx: Ctx, nums: list[dict]) -> list[dict]:
+    """A figure said next to 'up / grew / doubled …' or 'down / dropped …' (within 3 words)."""
+    out = []
+    for n in nums:
+        near = {_w(ctx, k) for k in range(max(0, n["word"] - 3), min(len(ctx.words), n["word"] + 4))}
+        if near & UP_WORDS:
+            out.append({**n, "dir": "up"})
+        elif near & DOWN_WORDS:
+            out.append({**n, "dir": "down"})
+    return out
+
+
+def find_dates(ctx: Ctx) -> list[dict]:
+    """A weekday or a month the speaker names ('this Saturday from 2 to 4', 'December 14th'): the card shows those
+    words, nothing else."""
+    from .beats import phrase_ends
+    ends = phrase_ends(ctx)
+    out = []
+    for i in range(len(ctx.words)):
+        w = _w(ctx, i)
+        if w in WEEKDAYS or (w in MONTHS and w != "may") or (w == "may" and i + 1 < len(ctx.words)
+                                                              and re.match(r"^\d", ctx.words[i + 1]["text"])):
+            s = i - 1 if i and _w(ctx, i - 1) in ("this", "next", "on") else i
+            words = _phrase(ctx, s, 6, ends)
+            out.append({"at": ctx.T(s), "words": words})
+            break
+    return out
+
+
+def find_question(ctx: Ctx, within: float = 8.0) -> dict | None:
+    """The hook question in the first seconds ('How do you price a home…'): a phrase starting with a question word,
+    at least four words."""
+    from .beats import phrase_ends
+    ends = phrase_ends(ctx)
+    starts = [0] + sorted(e + 1 for e in ends)
+    for s in starts:
+        if s >= len(ctx.words) or ctx.T(s) > within:
+            break
+        if _w(ctx, s) in QUESTION_STARTS:
+            words = _phrase(ctx, s, 8, ends)
+            if len(words) >= 4:
+                return {"at": ctx.T(s), "words": words}
+    return None
+
+
 # ---------- builders ----------
 class Plan:
     def __init__(self, ctx: Ctx, o: GraphicsOptions):
@@ -410,11 +546,12 @@ class Plan:
                                   "is up (still in the SRT/VTT).")
 
 
-def numbered_stack(p: Plan, lst: list[dict], checklist=False) -> None:
+def numbered_stack(p: Plan, lst: list[dict], checklist=False, until: float | None = None) -> None:
     ctx, st = p.ctx, p.st
     a = max(0.0, lst[0]["at"] - 0.1)
     last = max(m["at"] for m in lst)
     b = min(ctx.end, last + 3.0, max(last + 1.5, ctx.end - 2.7))     # leave the last seconds to the follow CTA
+    b = min(b, until) if until else b
     n = len(lst)
     # under the LOWEST the chin gets while the list is up (render check 2026-12-13: he leans in mid-list)
     hs = [ctx.head(a + (b - a) * k / 8) for k in range(9)]
@@ -447,9 +584,10 @@ def numbered_stack(p: Plan, lst: list[dict], checklist=False) -> None:
            kids, sound=True)
 
 
-def big_stat(p: Plan, num: dict) -> None:
+def big_stat(p: Plan, num: dict, until: float | None = None) -> None:
     ctx, st = p.ctx, p.st
     a, b = max(0.0, num["at"] - 0.1), min(ctx.end, num["end"] + 2.4)
+    b = min(b, until) if until else b
     h = 0.12
     y = _ui_band(ctx, a, b, h)
     prefix = "$" if num["money"] else ""
@@ -476,9 +614,10 @@ def big_stat(p: Plan, num: dict) -> None:
            sound=True)
 
 
-def goal_progress(p: Plan, num: dict) -> None:
+def goal_progress(p: Plan, num: dict, until: float | None = None) -> None:
     ctx, st = p.ctx, p.st
     a, b = max(0.0, num["at"] - 0.1), min(ctx.end, num["end"] + 2.4)
+    b = min(b, until) if until else b
     h = 0.075
     y = _ui_band(ctx, a, b, h)
     v = max(0.0, min(100.0, num["value"]))
@@ -563,6 +702,212 @@ def progress_bar(p: Plan) -> None:
 
 
 # ---------- the step ----------
+# ---------- batch 2 builders (2026-12-13) ----------
+def _dark_bg(dur, kind="rounded", radius=30):
+    return _kid("bg", "shape", 0, dur, "card", x=0.5, y=0.5, width=1, height=1, z=0,
+                props={"kind": kind, "radius": radius},
+                style={"fill": "rgba(13,13,15,0.80)", "stroke": {"width": 1.2, "color": "rgba(244,241,234,0.16)"}},
+                enter=_mv("grow", 0.24, "out_back"))
+
+
+def _fmt(v: float, pct=False, money=False) -> tuple[str, str, int]:
+    return ("$" if money else ""), ("%" if pct else ""), (0 if float(v).is_integer() else 1)
+
+
+def step_progress(p: Plan, steps: list[dict], until: float | None = None) -> None:
+    """'STEP 2 OF 4' over a dotted track; each step's dot fills and its words change on the step's marker."""
+    ctx, st = p.ctx, p.st
+    a = max(0.0, steps[0]["at"] - 0.1)
+    b = min(ctx.end, steps[-1]["at"] + 3.0, max(steps[-1]["at"] + 1.5, ctx.end - 2.7))
+    b = min(b, until) if until else b
+    n, h = len(steps), 0.11
+    y = _ui_band(ctx, a, b, h)
+    kids = [_dark_bg(b - a),
+            _kid("track", "shape", 0.05, b - a, "step track", x=0.5, y=0.5, width=0.84, height=0.03, z=1,
+                 props={"kind": "pill"}, style={"fill": "rgba(244,241,234,0.18)"}, enter=_mv("fade", 0.2))]
+    for k, s in enumerate(steps):
+        t0 = round(s["at"] - a, 3)
+        t1 = round((steps[k + 1]["at"] - a) if k + 1 < n else (b - a), 3)
+        dx = 0.08 + 0.84 * (k / max(n - 1, 1))
+        kids += [
+            _kid(f"dot{k}", "shape", 0, b - a, f"step {k + 1} dot", x=round(dx, 4), y=0.5, width=0.05,
+                 height=round(0.05 * ctx.width / ctx.height * 0.88 / h * 1.0, 4), z=2, props={"kind": "circle"},
+                 style={"fill": "rgba(244,241,234,0.28)"}, enter=_mv("fade", 0.2)),
+            _kid(f"on{k}", "shape", t0, b - a, f"step {k + 1} reached", x=round(dx, 4), y=0.5, width=0.05,
+                 height=round(0.05 * ctx.width / ctx.height * 0.88 / h * 1.0, 4), z=3, props={"kind": "circle"},
+                 style={"fill": st.accent}, enter=_mv("pop", 0.25, "out_back")),
+            _kid(f"lab{k}", "text", t0, t1, f"step {k + 1} label", x=0.06, y=0.2, anchor=(0, 0.5), z=3,
+                 props={"align": "left", "spans": [_txt(f"STEP {k + 1} OF {n}", 0.026, st.body, st.accent,
+                                                        tracking=0.1)]},
+                 enter=_mv("fade", 0.15), exit=_mv("fade", 0.1)),
+            _kid(f"txt{k}", "text", t0, t1, f"step {k + 1} in the speaker's words", x=0.06, y=0.8, anchor=(0, 0.5),
+                 z=3, props={"align": "left", "spans": [_txt(_say(ctx, s["item"]), 0.034, st.body, BONE)]},
+                 enter=_mv("blur", 0.2), exit=_mv("fade", 0.1)),
+        ]
+    _group(ctx, a, b, 0.5, y, 0.84, h, f"step progress: {n} steps the speaker walks through", kids, sound=True)
+
+
+def countdown_hero(p: Plan, items: list[dict], until: float | None = None) -> None:
+    """'#3 … #2 … #1': one big number at a time with its words; #1 lands on the accent."""
+    ctx, st = p.ctx, p.st
+    a = max(0.0, items[0]["at"] - 0.1)
+    b = min(ctx.end, items[-1]["at"] + 3.0, max(items[-1]["at"] + 1.5, ctx.end - 2.7))
+    b = min(b, until) if until else b
+    h = 0.12
+    y = _ui_band(ctx, a, b, h)
+    kids = [_dark_bg(b - a)]
+    for k, m in enumerate(items):
+        t0 = round(m["at"] - a, 3)
+        t1 = round((items[k + 1]["at"] - a) if k + 1 < len(items) else (b - a), 3)
+        last = m["n"] == 1
+        if last:
+            kids.append(_kid("win", "shape", t0, t1, "number one: the accent", x=0.5, y=0.5, width=1, height=1, z=1,
+                             props={"kind": "rounded", "radius": 30}, style={"fill": st.accent},
+                             enter=_mv("grow", 0.25, "out_back")))
+        ink = _ink_on(st.accent) if last else st.accent
+        kids += [
+            _kid(f"n{k}", "text", t0, t1, f"countdown number #{m['n']}", x=0.16, y=0.5, z=2,
+                 props={"align": "center", "spans": [_txt(f"#{m['n']}", 0.1, st.num, ink)]},
+                 enter=_mv("zoom_through", 0.25), exit=_mv("fade", 0.1)),
+            _kid(f"t{k}", "text", t0 + 0.05, t1, f"item #{m['n']} in the speaker's words", x=0.32, y=0.5,
+                 anchor=(0, 0.5), z=2,
+                 props={"align": "left", "spans": [_txt(_say(ctx, m["item"]), 0.038, st.body,
+                                                        _ink_on(st.accent) if last else BONE)]},
+                 enter=_mv("slide_left", 0.22, dist=0.04), exit=_mv("fade", 0.1)),
+        ]
+    _group(ctx, a, b, 0.5, y, 0.84, h, f"countdown: #{items[0]['n']} to #1, as the speaker counts down", kids,
+           sound=True)
+
+
+def before_after(p: Plan, d: dict, until: float | None = None) -> None:
+    ctx, st = p.ctx, p.st
+    a, b = max(0.0, d["at"] - 0.1), min(ctx.end, d["end"] + 2.4)
+    b = min(b, until) if until else b
+    h = 0.12
+    y = _ui_band(ctx, a, b, h)
+    pre, suf, dec = _fmt(max(d["from"], d["to"]), d["pct"], d["money"])
+    dec = max(_fmt(d["from"])[2], _fmt(d["to"])[2])
+    kids = [_dark_bg(b - a),
+            _kid("was", "counter", 0.08, b - a, "the 'before' figure", x=0.24, y=0.42, z=1,
+                 props={"from": d["from"], "to": d["from"], "decimals": dec, "prefix": pre, "suffix": suf,
+                        "duration": 0.01},
+                 style={"font": st.num[0], "weight": st.num[1], "size": 0.07, "color": "rgba(244,241,234,0.55)"},
+                 enter=_mv("fade", 0.15)),
+            _kid("arrow", "icon", 0.3, b - a, "arrow", x=0.5, y=0.42, z=1, props={"name": "arrow_right"},
+                 style={"size": 0.05, "color": BONE, "stroke_width": 2.4}, enter=_mv("draw", 0.3)),
+            _kid("now", "counter", 0.45, b - a, "the 'after' figure, counting from the 'before'", x=0.76, y=0.42, z=1,
+                 props={"from": d["from"], "to": d["to"], "decimals": dec, "prefix": pre, "suffix": suf,
+                        "duration": 0.9, "easing": "out_expo"},
+                 style={"font": st.num[0], "weight": st.num[1], "size": 0.08, "color": st.accent},
+                 enter=_mv("fade", 0.15))]
+    if d["unit"]:
+        kids.append(_kid("unit", "text", 0.5, b - a, "unit in the speaker's words", x=0.5, y=0.82, z=1,
+                         props={"align": "center", "spans": [_txt(d["unit"].upper(), 0.026, st.body, BONE,
+                                                                  tracking=0.1)]}, enter=_mv("fade", 0.2)))
+    _group(ctx, a, b, 0.5, y, 0.7, h, f"before → after: {d['from']:g} to {d['to']:g} (said at {d['at']:.2f}s)", kids,
+           sound=True)
+
+
+def ab_bars(p: Plan, x: dict, y2: dict, lx: list[int], ly: list[int], until: float | None = None) -> None:
+    ctx, st = p.ctx, p.st
+    a, b = max(0.0, x["at"] - 0.1), min(ctx.end, max(x["end"], y2["end"]) + 2.4)
+    b = min(b, until) if until else b
+    h = 0.13
+    y = _ui_band(ctx, a, b, h)
+    top = max(x["value"], y2["value"])
+    pre, suf, _ = _fmt(top, x["pct"], x["money"])
+    kids = [_dark_bg(b - a)]
+    for k, (n, lab, t0, ry) in enumerate(((x, lx, 0.1, 0.3), (y2, ly, round(y2["at"] - a, 3), 0.72))):
+        txt = _say(ctx, lab) if lab else ""
+        if txt:
+            kids.append(_kid(f"l{k}", "text", t0, b - a, "bar label: the speaker's words before the figure", x=0.05,
+                             y=round(ry - 0.16, 3), anchor=(0, 0.5), z=1,
+                             props={"align": "left", "spans": [_txt(txt, 0.026, st.body, BONE)]},
+                             enter=_mv("fade", 0.15)))
+        kids.append(_kid(f"b{k}", "bar", t0, b - a, f"bar for {n['value']:g}", x=0.5, y=round(ry + 0.06, 3),
+                         width=0.9, height=0.2, z=1,
+                         props={"value": [0, round(n["value"] / top, 4)], "max_value": top, "duration": 0.8,
+                                "easing": "out_expo", "label_format": f"{pre}{{v}}{suf}",
+                                "decimals": 0 if float(n["value"]).is_integer() else 1,
+                                "track": "rgba(244,241,234,0.12)"},
+                         style={"gradient": [st.accent, st.accent] if k == 0 else ["#F4F1EA", "#F4F1EA"],
+                                "label_color": INK}, enter=_mv("fade", 0.15)))
+    _group(ctx, a, b, 0.5, y, 0.8, h, f"A vs B: {x['value']:g} vs {y2['value']:g} (said {x['at']:.1f}-"
+           f"{y2['at']:.1f}s)", kids, sound=True)
+
+
+def kpi_card(p: Plan, n: dict, until: float | None = None) -> None:
+    ctx, st = p.ctx, p.st
+    a, b = max(0.0, n["at"] - 0.1), min(ctx.end, n["end"] + 2.4)
+    b = min(b, until) if until else b
+    h = 0.11
+    y = _ui_band(ctx, a, b, h)
+    pre, suf, dec = _fmt(n["value"], n["pct"], n["money"])
+    up = n["dir"] == "up"
+    kids = [_dark_bg(b - a),
+            _kid("lab", "text", 0.1, b - a, "what it measures, in the speaker's words", x=0.07, y=0.24,
+                 anchor=(0, 0.5), z=1, props={"align": "left", "spans": [
+                     _txt((n["label"] or "result").upper(), 0.024, st.body, "rgba(244,241,234,0.7)",
+                          tracking=0.1)]}, enter=_mv("fade", 0.15)),
+            _kid("num", "counter", 0.12, b - a, "the figure", x=0.07, y=0.64, anchor=(0, 0.5), z=1,
+                 props={"from": 0, "to": n["value"], "decimals": dec, "prefix": pre, "suffix": suf, "duration": 0.9,
+                        "easing": "out_expo"},
+                 style={"font": st.num[0], "weight": st.num[1], "size": 0.075, "color": BONE},
+                 enter=_mv("fade", 0.15)),
+            _kid("chip", "shape", 0.4, b - a, "direction chip", x=0.8, y=0.6, width=0.26, height=0.42, z=1,
+                 props={"kind": "pill"}, style={"fill": st.accent if up else "rgba(244,241,234,0.2)"},
+                 enter=_mv("pop", 0.22, "out_back")),
+            _kid("dir", "text", 0.45, b - a, "up or down, as the speaker says", x=0.8, y=0.6, z=2,
+                 props={"align": "center", "spans": [_txt("↑ UP" if up else "↓ DOWN", 0.028, ("Inter", 800),
+                                                          _ink_on(st.accent) if up else BONE, tracking=0.06)]},
+                 enter=_mv("fade", 0.15))]
+    _group(ctx, a, b, 0.5, y, 0.74, h, f"KPI card: {pre}{n['value']:g}{suf} {n['dir']} (said at {n['at']:.2f}s)",
+           kids, sound=True)
+
+
+def icon_card(p: Plan, a, b, icon, label, body, why) -> None:
+    """Card with an accent icon tile (event / speaker / search cards)."""
+    ctx, st = p.ctx, p.st
+    h = 0.09
+    y = _ui_band(ctx, a, b, h)
+    tile_w = round(h * 0.62 * ctx.height / ctx.width / 0.82, 4)
+    kids = [_dark_bg(b - a),
+            _kid("tile", "shape", 0.08, b - a, "icon tile", x=round(0.04 + tile_w / 2, 4), y=0.5, width=tile_w,
+                 height=0.62, z=1, props={"kind": "rounded", "radius": 22}, style={"fill": st.accent},
+                 enter=_mv("pop", 0.24, "out_back")),
+            _kid("icon", "icon", 0.15, b - a, icon, x=round(0.04 + tile_w / 2, 4), y=0.5, z=2, props={"name": icon},
+                 style={"size": 0.04, "color": _ink_on(st.accent), "stroke_width": 2.4}, enter=_mv("draw", 0.3)),
+            _kid("lab", "text", 0.12, b - a, "card label", x=round(0.08 + tile_w, 4), y=0.3, anchor=(0, 0.5), z=1,
+                 props={"align": "left", "spans": [_txt(label, 0.024, st.body, st.accent, tracking=0.1)]},
+                 enter=_mv("fade", 0.15)),
+            _kid("body", "text", 0.18, b - a, "the card's words", x=round(0.08 + tile_w, 4), y=0.66, anchor=(0, 0.5),
+                 z=1, props={"align": "left", "spans": [_txt(body, 0.034, st.head if label == "" else st.body,
+                                                             BONE)]}, enter=_mv("blur", 0.2))]
+    _group(ctx, a, b, 0.5, y, 0.82, h, why, kids, sound=True)
+
+
+def search_bar(p: Plan, q: dict, until: float | None = None) -> None:
+    """The hook question typed into a search bar (the speaker's words)."""
+    ctx, st = p.ctx, p.st
+    a = q["at"]
+    b = min(ctx.end, ctx.E(q["words"][-1]) + 1.6)
+    b = min(b, until) if until else b
+    h = 0.06
+    y = _ui_band(ctx, a, b, h)
+    text = _say(ctx, q["words"])
+    size = min(0.034, 0.62 / max(kit.text_w(text, 1.0, st.body[0], st.body[1]), 1e-6))
+    kids = [_kid("bg", "shape", 0, b - a, "search bar", x=0.5, y=0.5, width=1, height=1, z=0, props={"kind": "pill"},
+                 style={"fill": BONE, "shadow": {"y": 10, "blur": 30, "color": "rgba(0,0,0,0.35)"}},
+                 enter=_mv("grow", 0.24, "out_back")),
+            _kid("icon", "icon", 0.1, b - a, "search", x=0.07, y=0.5, z=1, props={"name": "search"},
+                 style={"size": 0.034, "color": INK, "stroke_width": 2.4}, enter=_mv("pop", 0.2, "out_back")),
+            _kid("q", "text", 0.15, b - a, "the hook question, typed", x=0.13, y=0.5, anchor=(0, 0.5), z=1,
+                 props={"align": "left", "spans": [_txt(text, size, st.body, INK)]},
+                 enter={"preset": "typewriter", "duration": round(min(1.4, max(0.5, (b - a) * 0.4)), 2),
+                        "easing": "linear", "unit": "char", "stagger": 0.0})]
+    _group(ctx, a, b, 0.5, y, 0.84, h, "search bar: the hook question in the speaker's words", kids, sound=True)
+
+
 def build_graphics(ctx: Ctx, beats: Beats, graphics: dict | None) -> None:
     if not graphics:
         return
@@ -572,65 +917,146 @@ def build_graphics(ctx: Ctx, beats: Beats, graphics: dict | None) -> None:
     if skipped:
         ctx.notes.append("Graphics not built yet (skipped): " + ", ".join(ITEMS[GROUP_OF[k]][k] for k in skipped))
 
+    # every moment a graphic could start: a graphic's hold ends where the next one starts (>= 0.6 s after its
+    # last item), so close moments don't block each other
+    countdowns, lists, nums = find_countdowns(ctx), find_lists(ctx), find_numbers(ctx)
+    marks = sorted({m[0]["at"] for m in countdowns + lists} | {n["at"] for n in nums}
+                   | {d["at"] for d in find_before_after(ctx)}
+                   | {x["at"] for x in (find_question(ctx), find_tip(ctx), find_notification(ctx)) if x}
+                   | {e["at"] for e in find_dates(ctx)})
+
+    def trim(last_at, b):
+        nxt = min([t for t in marks if t > last_at + 0.3], default=ctx.end + 9)
+        return round(max(min(b, nxt - 0.15), min(b, last_at + 0.6)), 3)
+
     # listicles: only when the speaker actually lists things
     lp = o.groups["listicles"]
     if lp.mode != "off":
-        for lst in find_lists(ctx):
-            kind = "checklist" if lp.allows("checklist") and (lp.mode == "manual" and "numbered_stack" not in
-                                                                lp.kinds) else "numbered_stack"
-            if not lp.allows(kind):
-                kind = "checklist" if lp.allows("checklist") else None
-            a = lst[0]["at"]
-            b = min(ctx.end, lst[-1]["at"] + 3.0, max(lst[-1]["at"] + 1.5, ctx.end - 2.7))
+        def window(items):
+            last = items[-1]["at"]
+            return items[0]["at"], trim(last, min(ctx.end, last + 3.0, max(last + 1.5, ctx.end - 2.7)))
+        for cd in countdowns:                            # "number three … number one"
+            a, b = window(cd)
+            if lp.allows("countdown_hero") and p.free("listicles", a, b):
+                countdown_hero(p, cd, until=b)
+                p.add("listicles", "countdown_hero", a, b)
+        for lst in lists:
+            steps = sum(m["kind"] == "step" for m in lst) * 2 >= len(lst)
+            kind = None
+            if steps and lp.allows("step_progress"):
+                kind = "step_progress"
+            elif lp.allows("numbered_stack") and not (lp.mode == "manual" and "checklist" in lp.kinds
+                                                       and "numbered_stack" not in lp.kinds):
+                kind = "numbered_stack"
+            elif lp.allows("checklist"):
+                kind = "checklist"
+            elif lp.allows("step_progress"):
+                kind = "step_progress"
+            a, b = window(lst)
             if kind and p.free("listicles", a, b):
-                numbered_stack(p, lst, checklist=kind == "checklist")
+                if kind == "step_progress":
+                    step_progress(p, lst, until=b)
+                else:
+                    numbered_stack(p, lst, checklist=kind == "checklist", until=b)
                 p.add("listicles", kind, a, b)
         if lp.mode == "manual" and not any(x[0] == "listicles" for x in p.placed):
-            ctx.notes.append("Listicles: the speaker doesn't list things (first… second…), so none was added.")
+            ctx.notes.append("Listicles: the speaker doesn't list, count down or walk through steps, so none was "
+                             "added.")
 
-    # charts: numbers the speaker states
-    cp = o.groups["charts"]
+    # charts and KPI cards: numbers the speaker states
+    cp, kp = o.groups["charts"], o.groups["cards"]
+    used: set[int] = set()
+    n_charts = 0
+
+    def fits(a, b):
+        return all(p.free(g, a, b) for g in ("charts", "listicles", "cards"))
     if cp.mode != "off":
-        n_placed = 0
-        for num in find_numbers(ctx):
-            if n_placed >= 2:
+        for d in find_before_after(ctx):                 # "from 40 to 120 homes"
+            a, b = d["at"], trim(d["end"], d["end"] + 2.4)
+            if n_charts < 2 and cp.allows("before_after_stat") and fits(a, b):
+                before_after(p, d, until=b)
+                p.add("charts", "before_after_stat", a, b)
+                n_charts += 1
+                used.update(n["word"] for n in nums if d["word"] <= n["word"] <= d["word"] + 8)
+        for x, y2, lx, ly in find_comparisons(ctx, [n for n in nums if n["word"] not in used]):
+            a, b = x["at"], trim(y2["at"], max(x["end"], y2["end"]) + 2.4)
+            if n_charts < 2 and cp.allows("ab_bars") and fits(a, b):
+                ab_bars(p, x, y2, lx, ly, until=b)
+                p.add("charts", "ab_bars", a, b)
+                n_charts += 1
+                used.update((x["word"], y2["word"]))
+    if kp.mode != "off" and kp.allows("kpi_card"):
+        for n in find_growth(ctx, [n for n in nums if n["word"] not in used])[:1]:
+            a, b = n["at"], trim(n["end"], n["end"] + 2.4)
+            if fits(a, b):
+                kpi_card(p, n, until=b)
+                p.add("cards", "kpi_card", a, b)
+                used.add(n["word"])
+    if cp.mode != "off":
+        for num in nums:
+            if n_charts >= 2:
                 break
-            a, b = num["at"], num["end"] + 2.4
-            if not p.free("charts", a, b) or not p.free("listicles", a, b):
+            if num["word"] in used:
+                continue
+            a, b = num["at"], trim(num["end"], num["end"] + 2.4)
+            if not fits(a, b):
                 continue
             if num["pct"] and cp.allows("goal_progress") and 0 < num["value"] <= 100:
-                goal_progress(p, num)
+                goal_progress(p, num, until=b)
                 p.add("charts", "goal_progress", a, b)
             elif cp.allows("big_stat"):
-                big_stat(p, num)
+                big_stat(p, num, until=b)
                 p.add("charts", "big_stat", a, b)
             else:
                 continue
-            n_placed += 1
-        if cp.mode == "manual" and not n_placed:
+            n_charts += 1
+        if cp.mode == "manual" and not n_charts:
             ctx.notes.append("Charts: no number in the script fits the picked charts, so none was added.")
 
     # cards
-    kp = o.groups["cards"]
+    op, txt = o.groups["overlays"], o.text
     if kp.mode != "off":
+        q = find_question(ctx) if kp.allows("search_bar") else None
+        if q:
+            a, b = q["at"], trim(ctx.E(q["words"][-1]), min(ctx.end, ctx.E(q["words"][-1]) + 1.6))
+            if fits(a, b):
+                search_bar(p, q, until=b)
+                p.add("cards", "search_bar", a, b)
+        nt_text = txt.get("name_tag") or {}
+        overlay_tag = (op.mode == "auto") or (op.mode == "manual" and "name_tag" in op.kinds)
+        if nt_text.get("name") and kp.allows("speaker_id") and (kp.mode == "manual" or not overlay_tag):
+            a = p.slot("cards", 0.6, 3.0, 8.0)
+            if a is not None:
+                icon_card(p, a, a + 3.0, "person", (nt_text.get("role") or "").upper(), nt_text["name"],
+                          "speaker ID card (the client's name and role)")
+                p.add("cards", "speaker_id", a, a + 3.0)
+                if not (op.mode == "manual" and "name_tag" in op.kinds):
+                    txt.pop("name_tag", None)              # one name card, not two
+        elif kp.mode == "manual" and "speaker_id" in kp.kinds and not nt_text.get("name"):
+            ctx.notes.append("Speaker ID card: no name given in the Graphics step, so it was left out.")
+        for ev in (find_dates(ctx) if kp.allows("event_card") else []):
+            a, b = ev["at"], trim(ctx.E(ev["words"][-1]), min(ctx.end, ctx.E(ev["words"][-1]) + 2.4))
+            if fits(a, b):
+                icon_card(p, a, b, "calendar", "SAVE THE DATE", _say(ctx, ev["words"]),
+                          "date card: the day the speaker names, in their words")
+                p.add("cards", "event_card", a, b)
         tip = find_tip(ctx) if kp.allows("pro_tip") else None
         if tip:
             a = tip["at"]
-            b = min(ctx.end, ctx.E(tip["words"][-1]) + 2.0)
-            if p.free("cards", a, b) and p.free("charts", a, b) and p.free("listicles", a, b):
+            b = trim(ctx.E(tip["words"][-1]), min(ctx.end, ctx.E(tip["words"][-1]) + 2.0))
+            if fits(a, b):
                 card(p, a, b, "PRO TIP", _say(ctx, tip["words"]), "pro tip card: the tip in the speaker's words")
                 p.add("cards", "pro_tip", a, b)
         nt = find_notification(ctx) if kp.allows("notification") else None
         if nt:
             a = nt["at"]
-            b = min(ctx.end, ctx.E(nt["words"][-1]) + 1.8)
-            if p.free("cards", a, b):
+            b = trim(ctx.E(nt["words"][-1]), min(ctx.end, ctx.E(nt["words"][-1]) + 1.8))
+            if fits(a, b):
                 card(p, a, b, "NEW MESSAGE", _say(ctx, nt["words"]), "notification banner: the moment the speaker "
                      "describes, in their words", notif=True)
                 p.add("cards", "notification", a, b)
 
     # overlays (max two at once)
-    op, txt = o.groups["overlays"], o.text
     if op.mode != "off":
         def want(k, auto_ok=True):
             return (op.mode == "manual" and k in op.kinds) or (op.mode == "auto" and auto_ok)

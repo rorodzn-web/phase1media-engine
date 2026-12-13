@@ -109,7 +109,7 @@ def test_no_more_than_two_overlays_at_once(tmp_path):
 
 
 def test_checked_ids_are_built():
-    assert gp.GRAPHICS_CHECKED - {"looks"} <= gp.BUILT and "save_prompt" not in gp.GRAPHICS_CHECKED
+    assert gp.GRAPHICS_CHECKED - {"looks"} <= gp.BUILT
 
 
 def test_catalog_lists_only_checked_ids(monkeypatch):
@@ -130,7 +130,8 @@ def test_every_icon_exists_in_the_renderer():
     tsx = (Path(gp.__file__).parents[2] / "remotion" / "src" / "elements" / "Graphics.tsx").read_text(encoding="utf-8")
     block = tsx[tsx.index("const ICONS"):tsx.index("export const ICON_NAMES")]
     have = set(re.findall(r"(?:^|,)\s*(\w+):\s*'", block, re.M))
-    used = set(re.findall(r'icon="([\w-]+)"', src))
+    used = set(re.findall(r'icon="([\w-]+)"', src)) | set(re.findall(r'"name": "([\w-]+)"', src)) | {
+        "person", "calendar"}
     assert used and used <= have, used - have
 
 
@@ -153,3 +154,44 @@ def test_layout_rules_from_the_render_check(tmp_path):
     for e in groups.values():
         if e["reason"].startswith(("pro tip", "notification")):
             assert e["y"] > 0.4                                                  # never in the top band
+
+
+BATCH2 = ("How do you sell a home fast in this market. Step one, fix the roof. Step two, price it right. "
+          "Step three, stage the living room. Number three is light. Number two is space. Number one is price. "
+          "Our sales went from 40 to 120 homes. We sold 30 homes and the average agent sold 8 homes. "
+          "Leads are up 25 percent this year. Join us this Saturday from 2 to 4 at the open house.")
+
+
+def test_batch2_readers_find_what_is_said(tmp_path):
+    ctx, _ = _ctx(tmp_path, BATCH2)
+    steps = [l for l in find_lists(ctx) if all(m["kind"] == "step" for m in l)]
+    assert len(steps) == 1 and [m["n"] for m in steps[0]] == [1, 2, 3]
+    assert " ".join(ctx.words[i]["text"] for i in steps[0][0]["item"]).startswith("fix")
+    cds = gp.find_countdowns(ctx)
+    assert len(cds) == 1 and [m["n"] for m in cds[0]] == [3, 2, 1]
+    ba = gp.find_before_after(ctx)
+    assert [(d["from"], d["to"], d["unit"]) for d in ba] == [(40, 120, "homes")]
+    nums = find_numbers(ctx)
+    comps = gp.find_comparisons(ctx, [n for n in nums if n["value"] in (30, 8)])
+    assert comps and (comps[0][0]["value"], comps[0][1]["value"]) == (30, 8)
+    grow = gp.find_growth(ctx, nums)
+    assert any(n["value"] == 25 and n["dir"] == "up" for n in grow)
+    ev = gp.find_dates(ctx)
+    assert ev and " ".join(ctx.words[i]["text"] for i in ev[0]["words"]).lower().startswith("this saturday")
+    q = gp.find_question(ctx)
+    assert q and ctx.words[q["words"][0]]["text"] == "How"
+
+
+def test_batch2_builds_from_the_script(tmp_path):
+    ctx = _run(tmp_path, {g: {"mode": "auto"} for g in gp.GROUPS} | {"overlays": {"mode": "off"}}, BATCH2)
+    note = _placed(ctx)
+    for label in ("Step Progress", "Countdown Hero", "Before → After Stat", "Search Bar", "Date / Event Card"):
+        assert label in note, (label, note)
+
+
+def test_speaker_id_uses_the_clients_name_once(tmp_path):
+    ctx = _run(tmp_path, {"cards": {"mode": "manual", "kinds": ["speaker_id"]}, "overlays": {"mode": "auto"},
+                          "listicles": {"mode": "off"}, "charts": {"mode": "off"},
+                          "overlay_text": {"name_tag": {"name": "Sam Lee", "role": "Agent"}}})
+    note = _placed(ctx)
+    assert "Speaker ID Card" in note and "Lower-Third Name Tag" not in note

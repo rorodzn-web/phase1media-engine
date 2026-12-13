@@ -1351,3 +1351,13 @@ Source: HQ's Lovable pushes 4/4b (the to-do v5 document itself is not in either 
   over the face (now under the lowest chin), notification in the top band, hook banner overflow, countdown on the
   banner, bars pink (BarEl paints `gradient`, not `fill`). Not built yet (HQ shows "Soon"): the other 34 pack items
   and save_prompt (built, never seen in a check render).
+- **Graphics batch 2 (2026-12-13, tested):** step_progress ("step one / first step"), countdown_hero ("number three
+  … number one"), before_after_stat ("from 40 to 120 homes"), ab_bars (two figures, same unit, within 8 s; bars
+  labelled with the speaker's words before each figure), kpi_card (a figure next to up / grew / down …),
+  event_card (a weekday or month the speaker names), search_bar (the hook question typed, first 8 s), speaker_id
+  (the client's name + role; one name card, not two), and save_prompt now seen in a render. A graphic's hold ends
+  where the next detected moment starts (>= 0.6 s after its last item) so close moments don't block each other.
+  Check renders v42 (match) / v43 (pp_hype), demo items labelled, script `check/v2/graphics_check2.py`.
+  Still "Soon": 26 pack items (tier list, do/don't, timeline, swipe stack, podium, tabs, strike list, icon grid,
+  highlight bars, growth line, donut, gauge, sparkline, 100 % bar, leaderboard, pictogram, quote, social post,
+  comment reply, chat thread, product, star review, callout, chapter card, logo bug, branded wipe).

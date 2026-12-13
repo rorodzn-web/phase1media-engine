@@ -2984,8 +2984,16 @@
         "label": "Numbered Stack"
       },
       {
+        "id": "countdown_hero",
+        "label": "Countdown Hero"
+      },
+      {
         "id": "checklist",
         "label": "Checklist"
+      },
+      {
+        "id": "step_progress",
+        "label": "Step Progress"
       }
     ],
     "charts": [
@@ -2994,8 +3002,16 @@
         "label": "Big Stat Callout"
       },
       {
+        "id": "ab_bars",
+        "label": "A vs. B Bars"
+      },
+      {
         "id": "goal_progress",
         "label": "Goal Progress Bar"
+      },
+      {
+        "id": "before_after_stat",
+        "label": "Before \u2192 After Stat"
       }
     ],
     "cards": [
@@ -3004,8 +3020,24 @@
         "label": "Notification Banner"
       },
       {
+        "id": "kpi_card",
+        "label": "KPI Stat Card"
+      },
+      {
+        "id": "speaker_id",
+        "label": "Speaker ID Card"
+      },
+      {
         "id": "pro_tip",
         "label": "Pro Tip Card"
+      },
+      {
+        "id": "search_bar",
+        "label": "Search Bar"
+      },
+      {
+        "id": "event_card",
+        "label": "Date / Event Card"
       }
     ],
     "overlays": [
@@ -3036,6 +3068,10 @@
       {
         "id": "countdown",
         "label": "Countdown Timer"
+      },
+      {
+        "id": "save_prompt",
+        "label": "Save Prompt"
       }
     ],
     "looks": [
