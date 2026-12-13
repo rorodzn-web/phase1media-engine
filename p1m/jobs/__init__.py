@@ -240,7 +240,7 @@ def init_job(payload: dict, *, preset: str = "talking_head_high_retention", log=
     """footage stage: download in order, init, ingest, transcribe, analyze, base cut."""
     job = parse_payload(payload)
     save_job(job)
-    report(job, "footage", f"Downloading {len(job.clips)} clip(s) on the {'studio PC' if job.runner == 'pc' else 'cloud'}.",
+    report(job, "footage", f"Downloading {len(job.clips)} clip(s).",
            overall("footage", 0.0))
     from ..project import Project
     try:
