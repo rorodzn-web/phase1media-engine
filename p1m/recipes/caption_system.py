@@ -496,7 +496,7 @@ def _pay(ctx: Ctx, text: str, i: int, end: float, opts: Options, *, behind: bool
     if pl.get("i"):
         e["props"]["spans"][0]["italic"] = True
     if accent and impact_db is not None:
-        e["sfx"] = [{"on": "enter", "tag": "impact", "gain_db": impact_db}]
+        e["sfx"] = [kit.hero_cue(ctx, impact_db)]
     return _tag(e, "pay")
 
 

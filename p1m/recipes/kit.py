@@ -7,9 +7,11 @@ from __future__ import annotations
 
 from ..graphics.effects import _text_w
 from ..project import LIBRARY_ROOT
+from .. import sound_rules
 from .context import Ctx
 
 REAL = LIBRARY_ROOT / "sfx" / "real"
+TAP_REF_DB, IMPACT_REF_DB = -12.0, -18.0      # balanced-intensity tap / impact levels
 
 # ------------------------------------------------------------------ palette (owner board + approved styles)
 WHITE = "#FFFFFF"
@@ -137,7 +139,7 @@ def hero_behind(ctx: Ctx, text: str, i: int, end: float, *, width=0.8, accent: s
              glow={"color": glow, "blur": 14}, layer="behind_subject", z=4, enter=ent, exit=NONE if hold else ext,
              why=why or f"hero: {text} ({accent or 'white'}) behind the speaker's head (SAM 2 matte)")
     if accent and impact_db is not None:
-        e["sfx"] = [{"on": "enter", "tag": "impact", "gain_db": impact_db}]
+        e["sfx"] = [hero_cue(ctx, impact_db)]
     return e
 
 
@@ -199,16 +201,46 @@ def texture(ctx: Ctx, vignette=0.16, grain=0.07) -> None:
 
 
 def flush_taps(ctx: Ctx) -> None:
-    """Approved real iPhone taps (iphone_typing_caitlin_01..06), rotated so neighbours differ, >= 70 ms apart."""
+    """Word taps on the running captions, >= 70 ms apart. Owner rule (2026-12-12): the deep iPhone tap at a subtle
+    level (sound_rules "running_caption_word", ~6 dB quieter than the old tap); where the owner's files are missing, the
+    approved CC0 taps (iphone_typing_caitlin_01..06) at the old level, rotated so neighbours differ."""
     last = -1.0
     for k, (t, g) in enumerate(sorted(ctx.taps)):
         t = max(t, last + 0.07)
         if t >= ctx.end:
             break
         last = t
-        ctx.S("add_sfx", f"word tap {k}", path=str(REAL / f"iphone_typing_caitlin_0{k % 6 + 1}.wav"), at=round(t, 3),
-              gain_db=g, tag="tick")
+        p = sound_rules.pick("running_caption_word", k, gain_shift=g - TAP_REF_DB)
+        ctx.S("add_sfx", f"word tap {k}", path=p.path, at=round(max(0.0, t - p.peak_at), 3), gain_db=p.gain_db,
+              tag="tick")
     ctx.taps.clear()
+
+
+def hero_cue(ctx: Ctx, impact_db: float) -> dict:
+    """Sound on a big hero word coming in. Owner rule (2026-12-12): the page swish (every third one the woosh),
+    its peak on the word; without the owner's files, the old soft impact. `impact_db` is the intensity's level."""
+    c = sound_rules.cue("hero_word", ctx.n_hero_sfx, gain_shift=impact_db - IMPACT_REF_DB)
+    ctx.n_hero_sfx += 1
+    return c or {"on": "enter", "tag": "impact", "gain_db": impact_db}
+
+
+def ui_cue(ctx: Ctx, gain_shift: float = 0.0) -> dict:
+    """Sound on a listicle / card / graphic coming in (owner rule: the woosh)."""
+    return sound_rules.cue("ui_enter", 0, gain_shift=gain_shift)
+
+
+def music_snaps(ctx: Ctx) -> None:
+    """Owner rule (2026-12-12): a finger snap where the video goes from no music to music (peak on the music start).
+    Nothing when the video opens with music, or where the owner's snap isn't on this machine."""
+    music = [m.model_dump() if hasattr(m, "model_dump") else dict(m) for m in ctx.tl.audio.music]
+    for k, t in enumerate(sound_rules.music_snap_times(music, ctx.end)):
+        p = sound_rules.pick("music_start", k)
+        if p is None:
+            ctx.notes.append("The music comes in after a quiet stretch; the owner's finger snap isn't on this "
+                             "machine, so it comes in without one.")
+            return
+        ctx.S("add_sfx", f"finger snap: music comes in at {t:.2f}s", path=p.path, at=round(max(0.0, t - p.peak_at), 3),
+              gain_db=p.gain_db, tag="snap")
 
 
 def whoosh(ctx: Ctx, t: float, gain_db=-15.0, why="whoosh") -> None:

@@ -5,7 +5,8 @@ preset + which caption presets / effects it accepts. `build()` runs the same ord
   2. caption preset                  sel.captions, or the style's own when it is locked
   3. style.after(ctx, beats, sel)    signature graphics that sit over captions (pages) - optional
   4. effects                         sel.effects scaled by sel.intensity
-  5. taps                            the approved word taps, collected by the caption preset
+  5. taps                            the word taps, collected by the caption preset (sound_rules)
+  6. music snap                      where the music comes in after a quiet stretch (sound_rules)
 
 Selections the style can't honour are swapped for its default and explained in ctx.notes (never silently)."""
 from __future__ import annotations
@@ -73,3 +74,4 @@ def build(spec: StyleSpec, ctx: Ctx, beats: Beats, sel: Selection) -> None:
         spec.after(ctx, beats, sel)
     fx.apply(ctx, beats, sel.effects, sel.intensity, punch_scale=spec.punch_scale)
     kit.flush_taps(ctx)
+    kit.music_snaps(ctx)

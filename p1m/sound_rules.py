@@ -1,0 +1,151 @@
+"""The owner's sound rules (2026-12-12): which sound effect goes with which on-screen event.
+
+One table for the engine recipes, graphics sound cues, the timeline editor and the HQ catalog:
+
+  running_caption_word  deep iPhone tap, subtle            (small running captions, one per word)
+  hero_word             page swish, sometimes the woosh    (big hero words; the swish's peak lands on the word)
+  ui_enter              woosh                              (listicles, cards, counters, graphics coming in)
+  music_start           finger snap                        (the video goes from no music to music)
+
+The owner's own files (SOUNDS/MAIN) live in library/sfx/owner/ - gitignored because the engine repo is public,
+rebuilt by scripts/cut_owner_sfx.py. Where they are missing (a cloud session) every event falls back to the
+licence-verified CC0 sound it used before, so a job still renders; the snap simply has no fallback."""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from functools import lru_cache
+from pathlib import Path
+
+from .project import LIBRARY_ROOT
+
+SFX_ROOT = LIBRARY_ROOT / "sfx"
+OWNER_DIR = "owner"
+
+
+@dataclass(frozen=True)
+class Rule:
+    event: str
+    label: str
+    when: str
+    owner: tuple[str, ...]                 # library ids (relative to library/sfx), used in this rotation
+    gain_db: float                         # balanced intensity; recipes shift it with the intensity
+    fallback: tuple[str, ...] = ()         # CC0 ids used when the owner files are missing
+    fallback_gain_db: float | None = None
+    fallback_peak: float = 0.0
+    note: str = ""
+    styles_excluded: tuple[str, ...] = field(default=("swiss_split",))
+
+
+RULES: dict[str, Rule] = {r.event: r for r in [
+    Rule("running_caption_word", "Running captions", "each word of the small running captions, on its onset",
+         ("owner/tap_deep_01.wav", "owner/tap_deep_02.wav", "owner/tap_deep_03.wav"), -25.0,
+         fallback=tuple(f"real/iphone_typing_caitlin_0{k}.wav" for k in range(1, 7)), fallback_gain_db=-12.0,
+         fallback_peak=0.0, note="subtle: about 6 dB quieter than the old tap (matched by short-term loudness); "
+         "taps stay at least 70 ms apart"),
+    Rule("hero_word", "Big hero words", "a big hero word coming in (its peak lands on the word)",
+         ("owner/page_swish.wav", "owner/page_swish.wav", "owner/woosh.wav"), -16.0,
+         fallback=(), note="mostly the page swish, every third one the woosh; the fallback is the old soft impact"),
+    Rule("ui_enter", "Graphics and listicles", "a listicle, card, counter or other graphic coming in",
+         ("owner/woosh.wav",), -16.0, fallback=("real/swoosh_air_qubodup.mp3",), fallback_gain_db=-16.0,
+         fallback_peak=0.10),
+    Rule("music_start", "Music comes in", "the video goes from no music to music (snap on the music's first beat)",
+         ("owner/finger_snap.wav",), -8.0, note="only when there is no music before it; never on a video that "
+         "opens with music"),
+]}
+
+
+@lru_cache(maxsize=1)
+def owner_index() -> dict[str, dict]:
+    """library/sfx/owner/index.json entries whose file exists on this machine: {library id: entry}."""
+    idx = SFX_ROOT / OWNER_DIR / "index.json"
+    if not idx.exists():
+        return {}
+    try:
+        entries = json.loads(idx.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {e["file"]: e for e in entries if e.get("file") and (SFX_ROOT / e["file"]).exists()}
+
+
+def owner_available(event: str) -> bool:
+    return all(f in owner_index() for f in RULES[event].owner)
+
+
+@dataclass(frozen=True)
+class Pick:
+    path: str          # absolute path
+    file: str          # library id
+    gain_db: float
+    peak_at: float     # seconds from the file start to its audible peak (anchor it on the event)
+    owner: bool
+
+
+def pick(event: str, k: int = 0, *, gain_shift: float = 0.0) -> Pick | None:
+    """The sound for the k-th occurrence of `event` (rotation), or None when the event has no sound here."""
+    r = RULES[event]
+    if owner_available(event):
+        f = r.owner[k % len(r.owner)]
+        return Pick(str(SFX_ROOT / f), f, round(r.gain_db + gain_shift, 1), float(owner_index()[f].get("peak_at", 0)),
+                    True)
+    if r.fallback:
+        f = r.fallback[k % len(r.fallback)]
+        g = r.fallback_gain_db if r.fallback_gain_db is not None else r.gain_db
+        return Pick(str(SFX_ROOT / f), f, round(g + gain_shift, 1), r.fallback_peak, False)
+    return None
+
+
+def cue(event: str, k: int = 0, *, gain_shift: float = 0.0) -> dict | None:
+    """An element sound cue (`Element.sfx` item) for `event`, anchored so the sound's peak lands on the enter."""
+    p = pick(event, k, gain_shift=gain_shift)
+    if p is None:
+        return None
+    return {"on": "enter", "path": p.path, "gain_db": p.gain_db, "offset": round(-p.peak_at, 3)}
+
+
+def resolve_tag(tag: str, k: int = 0) -> tuple[str, float] | None:
+    """A graphics cue tagged with an event name ('ui_enter', 'hero_word', ...) -> (path, offset to its peak)."""
+    if tag not in RULES:
+        return None
+    p = pick(tag, k)
+    return (p.path, -p.peak_at) if p else None
+
+
+def music_snap_times(music: list[dict], end: float) -> list[float]:
+    """Music starts that come after a stretch with no music (>= 0.5 s), where the snap belongs."""
+    clips = sorted((m for m in music if not m.get("muted")), key=lambda m: float(m.get("start", 0.0)))
+    out, covered_to = [], 0.0
+    for m in clips:
+        s = float(m.get("start", 0.0))
+        d = m.get("duration")
+        if s >= 0.5 and s - covered_to >= 0.5 and s < end:
+            out.append(round(s, 3))
+        covered_to = max(covered_to, s + (float(d) if d else 1e9))
+    return out
+
+
+def catalog_section() -> dict:
+    """The rules as the HQ catalog publishes them (`sound_rules`)."""
+    from .recipes.catalog import sound_slug
+    items = []
+    for r in RULES.values():
+        own = owner_available(r.event)
+        files = list(dict.fromkeys(r.owner if own else r.fallback))
+        items.append({"event": r.event, "label": r.label, "when": r.when, "note": r.note,
+                      "sounds": [{"id": f, "preview": f"previews/sounds/{sound_slug(f)}.m4a"} for f in files],
+                      "gain_db": r.gain_db if own else (r.fallback_gain_db if r.fallback_gain_db is not None
+                                                        else r.gain_db),
+                      "owner_sound": own, "styles_excluded": list(r.styles_excluded)})
+    return {"version": 1, "rules": items}
+
+
+def fallback_for(file_id: str) -> str | None:
+    """The CC0 stand-in for an owner sound id (first rule that uses it and has a fallback)."""
+    for r in RULES.values():
+        if file_id in r.owner and r.fallback:
+            return r.fallback[0]
+    return None
+
+
+def owner_file(path: str | Path) -> bool:
+    return Path(path).parent.name == OWNER_DIR
