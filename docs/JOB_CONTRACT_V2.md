@@ -75,6 +75,8 @@ Signed URLs are therefore always fresh.
   overlays: {mode: auto|manual|off, kinds: [ids]}, overlay_text: {name_tag|location_tag|follow_cta|hook_banner|
   countdown}}`. `p1m/recipes/graphics_pack.py` adds only what the script supports (a spoken list, a stated number with
   its unit, a tip); ids it can't build yet are skipped with a note, and a malformed block is ignored with a note.
+- `brand.logo_url` (since 2026-12-13): a 7-day signed link to the client's Brand Assets logo, sent only when the
+  Graphics step picked the Logo bug. `p1m job recipe` downloads it into `projects/<p>/brand/` (images only).
 - With `reference_url` (or a reference clip), the style comes from the reference instead of `selection.style`.
 
 ## 3. App endpoints

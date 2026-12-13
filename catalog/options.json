@@ -3008,12 +3008,28 @@
         "label": "Step Progress"
       },
       {
+        "id": "tier_list",
+        "label": "Tier List"
+      },
+      {
         "id": "do_dont",
         "label": "Do / Don't"
       },
       {
+        "id": "vertical_timeline",
+        "label": "Vertical Timeline"
+      },
+      {
+        "id": "swipe_stack",
+        "label": "Swipe Card Stack"
+      },
+      {
         "id": "podium_top3",
         "label": "Podium Top 3"
+      },
+      {
+        "id": "tabbed_categories",
+        "label": "Tabbed Categories"
       },
       {
         "id": "strike_list",
@@ -3034,6 +3050,14 @@
         "label": "A vs. B Bars"
       },
       {
+        "id": "highlight_bars",
+        "label": "Highlight Bar Chart"
+      },
+      {
+        "id": "growth_line",
+        "label": "Growth Line"
+      },
+      {
         "id": "donut",
         "label": "Donut"
       },
@@ -3050,6 +3074,18 @@
         "label": "Before \u2192 After Stat"
       },
       {
+        "id": "sparkline",
+        "label": "Sparkline Ticker"
+      },
+      {
+        "id": "stacked_100",
+        "label": "100% Stacked Bar"
+      },
+      {
+        "id": "leaderboard",
+        "label": "Ranked Leaderboard"
+      },
+      {
         "id": "pictogram",
         "label": "Pictogram Count"
       }
@@ -3060,8 +3096,20 @@
         "label": "Quote Card"
       },
       {
+        "id": "social_post",
+        "label": "Social Post Card"
+      },
+      {
+        "id": "comment_reply",
+        "label": "Comment Reply"
+      },
+      {
         "id": "notification",
         "label": "Notification Banner"
+      },
+      {
+        "id": "chat_thread",
+        "label": "Chat Thread"
       },
       {
         "id": "kpi_card",
@@ -3116,6 +3164,10 @@
       {
         "id": "countdown",
         "label": "Countdown Timer"
+      },
+      {
+        "id": "logo_bug",
+        "label": "Logo Bug"
       },
       {
         "id": "save_prompt",

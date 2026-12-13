@@ -907,7 +907,14 @@ def job_recipe(project_id, beats_file) -> None:
     job = load_job(project_id)
     proj, st = _store(job.slug)
     beats = json.loads(Path(beats_file).read_text(encoding="utf-8-sig")) if beats_file else None
-    plan = make_plan(proj, job.selection, beats=beats)
+    sel = dict(job.selection)
+    logo_url = ((job.raw.get("brand") or {}).get("logo_url") or "") if sel.get("graphics") else ""
+    if logo_url.startswith("https://"):          # Logo bug: the client's logo from HQ Brand Assets (signed link)
+        from .jobs import fetch_brand_logo
+        logo = fetch_brand_logo(logo_url, proj.root / "brand")
+        if logo:
+            sel["graphics"] = {**sel["graphics"], "logo": str(logo)}
+    plan = make_plan(proj, sel, beats=beats)
     write_json(proj.root / "recipe_plan.json", plan)
     res, _ = apply_batch(st.load(), _transcripts(proj), plan)
     new = st.save(res, f"job recipe: {plan['name']}")

@@ -404,3 +404,25 @@ def state_pull(project_id: str, log=print) -> Path | None:
                 raise P1MError("unsafe path in job state zip")
         zf.extractall(out)
     return out
+
+
+def fetch_brand_logo(url: str, folder: Path, max_bytes: int = 10_000_000) -> Path | None:
+    """Download the client's logo (signed HQ link) once into the job's project folder. Images only (PNG / JPEG /
+    WebP / SVG by content type); anything else, or a failure, returns None and the logo bug is skipped."""
+    import urllib.request
+    types = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "image/svg+xml": ".svg"}
+    folder.mkdir(parents=True, exist_ok=True)
+    for ext in types.values():
+        if (folder / f"logo{ext}").exists():
+            return folder / f"logo{ext}"
+    try:
+        with urllib.request.urlopen(url, timeout=30) as r:
+            ext = types.get((r.headers.get("Content-Type") or "").split(";")[0].strip().lower())
+            data = r.read(max_bytes + 1)
+    except Exception:
+        return None
+    if not ext or len(data) > max_bytes or not data:
+        return None
+    out = folder / f"logo{ext}"
+    out.write_bytes(data)
+    return out

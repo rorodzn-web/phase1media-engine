@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from . import kit
 from .beats import Beats, clean
@@ -70,7 +71,9 @@ FONT_ALIASES = {"bebas_neue": "bebas"}
 TEXT_LIMITS = {"name": 40, "role": 60, "place": 40, "text": 60}
 
 # ids with a builder below; the catalog advertises them once a render was checked on the studio PC
-BUILT = {"strike_list", "do_dont", "icon_grid", "podium_top3", "donut", "gauge", "pictogram", "quote",
+BUILT = {"tier_list", "vertical_timeline", "swipe_stack", "tabbed_categories", "highlight_bars", "growth_line",
+         "sparkline", "stacked_100", "leaderboard", "social_post", "comment_reply", "chat_thread", "logo_bug",
+         "strike_list", "do_dont", "icon_grid", "podium_top3", "donut", "gauge", "pictogram", "quote",
          "chapter_card", "branded_wipe",
          "step_progress", "countdown_hero", "before_after_stat", "ab_bars", "kpi_card", "event_card", "search_bar",
          "speaker_id",
@@ -85,7 +88,11 @@ GRAPHICS_CHECKED: set[str] = {"numbered_stack", "checklist", "big_stat", "goal_p
                               "event_card", "search_bar", "speaker_id", "save_prompt",
                               # batch 3 (capsys-test v44 + hormozi-dialed v45 for the tall ones on a mid shot)
                               "strike_list", "do_dont", "icon_grid", "podium_top3", "donut", "gauge", "pictogram",
-                              "quote", "chapter_card", "branded_wipe"}
+                              "quote", "chapter_card", "branded_wipe",
+                              # last batch (hormozi-dialed v46-v49)
+                              "tier_list", "vertical_timeline", "swipe_stack", "tabbed_categories", "highlight_bars",
+                              "growth_line", "sparkline", "stacked_100", "leaderboard", "social_post",
+                              "comment_reply", "chat_thread", "logo_bug"}
 CHROME = {"progress_bar", "logo_bug", "countdown", "branded_wipe"}       # small corner / edge pieces, not counted
 
 
@@ -105,6 +112,7 @@ class GraphicsOptions:
     font: str | None = None
     groups: dict[str, GroupPick] = field(default_factory=lambda: {g: GroupPick() for g in GROUPS})
     text: dict = field(default_factory=dict)
+    logo: str | None = None              # local path of the client's logo (set by the job, never by HQ)
 
     @classmethod
     def from_dict(cls, d: dict | None) -> "GraphicsOptions":
@@ -137,6 +145,8 @@ class GraphicsOptions:
                 raise KeyError(f"unknown {g} id(s): {', '.join(bad)}")
             o.groups[g] = GroupPick(mode, kinds)
         o.text = _clean_text(d.get("overlay_text") or {})
+        lg = d.get("logo")
+        o.logo = lg if isinstance(lg, str) and lg else None
         return o
 
 
@@ -220,7 +230,7 @@ def _unique(kids: list[dict], tag: str) -> list[dict]:
     for k in kids:
         k["id"] = f"{tag}_{k['id']}"
         if k.get("children"):
-            _unique(k["children"], tag)
+            _unique(k["children"], k["id"])       # nested groups: prefixed with their own parent's id
     return kids
 
 
@@ -1316,6 +1326,472 @@ def branded_wipe(p: Plan, t: float) -> None:
                 enter=kit.NONE, exit=kit.NONE)
 
 
+# ---------- batch 4 readers (2026-12-13) ----------
+TIER_LETTERS = {"s", "a", "b", "c", "d", "f", "top", "bottom", "god"}
+POST_VERBS = {"posted", "tweeted"}
+COMMENT_CUES = {"commented", "comment", "comments"}
+CHAT_VERBS = {"texted", "messaged", "dmd", "dm'd", "dmed"}
+
+
+def find_tiers(ctx: Ctx) -> list[list[dict]]:
+    """'X is S tier … Y is B tier': each tier with its item (the words before the tier, else after)."""
+    from .beats import phrase_ends
+    ends = phrase_ends(ctx)
+    marks = []
+    for i in range(len(ctx.words) - 1):
+        if _w(ctx, i) in TIER_LETTERS and _w(ctx, i + 1) in ("tier", "tiers"):
+            k = i - 1
+            before = []
+            while k >= 0 and len(before) < 3 and k not in ends:
+                if _w(ctx, k) not in STOP:
+                    before.insert(0, k)
+                k -= 1
+            item = before or [j for j in _phrase(ctx, i + 2, 4, ends) if _w(ctx, j) not in STOP][:3]
+            if item:
+                marks.append({"tier": _w(ctx, i).upper() if len(_w(ctx, i)) == 1 else _w(ctx, i).title(),
+                              "at": ctx.T(min(item[0], i)), "item": item})
+    return [marks] if len(marks) >= 2 else []
+
+
+def find_timeline(ctx: Ctx) -> list[list[dict]]:
+    """Years said in order ('in 2019 … by 2021 … 2024'): each year with the words after it."""
+    from .beats import phrase_ends
+    ends = phrase_ends(ctx)
+    marks = []
+    for i in range(len(ctx.words)):
+        t = clean(ctx.words[i]["text"])
+        if re.fullmatch(r"(19[5-9]\d|20[0-4]\d)", t):
+            ev = [j for j in _phrase(ctx, i + 1, 4, ends) if _w(ctx, j) not in ("is", "the", "a", "and")][:4]
+            if ev:
+                marks.append({"year": t, "at": ctx.T(i), "item": ev})
+    out, cur = [], []
+    for m in marks:
+        if cur and (int(m["year"]) <= int(cur[-1]["year"]) or m["at"] - cur[-1]["at"] > 15):
+            if len(cur) >= 2:
+                out.append(cur)
+            cur = []
+        cur.append(m)
+    if len(cur) >= 2:
+        out.append(cur)
+    return out
+
+
+def find_tabs(ctx: Ctx) -> list[list[dict]]:
+    """'If you're a buyer … if you're a seller …': one tab per audience with the words after it."""
+    from .beats import phrase_ends
+    ends = phrase_ends(ctx)
+    marks = []
+    n = len(ctx.words)
+    for i in range(n - 3):
+        if _w(ctx, i) == "if" and _w(ctx, i + 1) in ("you're", "youre") and _w(ctx, i + 2) in ("a", "an"):
+            lab = [i + 3]
+            body = [j for j in _phrase(ctx, i + 4, 6, ends)]
+            if body:
+                marks.append({"label": lab, "at": ctx.T(i), "item": body})
+    return [marks[:3]] if len(marks) >= 2 and marks[1]["at"] - marks[0]["at"] <= 20 else []
+
+
+def find_series(ctx: Ctx, nums: list[dict]) -> list[list[dict]]:
+    """Three or more figures with the same unit (or all % / all $) within 15 s - a ranking or a trend."""
+    out, cur = [], []
+
+    def same(x, y):
+        return (x["label"] and x["label"] == y["label"]) or (x["pct"] and y["pct"]) or (x["money"] and y["money"])
+    for n in nums:
+        if cur and (not same(cur[-1], n) or n["at"] - cur[0]["at"] > 15):
+            if len(cur) >= 3:
+                out.append(cur)
+            cur = []
+        cur.append(n)
+    if len(cur) >= 3:
+        out.append(cur)
+    return out
+
+
+def _lead(ctx: Ctx, word: int, n: int = 3) -> list[int]:
+    k, words = word - 1, []
+    while k >= 0 and len(words) < n and word - k <= 5:
+        if _w(ctx, k) and _w(ctx, k) not in STOP and not re.match(r"^\d", ctx.words[k]["text"]):
+            words.insert(0, k)
+        k -= 1
+    return words
+
+
+def find_splits(nums: list[dict]) -> list[list[dict]]:
+    """Two or three percentages in a row that add up to about 100 ('60 percent … 40 percent')."""
+    pcts = [n for n in nums if n["pct"]]
+    out = []
+    for k in range(len(pcts) - 1):
+        for m in (3, 2):
+            grp = pcts[k:k + m]
+            if len(grp) == m and grp[-1]["at"] - grp[0]["at"] <= 10 and 97 <= sum(g["value"] for g in grp) <= 103:
+                out.append(grp)
+                break
+    return out[:1]
+
+
+def _said_after(ctx: Ctx, cues: set[str], skip: tuple = ("me", "us", "that", "saying", "on", "in", "the")) -> list:
+    from .beats import phrase_ends
+    ends = phrase_ends(ctx)
+    out = []
+    for i in range(len(ctx.words) - 2):
+        if _w(ctx, i) in cues:
+            j = i + 1
+            while j < len(ctx.words) and _w(ctx, j) in skip and j - i <= 3:
+                j += 1
+            words = _phrase(ctx, j, 9, ends)
+            if len(words) >= 3:
+                out.append({"at": ctx.T(i), "cue": i, "words": words, "end": ctx.E(words[-1])})
+    return out
+
+
+def find_posts(ctx: Ctx) -> list[dict]:
+    return _said_after(ctx, POST_VERBS)
+
+
+def find_comments(ctx: Ctx) -> list[dict]:
+    return _said_after(ctx, COMMENT_CUES)
+
+
+def find_chats(ctx: Ctx) -> list[dict]:
+    """'A client texted me … and I said …': their message and (when said) the speaker's reply."""
+    out = []
+    for m in _said_after(ctx, CHAT_VERBS):
+        words = m["words"]                     # their message stops where "(and) I said …" starts
+        for k, j in enumerate(words):
+            if _w(ctx, j) == "i" and j + 1 < len(ctx.words) and _w(ctx, j + 1) in ("said", "replied", "told"):
+                words = words[:k]
+                break
+        while words and _w(ctx, words[-1]) in ("and", "so", "then"):
+            words = words[:-1]
+        if len(words) < 2:
+            continue
+        m = {**m, "words": words, "end": ctx.E(words[-1])}
+        reply = None
+        for r in _said_after(ctx, {"said", "replied", "told"}):
+            if r["at"] > m["end"] - 0.01 and r["at"] - m["end"] < 6 and r["cue"] > 0 and _w(ctx, r["cue"] - 1) == "i":
+                reply = r
+                break
+        out.append({**m, "reply": reply})
+    return out
+
+
+# ---------- batch 4 builders (2026-12-13) ----------
+TIER_COLORS = {"S": "#FF5F6D", "A": "#FFB347", "B": "#FFE07A", "C": "#7FE3FF", "D": "#B9A2FF", "F": "#9AA0A6"}
+
+
+def _tall_window(p: Plan, items: list[dict], key="at") -> tuple[float, float, float, float]:
+    """(a, b, y, h) for a tall graphic in the chest band, under the lowest chin; captions under it step aside."""
+    ctx = p.ctx
+    a = max(0.0, items[0][key] - 0.1)
+    last = items[-1][key]
+    b = min(ctx.end, last + 3.0, max(last + 1.5, ctx.end - 2.7))
+    return a, b, 0.0, 0.0
+
+
+def _chest_box(p: Plan, a: float, b: float, want_h: float) -> tuple[float, float]:
+    ctx = p.ctx
+    hs = [ctx.head(a + (b - a) * k / 8) for k in range(9)]
+    top = max(x.face_y + x.face_r * ctx.width / ctx.height for x in hs) + 0.03
+    h = max(0.06, min(want_h, kit.SAFE_BOTTOM - 0.02 - top))
+    return round(top + h / 2, 4), h
+
+
+def tier_list(p: Plan, rows: list[dict], until: float | None = None) -> None:
+    ctx, st = p.ctx, p.st
+    a, b, _, _ = _tall_window(p, rows)
+    b = min(b, until) if until else b
+    rows = rows[:5]
+    y, h = _chest_box(p, a, b, 0.055 * len(rows) + 0.01)
+    kids = [_dark_bg(b - a)]
+    rh = 1 / len(rows)
+    for k, r in enumerate(rows):
+        ry = rh * (k + 0.5)
+        t0 = round(max(0.0, r["at"] - a), 3)
+        col = TIER_COLORS.get(r["tier"], st.accent)
+        kids += [
+            _kid(f"chip{k}", "shape", t0, b - a, f"tier {r['tier']}", x=0.09, y=round(ry, 4), width=0.12,
+                 height=round(rh * 0.78, 4), z=1, props={"kind": "rounded", "radius": 14}, style={"fill": col},
+                 enter=_mv("pop", 0.22, "out_back")),
+            _kid(f"tl{k}", "text", t0 + 0.04, b - a, f"tier {r['tier']} letter", x=0.09, y=round(ry, 4), z=2,
+                 props={"align": "center", "spans": [_txt(r["tier"], 0.034, st.num, INK)]}, enter=_mv("fade", 0.12)),
+            _kid(f"it{k}", "text", t0 + 0.08, b - a, f"tier {r['tier']} item in the speaker's words", x=0.2,
+                 y=round(ry, 4), anchor=(0, 0.5), z=1,
+                 props={"align": "left", "spans": [_txt(_say(ctx, r["item"]), 0.034, st.body, BONE)]},
+                 enter=_mv("slide_left", 0.22, dist=0.04))]
+    _clear_band(ctx, a, b, y - h / 2 - 0.04, y + h / 2 + 0.05)
+    _group(ctx, a, b, 0.5, y, 0.84, h, "tier list: the speaker's ranking", kids, sound=True)
+
+
+def vertical_timeline(p: Plan, ev: list[dict], until: float | None = None) -> None:
+    ctx, st = p.ctx, p.st
+    ev = ev[:4]
+    a, b, _, _ = _tall_window(p, ev)
+    b = min(b, until) if until else b
+    y, h = _chest_box(p, a, b, 0.06 * len(ev) + 0.02)
+    kids = [_dark_bg(b - a),
+            _kid("line", "shape", 0.05, b - a, "timeline line", x=0.12, y=0.5, width=0.008, height=0.84, z=1,
+                 props={"kind": "rect"}, style={"fill": "rgba(244,241,234,0.3)"}, enter=_mv("wipe_down", 0.4))]
+    rh = 0.84 / len(ev)
+    for k, m in enumerate(ev):
+        ry = 0.08 + rh * (k + 0.5)
+        t0 = round(max(0.0, m["at"] - a), 3)
+        kids += [
+            _kid(f"dot{k}", "shape", t0, b - a, f"{m['year']} dot", x=0.12, y=round(ry, 4), width=0.04,
+                 height=round(0.04 * ctx.width / ctx.height / h * 0.84, 4), z=2, props={"kind": "circle"},
+                 style={"fill": st.accent}, enter=_mv("pop", 0.22, "out_back")),
+            _kid(f"yr{k}", "text", t0 + 0.04, b - a, f"year {m['year']}", x=0.2, y=round(ry, 4), anchor=(0, 0.5), z=2,
+                 props={"align": "left", "spans": [_txt(m["year"], 0.036, st.num, st.accent)]},
+                 enter=_mv("fade", 0.15)),
+            _kid(f"ev{k}", "text", t0 + 0.08, b - a, f"{m['year']} in the speaker's words", x=0.4, y=round(ry, 4),
+                 anchor=(0, 0.5), z=2, props={"align": "left", "spans": [_txt(_say(ctx, m["item"]), min(
+                     0.032, 0.52 / max(kit.text_w(_say(ctx, m["item"]), 1.0, st.body[0], st.body[1]), 1e-6)),
+                     st.body, BONE)]}, enter=_mv("slide_left", 0.2, dist=0.03))]
+    _clear_band(ctx, a, b, y - h / 2 - 0.04, y + h / 2 + 0.05)
+    _group(ctx, a, b, 0.5, y, 0.84, h, "vertical timeline: the years the speaker names", kids, sound=True)
+
+
+def swipe_stack(p: Plan, lst: list[dict], until: float | None = None) -> None:
+    """Each item is a card that slides in on top of the last one (slightly turned), like a swiped stack."""
+    ctx, st = p.ctx, p.st
+    a, b, _, _ = _tall_window(p, lst)
+    b = min(b, until) if until else b
+    h = 0.1
+    y = _ui_band(ctx, a, b, h)
+    kids = []
+    for k, m in enumerate(lst[:5]):
+        t0 = round(max(0.0, m["at"] - a), 3)
+        rot = (-4, 3, -2, 4, -3)[k % 5]
+        txt = _say(ctx, m["item"])
+        kids.append(_kid(f"card{k}", "group", t0, b - a, f"card {k + 1}", x=0.5, y=0.5, width=1, height=1, z=k,
+                         rotation=rot, children=[
+                             _kid("bg", "shape", 0, b - a - t0, "card", x=0.5, y=0.5, width=1, height=1, z=0,
+                                  props={"kind": "rounded", "radius": 30},
+                                  style={"fill": GRAPHITE if k % 2 else INK,
+                                         "stroke": {"width": 1.2, "color": "rgba(244,241,234,0.2)"},
+                                         "shadow": {"y": 10, "blur": 30, "color": "rgba(0,0,0,0.4)"}}),
+                             _kid("n", "text", 0.05, b - a - t0, "card number", x=0.1, y=0.5, z=1,
+                                  props={"align": "center", "spans": [_txt(str(m["n"]), 0.05, st.num, st.accent)]}),
+                             _kid("t", "text", 0.08, b - a - t0, "the item in the speaker's words", x=0.2, y=0.5,
+                                  anchor=(0, 0.5), z=1, props={"align": "left", "spans": [_txt(txt, min(
+                                      0.036, 0.6 / max(kit.text_w(txt, 1.0, st.body[0], st.body[1]), 1e-6)),
+                                      st.body, BONE)]})],
+                         enter=_mv("slide_left", 0.28, dist=0.25)))
+    _group(ctx, a, b, 0.5, y, 0.8, h, f"swipe stack: {len(lst)} items the speaker lists", kids, sound=True)
+
+
+def tabbed(p: Plan, tabs: list[dict], until: float | None = None) -> None:
+    ctx, st = p.ctx, p.st
+    a, b, _, _ = _tall_window(p, tabs)
+    b = min(b, until) if until else b
+    h = 0.12
+    y = _ui_band(ctx, a, b, h)
+    n = len(tabs)
+    kids = [_dark_bg(b - a)]
+    tw = 0.9 / n
+    for k, t in enumerate(tabs):
+        t0 = round(max(0.0, t["at"] - a), 3)
+        t1 = round((tabs[k + 1]["at"] - a) if k + 1 < n else (b - a), 3)
+        tx = 0.05 + tw * (k + 0.5)
+        lab = _say(ctx, t["label"]).upper()
+        kids += [
+            _kid(f"off{k}", "text", 0.05, b - a, f"tab {lab}", x=round(tx, 4), y=0.24, z=1,
+                 props={"align": "center", "spans": [_txt(lab, 0.026, st.body, "rgba(244,241,234,0.5)",
+                                                          tracking=0.08)]}, enter=_mv("fade", 0.15)),
+            _kid(f"on{k}", "shape", t0, t1, f"tab {lab} active", x=round(tx, 4), y=0.24, width=round(tw * 0.92, 4),
+                 height=0.3, z=2, props={"kind": "pill"}, style={"fill": st.accent}, enter=_mv("pop", 0.2, "out_back"),
+                 exit=_mv("fade", 0.1)),
+            _kid(f"onl{k}", "text", t0, t1, f"tab {lab} label active", x=round(tx, 4), y=0.24, z=3,
+                 props={"align": "center", "spans": [_txt(lab, 0.026, st.body, _ink_on(st.accent), tracking=0.08)]},
+                 enter=_mv("fade", 0.12), exit=_mv("fade", 0.1)),
+            _kid(f"body{k}", "text", t0 + 0.05, t1, f"what the speaker says for {lab}", x=0.06, y=0.7,
+                 anchor=(0, 0.5), z=1, props={"align": "left", "spans": [_txt(_say(ctx, t["item"]), min(
+                     0.034, 0.84 / max(kit.text_w(_say(ctx, t["item"]), 1.0, st.body[0], st.body[1]), 1e-6)),
+                     st.body, BONE)]}, enter=_mv("blur", 0.2), exit=_mv("fade", 0.1))]
+    _group(ctx, a, b, 0.5, y, 0.84, h, "tabbed categories: one tab per audience the speaker names", kids, sound=True)
+
+
+def series_bars(p: Plan, ser: list[dict], ranked: bool, until: float | None = None) -> None:
+    """Highlight bars (said order, the top value in the accent) or a ranked leaderboard (sorted, numbered)."""
+    ctx, st = p.ctx, p.st
+    ser = ser[:5]
+    a = max(0.0, ser[0]["at"] - 0.1)
+    b = min(ctx.end, ser[-1]["end"] + 2.4)
+    b = min(b, until) if until else b
+    y, h = _chest_box(p, a, b, 0.045 * len(ser) + 0.02)
+    top = max(n["value"] for n in ser)
+    pre, suf, _ = _fmt(top, ser[0]["pct"], ser[0]["money"])
+    order = sorted(ser, key=lambda n: -n["value"]) if ranked else ser
+    kids = [_dark_bg(b - a)]
+    rh = 0.9 / len(order)
+    for k, n in enumerate(order):
+        ry = 0.05 + rh * (k + 0.5)
+        t0 = round(max(0.0, n["at"] - a), 3) if not ranked else round(0.1 + 0.12 * k, 3)
+        lab = _say(ctx, _lead(ctx, n["word"]))
+        hi = n["value"] == top
+        x0 = 0.1 if ranked else 0.04
+        if ranked:
+            kids.append(_kid(f"r{k}", "text", t0, b - a, f"rank {k + 1}", x=0.055, y=round(ry, 4), z=1,
+                             props={"align": "center", "spans": [_txt(str(k + 1), 0.03, st.num, st.accent)]},
+                             enter=_mv("fade", 0.15)))
+        kids += [
+            _kid(f"l{k}", "text", t0, b - a, "label: the speaker's words before the figure", x=x0, y=round(ry, 4),
+                 anchor=(0, 0.5), z=1, props={"align": "left", "spans": [_txt(lab or "-", min(0.026, (
+                     0.27 if ranked else 0.3) * 0.84 / max(kit.text_w(lab or "-", 1.0, st.body[0], st.body[1]),
+                                                             1e-6)), st.body, BONE)]},
+                 enter=_mv("fade", 0.15)),
+            _kid(f"b{k}", "bar", t0, b - a, f"bar for {n['value']:g}", x=0.7, y=round(ry, 4), width=0.56,
+                 height=round(rh * 0.62, 4), z=1,
+                 props={"value": [0, round(n["value"] / top, 4)], "max_value": top, "duration": 0.8,
+                        "easing": "out_expo", "label_format": f"{pre}{{v}}{suf}",
+                        "decimals": 0 if float(n["value"]).is_integer() else 1, "track": "rgba(244,241,234,0.1)"},
+                 style={"gradient": [st.accent, st.accent] if hi else ["#F4F1EA", "#F4F1EA"], "label_color": INK},
+                 enter=_mv("fade", 0.15))]
+    _clear_band(ctx, a, b, y - h / 2 - 0.04, y + h / 2 + 0.05)
+    _group(ctx, a, b, 0.5, y, 0.84, h, f"{'leaderboard' if ranked else 'highlight bars'}: {len(ser)} figures the "
+           "speaker states", kids, sound=True)
+
+
+def growth(p: Plan, ser: list[dict], spark: bool, until: float | None = None) -> None:
+    """Growth line (a big line through the figures, the last one called out) or a compact sparkline ticker."""
+    ctx, st = p.ctx, p.st
+    a = max(0.0, ser[0]["at"] - 0.1)
+    b = min(ctx.end, ser[-1]["end"] + 2.4)
+    b = min(b, until) if until else b
+    h = 0.08 if spark else 0.13
+    y = _ui_band(ctx, a, b, h)
+    vals = [n["value"] for n in ser]
+    last = ser[-1]
+    pre, suf, dec = _fmt(last["value"], last["pct"], last["money"])
+    lw = 0.42 if spark else 0.84
+    kids = [_dark_bg(b - a, kind="pill" if spark else "rounded"),
+            _kid("line", "chart", 0.1, b - a, "line through the figures the speaker says", x=0.06 + lw / 2 if spark
+                 else 0.5, y=0.5 if spark else 0.58, width=lw, height=0.5 if spark else 0.6, z=1,
+                 props={"kind": "line", "values": vals, "max": max(vals) * 1.05, "duration": round(
+                     max(0.6, min(2.0, ser[-1]["at"] - ser[0]["at"])), 2), "easing": "out_cubic"},
+                 style={"color": st.accent, "width": 5 if spark else 7}, enter=_mv("fade", 0.15)),
+            _kid("now", "counter", round(max(0.3, last["at"] - a), 3), b - a, "the latest figure", x=0.75 if spark
+                 else 0.9, y=0.5 if spark else 0.18, anchor=(0.5, 0.5) if spark else (1, 0.5), z=2,
+                 props={"from": vals[-2], "to": last["value"], "decimals": dec, "prefix": pre, "suffix": suf,
+                        "duration": 0.7, "easing": "out_expo"},
+                 style={"font": st.num[0], "weight": st.num[1], "size": 0.045 if spark else 0.05, "color": BONE},
+                 enter=_mv("fade", 0.15))]
+    unit = (last["label"] or ("percent" if last["pct"] else "")).upper()
+    if unit and not spark:                         # render check: the line didn't say what it measures
+        kids.append(_kid("unit", "text", 0.2, b - a, "what the line measures, in the speaker's words", x=0.06,
+                         y=0.18, anchor=(0, 0.5), z=2, props={"align": "left", "spans": [
+                             _txt(unit, 0.024, st.body, "rgba(244,241,234,0.75)", tracking=0.1)]},
+                         enter=_mv("fade", 0.2)))
+    if spark and len(vals) >= 2:
+        up = vals[-1] >= vals[0]
+        kids.append(_kid("dir", "text", 0.4, b - a, "direction", x=0.91, y=0.5, z=2,
+                         props={"align": "center", "spans": [_txt("↑" if up else "↓", 0.04, ("Inter", 800),
+                                                                  st.accent if up else STRIKE_RED)]},
+                         enter=_mv("pop", 0.2, "out_back")))
+    _group(ctx, a, b, 0.5, y, 0.6 if spark else 0.8, h, f"{'sparkline' if spark else 'growth line'}: "
+           f"{len(vals)} figures the speaker states", kids, sound=True)
+
+
+def stacked_100(p: Plan, grp: list[dict], until: float | None = None) -> None:
+    ctx, st = p.ctx, p.st
+    a = max(0.0, grp[0]["at"] - 0.1)
+    b = min(ctx.end, grp[-1]["end"] + 2.4)
+    b = min(b, until) if until else b
+    h = 0.1
+    y = _ui_band(ctx, a, b, h)
+    tot = sum(g["value"] for g in grp)
+    cols = [st.accent, "#F4F1EA", "rgba(244,241,234,0.45)"]
+    kids = [_dark_bg(b - a)]
+    x = 0.05
+    for k, g in enumerate(grp):
+        w = 0.9 * g["value"] / tot
+        t0 = round(max(0.0, g["at"] - a), 3)
+        lab = _say(ctx, _lead(ctx, g["word"], 2))
+        kids += [
+            _kid(f"seg{k}", "shape", t0, b - a, f"{g['value']:g}% segment", x=round(x + w / 2, 4), y=0.36,
+                 width=round(w - 0.006, 4), height=0.32, z=1, props={"kind": "rounded", "radius": 10},
+                 style={"fill": cols[k % 3]}, enter=_mv("wipe_right", 0.35, "out_cubic")),
+            _kid(f"pct{k}", "text", t0 + 0.2, b - a, f"{g['value']:g}%", x=round(x + w / 2, 4), y=0.36, z=2,
+                 props={"align": "center", "spans": [_txt(f"{g['value']:g}%", 0.03, st.num, INK)]},
+                 enter=_mv("fade", 0.15)),
+            _kid(f"lab{k}", "text", t0 + 0.25, b - a, "segment label: the speaker's words", x=round(x + w / 2, 4),
+                 y=0.78, z=2, props={"align": "center", "spans": [_txt((lab or "").upper(), min(0.022, max(
+                     0.012, (w - 0.02) / max(kit.text_w((lab or "-").upper(), 1.0, st.body[0], st.body[1]), 1e-6))),
+                     st.body, BONE, tracking=0.06)]}, enter=_mv("fade", 0.2))]
+        x += w
+    _group(ctx, a, b, 0.5, y, 0.84, h, "100% stacked bar: the split the speaker gives", kids, sound=True)
+
+
+def social_card(p: Plan, m: dict, kind: str, until: float | None = None) -> None:
+    """Generic post / comment card (no platform logos): the words the speaker reads out."""
+    ctx, st = p.ctx, p.st
+    a, b = max(0.0, m["at"] - 0.1), min(ctx.end, m["end"] + 2.2)
+    b = min(b, until) if until else b
+    h = 0.12 if kind == "post" else 0.1
+    y = _ui_band(ctx, a, b, h)
+    who = _say(ctx, _lead(ctx, m["cue"], 2)) or ("Someone" if kind == "post" else "A viewer")
+    text = _say(ctx, m["words"])
+    size = min(0.032, 0.66 / max(kit.text_w(text, 1.0, st.body[0], st.body[1]), 1e-6))
+    av = round(0.06 * ctx.width / ctx.height / h, 4)
+    kids = [_kid("bg", "shape", 0, b - a, "card", x=0.5, y=0.5, width=1, height=1, z=0,
+                 props={"kind": "rounded", "radius": 30}, style={"fill": BONE if kind == "post" else GRAPHITE,
+                                                                  "shadow": {"y": 10, "blur": 30,
+                                                                             "color": "rgba(0,0,0,0.3)"}},
+                 enter=_mv("grow", 0.24, "out_back")),
+            _kid("av", "shape", 0.08, b - a, "avatar", x=0.08, y=0.3 if kind == "post" else 0.5, width=0.07,
+                 height=av, z=1, props={"kind": "circle"}, style={"fill": st.accent}, enter=_mv("pop", 0.2)),
+            _kid("who", "text", 0.1, b - a, "who, in the speaker's words", x=0.15, y=0.3 if kind == "post" else 0.3,
+                 anchor=(0, 0.5), z=1, props={"align": "left", "spans": [_txt(who, 0.026, ("Inter", 700),
+                                                                          INK if kind == "post" else BONE)]},
+                 enter=_mv("fade", 0.15)),
+            _kid("t", "text", 0.16, b - a, f"the {kind} as the speaker reads it", x=0.15 if kind != "post" else 0.06,
+                 y=0.68, anchor=(0, 0.5), z=1, props={"align": "left", "spans": [_txt(text, size, st.body,
+                                                                                    INK if kind == "post" else BONE)]},
+                 enter=_mv("blur", 0.22))]
+    if kind == "comment":
+        kids.append(_kid("reply", "shape", 0.5, b - a, "reply chip", x=0.86, y=0.3, width=0.18, height=0.34, z=1,
+                         props={"kind": "pill"}, style={"fill": st.accent}, enter=_mv("pop", 0.2, "out_back")))
+        kids.append(_kid("replyt", "text", 0.55, b - a, "reply label", x=0.86, y=0.3, z=2,
+                         props={"align": "center", "spans": [_txt("REPLY", 0.022, ("Inter", 800), _ink_on(st.accent),
+                                                                  tracking=0.08)]}, enter=_mv("fade", 0.12)))
+    _group(ctx, a, b, 0.5, y, 0.84, h, f"{kind} card: the words the speaker reads out", kids, sound=True)
+
+
+def chat_thread(p: Plan, c: dict, until: float | None = None) -> None:
+    ctx, st = p.ctx, p.st
+    end = c["reply"]["end"] if c["reply"] else c["end"]
+    a, b = max(0.0, c["at"] - 0.1), min(ctx.end, end + 2.2)
+    b = min(b, until) if until else b
+    h = 0.15 if c["reply"] else 0.08
+    y = _ui_band(ctx, a, b, h)
+    msgs = [(c["words"], c["at"], False)] + ([(c["reply"]["words"], c["reply"]["at"], True)] if c["reply"] else [])
+    kids = []
+    for k, (words, t, mine) in enumerate(msgs):
+        text = _say(ctx, words)
+        size = min(0.032, 0.6 / max(kit.text_w(text, 1.0, st.body[0], st.body[1]), 1e-6))
+        bw = min(0.78, kit.text_w(text, size, st.body[0], st.body[1]) / 0.84 + 0.08)
+        ry = (0.25 if len(msgs) == 2 else 0.5) if k == 0 else 0.75
+        bx = (1 - bw / 2) if mine else bw / 2
+        t0 = round(max(0.0, t - a), 3)
+        kids += [
+            _kid(f"bub{k}", "shape", t0, b - a, "message bubble", x=round(bx, 4), y=ry, width=round(bw, 4),
+                 height=0.44 if len(msgs) == 2 else 0.9, z=0, props={"kind": "pill"},
+                 style={"fill": st.accent if mine else GRAPHITE}, enter=_mv("pop", 0.22, "out_back")),
+            _kid(f"msg{k}", "text", t0 + 0.05, b - a, "the message in the speaker's words", x=round(bx, 4), y=ry, z=1,
+                 props={"align": "center", "spans": [_txt(text, size, st.body, _ink_on(st.accent) if mine
+                                                          else BONE)]}, enter=_mv("fade", 0.15))]
+    _group(ctx, a, b, 0.5, y, 0.84, h, "chat thread: the messages the speaker describes", kids, sound=True)
+
+
+def logo_bug(p: Plan, path: str) -> None:
+    """The client's own logo (Brand Assets) in the top-left corner for the whole reel, a little transparent."""
+    ctx = p.ctx
+    kit.element(ctx, "media", 0.3, ctx.end, "logo bug: the client's logo from Brand Assets", layer="overlay", z=50,
+                x=0.11, y=round(kit.SAFE_TOP + 0.035, 4), width=0.14, height=round(0.14 * ctx.width / ctx.height, 4),
+                opacity=0.85, props={"src": path, "kind": "image", "fit": "contain"},
+                enter=_mv("fade", 0.4), exit=kit.NONE)
+
+
 def build_graphics(ctx: Ctx, beats: Beats, graphics: dict | None) -> None:
     if not graphics:
         return
@@ -1333,7 +1809,9 @@ def build_graphics(ctx: Ctx, beats: Beats, graphics: dict | None) -> None:
                    | {x["at"] for x in (find_question(ctx), find_tip(ctx), find_notification(ctx)) if x}
                    | {e["at"] for e in find_dates(ctx)}
                    | {x["at"] for x in find_strikes(ctx) + find_do_donts(ctx) + find_ratings(ctx)
-                      + find_parts(ctx) + find_quotes(ctx)})
+                      + find_parts(ctx) + find_quotes(ctx) + find_posts(ctx) + find_comments(ctx)
+                      + find_chats(ctx)}
+                   | {g[0]["at"] for g in find_tiers(ctx) + find_timeline(ctx) + find_tabs(ctx)})
 
     def trim(last_at, b):
         nxt = min([t for t in marks if t > last_at + 0.3], default=ctx.end + 9)
@@ -1360,6 +1838,14 @@ def build_graphics(ctx: Ctx, beats: Beats, graphics: dict | None) -> None:
             elif (lp.allows("countdown_hero") or fallback) and p.free("listicles", a, b):
                 countdown_hero(p, cd, until=b)
                 p.add("listicles", "countdown_hero", a, b)
+        for kind, finder, build in (("tier_list", find_tiers, tier_list),               # "X is S tier"
+                                    ("vertical_timeline", find_timeline, vertical_timeline),  # "in 2019 … 2021"
+                                    ("tabbed_categories", find_tabs, tabbed)):          # "if you're a buyer …"
+            for grp in (finder(ctx) if lp.allows(kind) else []):
+                a, b = window(grp)
+                if p.free("listicles", a, b):
+                    build(p, grp, until=b)
+                    p.add("listicles", kind, a, b)
         for d in (find_strikes(ctx) if lp.allows("strike_list") else []):      # "not X, it's Y"
             a, b = d["at"], trim(ctx.E(d["right"][-1]), ctx.E(d["right"][-1]) + 2.2)
             if p.free("listicles", a, b):
@@ -1375,6 +1861,8 @@ def build_graphics(ctx: Ctx, beats: Beats, graphics: dict | None) -> None:
             kind = None
             if steps and lp.allows("step_progress"):
                 kind = "step_progress"
+            elif lp.mode == "manual" and "swipe_stack" in lp.kinds and "numbered_stack" not in lp.kinds:
+                kind = "swipe_stack"
             elif lp.mode == "manual" and "icon_grid" in lp.kinds and len(lst) <= 4:
                 if tall_room(ctx, *window(lst)) >= TALL_MIN:
                     kind = "icon_grid"
@@ -1395,6 +1883,8 @@ def build_graphics(ctx: Ctx, beats: Beats, graphics: dict | None) -> None:
                     step_progress(p, lst, until=b)
                 elif kind == "icon_grid":
                     icon_grid(p, lst, until=b)
+                elif kind == "swipe_stack":
+                    swipe_stack(p, lst, until=b)
                 else:
                     numbered_stack(p, lst, checklist=kind == "checklist", until=b)
                 p.add("listicles", kind, a, b)
@@ -1417,6 +1907,31 @@ def build_graphics(ctx: Ctx, beats: Beats, graphics: dict | None) -> None:
                 p.add("charts", "before_after_stat", a, b)
                 n_charts += 1
                 used.update(n["word"] for n in nums if d["word"] <= n["word"] <= d["word"] + 8)
+        for ser in find_series(ctx, [n for n in nums if n["word"] not in used]):        # 3+ figures
+            rising = all(y["value"] > x["value"] for x, y in zip(ser, ser[1:]))      # a trend, else a ranking
+            pick = cp.kinds if cp.mode == "manual" else []
+            if rising:
+                kind = "sparkline" if "sparkline" in pick and "growth_line" not in pick else "growth_line"
+            else:
+                kind = "leaderboard" if "leaderboard" in pick and "highlight_bars" not in pick else "highlight_bars"
+            if not cp.allows(kind):
+                continue
+            a, b = ser[0]["at"], trim(ser[-1]["end"], ser[-1]["end"] + 2.4)
+            if n_charts < 2 and fits(a, b):
+                if kind in ("growth_line", "sparkline"):
+                    growth(p, ser, spark=kind == "sparkline", until=b)
+                else:
+                    series_bars(p, ser, ranked=kind == "leaderboard", until=b)
+                p.add("charts", kind, a, b)
+                n_charts += 1
+                used.update(n["word"] for n in ser)
+        for grp in (find_splits([n for n in nums if n["word"] not in used]) if cp.allows("stacked_100") else []):
+            a, b = grp[0]["at"], trim(grp[-1]["end"], grp[-1]["end"] + 2.4)
+            if n_charts < 2 and fits(a, b):
+                stacked_100(p, grp, until=b)
+                p.add("charts", "stacked_100", a, b)
+                n_charts += 1
+                used.update(n["word"] for n in grp)
         for x, y2, lx, ly in find_comparisons(ctx, [n for n in nums if n["word"] not in used]):
             a, b = x["at"], trim(y2["at"], max(x["end"], y2["end"]) + 2.4)
             if n_charts < 2 and cp.allows("ab_bars") and fits(a, b):
@@ -1494,6 +2009,18 @@ def build_graphics(ctx: Ctx, beats: Beats, graphics: dict | None) -> None:
                 icon_card(p, a, b, "calendar", "SAVE THE DATE", _say(ctx, ev["words"]),
                           "date card: the day the speaker names, in their words")
                 p.add("cards", "event_card", a, b)
+        for kind, finder in (("social_post", find_posts), ("comment_reply", find_comments)):
+            for m in (finder(ctx) if kp.allows(kind) else [])[:1]:
+                a, b = m["at"], trim(m["end"], m["end"] + 2.2)
+                if fits(a, b):
+                    social_card(p, m, "post" if kind == "social_post" else "comment", until=b)
+                    p.add("cards", kind, a, b)
+        for c in (find_chats(ctx) if kp.allows("chat_thread") else [])[:1]:     # "a client texted me …"
+            end = c["reply"]["end"] if c["reply"] else c["end"]
+            a, b = c["at"], trim(end, end + 2.2)
+            if fits(a, b):
+                chat_thread(p, c, until=b)
+                p.add("cards", "chat_thread", a, b)
         for q in (find_quotes(ctx) if kp.allows("quote") else [])[:1]:           # "my client said …"
             a, b = q["at"], trim(q["end"], q["end"] + 2.2)
             if fits(a, b):
@@ -1597,6 +2124,12 @@ def build_graphics(ctx: Ctx, beats: Beats, graphics: dict | None) -> None:
                 last, n_w = t, n_w + 1
             if not n_w:
                 ctx.notes.append("Branded wipe: no jump cut in this edit to put it on.")
+        if want("logo_bug", False):
+            if o.logo and Path(o.logo).exists():
+                logo_bug(p, o.logo)
+                p.add("overlays", "logo_bug", 0.3, ctx.end)
+            else:
+                ctx.notes.append("Logo bug: no logo in Brand Assets reached the studio, so it was left out.")
         if want("progress_bar", ctx.end > 30):
             p.add("overlays", "progress_bar", 0.0, ctx.end)
             progress_bar(p)

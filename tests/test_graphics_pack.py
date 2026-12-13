@@ -87,10 +87,10 @@ def test_auto_builds_from_the_script_and_off_builds_nothing(tmp_path):
 
 def test_manual_only_uses_picked_kinds_and_notes_missing_text(tmp_path):
     ctx = _run(tmp_path, {"listicles": {"mode": "manual", "kinds": ["checklist", "tier_list"]},
-                          "charts": {"mode": "off"}, "cards": {"mode": "off"},
+                          "charts": {"mode": "off"}, "cards": {"mode": "manual", "kinds": ["product"]},
                           "overlays": {"mode": "manual", "kinds": ["name_tag"]}})
     assert "Checklist" in _placed(ctx) and "Numbered Stack" not in _placed(ctx)
-    assert any("not built yet" in n and "Tier List" in n for n in ctx.notes)
+    assert any("not built yet" in n and "Product Card" in n for n in ctx.notes)
     assert any(n.startswith("Name tag: no name") for n in ctx.notes)
 
 
@@ -115,9 +115,9 @@ def test_checked_ids_are_built():
 def test_catalog_lists_only_checked_ids(monkeypatch):
     monkeypatch.setattr(gp, "GRAPHICS_CHECKED", set())
     assert catalog_section() == {}
-    monkeypatch.setattr(gp, "GRAPHICS_CHECKED", {"numbered_stack", "follow_cta", "growth_line", "looks"})
+    monkeypatch.setattr(gp, "GRAPHICS_CHECKED", {"numbered_stack", "follow_cta", "product", "looks"})
     sec = catalog_section()
-    assert [i["id"] for i in sec["listicles"]] == ["numbered_stack"] and "charts" not in sec   # growth_line not built
+    assert [i["id"] for i in sec["listicles"]] == ["numbered_stack"] and "cards" not in sec   # product not built
     assert [l["id"] for l in sec["looks"]] == ["pp_default", "pp_data", "pp_premium", "pp_hype"]
     assert any(f["id"] == "bebas" for f in sec["fonts"])
 
@@ -238,3 +238,45 @@ def test_running_captions_step_aside_under_a_card(tmp_path):
     gp._group(ctx, 6.9, 9.0, 0.5, 0.58, 0.6, 0.12, "gauge: demo", [])
     assert not any(s["args"].get("element", {}).get("id") == "w1" for s in ctx.steps if s["op"] == "add_graphic")
     assert any("step aside" in n for n in ctx.notes)
+
+
+BATCH4 = ("Zillow is S tier. Open houses are B tier. In 2019 I got my license. In 2021 I hired my first agent. "
+          "In 2024 we opened our second office. If you're a buyer get preapproved first. If you're a seller fix the "
+          "small stuff. We sold 12 homes then 20 homes then 31 homes. 60 percent were buyers and 40 percent were "
+          "sellers. Someone posted that agents are overpaid. A viewer commented how do you price a home. "
+          "A client texted me can we see it tonight and I said yes at 7.")
+
+
+def test_batch4_readers_and_builds(tmp_path):
+    ctx, _ = _ctx(tmp_path, BATCH4)
+    say = lambda idx: " ".join(ctx.words[i]["text"] for i in idx).lower().rstrip(".")
+    tiers = gp.find_tiers(ctx)[0]
+    assert [t["tier"] for t in tiers] == ["S", "B"] and say(tiers[0]["item"]) == "zillow"
+    tl = gp.find_timeline(ctx)[0]
+    assert [m["year"] for m in tl] == ["2019", "2021", "2024"]
+    tabs = gp.find_tabs(ctx)[0]
+    assert [say(t["label"]) for t in tabs] == ["buyer", "seller"]
+    nums = find_numbers(ctx)
+    ser = gp.find_series(ctx, nums)
+    assert ser and [n["value"] for n in ser[0]] == [12, 20, 31]
+    assert [n["value"] for n in gp.find_splits(nums)[0]] == [60, 40]
+    assert say(gp.find_posts(ctx)[0]["words"]).startswith("agents are overpaid")
+    assert say(gp.find_comments(ctx)[0]["words"]).startswith("how do you price")
+    chat = gp.find_chats(ctx)[0]
+    assert say(chat["words"]).startswith("can we see it") and chat["reply"] and say(chat["reply"]["words"]) == "yes at 7"
+    ctx = _run(tmp_path, {g: {"mode": "auto"} for g in gp.GROUPS} | {"overlays": {"mode": "off"}}, BATCH4)
+    note = _placed(ctx)
+    for label in ("Tier List", "Vertical Timeline", "Tabbed Categories", "Growth Line", "Social Post Card",
+                  "Comment Reply", "Chat Thread"):
+        assert label in note, (label, note)
+
+
+def test_logo_bug_needs_the_clients_logo(tmp_path):
+    ctx = _run(tmp_path, {g: {"mode": "off"} for g in ("listicles", "charts", "cards")} |
+               {"overlays": {"mode": "manual", "kinds": ["logo_bug"]}})
+    assert any(n.startswith("Logo bug: no logo") for n in ctx.notes)
+    logo = tmp_path / "logo.png"
+    logo.write_bytes(b"PNG")
+    ctx = _run(tmp_path, {g: {"mode": "off"} for g in ("listicles", "charts", "cards")} |
+               {"overlays": {"mode": "manual", "kinds": ["logo_bug"]}, "logo": str(logo)})
+    assert "Logo Bug" in _placed(ctx)

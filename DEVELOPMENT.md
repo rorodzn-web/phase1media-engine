@@ -1384,4 +1384,16 @@ zoom 1.26) vs v43 (without): the face holds one centred spot in every frame. Pre
   script `check/v2/graphics_check3.py` (demo items labelled). Still "Soon" (16): tier list, vertical timeline, swipe
   stack, tabbed categories, highlight bars, growth line, sparkline, 100 % bar, leaderboard, social post, comment reply,
   chat thread, product, star review, callout, logo bug.
+- **Graphics last batch (2026-12-13, tested):** tier_list ("X is S tier"), vertical_timeline (years said in order),
+  tabbed_categories ("if you're a buyer … if you're a seller"), swipe_stack (picked; list as swiped cards),
+  highlight_bars / leaderboard (3+ figures, same unit, not rising; leaderboard when picked), growth_line /
+  sparkline (3+ rising figures; sparkline when picked), stacked_100 (2-3 percentages adding to ~100), social_post
+  ("someone posted …"), comment_reply ("a viewer commented …"), chat_thread ("a client texted me … and I said …"),
+  logo_bug (picked; the client's Brand Assets logo top-left, HQ sends `brand.logo_url`, `p1m job recipe` downloads
+  it). Fixes from the renders: nested card ids must be unique (swipe stack), leaderboard labels clipped the bars,
+  the growth line now says what it measures, a chat message stops where "and I said" starts. Check renders
+  hormozi-dialed v46-v49 (`check/v2/graphics_check4.py`, demo items labelled).
+  **Not built (stay "Soon" in HQ), on purpose:** product (needs a product photo), star_review (needs real reviews;
+  the pack says only use real ones) - HQ has no input for either yet; callout (needs a point picked in the frame).
+  45 of 48 Purple Pack graphics are live.
 
