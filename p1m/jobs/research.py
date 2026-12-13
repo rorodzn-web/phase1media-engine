@@ -27,6 +27,10 @@ from ..util import P1MError
 MAX_BYTES = 200_000_000
 DOWNLOAD_TIMEOUT_S = 120
 ALLOWED_HOST = re.compile(r"(^|\.)(cdninstagram\.com|fbcdn\.net)$")
+# A reel the owner uploaded to HQ: a signed link to HQ's private storage
+UPLOAD_HOST = re.compile(r"^[a-z0-9-]+\.supabase\.co$")
+# The public reel page, used only when Meta withholds the video and someone clicked Analyze
+PAGE_URL = re.compile(r"^https://www\.instagram\.com/(reel|reels|p)/[A-Za-z0-9_-]{5,40}/?$")
 HOOK_MAX_S = 6.0
 HOOK_MAX_WORDS = 25
 OBSERVED_VERSION = 1
@@ -34,9 +38,30 @@ OBSERVED_VERSION = 1
 
 def safe_media_url(url: str) -> str:
     p = urlparse(url)
-    if p.scheme != "https" or not p.hostname or not ALLOWED_HOST.search(p.hostname):
-        raise P1MError("refusing to download from a host that is not Meta's media CDN")
+    ok = p.scheme == "https" and p.hostname and (
+        ALLOWED_HOST.search(p.hostname)
+        or (UPLOAD_HOST.match(p.hostname) and p.path.startswith("/storage/v1/object/sign/")))
+    if not ok:
+        raise P1MError("refusing to download from a host that is not Meta's media CDN or HQ's storage")
     return url
+
+
+def download_page(page_url: str, work: Path, log=print) -> Path:
+    """Logged-out download of one public reel page (no cookies, no account). Only used on an Analyze click when
+    Meta's API withholds the video; the file is deleted with the work folder after measuring."""
+    if not PAGE_URL.match(page_url or ""):
+        raise P1MError("download: not an Instagram reel link")
+    from ..analysis.refboard import download as ytdlp_download
+    try:
+        ytdlp_download(page_url, work / "page", log=log)
+    except Exception as e:  # noqa: BLE001 - any yt-dlp failure means "couldn't get it"
+        raise P1MError(f"download: {str(e)[:200]}") from e
+    video = work / "page" / "source.mp4"
+    if not video.exists():
+        raise P1MError("download: no video in that reel")
+    if video.stat().st_size > MAX_BYTES:
+        raise P1MError("download: video is larger than 200 MB")
+    return video
 
 
 def download(url: str, dest: Path) -> Path:
@@ -130,14 +155,14 @@ def measure(video: Path, work: Path, log=print) -> dict:
 
 def run(job: dict, log=print) -> dict:
     """Download, measure, delete. Returns the observed facts."""
-    media_url = job.get("media_url")
-    if not media_url:
+    media_url, page_url = job.get("media_url"), job.get("page_url")
+    if not media_url and not page_url:
         raise P1MError("no video link for this reel")
     root = ENGINE_ROOT / ".cache" / "research"          # engine drive, never C:
     root.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="reel_", dir=root))
     try:
-        video = download(media_url, work / "reel.mp4")
+        video = download(media_url, work / "reel.mp4") if media_url else download_page(page_url, work, log=log)
         log(f"[research] measuring reel {job.get('reel_id')} ({video.stat().st_size // 1024} KB)")
         return measure(video, work, log=log)
     finally:

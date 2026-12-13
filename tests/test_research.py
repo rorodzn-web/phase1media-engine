@@ -52,3 +52,24 @@ def test_other_hosts_refused(url):
 def test_run_requires_media_url():
     with pytest.raises(P1MError):
         research.run({"reel_id": "x"})
+
+
+def test_hq_storage_signed_link_allowed():
+    url = "https://abcdefgh.supabase.co/storage/v1/object/sign/footage/u/_research/r.mp4?token=x"
+    assert research.safe_media_url(url) == url
+    with pytest.raises(P1MError):
+        research.safe_media_url("https://abcdefgh.supabase.co/rest/v1/secrets")
+
+
+@pytest.mark.parametrize("url", ["https://evil.com/reel/abc", "https://www.instagram.com/tomferry/", "", None])
+def test_page_download_only_for_reel_links(url, tmp_path):
+    with pytest.raises(P1MError, match="download:"):
+        research.download_page(url, tmp_path)
+
+
+def test_run_uses_the_page_when_meta_gives_no_video(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(research, "download_page", lambda url, work, log=print: seen.setdefault("page", url) and (_ for _ in ()).throw(P1MError("download: blocked")))
+    with pytest.raises(P1MError, match="download: blocked"):
+        research.run({"reel_id": "r", "page_url": "https://www.instagram.com/reel/Dg0sHhcRy9X/"})
+    assert seen["page"].endswith("/reel/Dg0sHhcRy9X/")
