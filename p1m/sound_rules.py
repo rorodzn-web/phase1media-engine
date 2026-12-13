@@ -21,6 +21,7 @@ from .project import LIBRARY_ROOT
 
 SFX_ROOT = LIBRARY_ROOT / "sfx"
 OWNER_DIR = "owner"
+OWNER_ROOT = SFX_ROOT / OWNER_DIR       # the owner's cuts (ids "owner/<name>")
 
 
 @dataclass(frozen=True)
@@ -58,14 +59,18 @@ RULES: dict[str, Rule] = {r.event: r for r in [
 @lru_cache(maxsize=1)
 def owner_index() -> dict[str, dict]:
     """library/sfx/owner/index.json entries whose file exists on this machine: {library id: entry}."""
-    idx = SFX_ROOT / OWNER_DIR / "index.json"
+    idx = OWNER_ROOT / "index.json"
     if not idx.exists():
         return {}
     try:
         entries = json.loads(idx.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
-    return {e["file"]: e for e in entries if e.get("file") and (SFX_ROOT / e["file"]).exists()}
+    return {e["file"]: e for e in entries if e.get("file") and _owner_path(e["file"]).exists()}
+
+
+def _owner_path(file_id: str) -> Path:
+    return OWNER_ROOT / Path(file_id).name
 
 
 def owner_available(event: str) -> bool:
@@ -86,7 +91,7 @@ def pick(event: str, k: int = 0, *, gain_shift: float = 0.0) -> Pick | None:
     r = RULES[event]
     if owner_available(event):
         f = r.owner[k % len(r.owner)]
-        return Pick(str(SFX_ROOT / f), f, round(r.gain_db + gain_shift, 1), float(owner_index()[f].get("peak_at", 0)),
+        return Pick(str(_owner_path(f)), f, round(r.gain_db + gain_shift, 1), float(owner_index()[f].get("peak_at", 0)),
                     True)
     if r.fallback:
         f = r.fallback[k % len(r.fallback)]

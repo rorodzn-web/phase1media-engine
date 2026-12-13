@@ -20,7 +20,7 @@ def owner_lib(tmp_path, monkeypatch):
         entries.append({"file": f"owner/{name}.wav", "tags": ["x"], "license": "owner-supplied", "owner": True,
                         "peak_at": peak})
     (own / "index.json").write_text(json.dumps(entries), encoding="utf-8")
-    monkeypatch.setattr(sr, "SFX_ROOT", tmp_path)
+    monkeypatch.setattr(sr, "OWNER_ROOT", tmp_path / "owner")
     sr.owner_index.cache_clear()
     yield tmp_path
     sr.owner_index.cache_clear()
@@ -28,7 +28,7 @@ def owner_lib(tmp_path, monkeypatch):
 
 @pytest.fixture
 def no_owner(tmp_path, monkeypatch):
-    monkeypatch.setattr(sr, "SFX_ROOT", tmp_path)
+    monkeypatch.setattr(sr, "OWNER_ROOT", tmp_path / "owner")
     sr.owner_index.cache_clear()
     yield tmp_path
     sr.owner_index.cache_clear()

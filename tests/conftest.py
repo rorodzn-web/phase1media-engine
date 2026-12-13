@@ -33,3 +33,14 @@ def transcript() -> dict:
 def project(tmp_path):
     from p1m.project import Project
     return Project.create("Test Project", root=tmp_path)
+
+
+@pytest.fixture(autouse=True)
+def _no_owner_sounds(tmp_path_factory, monkeypatch):
+    """Tests run as on a machine without the owner's own sounds (library/sfx/owner is gitignored), so approved
+    plans reproduce the same everywhere; tests/test_sound_rules.py switches them on with its own fixture."""
+    from p1m import sound_rules
+    monkeypatch.setattr(sound_rules, "OWNER_ROOT", tmp_path_factory.getbasetemp() / "no_owner_sfx")
+    sound_rules.owner_index.cache_clear()
+    yield
+    sound_rules.owner_index.cache_clear()
