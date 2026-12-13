@@ -1455,7 +1455,7 @@
     }
   ],
   "caption_system": {
-    "version": 1,
+    "version": 2,
     "looks": [
       {
         "id": "gold_page",
@@ -1945,7 +1945,7 @@
     "finishes": [
       {
         "id": "standard",
-        "label": "Standard",
+        "label": "Soft shadow",
         "blurb": "The colour as the style draws it, with a soft shadow."
       },
       {
@@ -1967,8 +1967,8 @@
       },
       {
         "id": "glow",
-        "label": "Soft white glow",
-        "blurb": "A gentle halo. Best on darker footage."
+        "label": "Soft glow",
+        "blurb": "A gentle halo in the caption colour. Best on darker footage."
       }
     ],
     "words": [
@@ -2237,6 +2237,12 @@
         "shift": -0.19
       }
     ],
+    "safe_zone": {
+      "top": 0.1146,
+      "bottom": 0.2188,
+      "left": 0.0556,
+      "right": 0.1296
+    },
     "glow_blur": 14,
     "shadow": {
       "x": 0,

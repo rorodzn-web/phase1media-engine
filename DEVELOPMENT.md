@@ -1218,3 +1218,46 @@ edits go to the cloud too.
   (only the bottom ~25 % behind the head). Tests: test_caption_system.py, test_crisp_masks.py.
 - **HQ** (de1e498): the Captions step builds these choices live on a frame of the client's first clip (MediaPipe
   mask in the browser, saved under `<user>/<draft>/_preview/`). Not yet tried signed in by the owner.
+
+### Caption system v2 for HQ's new Captions step (2026-12-13, cloud session, branch claude/caption-system-v2)
+HQ's Captions step now runs placement -> fonts -> colours -> finish (HQ pushes 4-4c). Source: the HQ engine to-do v5.
+Status: **partial**. Code and unit tests are done; no video has been rendered. Nothing new is advertised yet, because
+`RENDER_CHECKED` is empty, so HQ keeps showing these options as "Soon".
+- **Fonts (partial).** Added Bebas Neue, JetBrains Mono (variable 100–800) and Caveat (variable 400–700), all OFL,
+  and Permanent Marker (**Apache 2.0**) from google/fonts. `resolve` and `kit.text_w` measure them. Remotion picks
+  them up through `export_fonts`; not yet checked in a render.
+- **Mix-your-own fonts (partial).** `PAY_FONTS` (18) and `SMALL_FONTS` (9) are new. `Options.pay_font`,
+  `small_font` and `small_weight` are applied through `opts.pay_role()` / `opts.small_role()`, which every
+  `LOOKS[opts.look][...]` read now uses. Big words keep the look's case and tracking.
+- **Finishes and looks (partial).**
+  - `standard` is now labelled "Soft shadow"; the white `glow` is now "Soft glow".
+  - New white finish `flat`.
+  - Five new looks: `swiss`, `pp_default`, `pp_data`, `pp_premium`, `pp_hype`, each with a `source`. Studio looks
+    export no `source`, because HQ reads any `source` as "extra".
+- **Colours (partial).**
+  - `custom_color`: `{solid}` or `{gradient: 2–3 stops, angle}`. `paint(cid, finish, custom)` glows in the solid,
+    or in the gradient's even mix.
+  - `small_color`: `{solid}`, used for the running captions and the hook title's white words. White is stored as
+    None. Very dark colours (luminance < 0.2) add a note.
+- **Offsets (partial).** `offsets {pay|small: {dx, dy, s}}`.
+  - Elements are tagged by role during layout. Big words, their setup words and the hook title count as `pay`.
+  - `apply_offsets` scales each on-screen group (same role, same end) around its centre, then shifts it, keeps it
+    inside the frame, and notes when it lands in the Reels safe-zone margins.
+  - The tags are always removed.
+- **Catalog.**
+  - `version: 2`.
+  - `safe_zone` comes from `SAFE_ZONES["reels"]`.
+  - `fonts`, the new looks, white `flat`, `custom_colors`, `small_colors` and `offsets` are exported only once
+    listed in `RENDER_CHECKED`.
+  - Only the `caption_system` block of catalog/options.json was regenerated. The sound durations differ under this
+    container's ffmpeg, so they were left alone.
+- **Old jobs unchanged (tested).** A plan dump of all 126 v1 look x placement x white-finish combinations is
+  byte-identical to main. `style` is accepted and ignored, because HQ's caption styles are on hold.
+- **Tests:** test_caption_system.py, 84 tests: v2 options, rejects, paint, both colours, offsets shift / resize /
+  clamp / notes, and the new looks x every placement. Full suite: 545 passed. The 3 failures fail on main too in
+  this container: gold-dusk 0088 is off by 0.0004, and the render tests need torch and the PC's ffmpeg.
+- **Next, on the PC:**
+  - Render each new look and font (including Permanent Marker and Caveat in Remotion), a custom gradient, a coloured
+    running caption with glow, and a dragged + resized group on eyefly-reel / capsys-test.
+  - Check the frames, then add the names to `RENDER_CHECKED`, run `p1m catalog --write` and `--publish`.
+  - Still to build: to-do step 5 (16 more placements) and step 9 (graphics). Step 4 (caption styles) is on hold.

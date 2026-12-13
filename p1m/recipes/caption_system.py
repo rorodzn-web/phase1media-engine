@@ -6,10 +6,17 @@ Caption Style Library (claude.ai/artifact/BG5CmjnCD9BrMDT1poNBsd) and Caption Pl
 
 `catalog_section()` is exported into catalog/options.json (`caption_system`), so the app's live previews and the
 engine read the same fonts, colours and placements. `custom(ctx, beats, intensity)` is the caption preset; it reads
-`ctx.caption_options` (the job's selection.caption_options)."""
+`ctx.caption_options` (the job's selection.caption_options).
+
+v2 (2026-12-13, HQ Captions step: placement -> fonts -> colours -> finish): mix-your-own fonts (`pay_font`,
+`small_font`, `small_weight`), five more looks (Caption Style Library + Purple Pack), a Flat finish for the running
+captions, the client's own big-word colour (`custom_color`), a running-caption colour (`small_color`) and the client's
+drag / resize of each word group (`offsets`). The catalog only advertises a v2 choice once it is in RENDER_CHECKED
+(a real test render on the studio PC has been looked at); the engine accepts them all either way."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, field
 
 from . import kit
 from .beats import INTENSITY, Beats, clean, line_end
@@ -46,7 +53,55 @@ LOOKS = {
                    "pay": {"f": "Archivo Black", "w": 400, "case": "upper", "tr": -0.02},
                    "small": {"f": "Poppins", "w": 700, "case": "none", "tr": -0.02},
                    "color": "sunsetdeep", "finish": "glow", "placement": "above_head"},
+    # v2: Caption Style Library ("library") and Purple Pack ("pack") pairings
+    "swiss": {"label": "Swiss Typed", "blurb": "Clean typed sans for both, no shouting.", "source": "library",
+              "pay": {"f": "Inter", "w": 700, "case": "none", "tr": -0.02},
+              "small": {"f": "Inter", "w": 400, "case": "none", "tr": -0.01},
+              "color": "swissorange", "finish": "flat", "placement": "lower_third"},
+    "pp_default": {"label": "Default", "blurb": "Heavy caps big words with crisp semibold captions.", "source": "pack",
+                   "pay": {"f": "Montserrat", "w": 900, "case": "upper", "tr": -0.02},
+                   "small": {"f": "Inter", "w": 600, "case": "none", "tr": -0.01},
+                   "color": "honey", "finish": "glow", "placement": "behind_chest"},
+    "pp_data": {"label": "Data driven", "blurb": "Tall condensed numbers and facts with a technical sans.",
+                "source": "pack",
+                "pay": {"f": "Bebas Neue", "w": 400, "case": "upper", "tr": 0.01},
+                "small": {"f": "Space Grotesk", "w": 500, "case": "none", "tr": -0.01},
+                "color": "electric", "finish": "standard", "placement": "centered"},
+    "pp_premium": {"label": "Premium", "blurb": "A display serif for the big words, quiet captions.", "source": "pack",
+                   "pay": {"f": "DM Serif Display", "w": 400, "case": "none", "tr": 0.0},
+                   "small": {"f": "Inter", "w": 400, "case": "none", "tr": -0.01},
+                   "color": "champagne", "finish": "standard", "placement": "behind_chest"},
+    "pp_hype": {"label": "Hype mode", "blurb": "Loud condensed caps with marker captions.", "source": "pack",
+                "pay": {"f": "Anton", "w": 400, "case": "upper", "tr": 0.0},
+                "small": {"f": "Permanent Marker", "w": 400, "case": "none", "tr": 0.0},
+                "color": "fire", "finish": "glow", "placement": "above_head"},
 }
+
+# ---------- v2 fonts the client can mix (HQ Captions step 2) ----------
+# big words: id -> (family, weight, italic). The look's case and tracking are kept.
+PAY_FONTS = {
+    "montserrat": ("Montserrat", 900, False), "league_spartan": ("League Spartan", 900, False),
+    "anton": ("Anton", 400, False), "bebas": ("Bebas Neue", 400, False), "archivo_black": ("Archivo Black", 400, False),
+    "poppins": ("Poppins", 700, False), "manrope": ("Manrope", 800, False),
+    "space_grotesk": ("Space Grotesk", 700, False), "inter": ("Inter", 800, False),
+    "dm_serif": ("DM Serif Display", 400, False), "dm_serif_italic": ("DM Serif Display", 400, True),
+    "bodoni": ("Bodoni Moda", 700, False), "cormorant": ("Cormorant Garamond", 700, False),
+    "instrument_serif": ("Instrument Serif", 400, True), "playfair_italic": ("Playfair Display", 700, True),
+    "permanent_marker": ("Permanent Marker", 400, False), "caveat": ("Caveat", 700, False),
+    "jetbrains_mono": ("JetBrains Mono", 700, False),
+}
+# running captions: id -> (family, weights)
+SMALL_FONTS = {
+    "poppins": ("Poppins", [500, 700]), "montserrat": ("Montserrat", list(range(300, 1000, 100))),
+    "inter": ("Inter", list(range(300, 900, 100))), "league_spartan": ("League Spartan", list(range(400, 1000, 100))),
+    "manrope": ("Manrope", list(range(400, 900, 100))), "space_grotesk": ("Space Grotesk", list(range(400, 800, 100))),
+    "archivo_black": ("Archivo Black", [400]), "jetbrains_mono": ("JetBrains Mono", [500, 600, 700]),
+    "caveat": ("Caveat", [700]),
+}
+
+# v2 features the catalog advertises. Add a name only after a real test render on the studio PC was checked
+# (ground rule of the HQ caption to-do): "looks_v2", "fonts", "white_flat", "custom_colors", "small_colors", "offsets".
+RENDER_CHECKED: set[str] = set()
 
 # ---------- colours: the 25 engine colours of the Caption Style Library ----------
 COLORS = [
@@ -101,10 +156,56 @@ def color(cid: str) -> dict:
     raise KeyError(f"unknown caption colour '{cid}'")
 
 
-def paint(cid: str, finish: str) -> dict:
-    """Span paint for a big word: {grad|color, glow, shadow} as kit.word takes it."""
+HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
+
+
+def _hex(v, what: str) -> str:
+    if not isinstance(v, str) or not HEX.match(v):
+        raise ValueError(f"{what}: '{v}' is not a #RRGGBB colour")
+    return v.upper()
+
+
+def check_custom_color(v) -> dict | None:
+    """{"solid": "#RRGGBB"} or {"gradient": [2-3 x "#RRGGBB"], "angle": 0-360}; None stays None."""
+    if v is None:
+        return None
+    if not isinstance(v, dict):
+        raise ValueError("custom_color must be an object")
+    if set(v) == {"solid"}:
+        return {"solid": _hex(v["solid"], "custom_color.solid")}
+    if set(v) <= {"gradient", "angle"} and "gradient" in v:
+        stops = v["gradient"]
+        if not isinstance(stops, list) or not 2 <= len(stops) <= 3:
+            raise ValueError("custom_color.gradient needs 2 or 3 colours")
+        angle = v.get("angle", 90)
+        if not isinstance(angle, (int, float)) or not 0 <= angle <= 360:
+            raise ValueError("custom_color.angle must be 0-360")
+        return {"gradient": [_hex(c, "custom_color.gradient") for c in stops], "angle": angle}
+    raise ValueError("custom_color must be {solid} or {gradient, angle}")
+
+
+def luminance(hex_color: str) -> float:
+    """WCAG relative luminance (0 = black, 1 = white)."""
+    def ch(x: int) -> float:
+        c = x / 255
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
+    return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b)
+
+
+def paint(cid: str, finish: str, custom: dict | None = None) -> dict:
+    """Span paint for a big word: {grad|color, glow, shadow} as kit.word takes it. `custom` (the client's own
+    colour) replaces the catalog colour; the finish still applies (glow in the solid / the gradient's even mix)."""
     c = color(cid)
-    alpha = "59" if cid in ("white", "silk") else "66"
+    if custom:
+        if "solid" in custom:
+            c = {**c, "gradient": None, "angle": None, "color": custom["solid"], "glow": custom["solid"],
+                 "flat": custom["solid"]}
+        else:
+            mid = flat_hex(custom["gradient"], None)
+            c = {**c, "gradient": custom["gradient"], "angle": custom.get("angle", 90), "color": None, "glow": mid,
+                 "flat": mid}
+    alpha = "59" if (not custom and cid in ("white", "silk")) else "66"
     if finish == "flat":
         return {"grad": None, "color": c["flat"], "glow": None, "shadow": False}
     grad = {"colors": c["gradient"], "angle": c["angle"]} if c["gradient"] else None
@@ -112,11 +213,12 @@ def paint(cid: str, finish: str) -> dict:
     return {"grad": grad, "color": None if grad else c["color"], "glow": glow, "shadow": finish == "standard"}
 
 
-FINISHES = {"standard": ("Standard", "The colour as the style draws it, with a soft shadow."),
+FINISHES = {"standard": ("Soft shadow", "The colour as the style draws it, with a soft shadow."),
             "glow": ("Soft glow", "A soft glow in the word's own colour."),
             "flat": ("Flat", "One solid colour. No gradient, shadow or glow.")}
 WHITE_FINISHES = {"shadow": ("Soft shadow", "Reads on any background."),
-                  "glow": ("Soft white glow", "A gentle halo. Best on darker footage.")}
+                  "glow": ("Soft glow", "A gentle halo in the caption colour. Best on darker footage."),
+                  "flat": ("Flat", "No shadow or glow.")}
 WORDS = {1: ("One word at a time", "Hard swap on every word."),
          3: ("Up to 3 words", "Words build in as they are said, then the line clears."),
          5: ("Up to 5 words", "Longer phrases for calm reels.")}
@@ -174,6 +276,37 @@ class Options:
     white_finish: str = "shadow"
     placement: str | None = None
     hook_title: str | None = None
+    style: str | None = None             # v1 HQ caption style: accepted for old drafts, ignored (styles are on hold)
+    pay_font: str | None = None          # PAY_FONTS id: replaces the look's big-word family + weight
+    small_font: str | None = None        # SMALL_FONTS id: replaces the look's running-caption family
+    small_weight: int | None = None      # one of that font's weights
+    custom_color: dict | None = None     # the client's own big-word colour (check_custom_color)
+    small_color: dict | None = None      # {"solid": "#RRGGBB"} running-caption colour; None = white
+    offsets: dict = field(default_factory=dict)   # {"pay"|"small": {dx, dy, s}} the client's drag / resize
+
+    def pay_role(self) -> dict:
+        """The look's big-word role with the client's font on top (case and tracking stay the look's)."""
+        r = dict(LOOKS[self.look]["pay"])
+        if self.pay_font:
+            fam, w, it = PAY_FONTS[self.pay_font]
+            r.update(f=fam, w=w)
+            r.pop("i", None)
+            if it:
+                r["i"] = True
+        return r
+
+    def small_role(self) -> dict:
+        r = dict(LOOKS[self.look]["small"])
+        if self.small_font:
+            fam, ws = SMALL_FONTS[self.small_font]
+            w = self.small_weight if self.small_weight in ws else (700 if 700 in ws else ws[-1])
+            r.update(f=fam, w=w)
+        elif self.small_weight:
+            r["w"] = self.small_weight
+        return r
+
+    def small_hex(self) -> str:
+        return (self.small_color or {}).get("solid", "#FFFFFF")
 
     @classmethod
     def from_dict(cls, d: dict | None) -> "Options":
@@ -195,26 +328,85 @@ class Options:
         o.words = 1 if int(o.words) <= 1 else 3 if int(o.words) <= 3 else 5
         if o.hook_title:
             o.hook_title = " ".join(str(o.hook_title).split())[:60]
+        if o.pay_font is not None and o.pay_font not in PAY_FONTS:
+            raise KeyError(f"unknown big-word font '{o.pay_font}' (have: {', '.join(PAY_FONTS)})")
+        if o.small_font is not None and o.small_font not in SMALL_FONTS:
+            raise KeyError(f"unknown running-caption font '{o.small_font}' (have: {', '.join(SMALL_FONTS)})")
+        if o.small_weight is not None:
+            o.small_weight = int(o.small_weight)
+            fam = SMALL_FONTS[o.small_font] if o.small_font else None
+            ok = fam[1] if fam else sorted({LOOKS[o.look]["small"]["w"]} | {
+                w for f, ws in SMALL_FONTS.values() if f == LOOKS[o.look]["small"]["f"] for w in ws})
+            if o.small_weight not in ok:
+                raise KeyError(f"running-caption weight {o.small_weight} not available (have: {ok})")
+        o.custom_color = check_custom_color(o.custom_color)
+        if o.small_color is not None:
+            if not isinstance(o.small_color, dict) or set(o.small_color) != {"solid"}:
+                raise ValueError("small_color must be {\"solid\": \"#RRGGBB\"}")
+            o.small_color = {"solid": _hex(o.small_color["solid"], "small_color.solid")}
+            if o.small_color["solid"] == "#FFFFFF":
+                o.small_color = None
+        o.offsets = check_offsets(o.offsets)
         return o
 
 
+def check_offsets(v) -> dict:
+    """{"pay"|"small": {"dx", "dy", "s"?}}: dx/dy fractions of the frame (-0.5..0.5), s a size multiplier
+    (0.5..1.6, default 1). Groups that did not move are dropped."""
+    if not v:
+        return {}
+    if not isinstance(v, dict) or not set(v) <= {"pay", "small"}:
+        raise ValueError("offsets must be {pay?, small?}")
+    out = {}
+    for k, g in v.items():
+        if g is None:
+            continue
+        if not isinstance(g, dict) or not set(g) <= {"dx", "dy", "s"}:
+            raise ValueError(f"offsets.{k} must be {{dx, dy, s?}}")
+        dx, dy, sc = float(g.get("dx", 0)), float(g.get("dy", 0)), float(g.get("s", 1))
+        if not (-0.5 <= dx <= 0.5 and -0.5 <= dy <= 0.5):
+            raise ValueError(f"offsets.{k}: dx/dy must be within -0.5..0.5")
+        if not 0.5 <= sc <= 1.6:
+            raise ValueError(f"offsets.{k}.s must be within 0.5..1.6")
+        if dx or dy or sc != 1:
+            out[k] = {"dx": dx, "dy": dy, "s": sc}
+    return out
+
+
 def catalog_section() -> dict:
-    return {
-        "version": 1,
+    """The `caption_system` block of catalog/options.json. v2 choices appear only once listed in RENDER_CHECKED."""
+    from ..captions.ass import SAFE_ZONES
+    ok = RENDER_CHECKED
+    top, bottom, left, right = SAFE_ZONES["reels"]
+    sec = {
+        "version": 2,
         "looks": [{"id": k, "label": v["label"], "blurb": v["blurb"], "pay": v["pay"], "small": v["small"],
-                   "default_color": v["color"], "default_finish": v["finish"], "default_placement": v["placement"]}
-                  for k, v in LOOKS.items()],
+                   "default_color": v["color"], "default_finish": v["finish"], "default_placement": v["placement"],
+                   **({"source": v["source"]} if "source" in v else {})}   # no source = studio (HQ reads it so)
+                  for k, v in LOOKS.items() if "source" not in v or "looks_v2" in ok],
         "default_look": "gold_page",
         "colors": [color(c[0]) for c in COLORS],
         "color_families": [{"id": k, "label": v} for k, v in FAMILIES.items()],
         "finishes": [{"id": k, "label": v[0], "blurb": v[1]} for k, v in FINISHES.items()],
-        "white_finishes": [{"id": k, "label": v[0], "blurb": v[1]} for k, v in WHITE_FINISHES.items()],
+        "white_finishes": [{"id": k, "label": v[0], "blurb": v[1]} for k, v in WHITE_FINISHES.items()
+                           if k != "flat" or "white_flat" in ok],
         "words": [{"id": k, "label": v[0], "blurb": v[1]} for k, v in WORDS.items()],
         "words_default": 3,
         "placements": [{"id": k, "label": v["label"], "blurb": v["blurb"], "mask": v["mask"],
                         "preview": v["preview"], "shift": v.get("shift", 0.0)} for k, v in PLACEMENTS.items()],
+        "safe_zone": {"top": round(top, 4), "bottom": round(bottom, 4), "left": round(left, 4),
+                      "right": round(right, 4)},
         "glow_blur": 14, "shadow": kit.SHADOW,
     }
+    if "fonts" in ok:
+        sec["fonts"] = {
+            "pay": [{"id": k, "family": f, "weight": w, **({"italic": True} if it else {})}
+                    for k, (f, w, it) in PAY_FONTS.items()],
+            "small": [{"id": k, "family": f, "weights": ws} for k, (f, ws) in SMALL_FONTS.items()]}
+    for flag in ("custom_colors", "small_colors", "offsets"):
+        if flag in ok:
+            sec[flag] = True
+    return sec
 
 
 # ---------- drawing ----------
@@ -224,9 +416,23 @@ def _case(text: str, case: str) -> str:
 
 
 def _white(opts: Options) -> dict:
+    """The running captions' paint: the client's caption colour (white by default) + the running-caption finish."""
+    c = opts.small_hex()
     if opts.white_finish == "glow":
-        return {"glow": {"color": "#FFFFFF59", "blur": 12}, "shadow": False}
-    return {"glow": None, "shadow": True}
+        return {"color": c, "glow": {"color": c + "59", "blur": 12}, "shadow": False}
+    if opts.white_finish == "flat":
+        return {"color": c, "glow": None, "shadow": False}
+    return {"color": c, "glow": None, "shadow": True}
+
+
+def _paint(opts: Options) -> dict:
+    return paint(opts.color, opts.finish, opts.custom_color)
+
+
+def _tag(e: dict, role: str) -> dict:
+    """Mark an element as part of the big words ("pay") or the running captions ("small") for the offsets pass."""
+    e["_cap"] = role
+    return e
 
 
 def split_lines(lines: list[list[int]], n: int) -> list[list[int]]:
@@ -239,10 +445,11 @@ def split_lines(lines: list[list[int]], n: int) -> list[list[int]]:
 
 
 def _line(ctx: Ctx, idx: list[int], end: float, opts: Options, *, y: float, size: float, x: float = 0.5,
-          align: str = "center", accents: set[int] | None = None, tap_db=None, why="caption") -> list[dict]:
+          align: str = "center", accents: set[int] | None = None, tap_db=None, why="caption",
+          role: str = "small") -> list[dict]:
     """White words of one line, each appearing on its own onset; `accents` = word indices drawn in the big-word
     colour (centred / lower-third placements keep the key words coloured inside the line)."""
-    sm = LOOKS[opts.look]["small"]
+    sm = opts.small_role()
     texts = [_case(ctx.words[i]["text"], sm["case"]) for i in idx]
     sp = kit.text_w(" ", size, sm["f"], sm["w"])
     ws = [kit.text_w(t, size, sm["f"], sm["w"]) for t in texts]
@@ -256,16 +463,16 @@ def _line(ctx: Ctx, idx: list[int], end: float, opts: Options, *, y: float, size
     out = []
     for i, t, wd in zip(idx, texts, ws):
         if accents and i in accents:
-            pt = paint(opts.color, opts.finish)
+            pt = _paint(opts)
             e = kit.word(ctx, t, max(0.0, ctx.T(i) - 0.02), end, cx + wd / 2, y, size, font=sm["f"], weight=sm["w"],
                          grad=pt["grad"], color=pt["color"] or kit.WHITE, glow=pt["glow"], shadow=pt["shadow"],
                          tracking=sm["tr"], exit=kit.mv("blur", 0.1, "in_cubic", blur=12),
                          why=f"{why}: key word '{t}' in the caption colour")
         else:
             e = kit.word(ctx, t, max(0.0, ctx.T(i) - 0.02), end, cx + wd / 2, y, size, font=sm["f"], weight=sm["w"],
-                         glow=wf["glow"], shadow=wf["shadow"], tracking=sm["tr"],
+                         color=wf["color"], glow=wf["glow"], shadow=wf["shadow"], tracking=sm["tr"],
                          exit=kit.mv("blur", 0.1, "in_cubic", blur=12), why=f"{why}: '{t}' on its onset")
-        out.append(e)
+        out.append(_tag(e, role))
         cx += wd + sp
     if tap_db is not None:
         ctx.taps.extend((ctx.T(i), tap_db) for i in idx)
@@ -274,10 +481,10 @@ def _line(ctx: Ctx, idx: list[int], end: float, opts: Options, *, y: float, size
 
 def _pay(ctx: Ctx, text: str, i: int, end: float, opts: Options, *, behind: bool, x: float, y: float, size: float,
          accent: bool = True, hold=False, impact_db=None, why="") -> dict:
-    pl = LOOKS[opts.look]["pay"]
+    pl = opts.pay_role()
     text = _case(text, pl["case"])
     if accent:
-        pt = paint(opts.color, opts.finish)
+        pt = _paint(opts)
     else:                                     # non-payoff heroes: white with a faint white glow (Gold Page rule)
         pt = {"grad": None, "color": kit.WHITE, "glow": {"color": "#FFFFFF33", "blur": 14}, "shadow": False}
     ent, ext = kit.next_move(ctx)
@@ -290,11 +497,11 @@ def _pay(ctx: Ctx, text: str, i: int, end: float, opts: Options, *, behind: bool
         e["props"]["spans"][0]["italic"] = True
     if accent and impact_db is not None:
         e["sfx"] = [{"on": "enter", "tag": "impact", "gain_db": impact_db}]
-    return e
+    return _tag(e, "pay")
 
 
 def _fit(text: str, width: float, opts: Options, role="pay") -> float:
-    r = LOOKS[opts.look][role]
+    r = opts.pay_role() if role == "pay" else opts.small_role()
     return kit.fit(_case(text, r["case"]), width, r["f"], r["w"])
 
 
@@ -328,6 +535,14 @@ def _hide_burn_in(ctx: Ctx) -> None:
 
 def custom(ctx: Ctx, beats: Beats, intensity: str) -> None:
     opts = Options.from_dict(getattr(ctx, "caption_options", None))
+    n0 = len(ctx.steps)
+    _layout(ctx, beats, intensity, opts)
+    apply_offsets(ctx, ctx.steps[n0:], opts.offsets)
+    if opts.small_color and luminance(opts.small_hex()) < 0.2:
+        ctx.notes.append(f"Running captions in {opts.small_hex()} may be hard to read on dark footage.")
+
+
+def _layout(ctx: Ctx, beats: Beats, intensity: str, opts: Options) -> None:
     cfg = INTENSITY[intensity]
     _hide_burn_in(ctx)
     tap = cfg["tap_db"]
@@ -373,9 +588,10 @@ def custom(ctx: Ctx, beats: Beats, intensity: str) -> None:
         start = ctx.T(h.word) - 0.06
         if pl == "above_head":
             pt_w = min(h.width, 0.84)
-            text = _case(h.text, LOOKS[opts.look]["pay"]["case"])
+            text = _case(h.text, opts.pay_role()["case"])
             e = kit.hero_front(ctx, text, h.word, h.until, width=pt_w, accent=None)
             _restyle(e, opts, h.accent, text)
+            _tag(e, "pay")
             continue
         x, y, size = _head_band(ctx, start, h.until, h.text, h.width, opts)
         _pay(ctx, h.text, h.word, h.until, opts, behind=True, x=x, y=y, size=size, accent=h.accent, hold=h.hold,
@@ -391,26 +607,76 @@ def custom(ctx: Ctx, beats: Beats, intensity: str) -> None:
                 if pl == "overlap":
                     ssize = min(size * 0.5, _fit(stext, 0.9, opts, "pay"))
                     sy = y - cap / 2 - ssize * 0.7 / hpx * 0.5 + ssize * 0.7 / hpx * 0.35
-                    e = kit.word(ctx, _case(stext, LOOKS[opts.look]["pay"]["case"]), st0, h.until, x, sy, ssize,
-                                 font=LOOKS[opts.look]["pay"]["f"], weight=LOOKS[opts.look]["pay"]["w"],
-                                 layer="behind_subject", z=5, tracking=LOOKS[opts.look]["pay"]["tr"],
+                    pr = opts.pay_role()
+                    e = kit.word(ctx, _case(stext, pr["case"]), st0, h.until, x, sy, ssize,
+                                 font=pr["f"], weight=pr["w"],
+                                 layer="behind_subject", z=5, tracking=pr["tr"],
                                  why=f"setup word over '{h.text}' (overlapping its top, behind the head)")
+                    _tag(e, "pay")
                 else:
-                    sm = LOOKS[opts.look]["small"]
+                    sm = opts.small_role()
                     ssize = min(0.088, 0.84 / max(kit.text_w(stext, 1.0, sm["f"], sm["w"]), 1e-6))
                     sy = max(kit.SAFE_TOP + ssize * 0.7 / hpx / 2 + 0.005, y - cap / 2 - 0.02 - ssize * 0.7 / hpx / 2)
                     _line(ctx, setup, h.until, opts, y=sy, size=ssize, x=x, tap_db=None,
-                          why=f"setup over '{h.text}'")
+                          why=f"setup over '{h.text}'", role="pay")
     for ln in lines:
         ln = [i for i in ln if i not in used]
         if ln:
             _line(ctx, ln, line_end(ctx, ln, beats), opts, y=_chest_y(ctx, ln), size=small_size, tap_db=tap)
 
 
+def _el_box(e: dict, aspect: float) -> tuple[float, float]:
+    """(half width, half height) of a text element as fractions of the frame (aspect = width / height)."""
+    sp = e["props"]["spans"][0]
+    w = kit.text_w(sp["text"], sp["size"], sp.get("font", kit.MICRO_F), sp.get("weight", 700))
+    return w / 2, sp["size"] * 0.7 * aspect / 2
+
+
+def apply_offsets(ctx: Ctx, steps: list[dict], offsets: dict) -> None:
+    """The client's drag / resize from HQ, applied after layout. Elements tagged "pay" (big words, their setup words
+    and the hook title) or "small" (running captions) move together; elements on screen together (same role, same
+    end) form one group that is scaled by `s` around its own centre, then shifted by dx/dy (fractions of the frame).
+    Words stay inside the frame; a word in the Reels safe-zone margins is kept and noted. The tags are always
+    removed, so no offsets = the layout exactly as before."""
+    from ..captions.ass import SAFE_ZONES
+    els = [st["args"]["element"] for st in steps if st["op"] == "add_graphic" and "_cap" in st["args"]["element"]]
+    groups: dict[tuple, list[dict]] = {}
+    for e in els:
+        groups.setdefault((e.pop("_cap"), e["end"]), []).append(e)
+    if not offsets:
+        return
+    aspect = ctx.width / ctx.height
+    top, bottom, left, right = SAFE_ZONES["reels"]
+    noted = set()
+    for (role, _), g in groups.items():
+        o = offsets.get(role)
+        if not o:
+            continue
+        sc, dx, dy = o.get("s", 1.0), o.get("dx", 0.0), o.get("dy", 0.0)
+        boxes = [_el_box(e, aspect) for e in g]
+        cx = (min(e["x"] - b[0] for e, b in zip(g, boxes)) + max(e["x"] + b[0] for e, b in zip(g, boxes))) / 2
+        cy = (min(e["y"] - b[1] for e, b in zip(g, boxes)) + max(e["y"] + b[1] for e, b in zip(g, boxes))) / 2
+        for e, (hw, hh) in zip(g, boxes):
+            sp = e["props"]["spans"][0]
+            if sc != 1:
+                sp["size"] = round(sp["size"] * sc, 4)
+                hw, hh = hw * sc, hh * sc
+            x = cx + (e["x"] - cx) * sc + dx
+            y = cy + (e["y"] - cy) * sc + dy
+            x = min(max(x, min(hw, 0.5)), max(1 - hw, 0.5))
+            y = min(max(y, min(hh, 0.5)), max(1 - hh, 0.5))
+            e["x"], e["y"] = round(x, 4), round(y, 4)
+            if (x - hw < left - 1e-3 or x + hw > 1 - right + 1e-3 or y - hh < top - 1e-3
+                    or y + hh > 1 - bottom + 1e-3) and role not in noted:
+                noted.add(role)
+                ctx.notes.append(f"{'Big words' if role == 'pay' else 'Running captions'} sit under the Reels "
+                                 "top bar or buttons (moved by the client).")
+
+
 def _restyle(e: dict, opts: Options, accent: bool, text: str) -> None:
     """Apply the look's font + colour to an element kit.hero_front drew (it keeps kit's safe placement); the size
     is rescaled so the word keeps the width kit gave it."""
-    pl = LOOKS[opts.look]["pay"]
+    pl = opts.pay_role()
     sp = e["props"]["spans"][0]
     old_w = kit.text_w(text, sp["size"], kit.HERO_F, 900)
     new_w = kit.text_w(text, sp["size"], pl["f"], pl["w"])
@@ -421,7 +687,7 @@ def _restyle(e: dict, opts: Options, accent: bool, text: str) -> None:
         sp["italic"] = True
     for k in ("gradient", "color", "glow", "shadow"):
         sp.pop(k, None)
-    pt = paint(opts.color, opts.finish) if accent else {"grad": None, "color": kit.WHITE,
+    pt = _paint(opts) if accent else {"grad": None, "color": kit.WHITE,
                                                         "glow": {"color": "#FFFFFF33", "blur": 12}, "shadow": False}
     if pt["grad"]:
         sp["gradient"] = pt["grad"]
@@ -493,21 +759,23 @@ def _hook_title(ctx: Ctx, beats: Beats, opts: Options) -> None:
         ctx.notes.append(f"Hook title: none given, used the opening words '{title}'.")
     parts = title.split()
     head, last = " ".join(parts[:-1]), parts[-1] if parts else ""
-    sm, pl = LOOKS[opts.look]["small"], LOOKS[opts.look]["pay"]
+    sm, pl = opts.small_role(), opts.pay_role()
     y0 = kit.SAFE_TOP + 0.04
     if head:
         s1 = min(0.084, 0.8 / max(kit.text_w(head, 1.0, sm["f"], sm["w"]), 1e-6))
         wf = _white(opts)
-        kit.word(ctx, head, 0.0, ctx.end, 0.5, y0, s1, font=sm["f"], weight=sm["w"], glow=wf["glow"],
-                 shadow=wf["shadow"], tracking=sm["tr"], why="hook title held for the whole reel")
+        _tag(kit.word(ctx, head, 0.0, ctx.end, 0.5, y0, s1, font=sm["f"], weight=sm["w"], color=wf["color"],
+                      glow=wf["glow"], shadow=wf["shadow"], tracking=sm["tr"], why="hook title held for the whole reel"),
+             "pay")
         y0 += s1 * 0.7 * ctx.width / ctx.height + 0.03
     s2 = min(0.15, _fit(last, 0.5, opts))
-    pt = paint(opts.color, opts.finish)
+    pt = _paint(opts)
     e = kit.word(ctx, _case(last, pl["case"]), 0.0, ctx.end, 0.5, y0 + s2 * 0.35 * ctx.width / ctx.height, s2,
                  font=pl["f"], weight=pl["w"], grad=pt["grad"], color=pt["color"] or kit.WHITE, glow=pt["glow"],
                  shadow=pt["shadow"], tracking=pl["tr"], why="hook title payoff word")
     if pl.get("i"):
         e["props"]["spans"][0]["italic"] = True
+    _tag(e, "pay")
 
 
 def _free_side(ctx: Ctx) -> str | None:
@@ -525,8 +793,8 @@ def _free_side_layout(ctx, beats, lines, opts, side, small_size, tap) -> None:
     hpx = ctx.height / ctx.width
     for h in beats.heroes:
         size = min(0.14, _fit(h.text, width, opts))
-        cx = x + kit.text_w(_case(h.text, LOOKS[opts.look]["pay"]["case"]), size, LOOKS[opts.look]["pay"]["f"],
-                            LOOKS[opts.look]["pay"]["w"]) / 2 * (1 if side == "right" else -1)
+        pr = opts.pay_role()
+        cx = x + kit.text_w(_case(h.text, pr["case"]), size, pr["f"], pr["w"]) / 2 * (1 if side == "right" else -1)
         _pay(ctx, h.text, h.word, h.until, opts, behind=False, x=cx, y=0.41, size=size, accent=h.accent,
              why=f"big word on the free {side} side")
     for ln in lines:
