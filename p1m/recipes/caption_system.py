@@ -267,6 +267,72 @@ PLACEMENTS = {
 }
 
 
+# ---------- v2 placements (HQ engine to-do step 5): the Purple Pack / placement-board extras ----------
+# Each entry mirrors HQ's EXTRA_PLACEMENTS word boxes (purple-pack.ts) so the tile preview matches the render.
+def _pv(k, t, layer, top, lft, w, h, **kw):
+    """Preview item from an HQ word box (top, left, width, height in % of the 9:16 frame)."""
+    hpx = 16 / 9
+    size = round(min(h / 100 * hpx / 0.7, 0.36), 3)
+    return {"k": k, "t": t, "layer": layer, "x": round((lft + w / 2) / 100, 3), "y": round((top + h / 2) / 100, 3),
+            "fit": round(w / 100, 3), "max": size, **kw}
+
+
+PLACEMENTS_V2 = {
+    "headroom": {"label": "Headroom", "mask": True, "group": "behind",
+                 "blurb": "Big words in the space above your head.",
+                 "preview": [_pv("pay", "sold", "behind", 22, 14, 72, 11),
+                             _pv("small", "in nine days", "front", 70, 8, 84, 5)]},
+    "shoulder": {"label": "Off-centre shoulder", "mask": True, "group": "behind",
+                 "blurb": "Big words beside you, tucked behind one shoulder.",
+                 "preview": [_pv("pay", "sold", "behind", 26, 4, 58, 13),
+                             _pv("small", "in nine days", "front", 70, 8, 84, 5)], "shift": 0.14},
+    "sandwich": {"label": "Sandwich", "mask": True, "group": "behind",
+                 "blurb": "Words behind your head and again in front of your chest.",
+                 "preview": [_pv("small", "this home", "front", 14, 30, 40, 4),
+                             _pv("pay", "sold", "behind", 20, 12, 76, 13),
+                             _pv("small", "in just", "front", 62, 22, 56, 4),
+                             _pv("pay", "nine days", "front", 67, 26, 48, 7)]},
+    "shoulders_low": {"label": "Behind the shoulders", "mask": True, "group": "behind",
+                      "blurb": "A wide word low behind your shoulders.",
+                      "preview": [_pv("pay", "listed", "behind", 56, 4, 92, 15),
+                                  _pv("small", "in nine days", "front", 74, 12, 76, 4)]},
+    "walk_in": {"label": "Walk-in backdrop", "mask": True, "group": "behind",
+                "blurb": "A full-width word you stand in front of.",
+                "preview": [_pv("pay", "home", "behind", 24, 2, 96, 20),
+                            _pv("small", "in nine days", "front", 70, 8, 84, 5)]},
+    "upper_third": {"label": "Upper third", "mask": False, "group": "front",
+                    "blurb": "Captions in the top third, clear of your face.",
+                    "preview": [_pv("small", "this home just", "front", 14, 14, 72, 6),
+                                _pv("pay", "sold", "front", 21, 26, 48, 7)]},
+    "under_speaker": {"label": "Under the speaker", "mask": False, "group": "front",
+                      "blurb": "One clean line under your chin.",
+                      "preview": [_pv("small", "this home just sold", "front", 56, 12, 76, 5)]},
+    "follows_head": {"label": "Follows the head", "mask": False, "group": "front",
+                     "blurb": "Words sit beside your head and move with it.",
+                     "preview": [_pv("small", "this home", "front", 40, 56, 38, 5, left=True),
+                                 _pv("pay", "sold", "front", 46, 56, 30, 7, left=True)], "shift": -0.12},
+    "framing": {"label": "Framing the face", "mask": False, "group": "front",
+                "blurb": "A word on each side of your face.",
+                "preview": [_pv("pay", "just", "front", 39, 2, 25, 6), _pv("pay", "sold", "front", 39, 73, 25, 6)]},
+    "kinetic": {"label": "Full-screen kinetic", "mask": False, "group": "front", "dim": 0.55,
+                "blurb": "Words fill the dimmed frame, line by line.",
+                "preview": [_pv("pay", "this home", "front", 26, 10, 80, 12),
+                            _pv("small", "just", "front", 40, 20, 60, 6),
+                            _pv("pay", "sold", "front", 50, 15, 70, 12)]},
+    "letterbox": {"label": "Letterbox band", "mask": False, "group": "layout", "frame": "letterbox",
+                  "blurb": "Captions in the black band under the picture.",
+                  "preview": [_pv("small", "this home just sold", "front", 72, 20, 60, 4)]},
+    "split_card": {"label": "Split card", "mask": False, "group": "layout", "frame": "split_card",
+                   "blurb": "Captions on a card under your shot.",
+                   "preview": [_pv("small", "this home just sold", "front", 72, 16, 68, 5)]},
+}
+# layouts that need a second picture (b-roll / screen recording): accepted, drawn as "centered" with a note
+PLACEMENTS_NEED_SECOND = {"seam": "Split-screen seam", "green": "Green-screen split", "bubble": "Screen + face bubble"}
+PLACEMENT_ALIASES = {"split_seam": "seam", "green_screen": "green", "letterbox_band": "letterbox",
+                     "face_bubble": "bubble"}
+ALL_PLACEMENTS = {**PLACEMENTS, **PLACEMENTS_V2, **{k: {} for k in PLACEMENTS_NEED_SECOND}}
+
+
 @dataclass
 class Options:
     look: str = "gold_page"
@@ -323,8 +389,9 @@ class Options:
             raise KeyError(f"unknown finish '{o.finish}'")
         if o.white_finish not in WHITE_FINISHES:
             raise KeyError(f"unknown white finish '{o.white_finish}'")
-        if o.placement not in PLACEMENTS:
-            raise KeyError(f"unknown placement '{o.placement}' (have: {', '.join(PLACEMENTS)})")
+        o.placement = PLACEMENT_ALIASES.get(o.placement, o.placement)
+        if o.placement not in ALL_PLACEMENTS:
+            raise KeyError(f"unknown placement '{o.placement}' (have: {', '.join(ALL_PLACEMENTS)})")
         o.words = 1 if int(o.words) <= 1 else 3 if int(o.words) <= 3 else 5
         if o.hook_title:
             o.hook_title = " ".join(str(o.hook_title).split())[:60]
@@ -393,7 +460,11 @@ def catalog_section() -> dict:
         "words": [{"id": k, "label": v[0], "blurb": v[1]} for k, v in WORDS.items()],
         "words_default": 3,
         "placements": [{"id": k, "label": v["label"], "blurb": v["blurb"], "mask": v["mask"],
-                        "preview": v["preview"], "shift": v.get("shift", 0.0)} for k, v in PLACEMENTS.items()],
+                        "preview": v["preview"], "shift": v.get("shift", 0.0)} for k, v in PLACEMENTS.items()] + [
+            {"id": k, "label": v["label"], "blurb": v["blurb"], "mask": v["mask"], "preview": v["preview"],
+             "shift": v.get("shift", 0.0), "group": v["group"], **({"frame": v["frame"]} if "frame" in v else {}),
+             **({"dim": v["dim"]} if "dim" in v else {})}
+            for k, v in PLACEMENTS_V2.items() if f"placement:{k}" in ok],
         "safe_zone": {"top": round(top, 4), "bottom": round(bottom, 4), "left": round(left, 4),
                       "right": round(right, 4)},
         "glow_blur": 14, "shadow": kit.SHADOW,
@@ -551,6 +622,9 @@ def _layout(ctx: Ctx, beats: Beats, intensity: str, opts: Options) -> None:
     from .beats import auto_lines
     lines = auto_lines(ctx, set(heroes), opts.words)     # the client's words-on-screen choice wins
     small_size = {1: 0.10, 3: 0.08, 5: 0.066}[opts.words]
+    if pl in PLACEMENTS_V2 or pl in PLACEMENTS_NEED_SECOND:
+        _layout_v2(ctx, beats, opts, pl, lines, small_size, tap, cfg)
+        return
 
     if pl in ("centered", "lower_third", "hook_title"):
         # no big words: hero words go back into the line flow (kept in colour unless it's the hook title layout)
@@ -814,3 +888,238 @@ def _free_side_layout(ctx, beats, lines, opts, side, small_size, tap) -> None:
     for ln in lines:
         _line(ctx, ln, line_end(ctx, ln, beats), opts, y=0.41 + 0.14 * 0.7 / hpx, size=min(small_size, 0.06), x=x,
               align=align, tap_db=tap, why=f"caption on the free {side} side")
+
+
+def _box(ctx: Ctx, x, y, w, h, start, end, why, *, fill, radius=0, z=1, opacity=1.0, enter=None) -> dict:
+    return kit.element(ctx, "shape", start, end, why, layer="foreground", z=z, x=round(x, 4), y=round(y, 4),
+                       width=round(w, 4), height=round(h, 4), props={"kind": "rounded" if radius else "rect",
+                                                                    "radius": radius},
+                       style={"fill": fill}, opacity=opacity, enter=enter or kit.NONE, exit=kit.NONE)
+
+
+def _cap_h(ctx: Ctx, size: float) -> float:
+    """Cap height of a word of `size` (fraction of the frame width) as a fraction of the frame height."""
+    return size * 0.7 * ctx.width / ctx.height
+
+
+def _chest_lines(ctx, beats, lines, opts, small_size, tap, used=(), y_min=0.0) -> None:
+    for ln in lines:
+        ln = [i for i in ln if i not in used]
+        if ln:
+            _line(ctx, ln, line_end(ctx, ln, beats), opts, y=max(_chest_y(ctx, ln), y_min), size=small_size,
+                  tap_db=tap)
+
+
+def _layout_v2(ctx: Ctx, beats: Beats, opts: Options, pl: str, lines, small_size: float, tap, cfg) -> None:
+    """The v2 placements. Every one keeps the owner's rules: big words never on the face, running captions inside
+    the Reels safe area, one big idea on screen at a time."""
+    heroes = {h.word: h for h in beats.heroes}
+    hpx = ctx.height / ctx.width
+    top_safe = max(0.10, kit.SAFE_TOP * 0.9)
+
+    if pl in PLACEMENTS_NEED_SECOND:
+        ctx.notes.append(f"{PLACEMENTS_NEED_SECOND[pl]} needs a second video (b-roll or a screen recording); "
+                         "the captions were centred instead.")
+        pl = "centered"
+        merged = sorted({i for ln in lines for i in ln} | set(heroes))
+        for ln in split_lines(_regroup(ctx, merged, opts.words), opts.words):
+            h = ctx.head_mean(ctx.T(ln[0]), ctx.E(ln[-1]), n=3)
+            y = round(min(max(h.face_y + h.face_r * ctx.width / ctx.height + 0.08, 0.52), 0.66), 4)
+            _line(ctx, ln, line_end(ctx, ln, beats), opts, y=y, size=small_size, accents=set(heroes), tap_db=tap)
+        return
+
+    if pl in ("headroom", "walk_in", "shoulders_low", "shoulder"):
+        for h in beats.heroes:
+            start = ctx.T(h.word) - 0.06
+            hs = [ctx.head(start + (min(h.until, ctx.end) - start) * k / 5) for k in range(6)]
+            hm = ctx.head_mean(start, min(h.until, ctx.end))
+            head_top = min(x.top for x in hs)
+            if pl == "headroom":                   # the whole word in the space above the head, its foot just
+                size = _fit(h.text, min(h.width, 0.80), opts)        # touching the hair
+                room = head_top + 0.02 - top_safe
+                size = min(size, room / 1.0 / (0.7 / hpx)) if room > 0 else size
+                cap = _cap_h(ctx, size)
+                x, y = 0.5, max(head_top + 0.02 - cap / 2, top_safe + cap / 2)
+            elif pl == "walk_in":                  # full width, centred on the upper body: the speaker stands in it
+                size = _fit(h.text, 0.96, opts)
+                cap = _cap_h(ctx, size)
+                x, y = 0.5, max(min(hm.face_y + 0.01, 0.50), top_safe + cap / 2)
+            elif pl == "shoulders_low":            # wide and low, behind the shoulders
+                size = _fit(h.text, 0.92, opts)
+                cap = _cap_h(ctx, size)
+                chin = hm.face_y + hm.face_r * ctx.width / ctx.height
+                x, y = 0.5, min(chin + 0.05 + cap / 2, kit.SAFE_BOTTOM - 0.12 - cap / 2)
+            else:                                  # shoulder: beside the head on the roomier side; only the
+                left = hm.x >= 0.5                 # word's inner edge tucks behind the side of the head
+                edge = hm.face_r * 0.55            # face_r is about the face width (see captions.chest_y)
+                inner = (hm.x - edge) if left else (hm.x + edge)
+                room = (inner - 0.04) if left else (0.96 - inner)
+                pr = opts.pay_role()
+                size = _fit(h.text, max(min(room + 0.04, 0.62), 0.24), opts)
+                tw = kit.text_w(_case(h.text, pr["case"]), size, pr["f"], pr["w"])
+                cap = _cap_h(ctx, size)
+                x = (inner + 0.04 - tw / 2) if left else (inner - 0.04 + tw / 2)
+                x = min(max(x, 0.04 + tw / 2), 0.96 - tw / 2)
+                y = max(hm.face_y - cap * 0.2, top_safe + cap / 2)
+            _pay(ctx, h.text, h.word, h.until, opts, behind=True, x=x, y=y, size=size, accent=h.accent,
+                 hold=h.hold, impact_db=cfg["impact_db"], why=f"big word: {h.text} ({PLACEMENTS_V2[pl]['label']})")
+        if pl == "shoulders_low":                  # the running line sits under the low word, not on it
+            for ln in lines:
+                _line(ctx, ln, line_end(ctx, ln, beats), opts, y=round(kit.SAFE_BOTTOM - 0.05, 4),
+                      size=min(small_size, 0.062), tap_db=tap)
+        else:
+            _chest_lines(ctx, beats, lines, opts, small_size, tap)
+        return
+
+    if pl == "sandwich":
+        # even heroes behind the head with their setup words above; odd heroes in front of the chest with their
+        # setup words above them; the running line drops below the chest word while one is up
+        used: set[int] = set()
+        chest_spans = []
+        for k, h in enumerate(beats.heroes):
+            start = ctx.T(h.word) - 0.06
+            setup = _setup_words(ctx, beats, h, 2)
+            used.update(setup)
+            if k % 2 == 0:
+                x, y, size = _head_band(ctx, start, h.until, h.text, h.width, opts)
+                _pay(ctx, h.text, h.word, h.until, opts, behind=True, x=x, y=y, size=size, accent=h.accent,
+                     hold=h.hold, impact_db=cfg["impact_db"], why=f"sandwich: {h.text} behind the head")
+                if setup:
+                    sy = max(kit.SAFE_TOP + 0.02, y - _cap_h(ctx, size) / 2 - 0.035)
+                    _line(ctx, setup, h.until, opts, y=sy, size=0.06, x=x, tap_db=None,
+                          why=f"setup over '{h.text}'", role="pay")
+            else:
+                hm = ctx.head_mean(start, min(h.until, ctx.end), n=3)
+                size = min(_fit(h.text, min(h.width, 0.56), opts), 0.16)
+                chin = hm.face_y + hm.face_r * ctx.width / ctx.height
+                y = min(max(chin + 0.13, 0.60), kit.SAFE_BOTTOM - 0.13)
+                _pay(ctx, h.text, h.word, h.until, opts, behind=False, x=0.5, y=y, size=size, accent=h.accent,
+                     hold=h.hold, impact_db=cfg["impact_db"], why=f"sandwich: {h.text} in front of the chest")
+                if setup:
+                    _line(ctx, setup, h.until, opts, y=y - _cap_h(ctx, size) / 2 - 0.03, size=0.055, tap_db=None,
+                          why=f"setup over '{h.text}'", role="pay")
+                chest_spans.append((start, h.until))
+        for ln in lines:
+            ln = [i for i in ln if i not in used]
+            if not ln:
+                continue
+            a, b = ctx.T(ln[0]), line_end(ctx, ln, beats)
+            busy = any(a < e and b > s for s, e in chest_spans)
+            y = round(kit.SAFE_BOTTOM - 0.035, 4) if busy else _chest_y(ctx, ln)
+            _line(ctx, ln, b, opts, y=y, size=min(small_size, 0.062) if busy else small_size, tap_db=tap)
+        return
+
+    if pl == "upper_third":
+        y_line = round(kit.SAFE_TOP + 0.05, 4)
+        for h in beats.heroes:
+            size = min(_fit(h.text, min(h.width, 0.56), opts), 0.15)
+            y = y_line + 0.035 + _cap_h(ctx, size) / 2
+            _pay(ctx, h.text, h.word, h.until, opts, behind=False, x=0.5, y=y, size=size, accent=h.accent,
+                 hold=h.hold, impact_db=cfg["impact_db"], why=f"big word: {h.text} in the upper third")
+        for ln in lines:
+            _line(ctx, ln, line_end(ctx, ln, beats), opts, y=y_line, size=min(small_size, 0.07), tap_db=tap)
+        return
+
+    if pl == "under_speaker":                      # one clean white line just under the chin, no big words
+        merged = sorted({i for ln in lines for i in ln} | set(heroes))
+        for ln in split_lines(_regroup(ctx, merged, opts.words), opts.words):
+            h = ctx.head_mean(ctx.T(ln[0]), ctx.E(ln[-1]), n=3)
+            chin = h.face_y + h.face_r * ctx.width / ctx.height
+            _line(ctx, ln, line_end(ctx, ln, beats), opts, y=round(min(max(chin + 0.045, 0.48), 0.66), 4),
+                  size=min(small_size, 0.058), tap_db=tap)
+        return
+
+    if pl == "follows_head":                       # beside the head on its roomier side, re-placed for every line
+        R_EDGE, L_EDGE = 1 - 150 / 1080, 75 / 1080     # Reels safe margins
+        def side(h):
+            gap = h.face_r * 0.62 + 0.02               # face_r ~ the face width
+            r_room, l_room = R_EDGE - (h.x + gap), (h.x - gap) - L_EDGE
+            right = r_room >= l_room
+            return right, (h.x + gap if right else h.x - gap), max(r_room, l_room)
+        pr, sm = opts.pay_role(), opts.small_role()
+        for h in beats.heroes:
+            hm = ctx.head_mean(ctx.T(h.word), min(h.until, ctx.end), n=3)
+            right, edge, room = side(hm)
+            size = max(min(_fit(h.text, max(room, 0.18), opts), 0.13), 0.045)
+            tw = kit.text_w(_case(h.text, pr["case"]), size, pr["f"], pr["w"])
+            x = edge + tw / 2 if right else edge - tw / 2
+            x = min(max(x, 0.03 + tw / 2), 0.97 - tw / 2)
+            _pay(ctx, h.text, h.word, h.until, opts, behind=False, x=x, y=hm.face_y + 0.04, size=size,
+                 accent=h.accent, hold=h.hold, impact_db=cfg["impact_db"], why=f"big word beside the head: {h.text}")
+        for ln in lines:
+            hm = ctx.head_mean(ctx.T(ln[0]), ctx.E(ln[-1]), n=3)
+            right, edge, room = side(hm)
+            text = " ".join(_case(ctx.words[i]["text"], sm["case"]) for i in ln)
+            size = min(small_size, 0.055, room / max(kit.text_w(text, 1.0, sm["f"], sm["w"]), 1e-6))
+            if size < 0.035:                           # no room beside the head: one clean line under the chin
+                chin = hm.face_y + hm.face_r * ctx.width / ctx.height
+                _line(ctx, ln, line_end(ctx, ln, beats), opts, y=round(min(max(chin + 0.045, 0.48), 0.66), 4),
+                      size=min(small_size, 0.058), tap_db=tap)
+                continue
+            _line(ctx, ln, line_end(ctx, ln, beats), opts, y=round(hm.face_y - 0.03, 4), size=size,
+                  x=edge, align="left" if right else "right", tap_db=tap, why="caption beside the head")
+        ctx.notes.append("Follows the head: the words are re-placed beside the head for every line.")
+        return
+
+    if pl == "framing":                            # a word each side of the face; captions at the chest
+        used = set()
+        for h in beats.heroes:
+            hm = ctx.head_mean(ctx.T(h.word), min(h.until, ctx.end), n=3)
+            parts = h.text.split()
+            setup = _setup_words(ctx, beats, h, 1)
+            if len(parts) >= 2:
+                lt, rt = " ".join(parts[:len(parts) // 2]), " ".join(parts[len(parts) // 2:])
+            elif setup:
+                lt, rt = clean(ctx.words[setup[0]]["text"]), h.text
+                used.update(setup)
+            else:
+                lt, rt = "", h.text
+            gap = hm.face_r * 0.62 + 0.02                  # face_r ~ the face width
+            for side, t in (("l", lt), ("r", rt)):
+                if not t:
+                    continue
+                room = (hm.x - gap - 0.03) if side == "l" else (0.97 - hm.x - gap)
+                size = min(_fit(t, max(room, 0.12), opts), 0.12)
+                tw = kit.text_w(_case(t, opts.pay_role()["case"]), size, opts.pay_role()["f"], opts.pay_role()["w"])
+                x = hm.x - gap - tw / 2 if side == "l" else hm.x + gap + tw / 2
+                i = h.word if side == "r" or not setup else setup[0]
+                _pay(ctx, t, i, h.until, opts, behind=False, x=x, y=hm.face_y, size=size,
+                     accent=h.accent and side == "r", hold=h.hold,
+                     impact_db=cfg["impact_db"] if side == "r" else None, why=f"framing the face: '{t}'")
+        _chest_lines(ctx, beats, lines, opts, small_size, tap, used)
+        return
+
+    if pl == "kinetic":                            # the frame dims, words fill it line by line
+        _box(ctx, 0.5, 0.5, 1.0, 1.0, 0.0, ctx.end, "full-screen kinetic: the frame dims under the words",
+             fill="#000000", opacity=0.55, z=1)
+        for h in beats.heroes:
+            size = min(_fit(h.text, 0.84, opts), 0.24)
+            _pay(ctx, h.text, h.word, h.until, opts, behind=False, x=0.5, y=0.33, size=size, accent=h.accent,
+                 hold=h.hold, impact_db=cfg["impact_db"], why=f"kinetic big word: {h.text}")
+        for ln in lines:
+            _line(ctx, ln, line_end(ctx, ln, beats), opts, y=0.5, size=min(small_size * 1.25, 0.11), tap_db=tap,
+                  why="kinetic line")
+        return
+
+    if pl == "letterbox":                          # black bands; captions live in the lower band
+        band_t, band_b = kit.SAFE_TOP * 0.95, 0.70          # the lower band starts above the Reels buttons
+        _box(ctx, 0.5, band_t / 2, 1.0, band_t, 0.0, ctx.end, "letterbox: top band", fill="#000000", z=1)
+        _box(ctx, 0.5, (1 + band_b) / 2, 1.0, 1 - band_b, 0.0, ctx.end, "letterbox: bottom band", fill="#000000",
+             z=1)
+        merged = sorted({i for ln in lines for i in ln} | set(heroes))
+        for ln in split_lines(_regroup(ctx, merged, opts.words), opts.words):
+            _line(ctx, ln, line_end(ctx, ln, beats), opts, y=round(band_b + 0.045, 4), size=min(small_size, 0.055),
+                  accents=set(heroes), tap_db=tap, why="caption in the letterbox band")
+        return
+
+    if pl == "split_card":                         # a dark card under the shot holds the captions
+        cy = 0.745
+        _box(ctx, 0.5, cy, 0.86, 0.085, 0.0, ctx.end, "split card under the shot", fill="#1C1C21", radius=28, z=1,
+             enter=kit.mv("rise", 0.3, dist=0.05))
+        merged = sorted({i for ln in lines for i in ln} | set(heroes))
+        for ln in split_lines(_regroup(ctx, merged, opts.words), opts.words):
+            _line(ctx, ln, line_end(ctx, ln, beats), opts, y=cy, size=min(small_size, 0.058), accents=set(heroes),
+                  tap_db=tap, why="caption on the split card")
+        return
+
+    raise KeyError(pl)

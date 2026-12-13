@@ -58,6 +58,9 @@ On the cloud, first save the routine payload to a file (outside git).
    - `captions: "custom"` = the client built the captions in the app (`selection.caption_options`: look, colour,
      finish, words on screen, white finish, placement, optional hook title). The recipe applies them as chosen; your
      beat sheet still decides the hero words. Never swap their colour, font or placement for a style default.
+   - `selection.graphics` = the client's Graphics step (Auto / Manual / Off per group: listicles, charts, cards,
+     overlays, plus overlay texts). The recipe honours it through `graphics_pack.py`; never add a graphic the script
+     doesn't support, and report the recipe's "Graphics: …" / "not built yet" notes in the job notes.
    - Swiss Split needs `prepare()` first (`p1m/recipes/styles/swiss_split.py`); Page Cuts on 16:9 footage needs
      `make_plate()` (both noted in the recipe notes).
    - Then a **draft** render (`p1m job render <id> --draft`). Look at frames and fix what the render report warns

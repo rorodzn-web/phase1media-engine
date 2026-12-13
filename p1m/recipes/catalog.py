@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from .beats import INTENSITY
 from .caption_system import catalog_section as caption_section
+from .graphics_pack import catalog_section as graphics_section
 from .effects import TRANSITIONS
 
 VERSION = 1
@@ -143,6 +144,7 @@ def catalog() -> dict:
                    "music_default": "sfx_only"},
         "sounds": sounds(),
         "caption_system": caption_section(),
+        **({"graphics": graphics_section()} if graphics_section() else {}),   # HQ shows unlisted ids as "Soon"
         "reference": {"accepts": ["instagram_url", "video_file"],
                       "note": "The edit reproduces the reference's style instead of a preset. If an Instagram link "
                               "can't be downloaded, the job asks for the reel file."},

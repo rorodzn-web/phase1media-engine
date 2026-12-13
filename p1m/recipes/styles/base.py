@@ -27,6 +27,7 @@ class Selection:
     effects: list[str] = field(default_factory=list)
     intensity: str = "balanced"
     caption_options: dict | None = None  # the 'custom' preset's choices (caption_system.Options)
+    graphics: dict | None = None         # HQ Graphics step (graphics_pack.GraphicsOptions); None = no pack graphics
 
 
 @dataclass
@@ -71,5 +72,8 @@ def build(spec: StyleSpec, ctx: Ctx, beats: Beats, sel: Selection) -> None:
     spec.caption_fn(cid)(ctx, beats, sel.intensity)
     if spec.after:
         spec.after(ctx, beats, sel)
+    if sel.graphics:
+        from ..graphics_pack import build_graphics
+        build_graphics(ctx, beats, sel.graphics)
     fx.apply(ctx, beats, sel.effects, sel.intensity, punch_scale=spec.punch_scale)
     kit.flush_taps(ctx)

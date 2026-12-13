@@ -25,7 +25,7 @@ def make_plan(project, selection: dict, beats: dict | None = None, version: int 
     sel = Selection(style=selection["style"], captions=selection.get("captions"),
                     effects=list(STYLES[selection["style"]].effects_default if eff is None else eff),
                     intensity=selection.get("intensity", "balanced"),
-                    caption_options=selection.get("caption_options"))
+                    caption_options=selection.get("caption_options"), graphics=selection.get("graphics"))
     if sel.intensity not in INTENSITY:
         raise KeyError(f"unknown intensity '{sel.intensity}' (have: {', '.join(INTENSITY)})")
     ctx = ctx or load_ctx(project, version)
@@ -33,6 +33,13 @@ def make_plan(project, selection: dict, beats: dict | None = None, version: int 
         from .caption_system import Options
         Options.from_dict(sel.caption_options)        # fail early on an unknown look / colour / placement
         ctx.caption_options = sel.caption_options
+    if sel.graphics:                                   # HQ's Graphics step: a bad pick never fails the edit
+        from .graphics_pack import GraphicsOptions
+        try:
+            GraphicsOptions.from_dict(sel.graphics)
+        except (KeyError, ValueError, TypeError) as e:
+            ctx.notes.append(f"Graphics choices ignored ({e}).")
+            sel.graphics = None
     if not ctx.words:
         ctx.notes.append("No speech found in the timeline: captions and hero words were skipped.")
     b = load_beats(ctx, beats, sel.intensity)

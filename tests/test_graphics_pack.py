@@ -1,0 +1,130 @@
+"""HQ Graphics step (engine to-do v5 step 9): options, script reading (nothing invented), overlay spacing, catalog."""
+import copy
+
+import pytest
+
+from p1m.recipes import graphics_pack as gp
+from p1m.recipes.beats import load_beats
+from p1m.recipes.context import Ctx
+from p1m.recipes.graphics_pack import GraphicsOptions, build_graphics, catalog_section, find_lists, find_numbers
+from p1m.timeline.batch import apply_batch
+from p1m.timeline.schema import Timeline
+
+SCRIPT = ("Here are three things buyers miss. First, the roof. Second, the drains. Third, the windows. "
+          "Prices rose 12 percent this year and we sold 40 homes in 9 weeks. I'm 100 percent sure. "
+          "Pro tip: always check the attic before you sign. Back in 2019 it was different.")
+
+
+class _Proj:
+    def __init__(self, root):
+        self.root, self.meta = root, {"sources": {}}
+
+    def dir(self, key):
+        return self.root / key
+
+
+def _ctx(tmp_path, text=SCRIPT, **kw):
+    toks = text.split()
+    ws, t = [], 0.2
+    for w in toks:
+        ws.append({"text": w, "start": round(t, 3), "end": round(t + 0.25, 3)})
+        t += 0.32 + (0.25 if w.endswith((".", ",", ":")) else 0)
+    end = round(t + 3.0, 3)
+    tl = Timeline.model_validate({"project": "t", "sources": {"s": {"path": "x.mp4"}},
+                                  "clips": [{"id": "c001", "source": "s", "src_in": 0.0, "src_out": end}],
+                                  "captions": {"items": [{"id": "cap000", "start": 0.2, "end": t, "words": ws}]},
+                                  "output": {"width": 1080, "height": 1920}})
+    words = [{"i": i, "text": w["text"], "start": w["start"], "end": w["end"]} for i, w in enumerate(ws)]
+    return Ctx(project=_Proj(tmp_path), tl=tl, words=words, end=round(tl.duration, 3), width=1080, height=1920,
+               cuts=[], **kw), tl
+
+
+def _run(tmp_path, graphics, text=SCRIPT):
+    ctx, tl = _ctx(tmp_path, text)
+    beats = load_beats(ctx, None, "balanced")
+    build_graphics(ctx, beats, copy.deepcopy(graphics))
+    if ctx.steps:
+        apply_batch(tl, {}, {"steps": ctx.steps})                  # the plan must stay valid
+    return ctx
+
+
+def _placed(ctx):
+    note = next((n for n in ctx.notes if n.startswith("Graphics: ")), "")
+    return note
+
+
+def test_options_accept_push4_shapes_and_reject_unknown_ids():
+    o = GraphicsOptions.from_dict({"listicles": {"on": True, "kinds": []}, "charts": {"on": True, "kinds": ["donut"]},
+                                   "cards": {"on": False, "kinds": ["quote"]}, "overlays": ["follow_cta"]})
+    assert (o.groups["listicles"].mode, o.groups["charts"].mode, o.groups["cards"].mode) == ("auto", "manual", "off")
+    assert o.groups["overlays"].mode == "manual" and o.groups["overlays"].kinds == ["follow_cta"]
+    assert GraphicsOptions.from_dict({"font": "bebas_neue"}).font == "bebas"
+    for bad in ({"look": "neon"}, {"charts": {"mode": "manual", "kinds": ["quote"]}}, {"cards": {"mode": "loud"}}):
+        with pytest.raises(KeyError):
+            GraphicsOptions.from_dict(bad)
+    t = GraphicsOptions.from_dict({"overlay_text": {"name_tag": {"name": "x" * 90}, "countdown": {"seconds": 300}}}).text
+    assert len(t["name_tag"]["name"]) == 40 and "countdown" not in t
+
+
+def test_script_reading_finds_only_what_is_said(tmp_path):
+    ctx, _ = _ctx(tmp_path)
+    lists = find_lists(ctx)
+    assert len(lists) == 1 and [m["n"] for m in lists[0]] == [1, 2, 3]
+    assert " ".join(ctx.words[i]["text"] for i in lists[0][0]["item"]).startswith("roof")
+    nums = {(n["value"], n["pct"], n["label"]) for n in find_numbers(ctx)}
+    assert (12, True, "") in nums and (40, False, "homes") in nums and (9, False, "weeks") in nums
+    assert not any(v in (100, 2019, 3) for v, _, _ in nums)     # figure of speech, a year, a list count
+
+
+def test_auto_builds_from_the_script_and_off_builds_nothing(tmp_path):
+    ctx = _run(tmp_path, {"listicles": {"mode": "auto"}, "charts": {"mode": "auto"}, "cards": {"mode": "auto"},
+                          "overlays": {"mode": "off"}})
+    note = _placed(ctx)
+    assert "Numbered Stack" in note and "Pro Tip Card" in note and ("Big Stat" in note or "Goal Progress" in note)
+    ctx = _run(tmp_path, {g: {"mode": "off"} for g in gp.GROUPS})
+    assert not any(s["op"] == "add_graphic" for s in ctx.steps)
+
+
+def test_manual_only_uses_picked_kinds_and_notes_missing_text(tmp_path):
+    ctx = _run(tmp_path, {"listicles": {"mode": "manual", "kinds": ["checklist", "tier_list"]},
+                          "charts": {"mode": "off"}, "cards": {"mode": "off"},
+                          "overlays": {"mode": "manual", "kinds": ["name_tag"]}})
+    assert "Checklist" in _placed(ctx) and "Numbered Stack" not in _placed(ctx)
+    assert any("not built yet" in n and "Tier List" in n for n in ctx.notes)
+    assert any(n.startswith("Name tag: no name") for n in ctx.notes)
+
+
+def test_no_more_than_two_overlays_at_once(tmp_path):
+    ctx = _run(tmp_path, {g: {"mode": "off"} for g in ("listicles", "charts", "cards")} | {
+        "overlays": {"mode": "manual", "kinds": ["hook_banner", "sound_on", "name_tag", "location_tag",
+                                                 "follow_cta", "save_prompt"]},
+        "overlay_text": {"name_tag": {"name": "Sam Lee", "role": "Agent"}, "location_tag": {"place": "Austin"}}})
+    spans = []
+    for s in ctx.steps:
+        e = s["args"].get("element") if s["op"] == "add_graphic" else None
+        if e and e["type"] == "group" or (e and e.get("reason", "").startswith("lower-third")):
+            spans.append((e["start"], e["end"]))
+    for t in [x / 10 for x in range(0, int(ctx.end * 10))]:
+        assert sum(1 for a, b in spans if a <= t < b) <= 3     # two overlays + (at most) the lower third's parts
+
+
+def test_catalog_lists_only_checked_ids(monkeypatch):
+    monkeypatch.setattr(gp, "GRAPHICS_CHECKED", set())
+    assert catalog_section() == {}
+    monkeypatch.setattr(gp, "GRAPHICS_CHECKED", {"numbered_stack", "follow_cta", "donut", "looks"})
+    sec = catalog_section()
+    assert [i["id"] for i in sec["listicles"]] == ["numbered_stack"] and "charts" not in sec   # donut not built
+    assert [l["id"] for l in sec["looks"]] == ["pp_default", "pp_data", "pp_premium", "pp_hype"]
+    assert any(f["id"] == "bebas" for f in sec["fonts"])
+
+
+def test_every_icon_exists_in_the_renderer():
+    """Render check 2026-12-13: 'map-pin' crashed Remotion ("unknown icon")."""
+    import re
+    from pathlib import Path
+    src = Path(gp.__file__).read_text(encoding="utf-8")
+    tsx = (Path(gp.__file__).parents[2] / "remotion" / "src" / "elements" / "Graphics.tsx").read_text(encoding="utf-8")
+    block = tsx[tsx.index("const ICONS"):tsx.index("export const ICON_NAMES")]
+    have = set(re.findall(r"(?:^|,)\s*(\w+):\s*'", block, re.M))
+    used = set(re.findall(r'icon="([\w-]+)"', src))
+    assert used and used <= have, used - have

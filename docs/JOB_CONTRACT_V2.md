@@ -69,6 +69,12 @@ Signed URLs are therefore always fresh.
 - `captions: "custom"` (since 2026-12-12) comes with `selection.caption_options` = `{look, color, finish, words,
   white_finish, placement, hook_title?}`, the client's build from the app's Captions step. Ids are in
   `catalog/options.json` → `caption_system`; `p1m job recipe` applies them (`p1m/recipes/caption_system.py`).
+  v2 (2026-12-13) adds `pay_font`, `small_font`, `small_weight`, `custom_color` ({solid} | {gradient, angle}),
+  `small_color` ({solid}), `offsets` ({pay|small: {dx, dy, s}}) and the extra placement ids (aliases accepted).
+- `selection.graphics` (since 2026-12-13, HQ's Graphics step) = `{look: "match"|pp_*, font?, listicles|charts|cards|
+  overlays: {mode: auto|manual|off, kinds: [ids]}, overlay_text: {name_tag|location_tag|follow_cta|hook_banner|
+  countdown}}`. `p1m/recipes/graphics_pack.py` adds only what the script supports (a spoken list, a stated number with
+  its unit, a tip); ids it can't build yet are skipped with a note, and a malformed block is ignored with a note.
 - With `reference_url` (or a reference clip), the style comes from the reference instead of `selection.style`.
 
 ## 3. App endpoints

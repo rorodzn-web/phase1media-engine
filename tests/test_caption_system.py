@@ -269,3 +269,30 @@ def test_resized_groups_never_clip_a_word(tmp_path):
         sp = _span(e)
         w = kit.text_w(sp["text"], sp["size"], sp.get("font", kit.MICRO_F), sp.get("weight", 700))
         assert e["x"] - w / 2 >= 0.03 - 1e-3 and e["x"] + w / 2 <= 0.97 + 1e-3, sp["text"]
+
+
+# ---------------------------------------------------------------- v2 placements (to-do step 5)
+@pytest.mark.parametrize("placement", list(CS.PLACEMENTS_V2) + list(CS.PLACEMENTS_NEED_SECOND))
+@pytest.mark.parametrize("look", ["gold_page", "pp_hype", "editorial"])
+def test_v2_placements_build_valid_plans(tmp_path, look, placement):
+    ctx = _run(tmp_path, {"look": look, "placement": placement, "words": 3})
+    els = _els(ctx)
+    assert els
+    behind = any(e.get("layer") == "behind_subject" for e in els)
+    assert behind == CS.ALL_PLACEMENTS[placement].get("mask", False), placement
+    for e in els:                                          # running captions stay inside the Reels safe height
+        if e["type"] == "text" and e.get("_cap", "small") == "small" and e.get("layer") != "behind_subject":
+            assert 0.08 <= e["y"] <= 0.82, (placement, _span(e)["text"], e["y"])
+    if placement in CS.PLACEMENTS_NEED_SECOND:
+        assert any("needs a second video" in n for n in ctx.notes)
+
+
+def test_v2_placement_details(tmp_path):
+    k = _run(tmp_path, {"look": "gold_page", "placement": "kinetic"})
+    assert any(e["type"] == "shape" and e["opacity"] == 0.55 for e in _els(k))           # the frame dims
+    lb = _run(tmp_path, {"look": "gold_page", "placement": "letterbox"})
+    assert sum(1 for e in _els(lb) if e["type"] == "shape") == 2
+    assert all(0.7 < e["y"] < 0.78 for e in _els(lb) if e["type"] == "text")            # words in the band
+    hr = _run(tmp_path, {"look": "gold_page", "placement": "headroom"})
+    pay = next(e for e in _els(hr) if e.get("layer") == "behind_subject")
+    assert pay["y"] < 0.27                                                               # above the head top

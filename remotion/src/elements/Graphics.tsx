@@ -188,6 +188,8 @@ const ICONS: Record<string, string> = {
   chart_up: 'M3 20h18M5 16l5-5 4 3 6-7M15 7h5v5', dollar: 'M12 2v20M17 6.5C16 5 14.3 4.5 12 4.5c-3 0-5 1.4-5 3.6 0 5 10 2.6 10 7.6 0 2.2-2 3.8-5 3.8-2.5 0-4.3-.8-5.3-2.3',
   key: 'M14 10a4 4 0 1 1-1.2-2.8L21 15v3h-3v-2h-2v-2h-2', calendar: 'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',
   camera: 'M3 8h4l2-3h6l2 3h4v12H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8',
+  volume: 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
+  bookmark: 'M6 3h12v18l-6-4.5L6 21z', plus: 'M12 5v14M5 12h14',
 };
 export const ICON_NAMES = Object.keys(ICONS);
 
