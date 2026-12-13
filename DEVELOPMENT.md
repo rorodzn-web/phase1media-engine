@@ -1372,3 +1372,16 @@ big words and chin captions stay lined up with the centred face. Skipped with a 
 for footage with no trackable face. Check: hormozi-dialed base v3 + Bold look custom captions, v42 (face tracking,
 zoom 1.26) vs v43 (without): the face holds one centred spot in every frame. Preview card from v42
 (`scripts/previews_manifest.json`). Tests: `tests/test_face_track.py`.
+- **Graphics batch 3 (2026-12-13, tested):** strike_list ("not about X, it's about Y"), do_dont ("don't X …
+  instead Y"), icon_grid (picked; up to 4 items), podium_top3 (picked; a 3-2-1 countdown), donut ("40 percent of
+  buyers"), gauge ("9 out of 10"), pictogram ("1 in 5 people"), quote ("my client said …", credited), chapter_card
+  ("part one / part two", top band), branded_wipe (picked; an accent band across up to two jump cuts). Fixes from the
+  renders: icon grid / podium need >= 0.15 of the frame under the lowest chin, else they fall back to the numbered
+  list / countdown card (close-ups); the podium sits on a dark card (it vanished on a white backdrop); every card in
+  the chest band is placed under the LOWEST chin while it is up, and running-caption words under it step aside
+  (still in the SRT/VTT) - on mid shots they peeked out behind the card; gauge / donut rings enlarged; a month alone
+  is no date card; quote credits stay in their sentence. Check renders capsys-test v44/v45 + hormozi-dialed v44/v45,
+  script `check/v2/graphics_check3.py` (demo items labelled). Still "Soon" (16): tier list, vertical timeline, swipe
+  stack, tabbed categories, highlight bars, growth line, sparkline, 100 % bar, leaderboard, social post, comment reply,
+  chat thread, product, star review, callout, logo bug.
+

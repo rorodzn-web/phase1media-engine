@@ -3006,6 +3006,22 @@
       {
         "id": "step_progress",
         "label": "Step Progress"
+      },
+      {
+        "id": "do_dont",
+        "label": "Do / Don't"
+      },
+      {
+        "id": "podium_top3",
+        "label": "Podium Top 3"
+      },
+      {
+        "id": "strike_list",
+        "label": "Strike-Through List"
+      },
+      {
+        "id": "icon_grid",
+        "label": "Icon Grid 2\u00d72"
       }
     ],
     "charts": [
@@ -3018,15 +3034,31 @@
         "label": "A vs. B Bars"
       },
       {
+        "id": "donut",
+        "label": "Donut"
+      },
+      {
         "id": "goal_progress",
         "label": "Goal Progress Bar"
       },
       {
+        "id": "gauge",
+        "label": "Gauge Meter"
+      },
+      {
         "id": "before_after_stat",
         "label": "Before \u2192 After Stat"
+      },
+      {
+        "id": "pictogram",
+        "label": "Pictogram Count"
       }
     ],
     "cards": [
+      {
+        "id": "quote",
+        "label": "Quote Card"
+      },
       {
         "id": "notification",
         "label": "Notification Banner"
@@ -3070,6 +3102,10 @@
         "label": "Hook Banner"
       },
       {
+        "id": "chapter_card",
+        "label": "Chapter Title Card"
+      },
+      {
         "id": "location_tag",
         "label": "Location Tag"
       },
@@ -3084,6 +3120,10 @@
       {
         "id": "save_prompt",
         "label": "Save Prompt"
+      },
+      {
+        "id": "branded_wipe",
+        "label": "Branded Wipe"
       }
     ],
     "looks": [

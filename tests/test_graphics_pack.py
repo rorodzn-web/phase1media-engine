@@ -115,9 +115,9 @@ def test_checked_ids_are_built():
 def test_catalog_lists_only_checked_ids(monkeypatch):
     monkeypatch.setattr(gp, "GRAPHICS_CHECKED", set())
     assert catalog_section() == {}
-    monkeypatch.setattr(gp, "GRAPHICS_CHECKED", {"numbered_stack", "follow_cta", "donut", "looks"})
+    monkeypatch.setattr(gp, "GRAPHICS_CHECKED", {"numbered_stack", "follow_cta", "growth_line", "looks"})
     sec = catalog_section()
-    assert [i["id"] for i in sec["listicles"]] == ["numbered_stack"] and "charts" not in sec   # donut not built
+    assert [i["id"] for i in sec["listicles"]] == ["numbered_stack"] and "charts" not in sec   # growth_line not built
     assert [l["id"] for l in sec["looks"]] == ["pp_default", "pp_data", "pp_premium", "pp_hype"]
     assert any(f["id"] == "bebas" for f in sec["fonts"])
 
@@ -195,3 +195,46 @@ def test_speaker_id_uses_the_clients_name_once(tmp_path):
                           "overlay_text": {"name_tag": {"name": "Sam Lee", "role": "Agent"}}})
     note = _placed(ctx)
     assert "Speaker ID Card" in note and "Lower-Third Name Tag" not in note
+
+
+BATCH3 = ("It's not about the price, it's about the timing. Don't list in December. Instead list in early spring. "
+          "Nine out of 10 buyers start online. One in five people move every year. 40 percent of buyers are first "
+          "timers. My client said this was the easiest sale ever. Part one the prep work. Part two the launch week.")
+
+
+def test_batch3_readers_find_what_is_said(tmp_path):
+    ctx, _ = _ctx(tmp_path, BATCH3)
+    say = lambda idx: " ".join(ctx.words[i]["text"] for i in idx).lower()
+    st = gp.find_strikes(ctx)
+    assert st and say(st[0]["wrong"]).startswith("the price") and say(st[0]["right"]).startswith("the timing")
+    dd = gp.find_do_donts(ctx)
+    assert dd and say(dd[0]["dont"]).startswith("list in december") and say(dd[0]["do"]).startswith("list in early")
+    rt = {(r["kind"], r["value"], r["of"]) for r in gp.find_ratings(ctx)}
+    assert ("pictogram", 9, 10) in rt or ("gauge", 9, 10) in rt
+    assert ("pictogram", 1, 5) in rt
+    sh = gp.find_shares(find_numbers(ctx), ctx)
+    assert sh and sh[0]["value"] == 40 and say(sh[0]["of_words"]) == "buyers"
+    q = gp.find_quotes(ctx)
+    assert q and say(q[0]["who"]) == "my client" and say(q[0]["words"]).startswith("this was")
+    parts = gp.find_parts(ctx)
+    assert [x["n"] for x in parts] == [1, 2]
+
+
+def test_batch3_builds_from_the_script(tmp_path):
+    ctx = _run(tmp_path, {"listicles": {"mode": "auto"}, "charts": {"mode": "auto"}, "cards": {"mode": "auto"},
+                          "overlays": {"mode": "manual", "kinds": ["chapter_card"]}}, BATCH3)
+    note = _placed(ctx)
+    for label in ("Strike-Through List", "Do / Don't", "Quote Card", "Chapter Title Card"):
+        assert label in note, (label, note)
+    assert ("Pictogram" in note) or ("Gauge" in note) or ("Donut" in note)
+
+
+def test_running_captions_step_aside_under_a_card(tmp_path):
+    """Render check 2026-12-13 (mid shot): a caption word peeked out behind the gauge / donut card."""
+    ctx, tl = _ctx(tmp_path, BATCH3)
+    ctx.steps.append({"op": "add_graphic", "args": {"element": {
+        "id": "w1", "type": "text", "start": 7.0, "end": 8.0, "layer": "foreground", "x": 0.5, "y": 0.6,
+        "reason": "caption: 'buyers' on its onset", "props": {"spans": [{"text": "buyers", "size": 0.08}]}}}})
+    gp._group(ctx, 6.9, 9.0, 0.5, 0.58, 0.6, 0.12, "gauge: demo", [])
+    assert not any(s["args"].get("element", {}).get("id") == "w1" for s in ctx.steps if s["op"] == "add_graphic")
+    assert any("step aside" in n for n in ctx.notes)
