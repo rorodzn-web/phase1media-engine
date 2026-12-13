@@ -347,6 +347,18 @@
       "needs": null
     },
     {
+      "id": "face_track",
+      "label": "Face Tracking",
+      "blurb": "The camera follows your face like a stabilizer: your face stays centred and the captions stay lined up under your chin.",
+      "kind": "camera",
+      "preview": {
+        "poster": "previews/effects/face_track.jpg",
+        "loop": "previews/effects/face_track.mp4",
+        "loop_webm": "previews/effects/face_track.webm"
+      },
+      "needs": null
+    },
+    {
       "id": "whip_pan",
       "label": "Whip Pan",
       "blurb": "Fast motion-blurred pans between clips.",

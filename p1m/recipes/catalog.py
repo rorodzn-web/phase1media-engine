@@ -51,6 +51,8 @@ CAPTION_INFO = {
 
 EFFECT_INFO = {
     "subtle_zoom": ("Subtle Zoom", "Punch-ins on your key words, gentle pull-outs between.", "camera"),
+    "face_track": ("Face Tracking", "The camera follows your face like a stabilizer: your face stays centred and "
+                   "the captions stay lined up under your chin.", "camera"),
     "whip_pan": ("Whip Pan", "Fast motion-blurred pans between clips.", "transition"),
     "smooth_zoom": ("Smooth Zoom", "Push through into the next clip.", "transition"),
     "soft_wipe": ("Soft Wipe", "A feathered wipe slides the next clip in.", "transition"),

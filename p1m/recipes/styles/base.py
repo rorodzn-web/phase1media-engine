@@ -65,6 +65,12 @@ def build(spec: StyleSpec, ctx: Ctx, beats: Beats, sel: Selection) -> None:
         spec.before(ctx, beats, sel)
     elif spec.texture:
         kit.texture(ctx, *spec.texture)
+    if "face_track" in sel.effects:                  # plan every layout on the face-locked head
+        if spec.id in ("swiss_split", "kb_fast"):
+            ctx.notes.append(f"Face tracking doesn't fit the {spec.label} style (its own framing), so it was "
+                             "skipped.")
+        elif not ctx.enable_face_lock():
+            ctx.notes.append("Face tracking: no face could be tracked in this footage, so it was skipped.")
     cid = sel.captions or spec.captions_default
     if cid not in spec.captions_allowed:
         ctx.notes.append(f"'{cid}' captions don't fit the {spec.label} style; used its own "

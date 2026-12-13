@@ -1361,3 +1361,14 @@ Source: HQ's Lovable pushes 4/4b (the to-do v5 document itself is not in either 
   Still "Soon": 26 pack items (tier list, do/don't, timeline, swipe stack, podium, tabs, strike list, icon grid,
   highlight bars, growth line, donut, gauge, sparkline, 100 % bar, leaderboard, pictogram, quote, social post,
   comment reply, chat thread, product, star review, callout, chapter card, logo bug, branded wipe).
+
+### Face Tracking effect (2026-12-13, PC session) - **tested**
+Owner: "For Effects > Camera, shouldn't we have Face Tracking … what we built on the Bold style on the Hormozi
+video". New Editor effect `face_track` (camera): the Bold reel's stabilizer look, `lock_face {at:[0.5,0.44],
+smoothing:0.4}` added after every other camera move (`recipes/effects.py`). `Ctx.enable_face_lock()` (run by
+`styles.base.build` before the captions) computes / reads the cached nose path per source and each clip's base zoom
+exactly as the render does (`lock_zoom_needed`), and `Ctx.head()` then answers where the head is AFTER the lock, so
+big words and chin captions stay lined up with the centred face. Skipped with a note for Swiss Split / KB Fast and
+for footage with no trackable face. Check: hormozi-dialed base v3 + Bold look custom captions, v42 (face tracking,
+zoom 1.26) vs v43 (without): the face holds one centred spot in every frame. Preview card from v42
+(`scripts/previews_manifest.json`). Tests: `tests/test_face_track.py`.

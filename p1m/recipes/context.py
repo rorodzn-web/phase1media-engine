@@ -49,6 +49,9 @@ class Ctx:
     n_el: int = 0
     n_move: int = 0
     n_hero_sfx: int = 0                  # rotation of the hero-word sound (sound_rules "hero_word")
+    # Face Tracking effect: {"at": (x, y), "smoothing": s, "paths": {source: smoothed path},
+    # "zoom": {clip id: base zoom}} - head() then answers where the head is AFTER the lock
+    face_lock: dict | None = None
     _tracks: dict[str, Any] = field(default_factory=dict)
     _src_dims: dict[str, tuple[int, int]] = field(default_factory=dict)
     _head_cache: dict[float, Head] = field(default_factory=dict)
@@ -121,6 +124,18 @@ class Ctx:
                     px = m[0, 0] * x * sw + m[0, 2]
                     py = m[1, 1] * y * sh + m[1, 2]
                     return px / self.width, py / self.height
+                fl = self.face_lock
+                lp = None
+                if fl and c.source in fl["paths"]:
+                    from ..analysis.facelock import lock_at
+                    lp = lock_at(fl["paths"][c.source], c.src_at(max(0.0, t - s)))
+                if lp is not None:              # the lock holds the nose on `at`, zoomed by the clip's base zoom
+                    k = fl["zoom"].get(c.id, 1.0) * max(self.width / sw, self.height / sh)
+
+                    def to_out(x, y, lp=lp, k=k):     # noqa: F811
+                        return (fl["at"][0] + (x - lp[0]) * sw * k / self.width,
+                                fl["at"][1] + (y - lp[1]) * sh * k / self.height)
+                    m = np.array([[k, 0, 0], [0, k, 0]])
                 b = sub["person"]
                 f = sub.get("face")
                 fx, fy = to_out(f["x"], f["y"]) if f else to_out((b[0] + b[2]) / 2, b[1] + (b[3] - b[1]) * 0.12)
@@ -132,6 +147,40 @@ class Ctx:
             h = Head(FALLBACK_HEAD["x"], FALLBACK_HEAD["top"], FALLBACK_HEAD["face_y"], FALLBACK_HEAD["face_r"], False)
         self._head_cache[key] = h
         return h
+
+    def enable_face_lock(self, at=(0.5, 0.44), smoothing: float = 0.4) -> bool:
+        """Plan every layout on where the head is AFTER the face lock (Face Tracking effect). Computes (or reads the
+        cached) nose path per source and each clip's base zoom exactly as the render does. False if no source
+        could be tracked (the effect is then skipped)."""
+        from ..analysis.facelock import load_or_compute, lock_at, smoothed
+        from ..render.camera import lock_zoom_needed
+        from ..render.pipeline import make_resolver
+        resolve = make_resolver(self.project.root)
+        paths, zoom = {}, {}
+        for sid in sorted({c.source for c in self.tl.clips}):
+            src = self.tl.sources[sid]
+            media = resolve(src, True)
+            if not Path(media).exists():
+                media = resolve(src, False)
+            try:
+                paths[sid] = smoothed(load_or_compute(self.project.dir("analysis"), sid, media), smoothing)
+            except Exception as e:                       # no face found / no detector: skip that source
+                self.notes.append(f"Face tracking: couldn't track the face in {sid} ({e}).")
+        for c in self.tl.clips:
+            if c.source not in paths:
+                continue
+            sw, sh = self._dims(c.source)
+            n = max(2, int(c.duration * 10))
+            pts = [lock_at(paths[c.source], c.src_at(c.duration * k / (n - 1))) for k in range(n)]
+            pts = [(p[0], p[1]) for p in pts if p is not None]
+            if pts:
+                zoom[c.id] = min(4.0, max(1.0, lock_zoom_needed(sw, sh, self.width, self.height, pts, at,
+                                                                None, c.reframe.mode) * 1.003))
+        if not paths:
+            return False
+        self.face_lock = {"at": tuple(at), "smoothing": smoothing, "paths": paths, "zoom": zoom}
+        self._head_cache.clear()
+        return True
 
     def head_mean(self, a: float, b: float, n: int = 6) -> Head:
         hs = [self.head(a + (b - a) * k / max(1, n - 1)) for k in range(n)]

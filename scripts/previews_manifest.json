@@ -20,6 +20,14 @@
   "kickboxing": {
    "file": "projects/kb-kickboxing/exports/kb-kickboxing_v0009_final.mp4",
    "footage": "owner (kickboxing classes); music CC BY 4.0 3M4 (credit with public use)"
+  },
+  "hormozi_facetrack": {
+   "file": "projects/hormozi-dialed/exports/hormozi-dialed_v0042_final.mp4",
+   "footage": "Hormozi test footage (third-party) - team use only"
+  },
+  "capsys": {
+   "file": "projects/capsys-test/exports/capsys-test_v0006_final.mp4",
+   "footage": "EyeFly masterclass sample (third-party speaker) - team use only"
   }
  },
  "styles": {
@@ -135,6 +143,12 @@
    "start": 13.6,
    "dur": 4.0,
    "poster": 14.8
+  },
+  "custom": {
+   "src": "capsys",
+   "start": 4.4,
+   "dur": 3.4,
+   "poster": 5.6
   }
  },
  "effects": {
@@ -206,6 +220,12 @@
    "start": 9.2,
    "dur": 2.4,
    "poster": 10.2
+  },
+  "face_track": {
+   "src": "hormozi_facetrack",
+   "start": 7.0,
+   "dur": 3.4,
+   "poster": 9.0
   }
  }
 }

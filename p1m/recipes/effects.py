@@ -4,6 +4,9 @@
 - Transitions sit on clip boundaries (jump cuts). Several picked kinds rotate across the cuts; Intensity sets
   how many cuts get one (the rest stay hard cuts with a whoosh, as talking heads should) and their duration.
 - light_rays: the owner-approved rays on up to 3 accent hero words. speed_ramp: only clips with no speech.
+- face_track: the Bold reel's stabilizer look - the nose held at (0.5, 0.44) with 0.4 s smoothing on every camera
+  move (lock_face). The layouts are planned on the locked head (Ctx.enable_face_lock, run by styles.base.build
+  before the captions), so big words and chin captions stay lined up with the face.
 Anything a selection can't do on this footage (no cuts, no b-roll) goes to ctx.notes for the progress report."""
 from __future__ import annotations
 
@@ -103,3 +106,7 @@ def apply(ctx: Ctx, beats: Beats, ids: list[str], intensity: str, *, punch_scale
         light_rays(ctx)
     if "speed_ramp" in ids:
         speed_ramp(ctx)
+    if "face_track" in ids and ctx.face_lock:          # last: the lock covers every camera move added above
+        at = list(ctx.face_lock["at"])
+        ctx.S("lock_face", "face tracking: the nose held centred, camera follows like a stabilizer (Bold reel)",
+              at=at, smoothing=ctx.face_lock["smoothing"])
