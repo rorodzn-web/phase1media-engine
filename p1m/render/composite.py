@@ -282,7 +282,8 @@ def face_overlaps(tl: Timeline, face_screen: dict[int, tuple[float, float, float
 # ------------------------------------------------------------------ sound cues
 def expand_graphics_sfx(tl: Timeline) -> list[SfxEvent]:
     from ..plan import sfx_search
-    out = []
+    from ..sound_rules import RULES, resolve_tag
+    out, n_rule = [], {}
     for e, a, b, _ in abs_walk(tl):
         for k, cue in enumerate(e.sfx):
             if cue.on == "enter":
@@ -293,6 +294,13 @@ def expand_graphics_sfx(tl: Timeline) -> list[SfxEvent]:
                 t = a + float(cue.on)
             t += cue.offset
             path = cue.path
+            if not path and cue.tag in RULES:               # owner sound rule ('ui_enter', 'hero_word', ...)
+                hit = resolve_tag(cue.tag, n_rule.get(cue.tag, 0))
+                n_rule[cue.tag] = n_rule.get(cue.tag, 0) + 1
+                if hit:
+                    path, t = hit[0], t + hit[1]
+                else:
+                    continue                                # the rule has no sound on this machine
             if not path and cue.tag:
                 hits = sfx_search([cue.tag])
                 if not hits:

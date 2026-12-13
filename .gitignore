@@ -47,3 +47,6 @@ catalog/previews/
 
 # third-party reference builds (transcript text, source timecodes) stay on the PC
 /.claude/skills/gold-page-simple/reference_build/
+
+# owner-supplied sounds (SOUNDS/MAIN): not redistributed; rebuilt by scripts/cut_owner_sfx.py
+library/sfx/owner/

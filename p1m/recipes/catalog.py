@@ -101,8 +101,15 @@ def sounds() -> list[dict]:
                 dur = None
         label = (e.get("description") or sid.rsplit("/", 1)[-1].rsplit(".", 1)[0].replace("_", " ")).split(",")[0]
         out.append({"id": sid, "label": label[:60], "tags": tags[:6], "duration": dur, "license": e.get("license"),
-                    "synthetic": "/" not in sid, "preview": f"previews/sounds/{sound_slug(sid)}.m4a"})
+                    "synthetic": "/" not in sid, "owner": bool(e.get("owner")), "use": e.get("use") or [],
+                    "preview": f"previews/sounds/{sound_slug(sid)}.m4a"})
     return out
+
+
+def sound_rules_section() -> dict:
+    """Which sound goes with which event (owner rules 2026-12-12, p1m/sound_rules.py)."""
+    from ..sound_rules import catalog_section
+    return catalog_section()
 
 
 def catalog() -> dict:
@@ -145,6 +152,7 @@ def catalog() -> dict:
         "sounds": sounds(),
         "caption_system": caption_section(),
         **({"graphics": graphics_section()} if graphics_section() else {}),   # HQ shows unlisted ids as "Soon"
+        "sound_rules": sound_rules_section(),
         "reference": {"accepts": ["instagram_url", "video_file"],
                       "note": "The edit reproduces the reference's style instead of a preset. If an Instagram link "
                               "can't be downloaded, the job asks for the reel file."},

@@ -78,7 +78,11 @@ def library_sfx() -> dict[str, dict]:
         return {}
     data = json.loads(idx.read_text(encoding="utf-8"))
     entries = data if isinstance(data, list) else data.get("sounds", [])
-    return {e["file"]: e for e in entries if e.get("file") and e.get("license") and "recording" not in (e.get("tags") or [])}
+    out = {e["file"]: e for e in entries
+           if e.get("file") and e.get("license") and "recording" not in (e.get("tags") or [])}
+    from ..sound_rules import owner_index                 # the owner's own sounds, where this machine has them
+    out.update(owner_index())
+    return out
 
 
 def validate_steps(steps: Any) -> list[dict]:
@@ -103,6 +107,9 @@ def validate_steps(steps: Any) -> list[dict]:
         if op == "add_sfx":
             sounds = library_sfx() if sounds is None else sounds
             sid = args.get("sfx")
+            if sid not in sounds and str(sid).startswith("owner/"):
+                from ..sound_rules import fallback_for          # owner sound missing here (cloud): its CC0 stand-in
+                sid = fallback_for(sid) or sid
             if sid not in sounds:
                 raise P1MError(f"step {i}: '{sid}' isn't a licensed library sound")
             args = {"path": f"library/sfx/{sid}", "at": args.get("at"), "gain_db": args.get("gain_db", -14.0),

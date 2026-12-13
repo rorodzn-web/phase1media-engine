@@ -1276,3 +1276,51 @@ render). Scripts and frames: `projects/capsys-test/check/v2/` (`run_checks.py`, 
   **Bug found and fixed:** at 130 % long words ran off both frame edges (clipped). `apply_offsets` now caps a group's
   scale at 94 % of the frame width and moves the group back inside as a whole (3 % side margin), with a note.
   Re-render v14 is clean. Test: `test_resized_groups_never_clip_a_word`.
+
+### Owner sound rules: taps, page swish, woosh, snap (2026-12-12, PC session)
+Owner request (2026-12-12): use their four sounds from `Z:\Phase1Media-Editor\SOUNDS\MAIN`, and have the engine and
+the HQ Editor agree on which sound goes with which moment.
+- **Cuts** (`scripts/cut_owner_sfx.py` → `library/sfx/owner/`, **gitignored**: owner-supplied files with unknown or
+  Pixabay-style licences must not be redistributed by this public repo). It writes `owner/index.json` (licence
+  "owner-supplied", source range, peak offset, sha256) and the HQ previews `catalog/previews/sounds/owner_*.m4a`.
+  - `tap_deep_01..03`: the deep iPhone taps (00:08.276, plus 00:00.17 and 00:00.53, the same tap at 1260–1274 Hz).
+    80 ms each, peak at 0.02 s.
+  - `page_swish`: the third of Page 2's three swishes (2.36–3.58 s), with a 80 ms fade in and 300 ms fade out.
+    Peak at 0.456 s.
+  - `woosh`: woosh_9 whole, peak at 0.104 s.
+  - `finger_snap`: the snap plus 1.4 s of its reverb, with a 600 ms fade. Peak at 0.059 s.
+  - Taps and snap are peak-normalised to −3 dBFS, swish and woosh to −7 dBFS (like the CC0 whoosh).
+- **Rules** (`p1m/sound_rules.py`, `RULES`):
+  | Event | Sound | Level |
+  |---|---|---|
+  | `running_caption_word` | deep taps, rotated | −19 dB at balanced (owner raised the first draft's −25 by 6 dB) |
+  | `hero_word` | page swish, page swish, woosh | −16 dB, peak on the word |
+  | `ui_enter` | woosh | −16 dB |
+  | `music_start` | finger snap | −8 dB, only after ≥0.5 s with no music |
+
+  Intensity shifts the tap and hero levels like before. Without the owner files (cloud), the taps and UI woosh fall
+  back to the CC0 sounds, hero words keep the old soft impact, and there is no snap (a note says so).
+- **Wiring**:
+  - `kit.flush_taps` (taps).
+  - `kit.hero_cue` (`kit.hero_behind`, `caption_system` hero, `property_promo` hero).
+  - `kit.music_snaps` (run by `styles/base.build` after the taps).
+  - `kit.ui_cue`.
+  - `composite.expand_graphics_sfx` resolves cues tagged with an event name (`"tag": "ui_enter"`).
+  - `manual_edit.library_sfx` includes the owner sounds; an `owner/...` id falls back to its CC0 stand-in where the
+    file is missing.
+  - The catalog gains `sounds[].owner/use` and a `sound_rules` section.
+  - Gold Dusk's riser/whoosh/glyph impact, Page Cuts' page whooshes, KB Fast and Swiss Split keep their own
+    signature sounds.
+- **HQ** (branch `sfx/owner-sounds` in phase1mediahq):
+  - The catalog schema has `sound_rules`, and its previews are signed.
+  - Notes & output step: a "Sound effects" list with a play button per sound ("This style uses its own sounds" for
+    Swiss Split).
+  - The timeline sound panel lists rule sounds first, labelled with their rule, and adds them at the rule's level.
+- **Tests**:
+  - `tests/test_sound_rules.py` (6) and the full suite.
+  - HQ: `sound-rules.test.ts`, `sound-rules-list.test.tsx` and `AdvancedTools.test.tsx`; vitest, tsc, eslint and
+    build all pass.
+  - Render: capsys-test copied to `Z:\Phase1Media-Editor\sfx-test-projects\sfx-owner-test`. It uses the
+    talking_head recipe with a CC0 demo bed starting at 4.0 s. v11 (taps −25 dB) and v12 (taps −19 dB, owner: "6 dB up") have 125 deep taps, 5 hero sounds
+    (4 swish, 1 woosh) and 1 snap at 3.941 s. Draft QA passed (−14.3 LUFS, −0.8 dBTP). An SFX-only mix confirms each
+    peak lands on its event. **Status: tested on the PC; the owner hasn't listened to it yet.**

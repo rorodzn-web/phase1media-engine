@@ -36,7 +36,7 @@ def property_hero(ctx: Ctx, beats: Beats, intensity: str) -> None:
                      enter=ent, exit=kit.NONE if h.hold else ext, tracking=-0.01,
                      why=f"house hero: {h.text} (Montserrat Black caps) behind the presenter")
         if h.accent:
-            e["sfx"] = [{"on": "enter", "tag": "impact", "gain_db": cfg["impact_db"] - 2}]
+            e["sfx"] = [kit.hero_cue(ctx, cfg["impact_db"] - 2)]
 
 
 def stat_graphics(ctx: Ctx, beats: Beats, sel: Selection) -> None:

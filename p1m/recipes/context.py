@@ -48,6 +48,7 @@ class Ctx:
     caption_options: dict | None = None     # selection.caption_options for the 'custom' caption preset
     n_el: int = 0
     n_move: int = 0
+    n_hero_sfx: int = 0                  # rotation of the hero-word sound (sound_rules "hero_word")
     _tracks: dict[str, Any] = field(default_factory=dict)
     _src_dims: dict[str, tuple[int, int]] = field(default_factory=dict)
     _head_cache: dict[float, Head] = field(default_factory=dict)
