@@ -53,7 +53,8 @@ def test_catalog_exports_the_caption_system_and_the_custom_card():
     sec = catalog_section()
     assert len(sec["colors"]) == len(COLORS) == 25
     assert {l["id"] for l in sec["looks"]} == set(LOOKS)                        # v2 looks are render-checked
-    assert {p["id"] for p in sec["placements"]} == set(PLACEMENTS)
+    listed = {p["id"] for p in sec["placements"]}
+    assert set(PLACEMENTS) <= listed and "headroom" in listed and "shoulder" not in listed
     cat = catalog()
     assert "caption_system" in cat
     assert any(c["id"] == "custom" for c in cat["captions"])
@@ -240,7 +241,9 @@ def test_new_looks_build_valid_plans_everywhere(tmp_path, look, placement):
 
 
 def test_catalog_v2_is_gated_until_render_checked(monkeypatch):
-    assert CS.RENDER_CHECKED == {"looks_v2", "fonts", "white_flat", "custom_colors", "small_colors", "offsets"}
+    assert {"looks_v2", "fonts", "white_flat", "custom_colors", "small_colors", "offsets"} <= CS.RENDER_CHECKED
+    assert "shoulder" not in CS.ALL_PLACEMENTS                         # dropped by the owner 2026-12-13
+    assert Options.from_dict({"look": "gold_page", "placement": "shoulder"}).placement == "behind_chest"
     monkeypatch.setattr(CS, "RENDER_CHECKED", set())
     sec = catalog_section()
     assert sec["version"] == 2
@@ -296,3 +299,16 @@ def test_v2_placement_details(tmp_path):
     hr = _run(tmp_path, {"look": "gold_page", "placement": "headroom"})
     pay = next(e for e in _els(hr) if e.get("layer") == "behind_subject")
     assert pay["y"] < 0.27                                                               # above the head top
+
+
+@pytest.mark.parametrize("gone,to", [("shoulder", "behind_chest"), ("shoulders_low", "behind_chest"),
+                                     ("free_side", "centered"), ("follows_head", "centered"),
+                                     ("framing", "above_head"), ("seam", "centered"), ("green", "centered"),
+                                     ("split_seam", "centered"), ("green_screen", "centered")])
+def test_dropped_placements_are_gone_and_old_picks_still_render(tmp_path, gone, to):
+    """Owner 2026-12-13: Free side, Off-centre shoulder, Behind the shoulders, Follows the head, Framing the face,
+    Split-screen seam and Green-screen split are no longer offered."""
+    assert gone not in CS.ALL_PLACEMENTS
+    assert gone not in {p["id"] for p in catalog_section()["placements"]}
+    assert Options.from_dict({"look": "gold_page", "placement": gone}).placement == to
+    assert _els(_run(tmp_path, {"look": "gold_page", "placement": gone}))

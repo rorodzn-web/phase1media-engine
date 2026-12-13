@@ -1324,3 +1324,30 @@ the HQ Editor agree on which sound goes with which moment.
     talking_head recipe with a CC0 demo bed starting at 4.0 s. v11 (taps −25 dB) and v12 (taps −19 dB, owner: "6 dB up") have 125 deep taps, 5 hero sounds
     (4 swish, 1 woosh) and 1 snap at 3.941 s. Draft QA passed (−14.3 LUFS, −0.8 dBTP). An SFX-only mix confirms each
     peak lands on its event. **Status: tested on the PC; the owner hasn't listened to it yet.**
+
+### Engine to-do v5 step 5 (placements) + step 9 (Graphics step) (2026-12-13, PC session) - **tested**
+Source: HQ's Lovable pushes 4/4b (the to-do v5 document itself is not in either repo; the ids, word boxes and
+`selection.graphics` shape come from HQ's `purple-pack.ts` / `graphics.ts`). Check renders on `projects/capsys-test`
+(short base v13 for placements, full v4 for graphics); scripts `check/v2/run_batch.py`, `graphics_check.py`.
+- **Placements** (`caption_system.PLACEMENTS_V2`, `_layout_v2`). Listed after render checks (RENDER_CHECKED
+  `placement:<id>`): headroom, sandwich, walk_in, upper_third, under_speaker, kinetic, letterbox, split_card.
+  Fixes found by rendering: walk_in centred on the face was unreadable (the head now covers only the word's bottom
+  ~40 %); kinetic put words across the face (owner rule: big words above the head, lines across the chest);
+  letterbox band raised to 0.70 so captions sit above the Reels buttons; the tracker's `face_r` is about the face
+  WIDTH (see `captions.chest_y`), not a radius. Screen + face bubble needs a second video: accepted, centred with a
+  note, not listed.
+  **Dropped by the owner (2026-12-13), engine and HQ (`cf1c601`, `4caf716`):** Free side, Off-centre shoulder,
+  Behind the shoulders, Follows the head, Framing the face, Split-screen seam, Green-screen split. Old picks map to
+  the nearest layout still offered (`PLACEMENT_ALIASES`).
+- **Graphics step** (`p1m/recipes/graphics_pack.py`, `selection.graphics`, Auto / Manual / Off per group, push-4
+  shapes converted). Only what the script supports: spoken lists ("first… second…"), numbers stated with a unit or
+  % / $ (years, list markers and "100 percent sure" skipped), "pro tip / the key…", notification moments; names,
+  places and texts only from `overlay_text`. Max two overlays at once (progress bar / countdown don't count), the
+  list owns the chest while it is up (running captions under it left out, still in SRT/VTT), the follow CTA waits
+  for it. Owner woosh on listicles / charts / cards / hook banner (`kit.ui_cue`).
+  GRAPHICS_CHECKED (listed in the catalog): numbered_stack, checklist, big_stat, goal_progress, pro_tip,
+  notification, name_tag, follow_cta, progress_bar, hook_banner, location_tag, sound_on, countdown + the four looks
+  and fonts. Fixes found by rendering: `map-pin` icon crashed Remotion (now `pin`, test checks every icon), list
+  over the face (now under the lowest chin), notification in the top band, hook banner overflow, countdown on the
+  banner, bars pink (BarEl paints `gradient`, not `fill`). Not built yet (HQ shows "Soon"): the other 34 pack items
+  and save_prompt (built, never seen in a check render).

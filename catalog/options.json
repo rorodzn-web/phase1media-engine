@@ -2554,43 +2554,222 @@
         "shift": 0.0
       },
       {
-        "id": "free_side",
-        "label": "Free side",
-        "blurb": "For speakers framed to one side: the words fill the empty side.",
-        "mask": false,
+        "id": "headroom",
+        "label": "Headroom",
+        "blurb": "Big words in the space above your head.",
+        "mask": true,
         "preview": [
-          {
-            "k": "small",
-            "t": "just",
-            "layer": "front",
-            "x": 0.55,
-            "y": 0.35,
-            "fit": 0.2,
-            "max": 0.08,
-            "left": true
-          },
           {
             "k": "pay",
             "t": "sold",
-            "layer": "front",
-            "x": 0.55,
-            "y": 0.41,
-            "fit": 0.33,
-            "max": 0.14,
-            "left": true
+            "layer": "behind",
+            "x": 0.5,
+            "y": 0.275,
+            "fit": 0.72,
+            "max": 0.279
           },
           {
             "k": "small",
             "t": "in nine days",
             "layer": "front",
-            "x": 0.55,
-            "y": 0.475,
-            "fit": 0.3,
-            "max": 0.054,
-            "left": true
+            "x": 0.5,
+            "y": 0.725,
+            "fit": 0.84,
+            "max": 0.127
           }
         ],
-        "shift": -0.19
+        "shift": 0.0,
+        "group": "behind"
+      },
+      {
+        "id": "sandwich",
+        "label": "Sandwich",
+        "blurb": "Words behind your head and again in front of your chest.",
+        "mask": true,
+        "preview": [
+          {
+            "k": "small",
+            "t": "this home",
+            "layer": "front",
+            "x": 0.5,
+            "y": 0.16,
+            "fit": 0.4,
+            "max": 0.102
+          },
+          {
+            "k": "pay",
+            "t": "sold",
+            "layer": "behind",
+            "x": 0.5,
+            "y": 0.265,
+            "fit": 0.76,
+            "max": 0.33
+          },
+          {
+            "k": "small",
+            "t": "in just",
+            "layer": "front",
+            "x": 0.5,
+            "y": 0.64,
+            "fit": 0.56,
+            "max": 0.102
+          },
+          {
+            "k": "pay",
+            "t": "nine days",
+            "layer": "front",
+            "x": 0.5,
+            "y": 0.705,
+            "fit": 0.48,
+            "max": 0.178
+          }
+        ],
+        "shift": 0.0,
+        "group": "behind"
+      },
+      {
+        "id": "walk_in",
+        "label": "Walk-in backdrop",
+        "blurb": "A full-width word you stand in front of.",
+        "mask": true,
+        "preview": [
+          {
+            "k": "pay",
+            "t": "home",
+            "layer": "behind",
+            "x": 0.5,
+            "y": 0.34,
+            "fit": 0.96,
+            "max": 0.36
+          },
+          {
+            "k": "small",
+            "t": "in nine days",
+            "layer": "front",
+            "x": 0.5,
+            "y": 0.725,
+            "fit": 0.84,
+            "max": 0.127
+          }
+        ],
+        "shift": 0.0,
+        "group": "behind"
+      },
+      {
+        "id": "upper_third",
+        "label": "Upper third",
+        "blurb": "Captions in the top third, clear of your face.",
+        "mask": false,
+        "preview": [
+          {
+            "k": "small",
+            "t": "this home just",
+            "layer": "front",
+            "x": 0.5,
+            "y": 0.17,
+            "fit": 0.72,
+            "max": 0.152
+          },
+          {
+            "k": "pay",
+            "t": "sold",
+            "layer": "front",
+            "x": 0.5,
+            "y": 0.245,
+            "fit": 0.48,
+            "max": 0.178
+          }
+        ],
+        "shift": 0.0,
+        "group": "front"
+      },
+      {
+        "id": "under_speaker",
+        "label": "Under the speaker",
+        "blurb": "One clean line under your chin.",
+        "mask": false,
+        "preview": [
+          {
+            "k": "small",
+            "t": "this home just sold",
+            "layer": "front",
+            "x": 0.5,
+            "y": 0.585,
+            "fit": 0.76,
+            "max": 0.127
+          }
+        ],
+        "shift": 0.0,
+        "group": "front"
+      },
+      {
+        "id": "kinetic",
+        "label": "Full-screen kinetic",
+        "blurb": "Words fill the dimmed frame, line by line.",
+        "mask": false,
+        "preview": [
+          {
+            "k": "pay",
+            "t": "sold",
+            "layer": "front",
+            "x": 0.5,
+            "y": 0.195,
+            "fit": 0.84,
+            "max": 0.33
+          },
+          {
+            "k": "small",
+            "t": "this home just",
+            "layer": "front",
+            "x": 0.5,
+            "y": 0.695,
+            "fit": 0.8,
+            "max": 0.178
+          }
+        ],
+        "shift": 0.0,
+        "group": "front",
+        "dim": 0.55
+      },
+      {
+        "id": "letterbox",
+        "label": "Letterbox band",
+        "blurb": "Captions in the black band under the picture.",
+        "mask": false,
+        "preview": [
+          {
+            "k": "small",
+            "t": "this home just sold",
+            "layer": "front",
+            "x": 0.5,
+            "y": 0.74,
+            "fit": 0.6,
+            "max": 0.102
+          }
+        ],
+        "shift": 0.0,
+        "group": "layout",
+        "frame": "letterbox"
+      },
+      {
+        "id": "split_card",
+        "label": "Split card",
+        "blurb": "Captions on a card under your shot.",
+        "mask": false,
+        "preview": [
+          {
+            "k": "small",
+            "t": "this home just sold",
+            "layer": "front",
+            "x": 0.5,
+            "y": 0.745,
+            "fit": 0.68,
+            "max": 0.127
+          }
+        ],
+        "shift": 0.0,
+        "group": "layout",
+        "frame": "split_card"
       }
     ],
     "safe_zone": {
@@ -2797,6 +2976,148 @@
     "custom_colors": true,
     "small_colors": true,
     "offsets": true
+  },
+  "graphics": {
+    "listicles": [
+      {
+        "id": "numbered_stack",
+        "label": "Numbered Stack"
+      },
+      {
+        "id": "checklist",
+        "label": "Checklist"
+      }
+    ],
+    "charts": [
+      {
+        "id": "big_stat",
+        "label": "Big Stat Callout"
+      },
+      {
+        "id": "goal_progress",
+        "label": "Goal Progress Bar"
+      }
+    ],
+    "cards": [
+      {
+        "id": "notification",
+        "label": "Notification Banner"
+      },
+      {
+        "id": "pro_tip",
+        "label": "Pro Tip Card"
+      }
+    ],
+    "overlays": [
+      {
+        "id": "name_tag",
+        "label": "Lower-Third Name Tag"
+      },
+      {
+        "id": "follow_cta",
+        "label": "Follow CTA"
+      },
+      {
+        "id": "progress_bar",
+        "label": "Chaptered Progress Bar"
+      },
+      {
+        "id": "hook_banner",
+        "label": "Hook Banner"
+      },
+      {
+        "id": "location_tag",
+        "label": "Location Tag"
+      },
+      {
+        "id": "sound_on",
+        "label": "Sound-On Badge"
+      },
+      {
+        "id": "countdown",
+        "label": "Countdown Timer"
+      }
+    ],
+    "looks": [
+      {
+        "id": "pp_default",
+        "label": "Default"
+      },
+      {
+        "id": "pp_data",
+        "label": "Data driven"
+      },
+      {
+        "id": "pp_premium",
+        "label": "Premium"
+      },
+      {
+        "id": "pp_hype",
+        "label": "Hype mode"
+      }
+    ],
+    "fonts": [
+      {
+        "id": "montserrat",
+        "family": "Montserrat",
+        "weight": 900
+      },
+      {
+        "id": "inter",
+        "family": "Inter",
+        "weight": 600
+      },
+      {
+        "id": "bebas",
+        "family": "Bebas Neue",
+        "weight": 400
+      },
+      {
+        "id": "anton",
+        "family": "Anton",
+        "weight": 400
+      },
+      {
+        "id": "archivo_black",
+        "family": "Archivo Black",
+        "weight": 400
+      },
+      {
+        "id": "poppins",
+        "family": "Poppins",
+        "weight": 700
+      },
+      {
+        "id": "space_grotesk",
+        "family": "Space Grotesk",
+        "weight": 600
+      },
+      {
+        "id": "dm_serif",
+        "family": "DM Serif Display",
+        "weight": 400
+      },
+      {
+        "id": "playfair_italic",
+        "family": "Playfair Display",
+        "weight": 400
+      },
+      {
+        "id": "permanent_marker",
+        "family": "Permanent Marker",
+        "weight": 400
+      },
+      {
+        "id": "caveat",
+        "family": "Caveat",
+        "weight": 700
+      },
+      {
+        "id": "jetbrains_mono",
+        "family": "JetBrains Mono",
+        "weight": 500
+      }
+    ]
   },
   "sound_rules": {
     "version": 1,

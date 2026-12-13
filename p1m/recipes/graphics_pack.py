@@ -72,7 +72,10 @@ TEXT_LIMITS = {"name": 40, "role": 60, "place": 40, "text": 60}
 # ids with a builder below; the catalog advertises them once a render was checked on the studio PC
 BUILT = {"numbered_stack", "checklist", "big_stat", "goal_progress", "pro_tip", "notification", "name_tag",
          "follow_cta", "progress_bar", "hook_banner", "location_tag", "sound_on", "countdown", "save_prompt"}
-GRAPHICS_CHECKED: set[str] = set()
+# render-checked on capsys-test 2026-12-13 (check/v2/grab_graphics_*): save_prompt never showed in a check render
+GRAPHICS_CHECKED: set[str] = {"numbered_stack", "checklist", "big_stat", "goal_progress", "pro_tip", "notification",
+                              "name_tag", "follow_cta", "progress_bar", "hook_banner", "location_tag", "sound_on",
+                              "countdown", "looks"}
 CHROME = {"progress_bar", "logo_bug", "countdown"}       # small corner / edge pieces, not counted
 
 
@@ -389,19 +392,42 @@ class Plan:
     def add(self, group, gid, a, b):
         self.placed.append((group, gid, a, b))
 
+    def clear_captions(self, a: float, b: float, y_from: float) -> None:
+        """A tall graphic (a listicle) owns the chest while it is up: running-caption words below y_from that overlap
+        it in time are dropped (they stay in the SRT/VTT), with their taps. Big words are never touched."""
+        keep, dropped = [], 0
+        for st in self.ctx.steps:
+            e = st["args"].get("element") if st["op"] == "add_graphic" else None
+            if (e and e["type"] == "text" and e.get("layer") == "foreground" and e["y"] >= y_from
+                    and e["start"] < b and e["end"] > a and "on its onset" in e.get("reason", "")):
+                dropped += 1
+                continue
+            keep.append(st)
+        self.ctx.steps[:] = keep
+        self.ctx.taps[:] = [(t, g) for t, g in self.ctx.taps if not a <= t <= b]
+        if dropped:
+            self.ctx.notes.append(f"Listicle {a:.1f}-{b:.1f}s: the running captions under it were left out while it "
+                                  "is up (still in the SRT/VTT).")
+
 
 def numbered_stack(p: Plan, lst: list[dict], checklist=False) -> None:
     ctx, st = p.ctx, p.st
     a = max(0.0, lst[0]["at"] - 0.1)
-    b = min(ctx.end, max(m["at"] for m in lst) + 3.0)
+    last = max(m["at"] for m in lst)
+    b = min(ctx.end, last + 3.0, max(last + 1.5, ctx.end - 2.7))     # leave the last seconds to the follow CTA
     n = len(lst)
-    row_h = 0.052
-    h = n * row_h + (n - 1) * 0.012
-    y = _ui_band(ctx, a, b, h)
+    # under the LOWEST the chin gets while the list is up (render check 2026-12-13: he leans in mid-list)
+    hs = [ctx.head(a + (b - a) * k / 8) for k in range(9)]
+    top = max(x.face_y + x.face_r * ctx.width / ctx.height for x in hs) + 0.03
+    room = kit.SAFE_BOTTOM - 0.02 - top
+    row_h = max(0.034, min(0.048, (room - (n - 1) * 0.01) / n))
+    h = n * row_h + (n - 1) * 0.01
+    y = round(min(top + h / 2, kit.SAFE_BOTTOM - 0.02 - h / 2), 4)
+    p.clear_captions(a, b, y - h / 2 - 0.02)
     kids = []
     for k, m in enumerate(lst):
         t0 = round(m["at"] - a, 3)
-        ry = (k * (row_h + 0.012) + row_h / 2) / h
+        ry = (k * (row_h + 0.01) + row_h / 2) / h
         kids.append(_kid(f"row{k}", "shape", t0, b - a, f"row {k + 1}", x=0.5, y=round(ry, 4), width=1.0,
                          height=round(row_h / h, 4), z=0, props={"kind": "pill"},
                          style={"fill": "rgba(13,13,15,0.78)", "stroke": {"width": 1.2, "color": "rgba(244,241,234,0.18)"}},
@@ -460,7 +486,7 @@ def goal_progress(p: Plan, num: dict) -> None:
         _kid("bar", "bar", 0.1, b - a, "progress bar filling to the stated percent", x=0.5, y=0.74, width=1.0,
              height=0.24, z=0, props={"value": [0, round(v / 100, 4)], "duration": 0.9, "easing": "out_expo",
                                      "track": "rgba(244,241,234,0.18)"},
-             style={"fill": st.accent}, enter=_mv("fade", 0.15)),
+             style={"gradient": [st.accent, st.accent]}, enter=_mv("fade", 0.15)),
         _kid("pct", "counter", 0.1, b - a, "the stated percent", x=0.0, y=0.22, anchor=(0, 0.5), z=2,
              props={"from": 0, "to": v, "decimals": 0, "suffix": "%", "duration": 0.9, "easing": "out_expo"},
              style={"font": st.num[0], "weight": st.num[1], "size": 0.06, "color": BONE}, enter=_mv("fade", 0.15)),
@@ -475,7 +501,7 @@ def goal_progress(p: Plan, num: dict) -> None:
 def card(p: Plan, a: float, b: float, label: str, body: str, why: str, *, notif=False) -> None:
     ctx, st = p.ctx, p.st
     h = 0.095 if not notif else 0.075
-    y = _ui_band(ctx, a, b, h) if not notif else round(kit.SAFE_TOP + 0.06, 4)
+    y = _ui_band(ctx, a, b, h)
     kids = [
         _kid("bg", "shape", 0, b - a, "card", x=0.5, y=0.5, width=1, height=1, z=0,
              props={"kind": "pill" if notif else "rounded", "radius": 30},
@@ -495,9 +521,10 @@ def pill(p: Plan, a, b, x, y, text, why, *, icon=None, fill=None, color=None, w=
     ctx, st = p.ctx, p.st
     fill = fill or st.accent
     color = color or _ink_on(fill)
-    size = 0.034
+    pad = 0.12 if icon else 0.08
+    size = min(0.034, (0.78 - pad) / max(kit.text_w(text, 1.0, st.body[0], st.body[1]), 1e-6))   # never overflows
     tw = kit.text_w(text, size, st.body[0], st.body[1])
-    w = w or min(0.86, tw + (0.12 if icon else 0.08))
+    w = w or tw + pad
     h = 0.05
     kids = [_kid("bg", "shape", 0, b - a, "pill", x=0.5, y=0.5, width=1, height=1, z=0, props={"kind": "pill"},
                  style={"fill": fill, "shadow": {"y": 8, "blur": 24, "color": "rgba(0,0,0,0.3)"}},
@@ -526,7 +553,7 @@ def progress_bar(p: Plan) -> None:
     kids = [_kid("bar", "bar", 0, ctx.end, "progress so far", x=0.5, y=0.5, width=1, height=1, z=0,
                  props={"value": [0, 1], "duration": round(ctx.end, 3), "easing": "linear",
                         "track": "rgba(244,241,234,0.22)"},
-                 style={"fill": st.accent}, enter=_mv("fade", 0.3))]
+                 style={"gradient": [st.accent, st.accent]}, enter=_mv("fade", 0.3))]
     for k, t in enumerate(sorted(set(marks))):
         kids.append(_kid(f"tick{k}", "shape", 0, ctx.end, "chapter tick", x=round(t / ctx.end, 4), y=0.5,
                          width=0.006, height=1.6, z=2, props={"kind": "rect"}, style={"fill": INK},
@@ -553,7 +580,8 @@ def build_graphics(ctx: Ctx, beats: Beats, graphics: dict | None) -> None:
                                                                 lp.kinds) else "numbered_stack"
             if not lp.allows(kind):
                 kind = "checklist" if lp.allows("checklist") else None
-            a, b = lst[0]["at"], lst[-1]["at"] + 3.0
+            a = lst[0]["at"]
+            b = min(ctx.end, lst[-1]["at"] + 3.0, max(lst[-1]["at"] + 1.5, ctx.end - 2.7))
             if kind and p.free("listicles", a, b):
                 numbered_stack(p, lst, checklist=kind == "checklist")
                 p.add("listicles", kind, a, b)
@@ -610,7 +638,7 @@ def build_graphics(ctx: Ctx, beats: Beats, graphics: dict | None) -> None:
             t = (txt.get("hook_banner") or {}).get("text")
             if not t:
                 from .beats import phrase_ends
-                t = _say(ctx, _phrase(ctx, 0, 6, phrase_ends(ctx)))
+                t = _say(ctx, _phrase(ctx, 0, 4, phrase_ends(ctx)))
             a, b = 0.15, min(2.6, ctx.end)
             if t and p.free("overlays", a, b):
                 pill(p, a, b, 0.5, round(kit.SAFE_TOP + 0.035, 4), t, "hook banner in the first seconds",
@@ -661,7 +689,7 @@ def build_graphics(ctx: Ctx, beats: Beats, graphics: dict | None) -> None:
                                     "easing": "linear", "rounding": "ceil", "format": "mm:ss" if cd >= 60 else None},
                              style={"font": p.st.num[0], "weight": p.st.num[1], "size": 0.04,
                                     "color": p.st.accent}, enter=_mv("fade", 0.15))]
-                _group(ctx, a, b, 0.84, round(kit.SAFE_TOP + 0.06, 4), 0.11, round(0.11 * ctx.width / ctx.height, 4),
+                _group(ctx, a, b, 0.12, 0.40, 0.11, round(0.11 * ctx.width / ctx.height, 4),
                        f"countdown timer from {cd} s (client's setting)", kids)
                 p.add("overlays", "countdown", a, b)
         if want("progress_bar", ctx.end > 30):
@@ -671,13 +699,17 @@ def build_graphics(ctx: Ctx, beats: Beats, graphics: dict | None) -> None:
         cta_a = max(0.0, ctx.end - 2.6)
         if want("save_prompt", has_list) and ctx.end > 8:
             a, b = max(0.0, cta_a - 2.4), cta_a
-            if p.free("overlays", a, b):
+            busy = any(g != "overlays" and s0 < b and e0 > a for g, _, s0, e0 in p.placed)
+            if busy:
+                ctx.notes.append("Save prompt: a graphic is still up before the follow CTA, so it was left out.")
+            elif p.free("overlays", a, b):
                 pill(p, a, b, 0.5, round(kit.SAFE_BOTTOM - 0.2, 4), "Save this for later", "save prompt",
                      icon="bookmark", fill="rgba(13,13,15,0.78)", color=BONE)
                 p.add("overlays", "save_prompt", a, b)
         if want("follow_cta", ctx.end >= 10):
             t = (txt.get("follow_cta") or {}).get("text") or "Follow for more"
-            if p.free("overlays", cta_a, ctx.end):
+            cta_a = max([cta_a] + [e0 for g, _, s0, e0 in p.placed if g != "overlays" and e0 > cta_a])
+            if ctx.end - cta_a >= 1.2 and p.free("overlays", cta_a, ctx.end):
                 pill(p, cta_a, ctx.end, 0.5, round(kit.SAFE_BOTTOM - 0.2, 4), t, "follow CTA (last seconds)",
                      icon="plus")
                 p.add("overlays", "follow_cta", cta_a, ctx.end)

@@ -108,6 +108,10 @@ def test_no_more_than_two_overlays_at_once(tmp_path):
         assert sum(1 for a, b in spans if a <= t < b) <= 3     # two overlays + (at most) the lower third's parts
 
 
+def test_checked_ids_are_built():
+    assert gp.GRAPHICS_CHECKED - {"looks"} <= gp.BUILT and "save_prompt" not in gp.GRAPHICS_CHECKED
+
+
 def test_catalog_lists_only_checked_ids(monkeypatch):
     monkeypatch.setattr(gp, "GRAPHICS_CHECKED", set())
     assert catalog_section() == {}
@@ -128,3 +132,24 @@ def test_every_icon_exists_in_the_renderer():
     have = set(re.findall(r"(?:^|,)\s*(\w+):\s*'", block, re.M))
     used = set(re.findall(r'icon="([\w-]+)"', src))
     assert used and used <= have, used - have
+
+
+def test_layout_rules_from_the_render_check(tmp_path):
+    """Render check 2026-12-13: the list covered the face, the follow CTA sat on the list, a long hook banner
+    overflowed its pill, the notification card collided with the top band."""
+    from p1m.recipes import kit
+    ctx = _run(tmp_path, {"listicles": {"mode": "auto"}, "cards": {"mode": "auto"}, "charts": {"mode": "off"},
+                          "overlays": {"mode": "manual", "kinds": ["hook_banner", "follow_cta"]},
+                          "overlay_text": {"hook_banner": {"text": "x" * 60}}})
+    groups = {s["args"]["element"]["reason"]: s["args"]["element"] for s in ctx.steps
+              if s["op"] == "add_graphic" and s["args"]["element"]["type"] == "group"}
+    lst = next(e for r, e in groups.items() if r.startswith("numbered stack"))
+    h = ctx.head_mean(lst["start"], lst["end"])
+    assert lst["y"] - lst["height"] / 2 > h.face_y + h.face_r * ctx.width / ctx.height     # below the chin
+    cta = next(e for r, e in groups.items() if r.startswith("follow CTA"))
+    assert cta["start"] >= lst["end"] - 1e-6
+    banner = next(e for r, e in groups.items() if r.startswith("hook banner"))
+    assert banner["width"] <= 0.8
+    for e in groups.values():
+        if e["reason"].startswith(("pro tip", "notification")):
+            assert e["y"] > 0.4                                                  # never in the top band
