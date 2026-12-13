@@ -914,6 +914,14 @@ def job_recipe(project_id, beats_file) -> None:
         logo = fetch_brand_logo(logo_url, proj.root / "brand")
         if logo:
             sel["graphics"] = {**sel["graphics"], "logo": str(logo)}
+    photo_url = ((job.raw.get("graphics_media") or {}).get("product_image_url") or "") if sel.get("graphics") else ""
+    if photo_url.startswith("https://"):         # Product card: the client's own product photo (signed link)
+        from .jobs import fetch_brand_logo
+        photo = fetch_brand_logo(photo_url, proj.root / "brand", stem="product")
+        ci = dict((sel["graphics"].get("card_inputs") or {}))
+        if photo and isinstance(ci.get("product"), dict):
+            ci["product"] = {**ci["product"], "image": str(photo)}
+            sel["graphics"] = {**sel["graphics"], "card_inputs": ci}
     plan = make_plan(proj, sel, beats=beats)
     write_json(proj.root / "recipe_plan.json", plan)
     res, _ = apply_batch(st.load(), _transcripts(proj), plan)

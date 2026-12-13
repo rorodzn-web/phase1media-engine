@@ -3120,6 +3120,14 @@
         "label": "Speaker ID Card"
       },
       {
+        "id": "product",
+        "label": "Product Card"
+      },
+      {
+        "id": "star_review",
+        "label": "Star Review"
+      },
+      {
         "id": "pro_tip",
         "label": "Pro Tip Card"
       },

@@ -88,9 +88,10 @@ def test_auto_builds_from_the_script_and_off_builds_nothing(tmp_path):
 def test_manual_only_uses_picked_kinds_and_notes_missing_text(tmp_path):
     ctx = _run(tmp_path, {"listicles": {"mode": "manual", "kinds": ["checklist", "tier_list"]},
                           "charts": {"mode": "off"}, "cards": {"mode": "manual", "kinds": ["product"]},
-                          "overlays": {"mode": "manual", "kinds": ["name_tag"]}})
+                          "overlays": {"mode": "manual", "kinds": ["name_tag", "callout"]}})
     assert "Checklist" in _placed(ctx) and "Numbered Stack" not in _placed(ctx)
-    assert any("not built yet" in n and "Product Card" in n for n in ctx.notes)
+    assert any("not built yet" in n and "Circle & Arrow Callout" in n for n in ctx.notes)
+    assert any(n.startswith("Product card: no product") for n in ctx.notes)
     assert any(n.startswith("Name tag: no name") for n in ctx.notes)
 
 
@@ -115,9 +116,9 @@ def test_checked_ids_are_built():
 def test_catalog_lists_only_checked_ids(monkeypatch):
     monkeypatch.setattr(gp, "GRAPHICS_CHECKED", set())
     assert catalog_section() == {}
-    monkeypatch.setattr(gp, "GRAPHICS_CHECKED", {"numbered_stack", "follow_cta", "product", "looks"})
+    monkeypatch.setattr(gp, "GRAPHICS_CHECKED", {"numbered_stack", "follow_cta", "callout", "looks"})
     sec = catalog_section()
-    assert [i["id"] for i in sec["listicles"]] == ["numbered_stack"] and "cards" not in sec   # product not built
+    assert [i["id"] for i in sec["listicles"]] == ["numbered_stack"] and [i["id"] for i in sec["overlays"]] == ["follow_cta"]   # callout not built
     assert [l["id"] for l in sec["looks"]] == ["pp_default", "pp_data", "pp_premium", "pp_hype"]
     assert any(f["id"] == "bebas" for f in sec["fonts"])
 
@@ -280,3 +281,25 @@ def test_logo_bug_needs_the_clients_logo(tmp_path):
     ctx = _run(tmp_path, {g: {"mode": "off"} for g in ("listicles", "charts", "cards")} |
                {"overlays": {"mode": "manual", "kinds": ["logo_bug"]}, "logo": str(logo)})
     assert "Logo Bug" in _placed(ctx)
+
+
+def test_client_given_product_and_reviews(tmp_path):
+    """Product card and star reviews only show what the client gave (photo, name, real reviews)."""
+    text = ("We just listed the Lakeview condo and it has a view of the whole lake from every room. Our clients "
+            "keep telling us the same thing and the reviews have been amazing this year so far. Call us today.")
+    g = {g: {"mode": "off"} for g in ("listicles", "charts", "overlays")} | {
+        "cards": {"mode": "manual", "kinds": ["product", "star_review"]},
+        "card_inputs": {"product": {"name": "Lakeview condo", "detail": "$1.2M", "image_path": "u/d/p.jpg"},
+                        "reviews": [{"text": "Sold in a week!", "name": "Sarah K.", "stars": 5},
+                                    {"text": "", "name": "empty", "stars": 3}]}}
+    ctx = _run(tmp_path, g, text)
+    note = _placed(ctx)
+    assert "Product Card" in note and note.count("Star Review") == 1          # the empty review is dropped
+    els = [s["args"]["element"] for s in ctx.steps if s["op"] == "add_graphic"]
+    prod = next(e for e in els if e["reason"].startswith("product card"))
+    assert prod["start"] == pytest.approx(ctx.T(4), abs=0.01)                # when "Lakeview" is said
+    texts = [k["props"]["spans"][0]["text"] for e in els for k in e.get("children", []) if k["type"] == "text"]
+    assert "Lakeview condo" in texts and "“Sold in a week!”" in texts
+    o = gp.GraphicsOptions.from_dict({"card_inputs": {"product": {"name": "x", "image": "C:/p.jpg"},
+                                                       "reviews": [{"text": "ok", "stars": 9}]}})
+    assert o.cards["reviews"][0]["stars"] == 5 and o.cards["product"]["image"] == "C:/p.jpg"

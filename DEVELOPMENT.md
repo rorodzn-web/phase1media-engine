@@ -1396,4 +1396,12 @@ zoom 1.26) vs v43 (without): the face holds one centred spot in every frame. Pre
   **Not built (stay "Soon" in HQ), on purpose:** product (needs a product photo), star_review (needs real reviews;
   the pack says only use real ones) - HQ has no input for either yet; callout (needs a point picked in the frame).
   45 of 48 Purple Pack graphics are live.
+- **Product card + Star review (2026-12-13, tested):** HQ's Graphics step now asks for them (owner: "Yes, add
+  inputs"): a product photo uploaded to the client's own footage folder (`<uid>/<draft>/_graphics/product.*`), a name
+  and a short line; up to three real reviews (text, name, 1-5 stars). HQ signs the photo into the payload
+  (`graphics_media.product_image_url`), `p1m job recipe` downloads it. The product card shows when the speaker names
+  the product (first word of its name), else once near 25 %; reviews show on "reviews / rated / testimonial", else
+  at 40 / 60 / 80 %, 3.5 s each, never overlapping other cards. Check render hormozi-dialed v50 (demo photo = a frame
+  of the owner's kickboxing reel, demo reviews). 47 of 48 pack graphics live; only Circle & Arrow Callout stays
+  "Soon" (it needs a point picked on the frame).
 

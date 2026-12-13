@@ -71,7 +71,8 @@ FONT_ALIASES = {"bebas_neue": "bebas"}
 TEXT_LIMITS = {"name": 40, "role": 60, "place": 40, "text": 60}
 
 # ids with a builder below; the catalog advertises them once a render was checked on the studio PC
-BUILT = {"tier_list", "vertical_timeline", "swipe_stack", "tabbed_categories", "highlight_bars", "growth_line",
+BUILT = {"product", "star_review",
+         "tier_list", "vertical_timeline", "swipe_stack", "tabbed_categories", "highlight_bars", "growth_line",
          "sparkline", "stacked_100", "leaderboard", "social_post", "comment_reply", "chat_thread", "logo_bug",
          "strike_list", "do_dont", "icon_grid", "podium_top3", "donut", "gauge", "pictogram", "quote",
          "chapter_card", "branded_wipe",
@@ -92,7 +93,9 @@ GRAPHICS_CHECKED: set[str] = {"numbered_stack", "checklist", "big_stat", "goal_p
                               # last batch (hormozi-dialed v46-v49)
                               "tier_list", "vertical_timeline", "swipe_stack", "tabbed_categories", "highlight_bars",
                               "growth_line", "sparkline", "stacked_100", "leaderboard", "social_post",
-                              "comment_reply", "chat_thread", "logo_bug"}
+                              "comment_reply", "chat_thread", "logo_bug",
+                              # client-given cards (hormozi-dialed v50: demo photo + demo reviews)
+                              "product", "star_review"}
 CHROME = {"progress_bar", "logo_bug", "countdown", "branded_wipe"}       # small corner / edge pieces, not counted
 
 
@@ -113,6 +116,7 @@ class GraphicsOptions:
     groups: dict[str, GroupPick] = field(default_factory=lambda: {g: GroupPick() for g in GROUPS})
     text: dict = field(default_factory=dict)
     logo: str | None = None              # local path of the client's logo (set by the job, never by HQ)
+    cards: dict = field(default_factory=dict)   # client-given product / reviews (_clean_card_inputs)
 
     @classmethod
     def from_dict(cls, d: dict | None) -> "GraphicsOptions":
@@ -145,6 +149,7 @@ class GraphicsOptions:
                 raise KeyError(f"unknown {g} id(s): {', '.join(bad)}")
             o.groups[g] = GroupPick(mode, kinds)
         o.text = _clean_text(d.get("overlay_text") or {})
+        o.cards = _clean_card_inputs(d.get("card_inputs") or {})
         lg = d.get("logo")
         o.logo = lg if isinstance(lg, str) and lg else None
         return o
@@ -1792,6 +1797,106 @@ def logo_bug(p: Plan, path: str) -> None:
                 enter=_mv("fade", 0.4), exit=kit.NONE)
 
 
+# ---------- client-given cards (2026-12-13): product photo + real reviews from HQ's Graphics step ----------
+REVIEW_CUES = {"review", "reviews", "rated", "rating", "stars", "testimonial", "testimonials"}
+
+
+def _clean_card_inputs(d: dict) -> dict:
+    out: dict = {}
+    pr = d.get("product")
+    if isinstance(pr, dict):
+        p = {k: " ".join(str(pr[k]).split())[:40] for k in ("name", "detail") if isinstance(pr.get(k), str)
+             and pr[k].strip()}
+        if isinstance(pr.get("image"), str) and pr["image"]:
+            p["image"] = pr["image"]                      # local path, set by `p1m job recipe` (never by HQ)
+        if p.get("name") or p.get("image"):
+            out["product"] = p
+    rv = []
+    for r in (d.get("reviews") or [])[:3]:
+        if not isinstance(r, dict) or not str(r.get("text", "")).strip():
+            continue
+        try:
+            stars = min(5, max(1, int(r.get("stars", 5))))
+        except (TypeError, ValueError):
+            stars = 5
+        rv.append({"text": " ".join(str(r["text"]).split())[:160],
+                   "name": " ".join(str(r.get("name", "")).split())[:40], "stars": stars})
+    if rv:
+        out["reviews"] = rv
+    return out
+
+
+def product_mention(ctx: Ctx, name: str) -> float | None:
+    """When the speaker first says the product's name (its first word of 3+ letters that isn't a filler)."""
+    keys = [w.lower() for w in re.findall(r"[A-Za-z0-9']+", name) if len(w) >= 3 and w.lower() not in STOP]
+    for i in range(len(ctx.words)):
+        if keys and _w(ctx, i) == keys[0]:
+            return ctx.T(i)
+    return None
+
+
+def product_card(p: Plan, prod: dict, a: float, b: float) -> None:
+    ctx, st = p.ctx, p.st
+    h = 0.14
+    y = _ui_band(ctx, a, b, h)
+    tile = round(h * 0.78 * ctx.height / ctx.width / 0.84, 4)          # square photo, 78 % of the card's height
+    kids = [_dark_bg(b - a)]
+    if prod.get("image"):
+        kids.append(_kid("photo", "media", 0.08, b - a, "the client's product photo", x=round(0.03 + tile / 2, 4),
+                         y=0.5, width=tile, height=0.78, z=1,
+                         props={"src": prod["image"], "kind": "image", "fit": "cover", "radius": 18},
+                         enter=_mv("pop", 0.25, "out_back")))
+    else:
+        kids += [_kid("tile", "shape", 0.08, b - a, "product tile", x=round(0.03 + tile / 2, 4), y=0.5, width=tile,
+                      height=0.78, z=1, props={"kind": "rounded", "radius": 18}, style={"fill": st.accent},
+                      enter=_mv("pop", 0.25, "out_back")),
+                 _kid("ico", "icon", 0.15, b - a, "product icon", x=round(0.03 + tile / 2, 4), y=0.5, z=2,
+                      props={"name": "home"}, style={"size": 0.05, "color": _ink_on(st.accent), "stroke_width": 2.2},
+                      enter=_mv("draw", 0.3))]
+    tx = round(0.07 + tile, 4)
+    name = prod.get("name", "")
+    kids.append(_kid("lab", "text", 0.12, b - a, "card label", x=tx, y=0.24, anchor=(0, 0.5), z=1,
+                     props={"align": "left", "spans": [_txt("FEATURED", 0.022, st.body, st.accent, tracking=0.12)]},
+                     enter=_mv("fade", 0.15)))
+    if name:
+        kids.append(_kid("name", "text", 0.16, b - a, "the product's name (client's text)", x=tx, y=0.5,
+                         anchor=(0, 0.5), z=1, props={"align": "left", "spans": [_txt(name, min(0.044, (0.9 - tx) * 0.84
+                                                                                          / max(kit.text_w(name, 1.0, st.head[0], st.head[1]), 1e-6)), st.head, BONE)]},
+                         enter=_mv("blur", 0.22)))
+    if prod.get("detail"):
+        kids.append(_kid("detail", "text", 0.25, b - a, "price / short line (client's text)", x=tx, y=0.78,
+                         anchor=(0, 0.5), z=1, props={"align": "left", "spans": [_txt(prod["detail"], 0.03, st.num,
+                                                                                      st.accent)]},
+                         enter=_mv("fade", 0.2)))
+    _group(ctx, a, b, 0.5, y, 0.84, h, f"product card: {name or 'the client’s product'} (client's photo and text)",
+           kids, sound=True)
+
+
+def star_review(p: Plan, r: dict, a: float, b: float) -> None:
+    ctx, st = p.ctx, p.st
+    h = 0.13
+    y = _ui_band(ctx, a, b, h)
+    text = "“" + r["text"] + "”"
+    size = min(0.034, 0.76 / max(kit.text_w(text, 1.0, st.body[0], st.body[1]), 1e-6))
+    kids = [_dark_bg(b - a)]
+    for k in range(5):
+        on = k < r["stars"]
+        kids.append(_kid(f"s{k}", "icon", round(0.08 + 0.06 * k, 3), b - a, f"star {k + 1}", x=round(0.07 + 0.065 * k, 4),
+                         y=0.24, z=1, props={"name": "star"},
+                         style={"size": 0.035, "color": st.accent if on else "rgba(244,241,234,0.35)",
+                                "fill": st.accent if on else "none", "stroke_width": 1.6},
+                         enter=_mv("pop", 0.2, "out_back")))
+    kids.append(_kid("q", "text", 0.35, b - a, "the review, word for word (client's text)", x=0.05, y=0.56,
+                     anchor=(0, 0.5), z=1, props={"align": "left", "spans": [_txt(text, size, st.body, BONE)]},
+                     enter=_mv("blur", 0.22)))
+    if r.get("name"):
+        kids.append(_kid("who", "text", 0.5, b - a, "who wrote it (client's text)", x=0.05, y=0.84, anchor=(0, 0.5),
+                         z=1, props={"align": "left", "spans": [_txt("— " + r["name"], 0.026, st.body, st.accent)]},
+                         enter=_mv("fade", 0.2)))
+    _group(ctx, a, b, 0.5, y, 0.84, h, f"star review: {r['stars']} stars (a real review the client gave)", kids,
+           sound=True)
+
+
 def build_graphics(ctx: Ctx, beats: Beats, graphics: dict | None) -> None:
     if not graphics:
         return
@@ -2003,6 +2108,34 @@ def build_graphics(ctx: Ctx, beats: Beats, graphics: dict | None) -> None:
                     txt.pop("name_tag", None)              # one name card, not two
         elif kp.mode == "manual" and "speaker_id" in kp.kinds and not nt_text.get("name"):
             ctx.notes.append("Speaker ID card: no name given in the Graphics step, so it was left out.")
+        prod = o.cards.get("product")
+        if prod and kp.allows("product"):                # the client's own product: when it's named, else early on
+            t = product_mention(ctx, prod.get("name", "")) or max(1.5, ctx.end * 0.25)
+            a = p.slot("cards", t, 3.5, t + 10)
+            if a is not None and all(p.free(g, a, a + 3.5) for g in ("charts", "listicles")):
+                product_card(p, prod, a, a + 3.5)
+                p.add("cards", "product", a, a + 3.5)
+        elif kp.mode == "manual" and "product" in kp.kinds:
+            ctx.notes.append("Product card: no product name or photo given in the Graphics step, so it was left out.")
+        reviews = o.cards.get("reviews") or []
+        if reviews and kp.allows("star_review"):          # real reviews only, as the client typed them
+            cue = next((ctx.T(i) for i in range(len(ctx.words)) if _w(ctx, i) in REVIEW_CUES), None)
+            starts = [cue] if cue is not None else []
+            starts += [ctx.end * f for f in (0.4, 0.6, 0.8)]
+            placed_r, last = 0, -99.0
+            for t in starts:
+                if placed_r >= len(reviews):
+                    break
+                a = p.slot("cards", max(t, last + 4.0), 3.5, max(t, last + 4.0) + 6)
+                if a is None or a + 3.5 > ctx.end - 0.5:
+                    continue
+                if all(p.free(g, a, a + 3.5) for g in ("charts", "listicles")):
+                    star_review(p, reviews[placed_r], a, a + 3.5)
+                    p.add("cards", "star_review", a, a + 3.5)
+                    placed_r, last = placed_r + 1, a
+        elif kp.mode == "manual" and "star_review" in kp.kinds:
+            ctx.notes.append("Star review: no review given in the Graphics step, so it was left out (only real "
+                             "reviews are shown).")
         for ev in (find_dates(ctx) if kp.allows("event_card") else []):
             a, b = ev["at"], trim(ctx.E(ev["words"][-1]), min(ctx.end, ctx.E(ev["words"][-1]) + 2.4))
             if fits(a, b):

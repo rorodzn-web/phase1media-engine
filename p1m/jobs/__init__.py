@@ -406,15 +406,15 @@ def state_pull(project_id: str, log=print) -> Path | None:
     return out
 
 
-def fetch_brand_logo(url: str, folder: Path, max_bytes: int = 10_000_000) -> Path | None:
+def fetch_brand_logo(url: str, folder: Path, max_bytes: int = 10_000_000, stem: str = "logo") -> Path | None:
     """Download the client's logo (signed HQ link) once into the job's project folder. Images only (PNG / JPEG /
     WebP / SVG by content type); anything else, or a failure, returns None and the logo bug is skipped."""
     import urllib.request
     types = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "image/svg+xml": ".svg"}
     folder.mkdir(parents=True, exist_ok=True)
     for ext in types.values():
-        if (folder / f"logo{ext}").exists():
-            return folder / f"logo{ext}"
+        if (folder / f"{stem}{ext}").exists():
+            return folder / f"{stem}{ext}"
     try:
         with urllib.request.urlopen(url, timeout=30) as r:
             ext = types.get((r.headers.get("Content-Type") or "").split(";")[0].strip().lower())
@@ -423,6 +423,6 @@ def fetch_brand_logo(url: str, folder: Path, max_bytes: int = 10_000_000) -> Pat
         return None
     if not ext or len(data) > max_bytes or not data:
         return None
-    out = folder / f"logo{ext}"
+    out = folder / f"{stem}{ext}"
     out.write_bytes(data)
     return out

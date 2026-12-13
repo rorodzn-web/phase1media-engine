@@ -77,6 +77,9 @@ Signed URLs are therefore always fresh.
   its unit, a tip); ids it can't build yet are skipped with a note, and a malformed block is ignored with a note.
 - `brand.logo_url` (since 2026-12-13): a 7-day signed link to the client's Brand Assets logo, sent only when the
   Graphics step picked the Logo bug. `p1m job recipe` downloads it into `projects/<p>/brand/` (images only).
+- `selection.graphics.card_inputs` = `{product?: {name, detail?, image_path?}, reviews?: [{text, name, stars}]}`, the
+  client's own product and real reviews; `graphics_media.product_image_url` is the signed photo link, downloaded by
+  `p1m job recipe` like the logo. The engine shows only what is given, never invents a product or a review.
 - With `reference_url` (or a reference clip), the style comes from the reference instead of `selection.style`.
 
 ## 3. App endpoints
