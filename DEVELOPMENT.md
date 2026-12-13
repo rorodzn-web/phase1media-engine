@@ -1405,3 +1405,12 @@ zoom 1.26) vs v43 (without): the face holds one centred spot in every frame. Pre
   of the owner's kickboxing reel, demo reviews). 47 of 48 pack graphics live; only Circle & Arrow Callout stays
   "Soon" (it needs a point picked on the frame).
 
+
+## Virality checker reel measurement (2026-12-13, HQ research engine)
+- `p1m/jobs/research.py` + `Worker.research_once()`: when the studio PC has no edits, it claims one `analyse_reel` job from
+  HQ (`/api/public/research-claim`, same machine token), downloads the Meta-provided video (Meta CDN hosts only, ≤200 MB),
+  measures facts only — duration, ffmpeg scene cuts, faster-whisper `large-v3` transcript (no VAD, no prompt, so the
+  opening words are kept), spoken hook (first sentence, ≤6 s / 25 words), words per minute, OCR on-screen text — deletes
+  the video, and posts the facts to `/api/public/research-result`. HQ keeps these facts apart from AI hypotheses.
+- Tested: `tests/test_research.py` (11), plus a real public reel measured end to end on this PC (78 s reel, ~110 s,
+  cache folder empty afterwards). Status: tested locally; live loop pending HQ deploy.

@@ -206,7 +206,8 @@ def test_worker_drains_the_queue_without_waiting_between_jobs(app, monkeypatch):
     w.loop(once=True)
     assert ran == ["claude.log", "claude.log"] and not app.queue and not slept
     paths = [c[0].rsplit("-", 1)[-1] for c in app.calls]
-    assert paths == ["heartbeat", "claim"] * 3                   # idle beat before every claim; last claim is empty
+    assert paths == ["heartbeat", "claim"] * 3 + ["claim"]       # idle beat before every claim; last claim is empty
+    assert app.calls[-1][0] == "/api/public/research-claim"       # then, idle, it asks for a reel to measure
     assert all(c[1]["status"] == "idle" for c in app.calls if c[0].endswith("heartbeat"))
 
 
@@ -239,7 +240,8 @@ def test_worker_without_claude_takes_only_manual_edits_when_the_app_routes_by_ca
                  log=lambda *a: None)
     monkeypatch.setattr(w, "_run", lambda d, cmd, name: ran.append(name) or 0)
     w.loop(once=True)
-    assert [c[0] for c in app.calls] == ["/api/public/worker-heartbeat", "/api/public/worker-claim"] * 2
+    assert [c[0] for c in app.calls] == (["/api/public/worker-heartbeat", "/api/public/worker-claim"] * 2
+                                         + ["/api/public/research-claim"])   # idle: ask for a reel to measure
     assert app.calls[1][1]["capabilities"] == ["manual_edit"]
     assert ran == ["manual.log"] and app.queue[0]["job"] == "video_edit"      # the AI edit stays for the cloud
 

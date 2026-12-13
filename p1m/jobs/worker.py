@@ -144,6 +144,31 @@ class Worker:
         return self._run(d, [claude, "-p", PROMPT.format(job_dir=str(d)), "--permission-mode", "acceptEdits",
                              "--allowedTools", "Bash,Read,Write,Edit,Glob,Grep,Skill"], "claude.log")
 
+    def research_once(self) -> bool:
+        """Virality checker: measure one reel a client picked (facts only; see p1m/jobs/research.py)."""
+        code, data = _post(f"{self.base}/api/public/research-claim", self.auth, {"machine_id": self.machine})
+        if code == 404:
+            return False                      # app without the research engine
+        if code != 200:
+            raise P1MError(f"research claim refused (HTTP {code})")
+        job = data.get("job")
+        if not job:
+            return False
+        if self.dry:
+            self.log(f"[worker] dry run: research job {job.get('job_id')} not measured")
+            return True
+        from . import research
+        body: dict = {"machine_id": self.machine, "job_id": job["job_id"], "token": job["token"]}
+        try:
+            self.heartbeat("busy")
+            body["observed"] = research.run(job, log=self.log)
+        except Exception as e:  # noqa: BLE001 - report the failure, never crash the loop
+            body["error"] = str(e)[:300]
+            self.log(f"[worker] research job failed: {e}")
+        code, _ = _post(f"{self.base}/api/public/research-result", self.auth, body, timeout=60)
+        self.log(f"[worker] research result for reel {job.get('reel_id')}: HTTP {code}")
+        return True
+
     def _run(self, d: Path, cmd: list[str], log_name: str) -> int:
         with KeepAwake(), open(d / log_name, "w", encoding="utf-8") as logf:
             p = subprocess.Popen(cmd, cwd=ENGINE_ROOT, stdout=logf, stderr=subprocess.STDOUT)
@@ -194,6 +219,8 @@ class Worker:
                         self.run_job(job)
                         st = self.heartbeat("idle")
                         job = None if st.get("paused") else self.claim()
+                    if not st.get("paused"):
+                        self.research_once()  # edits first; when idle, measure one picked reel
             except Exception as e:  # noqa: BLE001 - never die on a network blip
                 self.log(f"[worker] {e}")
             if once:
