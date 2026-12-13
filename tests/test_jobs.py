@@ -113,6 +113,12 @@ def test_v2_payload_orders_clips_and_keeps_secrets_out_of_public_view(app):
     assert TOKEN not in pub and "/f/" not in pub                       # no token, no signed URLs
 
 
+def test_v2_style_object_is_read_as_its_preset_id(app):
+    p = payload(app.base)
+    p["selection"] = {**p["selection"], "style": {"preset": "page_cuts"}}     # the app's current shape
+    assert jobs.parse_payload(p).selection["style"] == "page_cuts"
+
+
 def test_v1_payload_maps_the_old_create_page(app):
     job = jobs.parse_payload(payload(app.base, v=1))
     assert job.version == 1 and [c["order"] for c in job.clips] == [1, 2]
@@ -188,6 +194,22 @@ def test_worker_heartbeat_claim_and_dry_run_saves_the_job_without_secrets_in_log
     assert not any(TOKEN in ln or WTOKEN in ln for ln in lines)
 
 
+def test_worker_drains_the_queue_without_waiting_between_jobs(app, monkeypatch):
+    app.queue += [payload(app.base), payload(app.base, project_id="99999999-2222-3333-4444-555555555555")]
+    ran, slept = [], []
+    monkeypatch.setattr(W.time, "sleep", slept.append)
+    w = W.Worker({"P1M_WORKER_TOKEN": WTOKEN, "P1M_WORKER_MACHINE": "studio-pc", "P1M_APP_URL": app.base},
+                 log=lambda *a: None)
+    monkeypatch.setattr(w, "ready", lambda: True)
+    monkeypatch.setattr(W, "find_claude", lambda env: "claude")
+    monkeypatch.setattr(w, "_run", lambda d, cmd, name: ran.append(name) or 0)
+    w.loop(once=True)
+    assert ran == ["claude.log", "claude.log"] and not app.queue and not slept
+    paths = [c[0].rsplit("-", 1)[-1] for c in app.calls]
+    assert paths == ["heartbeat", "claim"] * 3                   # idle beat before every claim; last claim is empty
+    assert all(c[1]["status"] == "idle" for c in app.calls if c[0].endswith("heartbeat"))
+
+
 def test_worker_with_a_wrong_token_never_claims(app):
     lines = []
     W.Worker({"P1M_WORKER_TOKEN": "d" * 64, "P1M_WORKER_MACHINE": "studio-pc", "P1M_APP_URL": app.base},
@@ -217,7 +239,7 @@ def test_worker_without_claude_takes_only_manual_edits_when_the_app_routes_by_ca
                  log=lambda *a: None)
     monkeypatch.setattr(w, "_run", lambda d, cmd, name: ran.append(name) or 0)
     w.loop(once=True)
-    assert [c[0] for c in app.calls] == ["/api/public/worker-heartbeat", "/api/public/worker-claim"]
+    assert [c[0] for c in app.calls] == ["/api/public/worker-heartbeat", "/api/public/worker-claim"] * 2
     assert app.calls[1][1]["capabilities"] == ["manual_edit"]
     assert ran == ["manual.log"] and app.queue[0]["job"] == "video_edit"      # the AI edit stays for the cloud
 

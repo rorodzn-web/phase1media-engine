@@ -13,6 +13,7 @@
         "bold_pop",
         "gold_heroes",
         "clean_lower_third",
+        "custom",
         "none"
       ],
       "captions_locked": false,
@@ -37,6 +38,7 @@
         "gold_heroes",
         "behind_subject",
         "bold_pop",
+        "custom",
         "none"
       ],
       "captions_locked": false,
@@ -79,6 +81,7 @@
       "captions_allowed": [
         "gold_dusk_lockups",
         "clean_lower_third",
+        "custom",
         "none"
       ],
       "captions_locked": false,
@@ -103,6 +106,7 @@
         "editorial_serif",
         "clean_lower_third",
         "behind_subject",
+        "custom",
         "none"
       ],
       "captions_locked": false,
@@ -128,6 +132,7 @@
         "clean_lower_third",
         "behind_subject",
         "bold_pop",
+        "custom",
         "none"
       ],
       "captions_locked": false,
@@ -152,7 +157,8 @@
       "captions_allowed": [
         "none",
         "clean_lower_third",
-        "bold_pop"
+        "bold_pop",
+        "custom"
       ],
       "captions_locked": false,
       "effects_default": [],
@@ -230,6 +236,25 @@
         "poster": "previews/captions/clean_lower_third.jpg",
         "loop": "previews/captions/clean_lower_third.mp4",
         "loop_webm": "previews/captions/clean_lower_third.webm"
+      }
+    },
+    {
+      "id": "custom",
+      "label": "Build your own",
+      "blurb": "Pick the font pairing, colour, finish, words on screen and placement.",
+      "cost_note": "Placements behind your head mask your head - slower on the cloud.",
+      "styles": [
+        "talking_head",
+        "page_cuts",
+        "gold_dusk",
+        "editorial",
+        "property_promo",
+        "kb_fast"
+      ],
+      "preview": {
+        "poster": "previews/captions/custom.jpg",
+        "loop": "previews/captions/custom.mp4",
+        "loop_webm": "previews/captions/custom.webm"
       }
     },
     {
@@ -1397,8 +1422,829 @@
       "license": "CC0-1.0",
       "synthetic": false,
       "preview": "previews/sounds/real_bass_boom_lordhannes_hit.m4a"
+    },
+    {
+      "id": "real/jingle_bells_toddcircle.mp3",
+      "label": "jingle bells jingling (CC0)",
+      "tags": [
+        "bells",
+        "jingle",
+        "holiday",
+        "christmas",
+        "intro"
+      ],
+      "duration": 13.674,
+      "license": "CC0-1.0",
+      "synthetic": false,
+      "preview": "previews/sounds/real_jingle_bells_toddcircle.m4a"
+    },
+    {
+      "id": "real/sleigh_bells_zott820.mp3",
+      "label": "sleigh bells (CC0)",
+      "tags": [
+        "bells",
+        "sleigh",
+        "holiday",
+        "christmas",
+        "intro"
+      ],
+      "duration": 23.647,
+      "license": "CC0-1.0",
+      "synthetic": false,
+      "preview": "previews/sounds/real_sleigh_bells_zott820.m4a"
     }
   ],
+  "caption_system": {
+    "version": 1,
+    "looks": [
+      {
+        "id": "gold_page",
+        "label": "Gold Page",
+        "blurb": "Heavy caps hero words with clean bold white captions.",
+        "pay": {
+          "f": "League Spartan",
+          "w": 900,
+          "case": "upper",
+          "tr": -0.02
+        },
+        "small": {
+          "f": "Poppins",
+          "w": 700,
+          "case": "none",
+          "tr": -0.02
+        },
+        "default_color": "honey",
+        "default_finish": "glow",
+        "default_placement": "behind_chest"
+      },
+      {
+        "id": "bold",
+        "label": "Bold",
+        "blurb": "One heavy rounded sans, lowercase, as spoken.",
+        "pay": {
+          "f": "Montserrat",
+          "w": 900,
+          "case": "lower",
+          "tr": -0.03
+        },
+        "small": {
+          "f": "Montserrat",
+          "w": 800,
+          "case": "lower",
+          "tr": -0.02
+        },
+        "default_color": "boldorange",
+        "default_finish": "glow",
+        "default_placement": "overlap"
+      },
+      {
+        "id": "dusk",
+        "label": "Gold Dusk",
+        "blurb": "Tall condensed headline words with bold white setups.",
+        "pay": {
+          "f": "Anton",
+          "w": 400,
+          "case": "upper",
+          "tr": 0.0
+        },
+        "small": {
+          "f": "Poppins",
+          "w": 700,
+          "case": "none",
+          "tr": -0.02
+        },
+        "default_color": "dusk",
+        "default_finish": "glow",
+        "default_placement": "stacked"
+      },
+      {
+        "id": "property",
+        "label": "Property Hero",
+        "blurb": "Wide extra-bold caps with thin running captions.",
+        "pay": {
+          "f": "Montserrat",
+          "w": 900,
+          "case": "upper",
+          "tr": -0.02
+        },
+        "small": {
+          "f": "Inter",
+          "w": 400,
+          "case": "none",
+          "tr": -0.01
+        },
+        "default_color": "plum",
+        "default_finish": "standard",
+        "default_placement": "behind_chest"
+      },
+      {
+        "id": "editorial",
+        "label": "Editorial Serif",
+        "blurb": "A luxury serif for the big words, light captions.",
+        "pay": {
+          "f": "Bodoni Moda",
+          "w": 700,
+          "case": "title",
+          "tr": 0.0
+        },
+        "small": {
+          "f": "Inter",
+          "w": 300,
+          "case": "none",
+          "tr": -0.01
+        },
+        "default_color": "lavender",
+        "default_finish": "standard",
+        "default_placement": "behind_chest"
+      },
+      {
+        "id": "p1m1",
+        "label": "Editorial Mix",
+        "blurb": "Italic serif big words with light sans captions.",
+        "pay": {
+          "f": "Instrument Serif",
+          "w": 400,
+          "case": "none",
+          "tr": 0.0,
+          "i": true
+        },
+        "small": {
+          "f": "Inter",
+          "w": 300,
+          "case": "none",
+          "tr": -0.01
+        },
+        "default_color": "lavender",
+        "default_finish": "standard",
+        "default_placement": "behind_chest"
+      },
+      {
+        "id": "expressive",
+        "label": "Expressive",
+        "blurb": "Loud heavy caps for skits and big personalities.",
+        "pay": {
+          "f": "Archivo Black",
+          "w": 400,
+          "case": "upper",
+          "tr": -0.02
+        },
+        "small": {
+          "f": "Poppins",
+          "w": 700,
+          "case": "none",
+          "tr": -0.02
+        },
+        "default_color": "sunsetdeep",
+        "default_finish": "glow",
+        "default_placement": "above_head"
+      }
+    ],
+    "default_look": "gold_page",
+    "colors": [
+      {
+        "id": "honey",
+        "family": "gold",
+        "name": "Honey Gold",
+        "gradient": [
+          "#FFE07A",
+          "#F5A524"
+        ],
+        "angle": 90,
+        "color": null,
+        "glow": "#F5A524",
+        "flat": "#FAC34F"
+      },
+      {
+        "id": "dusk",
+        "family": "gold",
+        "name": "Dusk Gold",
+        "gradient": null,
+        "angle": null,
+        "color": "#F5CC11",
+        "glow": "#DEB20D",
+        "flat": "#F5CC11"
+      },
+      {
+        "id": "deepgold",
+        "family": "gold",
+        "name": "Deep Gold",
+        "gradient": [
+          "#E0A21C",
+          "#B97409"
+        ],
+        "angle": 90,
+        "color": null,
+        "glow": "#E0A21C",
+        "flat": "#CD8B13"
+      },
+      {
+        "id": "champagne",
+        "family": "gold",
+        "name": "Champagne Gold",
+        "gradient": [
+          "#FFF0A6",
+          "#F5E14B",
+          "#C9A23A"
+        ],
+        "angle": 180,
+        "color": null,
+        "glow": "#F5E14B",
+        "flat": "#F5E14B"
+      },
+      {
+        "id": "olive",
+        "family": "gold",
+        "name": "Olive Gold",
+        "gradient": [
+          "#D8CA86",
+          "#9C8F55",
+          "#6B5F3D"
+        ],
+        "angle": 180,
+        "color": null,
+        "glow": "#B0A365",
+        "flat": "#9C8F55"
+      },
+      {
+        "id": "sunset",
+        "family": "warm",
+        "name": "Sunset",
+        "gradient": [
+          "#FF7835",
+          "#FFA500"
+        ],
+        "angle": 90,
+        "color": null,
+        "glow": "#FF7835",
+        "flat": "#FF8F1B"
+      },
+      {
+        "id": "sunsetdeep",
+        "family": "warm",
+        "name": "Sunset Deep",
+        "gradient": [
+          "#FFC61A",
+          "#FF7A3D"
+        ],
+        "angle": 90,
+        "color": null,
+        "glow": "#FF7A3D",
+        "flat": "#FFA02C"
+      },
+      {
+        "id": "boldorange",
+        "family": "warm",
+        "name": "Bold Orange",
+        "gradient": null,
+        "angle": null,
+        "color": "#F15A07",
+        "glow": "#F15A07",
+        "flat": "#F15A07"
+      },
+      {
+        "id": "fire",
+        "family": "warm",
+        "name": "Fire",
+        "gradient": [
+          "#FF3838",
+          "#FFAD00"
+        ],
+        "angle": 90,
+        "color": null,
+        "glow": "#FF6A1C",
+        "flat": "#FF731C"
+      },
+      {
+        "id": "swissorange",
+        "family": "warm",
+        "name": "Swiss Orange",
+        "gradient": null,
+        "angle": null,
+        "color": "#E6905C",
+        "glow": "#E6905C",
+        "flat": "#E6905C"
+      },
+      {
+        "id": "electric",
+        "family": "cool",
+        "name": "Electric",
+        "gradient": [
+          "#00A8FF",
+          "#00E5FF"
+        ],
+        "angle": 90,
+        "color": null,
+        "glow": "#00A8FF",
+        "flat": "#00C7FF"
+      },
+      {
+        "id": "electricdeep",
+        "family": "cool",
+        "name": "Electric Deep",
+        "gradient": [
+          "#00BFFF",
+          "#4A86FF"
+        ],
+        "angle": 90,
+        "color": null,
+        "glow": "#4A86FF",
+        "flat": "#25A3FF"
+      },
+      {
+        "id": "aqua",
+        "family": "cool",
+        "name": "Aqua Green",
+        "gradient": [
+          "#4DFFE4",
+          "#1FE58E"
+        ],
+        "angle": 90,
+        "color": null,
+        "glow": "#2AF5C0",
+        "flat": "#36F2B9"
+      },
+      {
+        "id": "teal",
+        "family": "cool",
+        "name": "Teal",
+        "gradient": [
+          "#D9F7FF",
+          "#5BB6D6",
+          "#2F7FA3"
+        ],
+        "angle": 180,
+        "color": null,
+        "glow": "#5BB6D6",
+        "flat": "#5BB6D6"
+      },
+      {
+        "id": "ice",
+        "family": "cool",
+        "name": "Ice",
+        "gradient": [
+          "#FFFFFF",
+          "#70D6FF"
+        ],
+        "angle": 90,
+        "color": null,
+        "glow": "#70D6FF",
+        "flat": "#B8EBFF"
+      },
+      {
+        "id": "neon",
+        "family": "cool",
+        "name": "Neon",
+        "gradient": [
+          "#00E5FF",
+          "#C5FF36"
+        ],
+        "angle": 90,
+        "color": null,
+        "glow": "#5CF29A",
+        "flat": "#63F29B"
+      },
+      {
+        "id": "neonpink",
+        "family": "cool",
+        "name": "Neon Pink",
+        "gradient": [
+          "#FF5FCF",
+          "#FFB3EC",
+          "#A8FEFC"
+        ],
+        "angle": 90,
+        "color": null,
+        "glow": "#FF5FCF",
+        "flat": "#FFB3EC"
+      },
+      {
+        "id": "volt",
+        "family": "cool",
+        "name": "Volt",
+        "gradient": null,
+        "angle": null,
+        "color": "#D4FF3A",
+        "glow": "#D4FF3A",
+        "flat": "#D4FF3A"
+      },
+      {
+        "id": "lavender",
+        "family": "purple",
+        "name": "Lavender",
+        "gradient": [
+          "#EADFFF",
+          "#A98BE0",
+          "#6E4AA8"
+        ],
+        "angle": 180,
+        "color": null,
+        "glow": "#A98BE0",
+        "flat": "#A98BE0"
+      },
+      {
+        "id": "purple",
+        "family": "purple",
+        "name": "Purple",
+        "gradient": [
+          "#9A6CC0",
+          "#74468E",
+          "#5A2F73"
+        ],
+        "angle": 180,
+        "color": null,
+        "glow": "#9A6CC0",
+        "flat": "#74468E"
+      },
+      {
+        "id": "violet",
+        "family": "purple",
+        "name": "Violet",
+        "gradient": [
+          "#6366F1",
+          "#D946EF"
+        ],
+        "angle": 90,
+        "color": null,
+        "glow": "#9D56F0",
+        "flat": "#9E56F0"
+      },
+      {
+        "id": "plum",
+        "family": "purple",
+        "name": "Luxe Plum",
+        "gradient": [
+          "#C59ACE",
+          "#381849"
+        ],
+        "angle": 180,
+        "color": null,
+        "glow": "#C59ACE",
+        "flat": "#7F598C"
+      },
+      {
+        "id": "rose",
+        "family": "light",
+        "name": "Rose",
+        "gradient": [
+          "#FFF1EC",
+          "#F2BDB5",
+          "#D9959A"
+        ],
+        "angle": 180,
+        "color": null,
+        "glow": "#F2BDB5",
+        "flat": "#F2BDB5"
+      },
+      {
+        "id": "silk",
+        "family": "light",
+        "name": "White Silk",
+        "gradient": [
+          "#FFFFFF",
+          "#F2EEF8",
+          "#D9D2E6"
+        ],
+        "angle": 180,
+        "color": null,
+        "glow": "#FFFFFF",
+        "flat": "#F2EEF8"
+      },
+      {
+        "id": "white",
+        "family": "light",
+        "name": "White",
+        "gradient": null,
+        "angle": null,
+        "color": "#FFFFFF",
+        "glow": "#FFFFFF",
+        "flat": "#FFFFFF"
+      }
+    ],
+    "color_families": [
+      {
+        "id": "gold",
+        "label": "Gold"
+      },
+      {
+        "id": "warm",
+        "label": "Orange & red"
+      },
+      {
+        "id": "cool",
+        "label": "Blue, aqua & neon"
+      },
+      {
+        "id": "purple",
+        "label": "Purple"
+      },
+      {
+        "id": "light",
+        "label": "Soft & white"
+      }
+    ],
+    "finishes": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "blurb": "The colour as the style draws it, with a soft shadow."
+      },
+      {
+        "id": "glow",
+        "label": "Soft glow",
+        "blurb": "A soft glow in the word's own colour."
+      },
+      {
+        "id": "flat",
+        "label": "Flat",
+        "blurb": "One solid colour. No gradient, shadow or glow."
+      }
+    ],
+    "white_finishes": [
+      {
+        "id": "shadow",
+        "label": "Soft shadow",
+        "blurb": "Reads on any background."
+      },
+      {
+        "id": "glow",
+        "label": "Soft white glow",
+        "blurb": "A gentle halo. Best on darker footage."
+      }
+    ],
+    "words": [
+      {
+        "id": 1,
+        "label": "One word at a time",
+        "blurb": "Hard swap on every word."
+      },
+      {
+        "id": 3,
+        "label": "Up to 3 words",
+        "blurb": "Words build in as they are said, then the line clears."
+      },
+      {
+        "id": 5,
+        "label": "Up to 5 words",
+        "blurb": "Longer phrases for calm reels."
+      }
+    ],
+    "words_default": 3,
+    "placements": [
+      {
+        "id": "behind_chest",
+        "label": "Behind the head + chest captions",
+        "blurb": "Big words behind your head, white words in front of your chest.",
+        "mask": true,
+        "preview": [
+          {
+            "k": "pay",
+            "t": "sold",
+            "layer": "behind",
+            "x": 0.5,
+            "y": 0.305,
+            "fit": 0.8,
+            "max": 0.3
+          },
+          {
+            "k": "small",
+            "t": "in nine days",
+            "layer": "front",
+            "x": 0.5,
+            "y": 0.725,
+            "fit": 0.84,
+            "max": 0.08
+          }
+        ],
+        "shift": 0.0
+      },
+      {
+        "id": "stacked",
+        "label": "Stacked lockup",
+        "blurb": "A short white setup over the head, the big word behind it.",
+        "mask": true,
+        "preview": [
+          {
+            "k": "small",
+            "t": "Wake up to",
+            "layer": "front",
+            "x": 0.5,
+            "y": 0.2,
+            "fit": 0.6,
+            "max": 0.088
+          },
+          {
+            "k": "pay",
+            "t": "views",
+            "layer": "behind",
+            "x": 0.5,
+            "y": 0.32,
+            "fit": 0.79,
+            "max": 0.34
+          }
+        ],
+        "shift": 0.0
+      },
+      {
+        "id": "overlap",
+        "label": "Overlapping setup word",
+        "blurb": "A small word sits on the big word's shoulders, both behind your head.",
+        "mask": true,
+        "preview": [
+          {
+            "k": "pay",
+            "t": "listed",
+            "layer": "behind",
+            "x": 0.5,
+            "y": 0.305,
+            "fit": 0.88,
+            "max": 0.34
+          },
+          {
+            "k": "setup",
+            "t": "just",
+            "layer": "behind",
+            "x": 0.5,
+            "y": 0.222,
+            "fit": 0.44,
+            "max": 0.15
+          }
+        ],
+        "shift": 0.0
+      },
+      {
+        "id": "above_head",
+        "label": "Above the head",
+        "blurb": "Big words in the space above your head. No masking, the fastest option.",
+        "mask": false,
+        "preview": [
+          {
+            "k": "pay",
+            "t": "sold",
+            "layer": "front",
+            "x": 0.5,
+            "y": 0.19,
+            "fit": 0.72,
+            "max": 0.22
+          },
+          {
+            "k": "small",
+            "t": "in nine days",
+            "layer": "front",
+            "x": 0.5,
+            "y": 0.725,
+            "fit": 0.84,
+            "max": 0.08
+          }
+        ],
+        "shift": 0.0
+      },
+      {
+        "id": "all_behind",
+        "label": "Every word behind the head",
+        "blurb": "Every word big and behind your head, one at a time. The slowest to render.",
+        "mask": true,
+        "preview": [
+          {
+            "k": "pay",
+            "t": "listed",
+            "layer": "behind",
+            "x": 0.5,
+            "y": 0.3,
+            "fit": 0.86,
+            "max": 0.32
+          }
+        ],
+        "shift": 0.0
+      },
+      {
+        "id": "centered",
+        "label": "Centered",
+        "blurb": "White words centred just under your chin; key words in colour.",
+        "mask": false,
+        "preview": [
+          {
+            "k": "small",
+            "t": "this home just",
+            "layer": "front",
+            "x": 0.5,
+            "y": 0.585,
+            "fit": 0.84,
+            "max": 0.095
+          },
+          {
+            "k": "pay",
+            "t": "sold",
+            "layer": "front",
+            "x": 0.5,
+            "y": 0.65,
+            "fit": 0.4,
+            "max": 0.11
+          }
+        ],
+        "shift": 0.0
+      },
+      {
+        "id": "lower_third",
+        "label": "Lower third",
+        "blurb": "One calm line near the bottom; key words in colour.",
+        "mask": false,
+        "preview": [
+          {
+            "k": "small",
+            "t": "a home that feels like you",
+            "layer": "front",
+            "x": 0.5,
+            "y": 0.742,
+            "fit": 0.84,
+            "max": 0.058
+          }
+        ],
+        "shift": 0.0
+      },
+      {
+        "id": "hook_title",
+        "label": "Hook title at the top",
+        "blurb": "A title stays at the top for the whole reel, white captions at the chest.",
+        "mask": false,
+        "preview": [
+          {
+            "k": "small",
+            "t": "3 things buyers",
+            "layer": "front",
+            "x": 0.5,
+            "y": 0.155,
+            "fit": 0.66,
+            "max": 0.084
+          },
+          {
+            "k": "pay",
+            "t": "miss",
+            "layer": "front",
+            "x": 0.5,
+            "y": 0.212,
+            "fit": 0.4,
+            "max": 0.15
+          },
+          {
+            "k": "small",
+            "t": "first, the roof",
+            "layer": "front",
+            "x": 0.5,
+            "y": 0.725,
+            "fit": 0.84,
+            "max": 0.08
+          }
+        ],
+        "shift": 0.0
+      },
+      {
+        "id": "free_side",
+        "label": "Free side",
+        "blurb": "For speakers framed to one side: the words fill the empty side.",
+        "mask": false,
+        "preview": [
+          {
+            "k": "small",
+            "t": "just",
+            "layer": "front",
+            "x": 0.55,
+            "y": 0.35,
+            "fit": 0.2,
+            "max": 0.08,
+            "left": true
+          },
+          {
+            "k": "pay",
+            "t": "sold",
+            "layer": "front",
+            "x": 0.55,
+            "y": 0.41,
+            "fit": 0.33,
+            "max": 0.14,
+            "left": true
+          },
+          {
+            "k": "small",
+            "t": "in nine days",
+            "layer": "front",
+            "x": 0.55,
+            "y": 0.475,
+            "fit": 0.3,
+            "max": 0.054,
+            "left": true
+          }
+        ],
+        "shift": -0.19
+      }
+    ],
+    "glow_blur": 14,
+    "shadow": {
+      "x": 0,
+      "y": 4,
+      "blur": 14,
+      "color": "rgba(0,0,0,0.55)"
+    }
+  },
   "reference": {
     "accepts": [
       "instagram_url",

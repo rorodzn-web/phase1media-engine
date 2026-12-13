@@ -98,7 +98,14 @@ def no_captions(ctx: Ctx, beats: Beats, intensity: str) -> None:
     _hide_burn_in(ctx)
 
 
+def custom(ctx: Ctx, beats: Beats, intensity: str) -> None:
+    """The client's own caption build (look, colour, finish, words on screen, placement): caption_system.custom."""
+    from .caption_system import custom as run
+    run(ctx, beats, intensity)
+
+
 PRESETS: dict[str, Callable[[Ctx, Beats, str], None]] = {
+    "custom": custom,
     "bold_pop": bold_pop,
     "behind_subject": behind_subject,
     "gold_heroes": gold_heroes,

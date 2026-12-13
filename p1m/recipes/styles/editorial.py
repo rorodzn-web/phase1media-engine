@@ -38,7 +38,7 @@ def editorial_serif(ctx: Ctx, beats: Beats, intensity: str) -> None:
 SPEC = StyleSpec(
     id="editorial", label="Editorial", skill="p1m1",
     captions_default="editorial_serif",
-    captions_allowed=["editorial_serif", "clean_lower_third", "behind_subject", "none"],
+    captions_allowed=["editorial_serif", "clean_lower_third", "behind_subject", "custom", "none"],
     effects_default=["subtle_zoom"],
     own_captions={"editorial_serif": editorial_serif},
     punch_scale=1.06, texture=(0.12, 0.05),

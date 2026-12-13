@@ -254,6 +254,10 @@ class MaskSequence:
         self.dir = Path(cache_dir)
         self.meta = json.loads((self.dir / "meta.json").read_text())
         self._cache: dict[int, np.ndarray] = {}
+        self.head = None                       # HeadSequence when the head close-up pass exists (crisp masks)
+        from .head_pass import HEAD_VERSION, HeadSequence
+        if (self.dir / HEAD_VERSION / "meta.json").exists():
+            self.head = HeadSequence(self.dir / HEAD_VERSION)
 
     def covers(self, src_t: float) -> bool:
         return self.meta["t0"] - 0.5 / self.meta["fps"] <= src_t < self.meta["t1"] + 0.5 / self.meta["fps"]

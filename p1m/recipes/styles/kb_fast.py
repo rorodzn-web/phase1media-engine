@@ -219,6 +219,6 @@ def before(ctx: Ctx, beats: Beats, sel: Selection) -> None:
 
 SPEC = StyleSpec(
     id="kb_fast", label="KB Fast", skill="kb-fast",
-    captions_default="none", captions_allowed=["none", "clean_lower_third", "bold_pop"],
+    captions_default="none", captions_allowed=["none", "clean_lower_third", "bold_pop", "custom"],
     effects_default=[], before=before, texture=(0.0, 0.0),
 )

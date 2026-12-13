@@ -1415,9 +1415,19 @@
     "MaskRefine": {
       "additionalProperties": false,
       "properties": {
+        "mode": {
+          "default": "crisp",
+          "description": "crisp (default since 2026-12-12): head close-up SAM 2 pass + sharp edges; soft: the pre-2026-12-12 matte (blurrier hair edge)",
+          "enum": [
+            "crisp",
+            "soft"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
         "temporal": {
-          "default": 0.5,
-          "description": "neighbour-frame blend (de-flicker)",
+          "default": 0.25,
+          "description": "neighbour-frame blend (de-flicker); soft mode used 0.5",
           "maximum": 1,
           "minimum": 0,
           "title": "Temporal",
@@ -1440,8 +1450,8 @@
           "type": "number"
         },
         "feather": {
-          "default": 1.0,
-          "description": "px at 1080 lines",
+          "default": 0.0,
+          "description": "extra blur, px at 1080 lines; soft mode used 1.0",
           "maximum": 20,
           "minimum": 0,
           "title": "Feather",

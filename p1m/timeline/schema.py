@@ -510,10 +510,13 @@ class MaskPrompt(Model):
 
 
 class MaskRefine(Model):
-    temporal: float = Field(0.5, ge=0, le=1, description="neighbour-frame blend (de-flicker)")
+    mode: Literal["crisp", "soft"] = Field(
+        "crisp", description="crisp (default since 2026-12-12): head close-up SAM 2 pass + sharp edges; "
+                             "soft: the pre-2026-12-12 matte (blurrier hair edge)")
+    temporal: float = Field(0.25, ge=0, le=1, description="neighbour-frame blend (de-flicker); soft mode used 0.5")
     edge: float = Field(1.0, ge=0, le=3, description="guided-filter edge snap strength (0 = off)")
     choke: float = Field(0.0, ge=-1, le=1, description=">0 shrink, <0 grow")
-    feather: float = Field(1.0, ge=0, le=20, description="px at 1080 lines")
+    feather: float = Field(0.0, ge=0, le=20, description="extra blur, px at 1080 lines; soft mode used 1.0")
 
 
 class MaskSpec(Model):

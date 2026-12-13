@@ -1061,8 +1061,15 @@ Plan: `docs/EDITOR_REWORK_PLAN.md` (owner-approved rework of the Lovable Editor 
   - tested: recipes, catalog, CLI, new transitions.
   - partial: auto beats are heuristic (fine for previews and first drafts; real jobs should pass a beat sheet);
     face-overlap warnings on paper pages / zoomed Dusk lockups are known false positives (checked by eye).
-  - pending: Swiss Split `prepare()` (plates) and Page Cuts `make_plate()` have only run on synthetic clips, not
-    on real footage; no approved reference for 9:16 sources in Swiss Split.
+  - pending: Swiss Split `prepare()` (plates) has only run on synthetic clips, not on real footage; no approved
+    reference for 9:16 sources in Swiss Split.
+  - partial (2026-12-12): Page Cuts `make_plate()` ran on real footage in job 70abe1fa (EyeFly 16:9 talking head,
+    grey studio backdrop): clean headroom extension, 55 s on the PC. In a job it is manual: ingest the plate into the
+    job project, copy the transcript to the plate source id, `p1m analyze`, save the base cut with `clips[].source`
+    swapped to the plate, then `p1m job recipe`. Not automated in `p1m job` yet. Pages can be switched off
+    with beats `extra.pages: []` ("only the caption style").
+  - fixed (2026-12-12): the app now sends `selection.style` as `{"preset": "<id>"}`; `parse_payload` reads the
+    preset id (tests/test_jobs.py).
 
 ## Editor rework R2: option-card previews (2026-12-01)
 - `scripts/build_previews.py` + `scripts/previews_manifest.json`: a poster JPG and a silent hover loop (MP4 H.264
@@ -1191,3 +1198,23 @@ edits go to the cloud too.
     shadowing), so no pack file was readable.
   - **Fix:** the policy now uses `objects.name`, and the page shows an error when no timeline link comes back.
   - **Re-checked in SQL as role authenticated:** the owner sees 48 objects and a stranger sees 0.
+
+### Crisp masks + build-your-own captions (2026-12-12, PC session)
+- **Crisp masks (tested).** The owner found hair edges "feathered and blurry". Cause: SAM 2 predicts on a 256x256
+  grid, the cache stores probabilities that were used straight as alpha, a 50 % neighbour blend and a 1 px blur.
+  - New `p1m/masking/head_pass.py`: a second SAM 2 run on a crop around the head (head-relative box, fixed per
+    chunk of <= 45 frames, re-anchored from the main mask every 15 frames, frames with IoU < 0.8 fall back to the main
+    mask), cached in `<mask dir>/head-v1/`. ~0.2 s/frame on the 3070 Ti. `P1M_MASK_HEAD=0` turns it off.
+  - `refine.crisp_matte`: logit-space warp, x2.5 sharpen, the close-up blended inside its crop, guided filter r 5 /
+    eps 1e-4, no blur. `MaskRefine.mode` = `crisp` (default) | `soft` (old matte); defaults temporal 0.25, feather 0.
+    Swiss Split keeps `soft` (owner-approved card breakout).
+  - Checked on EyeFly, GaryVee and IMG_5039 (A/B/C stills) and a 3 s EyeFly clip: shimmer where the picture is still
+    0.016 vs 0.023 (soft). Real render `projects/capsys-test` v6 (981 frames, QA pass, no mask warnings).
+- **Custom captions (tested).** `p1m/recipes/caption_system.py` + caption preset `custom` (all styles but Swiss
+  Split): 7 looks (font pairings), the 25 Caption Style Library colours x Standard / Soft glow / Flat, white words
+  1 / 3 / 5 + soft shadow / white glow, 9 placements (behind_chest, stacked, overlap, above_head, all_behind,
+  centered, lower_third, hook_title, free_side). Exported as `caption_system` in catalog/options.json (published to
+  HQ). Every look x placement x words count builds and applies on eyefly-reel; big words keep the owner's rule
+  (only the bottom ~25 % behind the head). Tests: test_caption_system.py, test_crisp_masks.py.
+- **HQ** (de1e498): the Captions step builds these choices live on a frame of the client's first clip (MediaPipe
+  mask in the browser, saved under `<user>/<draft>/_preview/`). Not yet tried signed in by the owner.

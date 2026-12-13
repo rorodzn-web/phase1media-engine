@@ -21,7 +21,8 @@ from ..util import P1MError
 from . import JOBS_ROOT, _post, parse_payload, save_job
 
 ENV_FILE = ENGINE_ROOT / ".env.worker"
-DEFAULT_APP = "https://project--9549edec-8958-4298-b681-a779ade3f15e-dev.lovable.app"
+# Phase1Media HQ (Client > Editor) since 2026-12-12; the stand-alone Editor app (9549edec…) is retired.
+DEFAULT_APP = "https://project--94a04af5-3e33-466b-bb95-435155384f75-dev.lovable.app"
 HEARTBEAT_S = 30
 JOB_TIMEOUT_S = 3 * 3600
 
@@ -189,8 +190,10 @@ class Worker:
                     warned = False
                 if not st.get("paused"):
                     job = self.claim()
-                    if job:
+                    while job:               # drain the PC queue: take the next job as soon as one finishes
                         self.run_job(job)
+                        st = self.heartbeat("idle")
+                        job = None if st.get("paused") else self.claim()
             except Exception as e:  # noqa: BLE001 - never die on a network blip
                 self.log(f"[worker] {e}")
             if once:

@@ -6,6 +6,7 @@ Preview files live in catalog/previews/<group>/<id>.{jpg,mp4,webm} (built by scr
 from __future__ import annotations
 
 from .beats import INTENSITY
+from .caption_system import catalog_section as caption_section
 from .effects import TRANSITIONS
 
 VERSION = 1
@@ -42,6 +43,8 @@ CAPTION_INFO = {
     "swiss_typed": ("Swiss Typed", "One word at a time above your card; titles type out on the stage.", None),
     "gold_dusk_lockups": ("Dusk Lockups", "Stacked headline lockups with one gold payoff word behind your head, "
                           "single white words at the chest.", "Masks your head - slower on the cloud."),
+    "custom": ("Build your own", "Pick the font pairing, colour, finish, words on screen and placement.",
+               "Placements behind your head mask your head - slower on the cloud."),
     "none": ("No Captions", "No words on screen (subtitle files are still delivered).", None),
 }
 
@@ -139,6 +142,7 @@ def catalog() -> dict:
                                        "pace (credit line included with the delivery)."}],
                    "music_default": "sfx_only"},
         "sounds": sounds(),
+        "caption_system": caption_section(),
         "reference": {"accepts": ["instagram_url", "video_file"],
                       "note": "The edit reproduces the reference's style instead of a preset. If an Instagram link "
                               "can't be downloaded, the job asks for the reel file."},

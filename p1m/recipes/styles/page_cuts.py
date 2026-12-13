@@ -654,7 +654,7 @@ def _after(ctx: Ctx, beats: Beats, sel: Selection) -> None:
 SPEC = StyleSpec(
     id="page_cuts", label="Page Cuts", skill="gold-page-cutaway",
     captions_default="gold_heroes",
-    captions_allowed=["gold_heroes", "behind_subject", "bold_pop", "none"],
+    captions_allowed=["gold_heroes", "behind_subject", "bold_pop", "custom", "none"],
     effects_default=["subtle_zoom"],
     before=_before, after=_after,
     own_captions={"gold_heroes": gold_heroes_tiers},

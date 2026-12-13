@@ -45,6 +45,7 @@ class Ctx:
     steps: list[dict] = field(default_factory=list)
     taps: list[tuple[float, float]] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)       # what a selection could not do here (shown to the user)
+    caption_options: dict | None = None     # selection.caption_options for the 'custom' caption preset
     n_el: int = 0
     n_move: int = 0
     _tracks: dict[str, Any] = field(default_factory=dict)

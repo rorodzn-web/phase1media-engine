@@ -23,7 +23,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from ..masking.refine import refine
+from ..masking.refine import crisp_matte, refine
 from ..project import ENGINE_ROOT, LIBRARY_ROOT
 from ..timeline.schema import Element, MaskSpec, SfxEvent, Timeline, Track
 from ..util import P1MError, ffmpeg_base, fingerprint, read_json, run, write_json
@@ -115,6 +115,7 @@ def _report(base_dir: Path, sid: str) -> dict:
 
 
 def ensure_masks(tl: Timeline, base_dir: Path, resolve, source_info: dict, plan: list[MaskSpec], log=print):
+    from ..masking import head_pass
     from ..masking.sam2_masks import MaskSequence, default_prompts, generate
     out = []
     for spec in plan:
@@ -127,7 +128,14 @@ def ensure_masks(tl: Timeline, base_dir: Path, resolve, source_info: dict, plan:
         d = generate(path, fingerprint(path), spec.src_in, spec.src_out, fps, prompts,
                      base_dir / "masks" / spec.source, model=spec.model, log=log,
                      allow_superset=not spec.prompts)  # owner-corrected prompts always get an exact run
-        out.append((spec, MaskSequence(d)))
+        seq = MaskSequence(d)
+        if spec.refine.mode == "crisp" and head_pass.enabled() and seq.head is None:
+            try:
+                if head_pass.generate_head(path, seq, model=spec.model, log=log):
+                    seq = MaskSequence(d)
+            except Exception as e:  # noqa: BLE001 - the main mask still works; crisp mode falls back to it
+                log(f"  [mask] head close-up skipped: {type(e).__name__}: {e}")
+        out.append((spec, seq))
     return out
 
 
@@ -552,13 +560,17 @@ def _plate_pass(tl: Timeline, pdir: Path, *, resolve, source_info, w, h, mode, u
                 hit = next(((s, q) for s, q in masks if s.source == info["source"] and q.covers(info["src_t"])), None)
                 if hit:
                     spec, seq = hit
-                    p = seq.at(info["src_t"], spec.refine.temporal)
-                    mh, mw = p.shape
-                    M = info["M"].copy()
-                    M[:, :2] = M[:, :2] @ np.diag([info["dw"] / mw, info["dh"] / mh])  # mask px -> decoded px
-                    warped = cv2.warpAffine(p, M, (w, h), flags=cv2.INTER_LINEAR, borderValue=0)
-                    a = refine(warped, frame, edge=spec.refine.edge, choke=spec.refine.choke,
-                               feather=spec.refine.feather)
+                    rf = spec.refine
+                    if rf.mode == "crisp":
+                        a = crisp_matte(seq, info["src_t"], info["M"], info["dw"], info["dh"], frame,
+                                        temporal=rf.temporal, edge=rf.edge, choke=rf.choke, feather=rf.feather)
+                    else:
+                        p = seq.at(info["src_t"], rf.temporal)
+                        mh, mw = p.shape
+                        M = info["M"].copy()
+                        M[:, :2] = M[:, :2] @ np.diag([info["dw"] / mw, info["dh"] / mh])  # mask px -> decoded px
+                        warped = cv2.warpAffine(p, M, (w, h), flags=cv2.INTER_LINEAR, borderValue=0)
+                        a = refine(warped, frame, edge=rf.edge, choke=rf.choke, feather=rf.feather)
                     rgba = np.dstack([frame, np.clip(a * 255 + 0.5, 0, 255).astype(np.uint8)])
                     cv2.imwrite(str(pdir / "subject" / f"{gi:06d}.png"), rgba, [cv2.IMWRITE_PNG_COMPRESSION, 1])
                     subject_frames.append(gi)

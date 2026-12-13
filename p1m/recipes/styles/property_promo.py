@@ -72,7 +72,7 @@ def _yield_captions(ctx: Ctx, a: float, b: float) -> None:
 SPEC = StyleSpec(
     id="property_promo", label="Property Promo", skill="phase1media-style",
     captions_default="property_hero",
-    captions_allowed=["property_hero", "clean_lower_third", "behind_subject", "bold_pop", "none"],
+    captions_allowed=["property_hero", "clean_lower_third", "behind_subject", "bold_pop", "custom", "none"],
     effects_default=["subtle_zoom", "flash"],
     own_captions={"property_hero": property_hero},
     after=stat_graphics, punch_scale=1.08, texture=(0.12, 0.05),

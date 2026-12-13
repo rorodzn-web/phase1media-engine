@@ -55,6 +55,9 @@ On the cloud, first save the routine payload to a file (outside git).
      each style module's docstring in `p1m/recipes/styles/`) from the transcript and the notes.
    - `p1m job recipe <id> --beats beats.json` applies `selection` (style, captions, effects; `effects: null` = the
      style's defaults; intensity) as one new version.
+   - `captions: "custom"` = the client built the captions in the app (`selection.caption_options`: look, colour,
+     finish, words on screen, white finish, placement, optional hook title). The recipe applies them as chosen; your
+     beat sheet still decides the hero words. Never swap their colour, font or placement for a style default.
    - Swiss Split needs `prepare()` first (`p1m/recipes/styles/swiss_split.py`); Page Cuts on 16:9 footage needs
      `make_plate()` (both noted in the recipe notes).
    - Then a **draft** render (`p1m job render <id> --draft`). Look at frames and fix what the render report warns

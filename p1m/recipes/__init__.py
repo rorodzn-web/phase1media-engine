@@ -24,10 +24,15 @@ def make_plan(project, selection: dict, beats: dict | None = None, version: int 
     eff = selection.get("effects")                     # None/missing = the style's defaults; [] = none chosen
     sel = Selection(style=selection["style"], captions=selection.get("captions"),
                     effects=list(STYLES[selection["style"]].effects_default if eff is None else eff),
-                    intensity=selection.get("intensity", "balanced"))
+                    intensity=selection.get("intensity", "balanced"),
+                    caption_options=selection.get("caption_options"))
     if sel.intensity not in INTENSITY:
         raise KeyError(f"unknown intensity '{sel.intensity}' (have: {', '.join(INTENSITY)})")
     ctx = ctx or load_ctx(project, version)
+    if sel.caption_options:
+        from .caption_system import Options
+        Options.from_dict(sel.caption_options)        # fail early on an unknown look / colour / placement
+        ctx.caption_options = sel.caption_options
     if not ctx.words:
         ctx.notes.append("No speech found in the timeline: captions and hero words were skipped.")
     b = load_beats(ctx, beats, sel.intensity)

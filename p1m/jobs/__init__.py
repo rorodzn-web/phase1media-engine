@@ -102,6 +102,8 @@ def parse_payload(p: dict[str, Any]) -> Job:
     if not clips:
         raise P1MError("payload has no footage clips")
     sel = dict(p.get("selection") or {})
+    if isinstance(sel.get("style"), dict):          # the app now sends {"preset": "<style id>"}
+        sel["style"] = sel["style"].get("preset") or sel["style"].get("id")
     if not sel.get("style"):
         sel["style"] = V1_STYLES.get(str(p.get("editing_style", "")).lower(), "talking_head")
     sel.setdefault("captions", None)

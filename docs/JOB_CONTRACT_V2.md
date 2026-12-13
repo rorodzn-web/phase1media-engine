@@ -66,6 +66,9 @@ Signed URLs are therefore always fresh.
 
 - `selection.*` ids are the ones in `catalog/options.json` (`p1m catalog`).
 - `effects: null` means "the style's defaults"; `[]` means none.
+- `captions: "custom"` (since 2026-12-12) comes with `selection.caption_options` = `{look, color, finish, words,
+  white_finish, placement, hook_title?}`, the client's build from the app's Captions step. Ids are in
+  `catalog/options.json` → `caption_system`; `p1m job recipe` applies them (`p1m/recipes/caption_system.py`).
 - With `reference_url` (or a reference clip), the style comes from the reference instead of `selection.style`.
 
 ## 3. App endpoints
@@ -128,13 +131,18 @@ The worker token is a 64-hex Bearer token. Only its SHA-256 is stored, in `rende
 |---|---|
 | Submit, PC online | create a `pc` attempt, `status = queued` |
 | Submit, PC offline | create a `cloud` attempt and fire the routine now |
-| `pc` attempt queued or claimed, **no progress report within 5 min** of being queued (owner rule) | mark it `abandoned`, start a `cloud` attempt |
+| `pc` attempt queued while the PC is online, able to run it and **busy** with another job | keep it queued: it waits in the PC queue (progress says "Waiting for the studio PC to finish N edit(s) ahead of yours.") |
+| `pc` attempt queued, **no progress report within 5 min** of the later of: being queued, or the PC's last busy moment (`render_machines.last_busy_at`, set by busy heartbeats and claims) (owner rule) | mark it `abandoned`, start a `cloud` attempt |
+| `pc` attempt claimed, no progress report within 5 min of `claimed_at` | `abandoned` → `cloud` |
 | `pc` attempt running, PC heartbeat stale > 5 min **and** no report for 5 min | `abandoned` → `cloud` |
 | `pc` attempt reports `failed` | retry once on `cloud` |
 | `cloud` attempt reports `failed` and the PC is online | retry once on `pc` |
 | both runners failed | job `failed` with both reasons |
 
 - The 5 minutes is `app_settings.pc_wait_minutes` (default 5).
+- Queue rule added 2026-12-11 (app migration 0017, Lovable 78634c2). The worker drains the queue: after a job it
+  sends an idle heartbeat and claims the next one at once. **Run only one worker per machine id**: a second worker
+  sending idle beats would overwrite the busy status and let queued jobs fail over.
 - When a new attempt starts after an earlier one:
   - `edit_job_progress` is reset to stage 0 and `active`;
   - its message is a plain sentence, e.g. "The studio PC went offline, so the cloud is finishing your edit (slower,

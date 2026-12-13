@@ -6,6 +6,6 @@ from .base import StyleSpec
 SPEC = StyleSpec(
     id="talking_head", label="Talking Head", skill="premium-reel",
     captions_default="behind_subject",
-    captions_allowed=["behind_subject", "bold_pop", "gold_heroes", "clean_lower_third", "none"],
+    captions_allowed=["behind_subject", "bold_pop", "gold_heroes", "clean_lower_third", "custom", "none"],
     effects_default=["subtle_zoom"],
 )

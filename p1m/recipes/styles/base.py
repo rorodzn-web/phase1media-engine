@@ -26,6 +26,7 @@ class Selection:
     captions: str | None = None          # None = the style's default
     effects: list[str] = field(default_factory=list)
     intensity: str = "balanced"
+    caption_options: dict | None = None  # the 'custom' preset's choices (caption_system.Options)
 
 
 @dataclass

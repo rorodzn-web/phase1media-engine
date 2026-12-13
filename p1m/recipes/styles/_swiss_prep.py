@@ -43,7 +43,8 @@ OUT_W, OUT_H = 1080, 1920
 BREAKOUT_H = 58 / 1920            # head top this far above the card top (EyeFly: 58 px)
 REF_SCALE_1080 = 0.64             # EyeFly: 1080p 16:9 source -> card scale 0.64 (head ~0.09 H)
 FULL_CROP = 760 / 1080            # EyeFly full plate: 760 px crop of a 1080-row 16:9 source
-MASK_REFINE = {"choke": 0.4, "feather": 0.6, "edge": 1.4}
+# the owner-approved card breakout matte (2026-11-30) predates crisp masks; keep its soft look
+MASK_REFINE = {"mode": "soft", "temporal": 0.5, "choke": 0.4, "feather": 0.6, "edge": 1.4}
 TRUE_PEAK_DB = -1.5
 
 
@@ -406,4 +407,4 @@ def finalize(project, version: int | None = None) -> int:
             setattr(m.refine, k, v)
     tl.masks = specs
     tl.export.true_peak_db = TRUE_PEAK_DB
-    return st.save(tl, "Swiss Split finish: masks pinned (choke 0.4, feather 0.6, edge 1.4); true peak -1.5 dBTP").version
+    return st.save(tl, "Swiss Split finish: masks pinned (soft, choke 0.4, feather 0.6, edge 1.4); true peak -1.5 dBTP").version

@@ -735,7 +735,7 @@ def after(ctx: Ctx, beats: Beats, sel: Selection) -> None:
 SPEC = StyleSpec(
     id="gold_dusk", label="Gold Dusk", skill="gold-dusk",
     captions_default="gold_dusk_lockups",
-    captions_allowed=["gold_dusk_lockups", "clean_lower_third", "none"],
+    captions_allowed=["gold_dusk_lockups", "clean_lower_third", "custom", "none"],
     effects_default=["subtle_zoom"],
     before=before, after=after,
     own_captions={"gold_dusk_lockups": gold_dusk_lockups},
