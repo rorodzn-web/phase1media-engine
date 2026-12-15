@@ -35,6 +35,9 @@ exports_sfx/
 cloud/vault/node_modules/
 cloud/vault/.wrangler/
 
+# Modal client tool (cloud/modal/README.md)
+cloud/modal/.venv/
+
 # Editor rework R2: option-card previews contain client / third-party footage (public repo)
 catalog/previews/
 

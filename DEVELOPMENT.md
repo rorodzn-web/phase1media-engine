@@ -1414,3 +1414,12 @@ zoom 1.26) vs v43 (without): the face holds one centred spot in every frame. Pre
   the video, and posts the facts to `/api/public/research-result`. HQ keeps these facts apart from AI hypotheses.
 - Tested: `tests/test_research.py` (11), plus a real public reel measured end to end on this PC (78 s reel, ~110 s,
   cache folder empty afterwards). Status: tested locally; live loop pending HQ deploy.
+
+## Client edits on Modal (2026-12-15, with HQ `src/lib/editor/modal-dispatch.ts`)
+- `cloud/modal/`: `app.py` (start / watch / edit), `edit_runner.py` (one edit: limits, clean environment, redacted logs),
+  `deploy.ps1`, `README.md`. `scripts/setup_cloud.sh` has a `P1M_GPU=1` mode (CUDA torch, GPU models).
+- `p1m/jobs/worker.py`: client edits on the PC use `P1M_CLIENT_API_KEY` when set. `jobs.report` writes
+  `last_report.json`, which tells the runner how a job ended.
+- Status: **partial**. Tested with a fake Claude, HQ and Modal (`tests/test_modal_runner.py`, `tests/test_jobs.py`; the
+  watcher tests need `cloud/modal/.venv` and `--noconftest`). Never built or run on Modal: needs the owner's account
+  and API key. Pending there: image build, CUDA Whisper, process isolation, HDR colour, real time and cost per edit.

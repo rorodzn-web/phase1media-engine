@@ -175,6 +175,16 @@ The worker token is a 64-hex Bearer token. Only its SHA-256 is stored, in `rende
   then left unwatched with the PC off is still routed to the cloud **at submit time**; only "the PC took the job
   and then went silent" waits for someone to open the app.
 
+## 4b. Client edits on Modal (built 2026-12-15, not yet run on Modal)
+- `client_edit: true` in the payload = sent in by a client from HQ's Upload page, or a revision of one.
+  Never set for the owner's own brand (the default brand of an HQ admin).
+- With HQ's secrets `MODAL_START_URL`, `MODAL_PROXY_KEY` and `MODAL_PROXY_SECRET` set, client edits are reserved as
+  `cloud` straight away, even while the PC is online, and are posted to Modal instead of the routine. Same payload,
+  same callbacks. A failed Modal attempt is retried once on the PC by the rules above.
+- The owner's own edits and manual edits keep the routing above. Without the secrets nothing changes.
+- The PC worker runs `client_edit` jobs on `P1M_CLIENT_API_KEY` (`.env.worker`) when it is set.
+- Runner, limits and setup: `cloud/modal/README.md`.
+
 ## 5. Database (app side, created through Lovable)
 
 **New tables:**

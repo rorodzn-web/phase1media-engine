@@ -12,7 +12,14 @@ Load `phase1media-master` first; this skill is the job contract. The look follow
 **Where you are running:**
 - **Studio PC:** `attempt.runner = "pc"`; started by `p1m worker`; the payload is in `jobs/<project_id>/payload.json`.
   - GPU and the Z: drive; render times ~3–5 min.
-- **Cloud:** `"cloud"`; the payload is in the routine message.
+- **Modal (client edits):** `"cloud"` with `P1M_RUNNER=modal` in the environment; the payload is already in
+  `jobs/<project_id>/payload.json`.
+  - GPU, all models and Chrome are in the image: **skip** `setup_cloud.sh` and install nothing.
+  - The computer is thrown away afterwards: deliver, then `p1m job editor-pack` and `p1m job state push`, or the next
+    revision has nothing to start from. There is no R2 vault here; skip that step.
+  - Run commands in the foreground (they may take an hour). Time and Claude spend are capped, so don't re-render for
+    small taste changes.
+- **Cloud routine:** `"cloud"`; the payload is in the routine message.
   - CPU only; SAM 2 takes ~3 s per masked frame.
   - Run `bash scripts/setup_cloud.sh` first if `.venv` is missing.
   - **Before any render (draft or final):** make sure software Vulkan is installed, or iPhone HDR footage

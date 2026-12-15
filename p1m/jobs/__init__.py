@@ -203,6 +203,8 @@ def report(job: Job, stage: str, message: str, percent: int | None = None) -> bo
     code, _ = post_retry(job.endpoints["progress"], job.auth, body)
     if code == 401:
         raise SupersededError("this attempt's token was replaced (the job moved to another runner): stop work")
+    if code == 200 and (d := job_dir(job.project_id)).is_dir():     # the Modal runner reads how the job ended here
+        (d / "last_report.json").write_text(json.dumps({"stage": stage}), encoding="utf-8")
     return code == 200
 
 

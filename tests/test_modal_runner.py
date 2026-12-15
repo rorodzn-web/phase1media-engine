@@ -1,0 +1,181 @@
+"""cloud/modal: the runner that does one client edit on a rented computer, with a fake Claude and a fake HQ (no
+network, no GPU, no Modal account). The watcher tests need the `modal` client (cloud/modal/.venv) and are skipped
+without it."""
+import json
+import os
+import sys
+import time
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "cloud" / "modal"))
+import edit_runner as R  # noqa: E402
+
+TOKEN = "a" * 64
+PID = "11111111-2222-3333-4444-555555555555"
+AID = "99999999-2222-3333-4444-555555555555"
+HOST = "https://project--94a04af5-3e33-466b-bb95-435155384f75-dev.lovable.app"
+
+
+def payload(**kw):
+    hdr = {"Authorization": f"Bearer {TOKEN}"}
+    return {"job": "video_edit", "project_id": PID, "attempt": {"id": AID, "runner": "cloud"}, "client_edit": True,
+            "progress_reporting": {"url": f"{HOST}/api/public/edit-progress", "headers": hdr},
+            "video_delivery": {"url": f"{HOST}/api/public/edit-output", "headers": hdr},
+            "job_state": {"url": f"{HOST}/api/public/jobstate", "headers": hdr},
+            "clips": [{"url": "https://x.supabase.co/a.mov?token=SIGNED"}], **kw}
+
+
+@pytest.fixture()
+def box(tmp_path, monkeypatch):
+    """A pretend Modal computer whose `claude` / `p1m` is the Python script in box.script."""
+    engine, bin_ = tmp_path / "engine", tmp_path / "bin"
+    (engine / "library" / "sfx").mkdir(parents=True)
+    bin_.mkdir()
+    script = tmp_path / "fake.py"
+    for name in ("claude", "p1m"):
+        if os.name == "nt":
+            (bin_ / f"{name}.cmd").write_text(f'@"{sys.executable}" "{script}" {name} %*\n')
+        else:
+            (bin_ / name).write_text(f'#!/bin/sh\nexec "{sys.executable}" "{script}" {name} "$@"\n')
+            (bin_ / name).chmod(0o755)
+    real = R.child_env
+    extra = {k: os.environ[k] for k in ("SYSTEMROOT", "COMSPEC", "PATHEXT") if k in os.environ}
+    monkeypatch.setattr(R, "child_env", lambda b, e: {**real(b, e), **extra})
+    monkeypatch.setattr(R, "PROMPT", "run {payload}")        # one line: .cmd files can't take more
+    lines = []
+    env = {"PATH": str(bin_), "ANTHROPIC_API_KEY": "sk-ant-secret", "MODAL_IDENTITY_TOKEN": "m"}
+
+    def go(body, p=None, **more):
+        script.write_text(f"import json, os, pathlib, sys, time\njob = pathlib.Path('jobs/{PID}')\n"
+                          "def stage(s): (job / 'last_report.json').write_text(json.dumps({'stage': s}))\n" + body)
+        return R.run(p or payload(), engine=engine, assets=tmp_path / "assets", base_env={**env, **more},
+                     log=lines.append)
+    return SimpleNamespace(go=go, engine=engine, assets=tmp_path / "assets", lines=lines)
+
+
+@pytest.mark.parametrize("bad", [
+    {"job": "other"}, {"project_id": "../../etc"}, {"attempt": None}, {"attempt": {"id": "x"}},
+    {"progress_reporting": {"url": "https://evil.example/x", "headers": {"Authorization": f"Bearer {TOKEN}"}}},
+    {"progress_reporting": {"url": HOST.replace("https", "http"), "headers": {"Authorization": f"Bearer {TOKEN}"}}},
+    {"progress_reporting": {"url": HOST, "headers": {"Authorization": "Bearer short"}}},
+    {"video_delivery": {"url": f"{HOST}@evil.example/x"}}, {"job_state": {"url": "https://evil.example"}}])
+def test_only_edits_built_by_hq_are_accepted(bad):
+    assert R.check_payload(payload())
+    with pytest.raises(R.BadPayload):
+        R.check_payload(payload(**bad))
+
+
+def test_logs_never_carry_keys_tokens_or_signed_links():
+    out = R.redact(f"sk-ant-api03-abc_D {TOKEN} https://x.supabase.co/a.mov?token=SIGNED done")
+    assert out == "[key] [token] https://x.supabase.co/a.mov?[signed] done"
+
+
+def test_the_edit_sees_no_modal_variables_and_claude_hides_its_key(tmp_path):
+    lib = tmp_path / ".venv" / "lib" / "python3.12" / "site-packages" / "nvidia" / "cublas" / "lib"
+    lib.mkdir(parents=True)
+    env = R.child_env({"PATH": "p", "MODAL_IDENTITY_TOKEN": "x", "AWS_SECRET": "x", "P1M_MAX_JOB_MIN": "5"}, tmp_path)
+    assert not {k for k in env if k.startswith(("MODAL", "AWS"))} and env["P1M_MAX_JOB_MIN"] == "5"
+    assert env["CLAUDE_CODE_SUBPROCESS_ENV_SCRUB"] == "1" and env["LD_LIBRARY_PATH"] == str(lib)
+
+
+def test_claude_runs_with_a_spend_cap_and_manual_edits_without_claude():
+    cmd = R.command(Path("p.json"), False, {"P1M_MAX_BUDGET_USD": "4"})
+    assert cmd[0] == "claude" and cmd[cmd.index("--max-budget-usd") + 1] == "4.00" and "--model" not in cmd
+    assert R.command(Path("p.json"), False, {"P1M_EDIT_MODEL": "m"})[-2:] == ["--model", "m"]
+    assert R.command(Path("p.json"), True, {}) == ["p1m", "job", "manual", "p.json"]
+
+
+def test_a_delivered_edit_is_ok_and_its_cost_is_recorded(box):
+    (box.assets / "sfx" / "owner").mkdir(parents=True)
+    (box.assets / "sfx" / "owner" / "tap.wav").write_bytes(b"x")
+    r = box.go("assert json.loads((job / 'payload.json').read_text())['job'] == 'video_edit'\nstage('completed')\n"
+               "print(json.dumps({'subtype': 'success', 'total_cost_usd': 2.31}))")
+    assert r["ok"] and r["cost_usd"] == 2.31 and r["reason"] == "delivered"
+    assert (box.engine / "library" / "sfx" / "owner" / "tap.wav").exists()
+
+
+def test_a_run_that_ends_without_a_video_is_a_failure(box):
+    r = box.go("stage('rendering')\nprint(json.dumps({'subtype': 'success', 'result': 'done! %s'}))" % TOKEN)
+    assert not r["ok"] and r["message"] == R.BROKE and r["reason"] == "exit_0"
+    assert TOKEN not in "".join(box.lines) and "sk-ant" not in "".join(box.lines)
+
+
+def test_spend_limit_crash_and_own_failure_are_told_apart(box):
+    r = box.go("print(json.dumps({'subtype': 'error_max_budget_usd', 'total_cost_usd': 6.02})); sys.exit(1)")
+    assert (r["reason"], r["message"], r["cost_usd"]) == ("spend_limit", R.TOO_COSTLY, 6.02)
+    assert box.go("sys.exit(7)")["reason"] == "exit_7"
+    assert box.go("stage('failed')")["reason"] == "reported_failed"
+
+
+def test_an_edit_that_runs_too_long_is_stopped(box):
+    t0 = time.time()
+    r = box.go("time.sleep(30)", P1M_MAX_JOB_MIN="0.03")
+    assert r["reason"] == "time_limit" and r["message"] == R.TOO_LONG and time.time() - t0 < 25
+
+
+def test_no_api_key_means_no_edit_but_a_manual_edit_still_runs(box):
+    assert box.go("stage('completed')", ANTHROPIC_API_KEY="")["reason"] == "no_api_key"
+    assert box.go("assert sys.argv[1:4] == ['p1m', 'job', 'manual']\nstage('completed')", payload(job="manual_edit"),
+                  ANTHROPIC_API_KEY="")["ok"]
+
+
+# ---------------------------------------------------------------------------------------------- the watcher
+@pytest.fixture()
+def watcher(monkeypatch):
+    modal = pytest.importorskip("modal")
+    import app as A
+    w = SimpleNamespace(reports=[], spawned=[], cancelled=[], result={"ok": True}, status=200, store={})
+
+    def get(timeout=None):
+        if isinstance(w.result, BaseException):
+            raise w.result
+        return w.result
+    call = SimpleNamespace(object_id="fc-1", get=get, cancel=lambda **k: w.cancelled.append(1))
+    monkeypatch.setattr(A, "edit", SimpleNamespace(spawn=lambda p: (w.spawned.append(p), call)[1]))
+    monkeypatch.setattr(A, "attempts", w.store)
+    monkeypatch.setattr(A, "modal", SimpleNamespace(exception=modal.exception,
+                                                    FunctionCall=SimpleNamespace(from_id=lambda i: call)))
+    monkeypatch.setattr(R, "report", lambda p, stage, msg, pct=None: (w.reports.append((stage, msg)), w.status)[1])
+    raw = A.watch.local
+    w.run = lambda: raw(payload())
+    w.errors = modal.exception
+    return w
+
+
+def test_watcher_tells_hq_at_once_and_stays_quiet_when_the_edit_is_delivered(watcher):
+    watcher.run()
+    assert [r[0] for r in watcher.reports] == ["footage"] and len(watcher.spawned) == 1
+
+
+def test_watcher_reports_a_lost_computer_so_hq_can_use_the_pc(watcher):
+    watcher.result = RuntimeError("container lost")
+    watcher.run()
+    assert watcher.reports[-1] == ("failed", R.BROKE)
+
+
+def test_watcher_stops_paying_when_time_runs_out(watcher):
+    for err in (TimeoutError(), watcher.errors.FunctionTimeoutError("x")):
+        watcher.store.clear()
+        watcher.result = err
+        watcher.run()
+        assert watcher.reports[-1] == ("failed", R.TOO_LONG)
+    assert len(watcher.cancelled) == 2
+
+
+def test_a_restarted_watcher_never_starts_a_second_edit(watcher):
+    watcher.run()
+    watcher.run()
+    assert len(watcher.spawned) == 1 and len(watcher.reports) == 1
+
+
+def test_a_replaced_attempt_is_never_started_and_claudes_own_reason_is_kept(watcher):
+    watcher.status = 401
+    watcher.run()
+    assert not watcher.spawned
+    watcher.status, watcher.result = 200, {"ok": False, "message": R.BROKE, "reason": "reported_failed"}
+    watcher.run()
+    assert [r[0] for r in watcher.reports] == ["footage", "footage"]

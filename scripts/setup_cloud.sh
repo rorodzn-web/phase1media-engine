@@ -8,6 +8,8 @@
 #   models: SAM 2.1 'small' checkpoint (~185 MB, Apache-2.0) -> models/sam2/
 #           Whisper weights download on first `p1m transcribe` (Hugging Face, MIT)
 #   node:   remotion deps (npm ci) + Remotion's pinned headless Chrome
+# P1M_GPU=1 (the Modal image, cloud/modal/app.py): CUDA torch, the SAM 2 sizes a GPU uses, and every model downloaded
+#   now instead of during the first edit.
 # Network hosts needed: archive.ubuntu.com/security.ubuntu.com (apt), pypi.org + files.pythonhosted.org,
 #   download.pytorch.org, github.com (sam2 source), dl.fbaipublicfiles.com (SAM 2 weights), huggingface.co +
 #   cdn-lfs*.huggingface.co (Whisper), registry.npmjs.org, storage.googleapis.com/remotion.media (Chrome),
@@ -39,12 +41,17 @@ python3 -c 'import sys; assert sys.version_info >= (3, 10), sys.version' || { ec
 node -e 'process.exit(Number(process.versions.node.split(".")[0]) < 18 ? 1 : 0)' \
   || { echo "ERROR: need Node 18+ (found $(node --version 2>&1))"; exit 1; }
 
-log "python venv (CPU torch)"
+P1M_GPU="${P1M_GPU:-0}"
+log "python venv ($([ "$P1M_GPU" = 1 ] && echo CUDA || echo CPU) torch)"
 [ -d .venv ] || python3 -m venv .venv
 # shellcheck disable=SC1091
 source .venv/bin/activate
 python -m pip install -q --upgrade pip
-python -m pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+if [ "$P1M_GPU" = 1 ]; then      # same versions as the studio PC
+  python -m pip install -q torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
+else
+  python -m pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+fi
 python -m pip install -q -e ".[asr,dev,ref]"
 # reference analysis OCR (Apache-2.0; models bundled). --no-deps: it would pull the GUI opencv-python
 python -c 'import rapidocr_onnxruntime' 2>/dev/null || python -m pip install -q --no-deps "rapidocr_onnxruntime>=1.4,<2"
@@ -54,10 +61,18 @@ python -m pip install -q setuptools wheel
 python -c 'import sam2' 2>/dev/null || SAM2_BUILD_CUDA=0 python -m pip install -q --no-build-isolation \
   "git+https://github.com/facebookresearch/sam2.git"
 
-log "SAM 2.1 small checkpoint (CPU default)"
+if [ "$P1M_GPU" = 1 ]; then SAM_SIZES="large base_plus"; else SAM_SIZES="small"; fi      # small = CPU default
+log "SAM 2.1 checkpoints: $SAM_SIZES"
 mkdir -p models/sam2
-ck=models/sam2/sam2.1_hiera_small.pt
-[ -s "$ck" ] || curl -sSL --fail -o "$ck" "https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_small.pt"
+for size in $SAM_SIZES; do
+  ck="models/sam2/sam2.1_hiera_$size.pt"
+  [ -s "$ck" ] || curl -sSL --fail -o "$ck" "https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_$size.pt"
+done
+if [ "$P1M_GPU" = 1 ]; then
+  log "Whisper large-v3 + face tracker weights"
+  python -c 'from faster_whisper import download_model; download_model("large-v3", cache_dir="models/whisper")'
+  TORCH_HOME="$PWD/models/torch" python -c 'from torchvision.models.detection import KeypointRCNN_ResNet50_FPN_Weights as W; W.DEFAULT.get_state_dict(progress=False)'
+fi
 export P1M_SAM2_CPU_MODEL="${P1M_SAM2_CPU_MODEL:-small}"
 
 log "remotion (node deps + pinned headless Chrome)"

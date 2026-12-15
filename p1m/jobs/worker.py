@@ -5,7 +5,9 @@ is run by Claude Code headless (`claude -p`) in the engine folder with the p1m-c
 cloud routine follows, but on the GPU and the Z: drive. The PC is kept awake while a job runs.
 
 Config (gitignored `.env.worker` next to the engine): P1M_WORKER_TOKEN (64 hex), P1M_WORKER_MACHINE (studio-pc),
-P1M_APP_URL (the app's stable host), optional P1M_CLAUDE (path to the standalone claude CLI)."""
+P1M_APP_URL (the app's stable host), optional P1M_CLAUDE (path to the standalone claude CLI), optional
+P1M_CLIENT_API_KEY: edits a client sent in (`client_edit` in the payload) run on this Claude API key instead of the
+owner's Claude plan, at most P1M_CLIENT_BUDGET_USD (default 6) each."""
 from __future__ import annotations
 
 import json
@@ -141,8 +143,15 @@ class Worker:
         claude = find_claude(self.env)
         if not claude:
             raise P1MError("standalone Claude Code CLI not found (install it and run `claude setup-token`)")
-        return self._run(d, [claude, "-p", PROMPT.format(job_dir=str(d)), "--permission-mode", "acceptEdits",
-                             "--allowedTools", "Bash,Read,Write,Edit,Glob,Grep,Skill"], "claude.log")
+        cmd = [claude, "-p", PROMPT.format(job_dir=str(d)), "--permission-mode", "acceptEdits",
+               "--allowedTools", "Bash,Read,Write,Edit,Glob,Grep,Skill"]
+        key = self.env.get("P1M_CLIENT_API_KEY")
+        if payload.get("client_edit") is True and key:
+            self.log("[worker] client edit: using the client API key")
+            budget = float(self.env.get("P1M_CLIENT_BUDGET_USD") or 6)
+            return self._run(d, [*cmd, "--max-budget-usd", f"{budget:.2f}"], "claude.log",
+                             {"ANTHROPIC_API_KEY": key, "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1"})
+        return self._run(d, cmd, "claude.log")
 
     def research_once(self) -> bool:
         """Virality checker: measure one reel a client picked (facts only; see p1m/jobs/research.py)."""
@@ -169,9 +178,10 @@ class Worker:
         self.log(f"[worker] research result for reel {job.get('reel_id')}: HTTP {code}")
         return True
 
-    def _run(self, d: Path, cmd: list[str], log_name: str) -> int:
+    def _run(self, d: Path, cmd: list[str], log_name: str, extra_env: dict | None = None) -> int:
         with KeepAwake(), open(d / log_name, "w", encoding="utf-8") as logf:
-            p = subprocess.Popen(cmd, cwd=ENGINE_ROOT, stdout=logf, stderr=subprocess.STDOUT)
+            p = subprocess.Popen(cmd, cwd=ENGINE_ROOT, stdout=logf, stderr=subprocess.STDOUT,
+                                 env={**os.environ, **extra_env} if extra_env else None)
             t0 = time.time()
             while p.poll() is None:                      # keep the heartbeat going while the job runs
                 time.sleep(HEARTBEAT_S)

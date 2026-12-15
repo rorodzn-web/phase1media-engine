@@ -675,7 +675,7 @@ def run_remotion(props_path: Path, out: Path, crf: int = 16, composition: str = 
     npx = shutil.which("npx") or shutil.which("npx.cmd")
     if not npx:
         raise P1MError("npx not found (Node.js is required for the Remotion compositor)")
-    conc = concurrency or max(2, (os.cpu_count() or 4) // 2)
+    conc = concurrency or int(os.environ.get("P1M_REMOTION_CONCURRENCY") or max(2, (os.cpu_count() or 4) // 2))
     cmd = [npx, "remotion", "render", "src/index.ts", composition, str(out), f"--props={props_path}",
            "--codec=h264", f"--crf={crf}", "--muted", f"--concurrency={conc}", "--color-space=bt709",
            "--jpeg-quality=95", "--log=error"]

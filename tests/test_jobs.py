@@ -307,3 +307,32 @@ def test_manual_edit_works_in_its_workspace_folder(app):
     p["manual_edit"].pop("workspace")
     assert jobs.parse_payload(p).slug == f"spring-promo-manual-edit-1-{PID[:8]}"
     assert jobs.parse_payload(payload(app.base)).slug == f"spring-promo-{PID[:8]}"   # normal jobs unchanged
+
+
+def test_client_edits_on_the_pc_use_the_client_api_key_only_when_there_is_one(app, monkeypatch):
+    monkeypatch.setattr(W, "find_claude", lambda env: "claude")
+    ran = []
+
+    def worker(**env):
+        w = W.Worker({"P1M_WORKER_TOKEN": WTOKEN, "P1M_WORKER_MACHINE": "studio-pc", "P1M_APP_URL": app.base, **env},
+                     log=lambda *a: None)
+        monkeypatch.setattr(w, "ready", lambda: True)
+        monkeypatch.setattr(w, "_run", lambda d, cmd, name, extra=None: ran.append((cmd, extra)) or 0)
+        return w
+    w = worker(P1M_CLIENT_API_KEY="sk-ant-x", P1M_CLIENT_BUDGET_USD="4")
+    w.run_job(payload(app.base, client_edit=True))
+    cmd, extra = ran[-1]
+    assert cmd[-2:] == ["--max-budget-usd", "4.00"] and extra["ANTHROPIC_API_KEY"] == "sk-ant-x"
+    w.run_job(payload(app.base))                                     # the owner's own edit: their Claude plan
+    assert ran[-1][1] is None and "--max-budget-usd" not in ran[-1][0]
+    worker().run_job(payload(app.base, client_edit=True))            # no key set: as before
+    assert ran[-1][1] is None
+
+
+def test_report_leaves_the_last_accepted_stage_for_the_runner(app):
+    job = jobs.parse_payload(payload(app.base))
+    jobs.report(job, "footage", "x")                                 # no job folder yet: nothing written
+    assert not jobs.job_dir(PID).exists()
+    jobs.save_job(job)
+    jobs.report(job, "rendering", "x")
+    assert json.loads((jobs.job_dir(PID) / "last_report.json").read_text()) == {"stage": "rendering"}
