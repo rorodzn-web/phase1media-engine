@@ -152,7 +152,7 @@ def restore_project(job, *, log=print) -> Project:
     import re
     import shutil
     from ..bundle import import_bundle
-    from . import _download, job_dir, state_pull
+    from . import _download, download_broll, job_dir, state_pull
     try:
         return Project.open(job.slug)
     except Exception:  # noqa: BLE001
@@ -170,12 +170,18 @@ def restore_project(job, *, log=print) -> Project:
         if name in files or not files:
             if not dest.exists():
                 _download(c["url"], dest, c.get("size"))
+    extra = download_broll(job, st, log)
+    for f in extra:                                # an extra shot the edit used as a source
+        if f.name in files:
+            shutil.copy2(f, st / "footage" / f.name)
     proj = import_bundle(st, log=log)
     if proj.root.name != job.slug:                 # keep the job's slug so later steps find it
         target = proj.root.parent / job.slug
         if not target.exists():
             shutil.move(str(proj.root), str(target))
         proj = Project.open(job.slug)
+    if extra:
+        shutil.copytree(st / "broll", proj.root / "broll", dirs_exist_ok=True)
     log(f"  [manual] restored {job.slug} from the saved state ({job_dir(job.project_id).name})")
     return proj
 

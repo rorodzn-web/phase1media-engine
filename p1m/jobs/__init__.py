@@ -50,6 +50,7 @@ class Job:
     endpoints: dict                       # {"progress": url, "output": url, "jobstate": url|None}
     auth: str                             # "Bearer <token>" - never print
     upload_mode: str = "sequence"
+    broll: list[dict] = field(default_factory=list)   # extra shots (role "broll"): laid over the voice, never ingested
     raw: dict = field(default_factory=dict, repr=False)
 
     @property
@@ -67,6 +68,7 @@ class Job:
         return {"project_id": self.project_id, "name": self.name, "slug": self.slug, "payload_version": self.version,
                 "runner": self.runner, "attempt_id": self.attempt_id, "upload_mode": self.upload_mode,
                 "clips": [{k: c.get(k) for k in ("order", "name", "size", "duration")} for c in self.clips],
+                "broll": [{k: c.get(k) for k in ("order", "name", "size", "duration")} for c in self.broll],
                 "references": len(self.references), "reference_url": bool(self.reference_url),
                 "selection": self.selection, "notes": self.notes,
                 "output": {k: ({"name": v.get("name"), "size": v.get("size")} if k == "track" else v)
@@ -99,6 +101,8 @@ def parse_payload(p: dict[str, Any]) -> Job:
     else:
         clips = [{**c, "order": i + 1} for i, c in enumerate(p.get("footage") or [])]
         refs = list(p.get("references") or [])
+    broll = [c for c in clips if c.get("role") == "broll"]
+    clips = [c for c in clips if c.get("role") != "broll"]
     if not clips:
         raise P1MError("payload has no footage clips")
     sel = dict(p.get("selection") or {})
@@ -125,7 +129,8 @@ def parse_payload(p: dict[str, Any]) -> Job:
                notes=str(p.get("notes") or p.get("creative_direction") or ""), revision=p.get("revision"),
                endpoints={"progress": pr.get("url"), "output": (p.get("video_delivery") or {}).get("url"),
                           "jobstate": js.get("url")},
-               auth=auth, upload_mode=p.get("upload_mode") or ("single" if len(clips) == 1 else "sequence"), raw=p)
+               auth=auth, upload_mode=p.get("upload_mode") or ("single" if len(clips) == 1 else "sequence"),
+               broll=broll, raw=p)
 
 
 # ---------------------------------------------------------------------------------------------------- job folder
@@ -236,6 +241,20 @@ def _download(url: str, dest: Path, size: int | None) -> None:
     raise P1MError(f"download failed for {dest.name}")
 
 
+def download_broll(job: Job, root: Path, log=print) -> list[Path]:
+    """The client's extra shots go to projects/<slug>/broll/, out of the ingest, so they never join the main cut."""
+    out = []
+    for k, c in enumerate(job.broll):
+        safe = re.sub(r"[^A-Za-z0-9._-]", "_", str(c.get("name") or f"broll{k + 1}.mp4"))
+        dest = root / "broll" / f"{k + 1:02d}_{safe}"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if not dest.exists():
+            _download(c["url"], dest, c.get("size"))
+        out.append(dest)
+        log(f"  b-roll saved: broll/{dest.name}")
+    return out
+
+
 def init_job(payload: dict, *, preset: str = "talking_head_high_retention", log=print) -> Job:
     """footage stage: download in order, init, ingest, transcribe, analyze, base cut."""
     job = parse_payload(payload)
@@ -265,6 +284,7 @@ def init_job(payload: dict, *, preset: str = "talking_head_high_retention", log=
         if not tdest.exists():
             _download(track["url"], tdest, track.get("size"))
         log(f"  music track saved: music/{safe} (licence: {'given' if job.output.get('music_license') else 'MISSING'})")
+    download_broll(job, inc.parent, log)
     _p1m("ingest", job.slug, *map(str, files), log=log)              # ingest order = clip order = edit order
     report(job, "footage", "Transcribing the speech.", overall("footage", 0.45))
     _p1m("transcribe", job.slug, log=log)

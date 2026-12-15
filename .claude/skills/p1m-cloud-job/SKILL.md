@@ -41,6 +41,13 @@ On the cloud, first save the routine payload to a file (outside git).
 1. **footage (0–15 %):** `p1m job init <payload.json>`
    - Downloads the clips **in their numbered order**, then runs init / ingest / transcribe / analyze and the base
      cut, reporting as it goes.
+   - Clips with `"role": "broll"` (HQ's Upload page) are saved to `projects/<slug>/broll/` and are **not** ingested.
+     Lay each one, muted, over the line it shows; the voice keeps running. Never put one in the main cut.
+   - `script` (when present) = the script the client filmed: title, framework and each line's job. Use it only for
+     spelling and to know which line is the hook, the interest, the call to action. Captions follow the **speech**.
+   - `brand` (when present) = name, signed logo links (`logo_on_dark_url` / `logo_on_light_url` for the plate behind
+     it) and `end_card` {seconds, line, contact[]}: end on the logo, the line and those contact lines, spelled
+     exactly as given. Leave out anything that is missing; never invent contact details.
    - Then look at the contact sheets (`projects/<slug>/frames/*/contact_sheet.jpg`).
    - **Group or crowd footage:** check the pacing cut kept call-and-response lines (re-plan with an uncut preset if
      not) and that the tracked subject is the speaker (see memory img5039-gold-edit).

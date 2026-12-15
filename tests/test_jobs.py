@@ -265,6 +265,25 @@ def test_my_track_music_clip_is_parsed_kept_out_of_footage_and_never_public():
     assert "SECRET" not in json.dumps(job.public())
 
 
+def test_broll_clips_stay_out_of_the_main_cut_and_land_in_their_own_folder(app, tmp_path, monkeypatch):
+    p = payload(app.base)
+    p["clips"] += [{"order": 3, "name": "belt tie.mov", "kind": "footage", "role": "broll", "url": f"{app.base}/f/3"}]
+    job = jobs.parse_payload(p)
+    assert [c["name"] for c in job.clips] == ["Intro", "Outro"]
+    assert [c["name"] for c in job.broll] == ["belt tie.mov"]
+    assert "/f/" not in json.dumps(job.public())
+    got = []
+    monkeypatch.setattr(jobs, "_download", lambda url, dest, size: (got.append(url), dest.write_bytes(b"x")))
+    files = jobs.download_broll(job, tmp_path, log=lambda *a: None)
+    assert [f.relative_to(tmp_path).as_posix() for f in files] == ["broll/01_belt_tie.mov"]
+    jobs.download_broll(job, tmp_path, log=lambda *a: None)           # already there: not downloaded again
+    assert got == [f"{app.base}/f/3"]
+    p["clips"] = [c for c in p["clips"] if c.get("role") == "broll"]
+    p["footage"] = []
+    with pytest.raises(P1MError, match="no footage"):
+        jobs.parse_payload(p)
+
+
 def test_manual_edit_payload_runs_without_claude(app, monkeypatch):
     steps = [{"op": "set_caption_text", "args": {"item_id": "cap1", "words": ["hi"]}}]
     p = payload(app.base, job="manual_edit", manual_edit={"base_version": 7, "steps": steps})

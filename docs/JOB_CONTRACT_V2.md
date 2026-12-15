@@ -64,6 +64,12 @@ Signed URLs are therefore always fresh.
 }
 ```
 
+- `clips[].role: "broll"` (since 2026-12-15, HQ's Upload page): an extra shot. Saved to `projects/<slug>/broll/`,
+  never ingested; laid muted over the voice.
+- `script` (optional) = `{title, framework, lines: [{order, job, text}]}`: the filmed script. Spelling and line jobs
+  only; captions follow the speech.
+- `brand` (optional) = `{name, logo_url?, logo_on_dark_url?, logo_on_light_url?, end_card: {seconds, line,
+  contact[]}}`: the closing logo card.
 - `selection.*` ids are the ones in `catalog/options.json` (`p1m catalog`).
 - `effects: null` means "the style's defaults"; `[]` means none.
 - `captions: "custom"` (since 2026-12-12) comes with `selection.caption_options` = `{look, color, finish, words,
