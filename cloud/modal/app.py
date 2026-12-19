@@ -61,6 +61,7 @@ engine = (
         f"git clone --filter=blob:none {REPO} /engine && cd /engine && git checkout -q {DEPS_REF}",
         "cd /engine && P1M_GPU=1 bash scripts/setup_cloud.sh",
     )
+    .apt_install("bubblewrap")      # Claude Code won't start without it when it hides the API key from its commands
     .run_commands(
         f"cd /engine && git fetch -q origin && git checkout -q {ENGINE_REF}"
         " && .venv/bin/python -m pip install -q --no-deps -e . && .venv/bin/p1m schema >/dev/null",
@@ -142,6 +143,22 @@ def check() -> None:
                                  " download_root='/engine/models/whisper');"
                                  " list(m.transcribe(n.zeros(16000, dtype='float32'))[0]); print('whisper ok')"],
                 # the PID isolation that hides the API key from Claude's commands
-                ["unshare", "--user", "--pid", "--fork", "true"]):
+                ["unshare", "--user", "--pid", "--fork", "true"],
+                ["bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--unshare-pid", "true"]):
         p = subprocess.run(cmd, cwd=r.ENGINE, env=env, capture_output=True, text=True)
         print(f"--- {' '.join(cmd)[:60]}: exit {p.returncode}\n{(p.stdout + p.stderr)[-3000:]}")
+
+
+# `modal run cloud/modal/app.py::check_claude` - Claude Code runs one real command with the same settings as an edit.
+# Costs a few cents of Claude. A failure here is what would send a client's edit to the PC.
+@app.function(image=engine, gpu=GPU, cpu=(CPU, CPU), memory=MEMORY_MB, timeout=600, secrets=[secret])
+def check_claude() -> None:
+    import edit_runner as r
+    env = r.child_env(dict(os.environ), r.ENGINE)
+    cmd = r.command(r.Path("none.json"), False, {"P1M_MAX_BUDGET_USD": "0.50", "P1M_EDIT_MODEL": EDIT_MODEL})
+    cmd[cmd.index("-p") + 1] = ("Run this one command with Bash and answer with its exact output only: "
+                                "p1m --help >/dev/null && echo ENGINE_OK key=${ANTHROPIC_API_KEY:+LEAKED}")
+    out = subprocess.run(cmd, cwd=r.ENGINE, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True)
+    res = r.claude_result(out.stdout)
+    print(r.redact(f"exit {out.returncode}, cost ${res.get('total_cost_usd')}: {res.get('result') or out.stdout[-800:]}"
+                   f" {out.stderr[-800:]}"))

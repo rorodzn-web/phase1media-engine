@@ -27,11 +27,13 @@ owner's own brand (Phase1Media) and manual timeline edits stay on the PC.
 3. Connect this PC: run `cloud\modal\.venv\Scripts\modal.exe setup` and approve in the browser page it opens.
 4. In the Claude Console, create an API key only for client edits and set a monthly limit. In Modal, open **Secrets**,
    create a custom secret named `p1m-claude` with one entry: `ANTHROPIC_API_KEY`.
-5. In Modal, **Settings → Proxy Auth Tokens**, create a token. Keep its two parts for step 8.
+5. In Modal, **Settings → Proxy Auth Tokens**, create a token and give it access to the **main** environment (without
+   that HQ gets "HTTP 401"). Keep its two parts for step 8.
 6. Run `powershell -ExecutionPolicy Bypass -File cloud\modal\deploy.ps1`. The first build is long (about 10 GB of
    tools and models). It prints the address of `p1m-start-edit`.
 7. Run `cloud\modal\.venv\Scripts\modal.exe run cloud/modal/app.py::check`. Expect `cuda True 1`, `whisper ok`, and exit 0
-   on every line. No Claude spend.
+   on every line. No Claude spend. Then run the same with `::check_claude` (a few cents of Claude): expect
+   `ENGINE_OK key=` with nothing after it.
 8. In Lovable (HQ project → Cloud → Secrets) add `MODAL_START_URL` (the address from step 6), `MODAL_PROXY_KEY`
    (starts with `wk-`) and `MODAL_PROXY_SECRET` (starts with `ws-`). **This switches client edits to Modal.**
 9. Optional: put `P1M_CLIENT_API_KEY=<a Claude API key>` in the engine's `.env.worker` and restart the worker, so backup
