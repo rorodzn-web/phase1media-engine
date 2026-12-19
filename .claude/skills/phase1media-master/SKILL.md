@@ -44,6 +44,8 @@ Reference videos are **inspiration, not templates**. Never copy another creator'
 | "Bold 1", "full Bold", the whole Bold look, "like the agent reel with the orange words" | **bold-1**, **phase1media-editor**, **p1m-motion**, **p1m-sound** | From the owner's liked reel DgKjt71xR3c (2026-12-10); board `References/style_boards/p1m-bold`. Face lock, captions riding the head, punch-ins, B&W beat, orange stacks. Not premium-reel mode A ("bold kinetic") |
 | "Bold 2", "Bold captions (only)", "like the holiday promo" | **bold-2**, **phase1media-editor**, **p1m-motion**, **p1m-sound** | Same board, captions only (first used on the img5842 holiday promo). Payoff colour per video; no black text; no B&W unless asked |
 | Plain "Bold" | ask: **Bold 1** (full look) or **Bold 2** (captions only) | In a job where you can't ask, use the job notes; with no hint use Bold 2 (it changes the least) and say so in the summary |
+| "White Page", white page cuts with big black words, small white Helvetica captions that enter a different way each time | **white-page**, **phase1media-editor**, **p1m-motion**, **p1m-sound** | From an owner-picked reel (DgvrvehgLng, 2026-12-16). No grade in it. Not Gold Page |
+| "Slate Night", the dark slate-teal grade from the White Page reel | **slate-night**, **phase1media-editor** | Colour only; combines with any style. Never add it to White Page unless asked |
 | "Gold Dusk", the dusk reel look, stacked headline lockups with one gold payoff word, warm dusk grade | **gold-dusk**, **phase1media-editor**, **p1m-motion**, **p1m-sound** | From an owner-picked reel + owner overrides; board `References/style_boards/DfSU1lKPC2w`; generator `p1m recipe --style gold_dusk` |
 | "KB Fast", fast montage / hype edit cut to the beat, training / sport / event b-roll, "like the kickboxing reel" | **kb-fast**, **phase1media-editor**, **p1m-motion**, **p1m-sound** | From an owner-picked reel; no reference grade; board `References/style_boards/DfsCvTYIsVV`; generator `p1m/recipes/styles/kb_fast.py` |
 | Editor app selections (style / caption style / effects / intensity) or "build it with the recipe" | **phase1media-editor** (`p1m recipe`, `p1m catalog`), then the style skill the selection names | Recipes live in `p1m/recipes/`; the beat sheet (hero words, pages, lockups) is still your judgement |
@@ -154,6 +156,8 @@ The job's `creative_direction` can always override.
 | `swiss-split` | style | speaker card in the bottom third + Swiss typed-title stage, interface sounds; reference build + board |
 | `bold-1` | style | Bold 1, the full reel look: face-locked camera, captions riding the head, one white word at a time + orange/white hero stacks, punch-ins, one B&W beat, low hits; plan template + board |
 | `bold-2` | style | Bold 2, captions only: one white word on the torso + hero stacks around the head, colour per video, no black text, no B&W; reference build (holiday promo) |
+| `white-page` | style | off-white page cuts with heavy black type, cycling white captions, italic emphasis words, hard punch-ins; builder + measurements |
+| `slate-night` | colour grade | dark slate-teal look LUT fitted to the clip's skin tones; nothing else |
 | `gold-dusk` | style | stacked dusk lockups, gold payoff word behind the head, warm dusk grade; generator + reference build + board |
 | `kb-fast` | style | beat-cut action montage (speed-ramp hangs, punch-ins, whips, music-led, no grade); clip scorer + generator + board |
 | `phase1media-editor` | engine ops | p1m CLI workflow, revision ops, batch plans, render/QA, bundles, remux, cloud |

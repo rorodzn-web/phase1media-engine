@@ -371,7 +371,7 @@ class SfxEvent(Model):
 Layer = Literal["background", "behind_subject", "foreground", "overlay"]
 MOTION_PRESETS = ("none", "fade", "rise", "drop", "slide_left", "slide_right", "scale", "pop", "blur", "wipe_left",
                   "wipe_right", "wipe_up", "wipe_down", "mask_reveal", "typewriter", "draw", "grow", "stretch",
-                  "swing", "flip", "zoom_through")
+                  "swing", "flip", "zoom_through", "reveal_up")
 
 
 class Motion(Model):

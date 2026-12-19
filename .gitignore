@@ -53,3 +53,6 @@ catalog/previews/
 
 # owner-supplied sounds (SOUNDS/MAIN): not redistributed; rebuilt by scripts/cut_owner_sfx.py
 library/sfx/owner/
+
+# scratch output: mask tests and QA frames from client footage (public repo)
+/.cache/

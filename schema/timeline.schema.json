@@ -1596,7 +1596,8 @@
             "stretch",
             "swing",
             "flip",
-            "zoom_through"
+            "zoom_through",
+            "reveal_up"
           ],
           "title": "Preset",
           "type": "string"

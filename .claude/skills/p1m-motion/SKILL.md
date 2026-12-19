@@ -51,7 +51,7 @@ media.
 - `enter`/`exit` presets:
   - none, fade, rise, drop, slide_left, slide_right, scale, pop, blur;
   - wipe_left, wipe_right, wipe_up, wipe_down;
-  - mask_reveal, typewriter, draw, grow, stretch, swing, flip, zoom_through.
+  - mask_reveal, typewriter, draw, grow, stretch, swing, flip, zoom_through, reveal_up (a word rises out of a fixed hidden line; White Page).
 - Motion fields: `duration`, `delay`, `easing` (out_expo, in_expo, out_cubic, out_back, silk, …), `unit`
   (element, word, char or line) plus `stagger`, `blur`, `distance`, `motion_blur`.
 - `idle`: looping sway `{float_x, float_y (W/H fractions), rotate (deg), scale (fraction), period (s), phase (rad)}`;

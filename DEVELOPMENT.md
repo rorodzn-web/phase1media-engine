@@ -1423,3 +1423,10 @@ zoom 1.26) vs v43 (without): the face holds one centred spot in every frame. Pre
 - Status: **partial**. Tested with a fake Claude, HQ and Modal (`tests/test_modal_runner.py`, `tests/test_jobs.py`; the
   watcher tests need `cloud/modal/.venv` and `--noconftest`). Never built or run on Modal: needs the owner's account
   and API key. Pending there: image build, CUDA Whisper, process isolation, HDR colour, real time and cost per edit.
+
+## White Page + Slate Night (2026-12-16, owner-picked reel DgvrvehgLng)
+- New skills `white-page` (captions, page cuts, animation; builder in `build/`) and `slate-night` (grade only, LUT fitted per
+  project). New text move `reveal_up` (schema, `remotion/src/anim/motion.ts`, registry) and `library/textures/white_page.png`.
+- Tested: 26 s rebuild of the reel compared frame by frame, plus the 32.7 s EyeFly clip with and without the grade;
+  `tests/test_white_page.py`. Not tested: bright rooms or HDR with the grade, cloud render with the fallback fonts.
+- Not built: the reel's split-screen section (measured in the skill), an HQ Editor option for either style.
