@@ -138,13 +138,15 @@ def command(payload_file: Path, manual: bool, env: dict[str, str]) -> list[str]:
 
 
 def install_assets(assets: Path, engine: Path) -> int:
-    """The owner's own sounds: private storage -> the engine's library. Without them the engine uses its free ones."""
-    src = assets / "sfx" / "owner"
-    if not src.is_dir():
-        return 0
-    dst = engine / "library" / "sfx" / "owner"
-    shutil.copytree(src, dst, dirs_exist_ok=True)
-    return sum(1 for f in dst.iterdir() if f.is_file())
+    """The owner's own sounds and fonts: private storage -> the engine's library. Without them the engine uses its
+    free ones."""
+    n = 0
+    for part in (("sfx", "owner"), ("fonts", "custom")):
+        src = assets.joinpath(*part)
+        if src.is_dir():
+            shutil.copytree(src, engine.joinpath("library", *part), dirs_exist_ok=True)
+            n += sum(1 for f in src.rglob("*") if f.is_file())
+    return n
 
 
 def claude_result(stdout: str) -> dict:
@@ -197,7 +199,7 @@ def run(p: dict, *, engine: Path = ENGINE, assets: Path = ASSETS, base_env: dict
     if not manual and not env.get("ANTHROPIC_API_KEY"):
         log(f"{tag} no ANTHROPIC_API_KEY in the Modal secret 'p1m-claude'")
         return {"ok": False, "message": BROKE, "reason": "no_api_key", "seconds": 0, "cost_usd": 0.0}
-    log(f"{tag} owner sounds: {install_assets(assets, engine)} file(s)")
+    log(f"{tag} owner sounds and fonts: {install_assets(assets, engine)} file(s)")
     job_dir = engine / "jobs" / p["project_id"]
     shutil.rmtree(job_dir, ignore_errors=True)
     job_dir.mkdir(parents=True)

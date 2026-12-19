@@ -92,10 +92,13 @@ def test_claude_runs_with_a_spend_cap_and_manual_edits_without_claude():
 def test_a_delivered_edit_is_ok_and_its_cost_is_recorded(box):
     (box.assets / "sfx" / "owner").mkdir(parents=True)
     (box.assets / "sfx" / "owner" / "tap.wav").write_bytes(b"x")
+    (box.assets / "fonts" / "custom" / "acme").mkdir(parents=True)
+    (box.assets / "fonts" / "custom" / "acme" / "acme.ttf").write_bytes(b"x")
     r = box.go("assert json.loads((job / 'payload.json').read_text())['job'] == 'video_edit'\nstage('completed')\n"
                "print(json.dumps({'subtype': 'success', 'total_cost_usd': 2.31}))")
     assert r["ok"] and r["cost_usd"] == 2.31 and r["reason"] == "delivered"
     assert (box.engine / "library" / "sfx" / "owner" / "tap.wav").exists()
+    assert (box.engine / "library" / "fonts" / "custom" / "acme" / "acme.ttf").exists()
 
 
 def test_a_run_that_ends_without_a_video_is_a_failure(box):

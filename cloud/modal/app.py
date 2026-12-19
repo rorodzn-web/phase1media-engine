@@ -44,7 +44,7 @@ else:
 
 app = modal.App("phase1media-edits")
 secret = modal.Secret.from_name("p1m-claude", required_keys=["ANTHROPIC_API_KEY"])
-assets = modal.Volume.from_name("p1m-assets", create_if_missing=True)      # the owner's private sounds
+assets = modal.Volume.from_name("p1m-assets", create_if_missing=True)      # the owner's private sounds and fonts
 attempts = modal.Dict.from_name("p1m-attempts", create_if_missing=True)    # attempt id -> {call, since}
 
 light = modal.Image.debian_slim(python_version="3.12").pip_install("fastapi[standard]==0.115.6") \
@@ -133,7 +133,7 @@ def start(payload: dict):
 def check() -> None:
     import edit_runner as r
     env = r.child_env({**os.environ, "ANTHROPIC_API_KEY": ""}, r.ENGINE)
-    print("owner sounds:", r.install_assets(r.ASSETS, r.ENGINE))
+    print("owner sounds and fonts:", r.install_assets(r.ASSETS, r.ENGINE))
     for cmd in (["nvidia-smi", "-L"], ["claude", "--version"], ["p1m", "doctor"],
                 ["python", "-c", "import torch, ctranslate2, sam2; print('cuda', torch.cuda.is_available(),"
                                  " ctranslate2.get_cuda_device_count()); import os; print('cpus', os.cpu_count())"],

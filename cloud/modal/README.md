@@ -14,6 +14,7 @@ HQ (client edit) ──► start ──► watch ──► edit (GPU: engine + C
 | Limits: 10 at once, $6 Claude spend and 90 minutes per try | constants at the top of `app.py` |
 | Claude API key | Modal secret `p1m-claude` (`ANTHROPIC_API_KEY`) |
 | Owner's own sounds (not on GitHub) | Modal volume `p1m-assets`, copied by `deploy.ps1` |
+| Owner's paid fonts (not on GitHub) | same volume, `/fonts/custom/<family>/`. Added by hand, one font at a time, only when its licence allows it: `modal volume put --force p1m-assets library/fonts/custom/<family> /fonts/custom/<family>` |
 | Engine, skills, fonts, models | the image, built from GitHub at the commit you deploy |
 | On/off switch | HQ's three secrets below: remove `MODAL_START_URL` and client edits go back to the PC |
 
