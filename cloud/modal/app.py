@@ -146,8 +146,8 @@ def check() -> None:
                  "import torch, os, urllib.request as u; from p1m.env.gpu import libplacebo_available as h;"
                  " print('isolated: cuda', torch.cuda.is_available(), '| hdr', h(), '| programs it can see',"
                  " sum(p.isdigit() for p in os.listdir('/proc')), '| hq',"
-                 " u.urlopen('https://phase1mediahq.lovable.app/home').status)"],
-                [*r.ISOLATE, "bash", "-c", "cd remotion && npx remotion compositions src/index.ts | tail -3"]):
+                 " u.urlopen(u.Request('https://phase1mediahq.lovable.app/home', headers={'User-Agent': 'p1m-engine/1.0'})).status)"],
+                [*r.ISOLATE, "bash", "-c", "cd remotion && npx remotion browser ensure | tail -3"]):
         p = subprocess.run(cmd, cwd=r.ENGINE, env=env, capture_output=True, text=True)
         print(f"--- {' '.join(c for c in cmd if c not in r.ISOLATE)[:60]}: exit {p.returncode}\n{(p.stdout + p.stderr)[-3000:]}")
 
