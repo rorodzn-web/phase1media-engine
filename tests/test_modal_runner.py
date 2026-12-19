@@ -1,9 +1,12 @@
 """cloud/modal: the runner that does one client edit on a rented computer, with a fake Claude and a fake HQ (no
 network, no GPU, no Modal account). The watcher tests need the `modal` client (cloud/modal/.venv) and are skipped
 without it."""
+import http.client
+import http.server
 import json
 import os
 import sys
+import threading
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -45,6 +48,7 @@ def box(tmp_path, monkeypatch):
     real = R.child_env
     extra = {k: os.environ[k] for k in ("SYSTEMROOT", "COMSPEC", "PATHEXT") if k in os.environ}
     monkeypatch.setattr(R, "child_env", lambda b, e: {**real(b, e), **extra})
+    monkeypatch.setattr(R, "ISOLATE", [])                    # needs Linux and is proven by app.py::check
     monkeypatch.setattr(R, "PROMPT", "run {payload}")        # one line: .cmd files can't take more
     lines = []
     env = {"PATH": str(bin_), "ANTHROPIC_API_KEY": "sk-ant-secret", "MODAL_IDENTITY_TOKEN": "m"}
@@ -74,12 +78,49 @@ def test_logs_never_carry_keys_tokens_or_signed_links():
     assert out == "[key] [token] https://x.supabase.co/a.mov?[signed] done"
 
 
-def test_the_edit_sees_no_modal_variables_and_claude_hides_its_key(tmp_path):
+def test_the_edit_sees_no_modal_variables_and_no_api_key(tmp_path):
     lib = tmp_path / ".venv" / "lib" / "python3.12" / "site-packages" / "nvidia" / "cublas" / "lib"
     lib.mkdir(parents=True)
-    env = R.child_env({"PATH": "p", "MODAL_IDENTITY_TOKEN": "x", "AWS_SECRET": "x", "P1M_MAX_JOB_MIN": "5"}, tmp_path)
-    assert not {k for k in env if k.startswith(("MODAL", "AWS"))} and env["P1M_MAX_JOB_MIN"] == "5"
-    assert env["CLAUDE_CODE_SUBPROCESS_ENV_SCRUB"] == "1" and env["LD_LIBRARY_PATH"] == str(lib)
+    env = R.child_env({"PATH": "p", "MODAL_IDENTITY_TOKEN": "x", "AWS_SECRET": "x", "P1M_MAX_JOB_MIN": "5",
+                       "ANTHROPIC_API_KEY": "sk-ant-secret"}, tmp_path)
+    assert not {k for k in env if k.startswith(("MODAL", "AWS", "ANTHROPIC"))} and env["P1M_MAX_JOB_MIN"] == "5"
+    assert env["LD_LIBRARY_PATH"] == str(lib)
+
+
+def test_the_key_is_added_outside_claudes_reach_and_answers_are_streamed():
+    seen, go_on = [], threading.Event()
+
+    class Api(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a): pass
+
+        def do_POST(self):
+            seen.append((self.path, dict(self.headers), self.rfile.read(int(self.headers["Content-Length"]))))
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.end_headers()
+            self.wfile.write(b"first")
+            self.wfile.flush()
+            go_on.wait(10)
+            self.wfile.write(b"last")
+    api = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Api)
+    threading.Thread(target=api.serve_forever, daemon=True).start()
+    with R.key_gate("sk-ant-secret", lambda: http.client.HTTPConnection("127.0.0.1", api.server_port)) as door:
+        assert "sk-ant" not in json.dumps(door)
+
+        def ask(path, token):
+            c = http.client.HTTPConnection("127.0.0.1", int(door["ANTHROPIC_BASE_URL"].rsplit(":", 1)[1]), timeout=10)
+            c.request("POST", path, b"{}", {"Authorization": f"Bearer {token}", "anthropic-beta": "x"})
+            return c.getresponse()
+        token = door["ANTHROPIC_AUTH_TOKEN"]
+        assert ask("/v1/messages", "wrong").status == 403 and ask("/v1/files", token).status == 403 and not seen
+        res = ask("/v1/messages?beta=true", token)
+        assert res.read1(5) == b"first"                  # arrived before the answer was finished
+        go_on.set()
+        assert res.read() == b"last"
+    api.shutdown()
+    path, headers, body = seen[0]
+    assert path == "/v1/messages?beta=true" and body == b"{}" and headers["anthropic-beta"] == "x"
+    assert headers["x-api-key"] == "sk-ant-secret" and token not in str(headers)
 
 
 def test_claude_runs_with_a_spend_cap_and_manual_edits_without_claude():
@@ -94,7 +135,8 @@ def test_a_delivered_edit_is_ok_and_its_cost_is_recorded(box):
     (box.assets / "sfx" / "owner" / "tap.wav").write_bytes(b"x")
     (box.assets / "fonts" / "custom" / "acme").mkdir(parents=True)
     (box.assets / "fonts" / "custom" / "acme" / "acme.ttf").write_bytes(b"x")
-    r = box.go("assert json.loads((job / 'payload.json').read_text())['job'] == 'video_edit'\nstage('completed')\n"
+    r = box.go("assert 'sk-ant' not in str(os.environ) and os.environ['ANTHROPIC_BASE_URL'].startswith('http://127')\n"
+               "assert json.loads((job / 'payload.json').read_text())['job'] == 'video_edit'\nstage('completed')\n"
                "print(json.dumps({'subtype': 'success', 'total_cost_usd': 2.31}))")
     assert r["ok"] and r["cost_usd"] == 2.31 and r["reason"] == "delivered"
     assert (box.engine / "library" / "sfx" / "owner" / "tap.wav").exists()

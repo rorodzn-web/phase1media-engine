@@ -7,13 +7,18 @@ spend against its own estimate between calls, so a run can end slightly above it
 Nothing here prints the callback token, a signed link or the API key."""
 from __future__ import annotations
 
+import contextlib
 import glob
+import http.client
+import http.server
 import json
 import os
 import re
+import secrets
 import shutil
 import signal
 import subprocess
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -28,6 +33,11 @@ APP_HOSTS = {"project--94a04af5-3e33-466b-bb95-435155384f75-dev.lovable.app",
 UUID_RE = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 DEFAULT_BUDGET_USD = 6.0
 DEFAULT_JOB_MIN = 90
+# Claude and every command it runs get their own process list, so they can't read the API key out of this program.
+# (Claude Code's own CLAUDE_CODE_SUBPROCESS_ENV_SCRUB needs a sandbox that has no internet, and an edit needs it.)
+ISOLATE = [] if os.name == "nt" else ["unshare", "--user", "--map-root-user", "--pid", "--fork", "--kill-child",
+                                      "--mount-proc"]
+CLAUDE_API = "api.anthropic.com"
 
 PROMPT = """New Phase1Media edit job on a rented GPU computer. Load the phase1media-master skill, then p1m-cloud-job, and run
 the job in {payload} end to end. The engine, its models and a GPU are already set up here (P1M_RUNNER=modal): do not run
@@ -104,8 +114,8 @@ def redact(text: str) -> str:
 
 
 def child_env(base: dict[str, str], engine: Path) -> dict[str, str]:
-    """Only what the edit needs: no Modal identity or workspace variables reach Claude's commands."""
-    keep = {"PATH", "HOME", "LANG", "LC_ALL", "TZ", "TMPDIR", "ANTHROPIC_API_KEY"}
+    """Only what the edit needs: no API key, Modal identity or workspace variables (the key stays in KeyGate)."""
+    keep = {"PATH", "HOME", "LANG", "LC_ALL", "TZ", "TMPDIR"}
     env = {k: v for k, v in base.items() if k in keep or k.startswith(("NVIDIA_", "CUDA_", "P1M_"))
            or k.endswith("_NUM_THREADS")}
     venv = engine / ".venv"
@@ -114,8 +124,6 @@ def child_env(base: dict[str, str], engine: Path) -> dict[str, str]:
     env.update({
         "PATH": f"{venv / 'bin'}{os.pathsep}{env.get('PATH', '')}", "VIRTUAL_ENV": str(venv),
         "LANG": env.get("LANG", "C.UTF-8"), "P1M_RUNNER": "modal", "DISABLE_AUTOUPDATER": "1",
-        # strips the API key from every command Claude runs (client text can never make a command read it)
-        "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1",
         # renders take minutes; a command cut off at the usual 2 would waste the edit
         "BASH_DEFAULT_TIMEOUT_MS": "3600000", "BASH_MAX_TIMEOUT_MS": "3600000",
         "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1",
@@ -123,6 +131,68 @@ def child_env(base: dict[str, str], engine: Path) -> dict[str, str]:
     if libs:
         env["LD_LIBRARY_PATH"] = os.pathsep.join([*libs, *filter(None, [base.get("LD_LIBRARY_PATH")])])
     return env
+
+
+class _Gate(http.server.BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *a):           # request lines don't belong in the Modal log
+        pass
+
+    def _refuse(self, code: int, text: str) -> None:
+        body = json.dumps({"type": "error", "error": {"type": "api_error", "message": text}}).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.wfile.write(body)
+        self.close_connection = True
+
+    def do_POST(self):
+        body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        if not secrets.compare_digest(self.headers.get("Authorization") or "", f"Bearer {self.server.token}") \
+                or urlparse(self.path).path not in ("/v1/messages", "/v1/messages/count_tokens"):
+            return self._refuse(403, "not allowed")
+        drop = {"host", "authorization", "x-api-key", "connection", "content-length", "transfer-encoding"}
+        headers = {k: v for k, v in self.headers.items() if k.lower() not in drop}
+        conn = self.server.connect()
+        try:
+            conn.request("POST", self.path, body=body, headers={**headers, "x-api-key": self.server.key})
+            res = conn.getresponse()
+        except OSError:
+            conn.close()
+            return self._refuse(502, "the Claude API did not answer")
+        try:
+            self.send_response(res.status)
+            for k, v in res.getheaders():
+                if k.lower() not in ("connection", "transfer-encoding", "keep-alive"):
+                    self.send_header(k, v)
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.close_connection = True
+            while chunk := res.read1(65536):          # pass each piece on at once: answers are streamed
+                self.wfile.write(chunk)
+                self.wfile.flush()
+        except (OSError, http.client.HTTPException):
+            self.close_connection = True              # cut off: Claude Code sees it and asks again
+        finally:
+            conn.close()
+
+
+@contextlib.contextmanager
+def key_gate(key: str, connect=lambda: http.client.HTTPSConnection(CLAUDE_API, timeout=900)):
+    """A door on this computer only that adds the API key to Claude's requests. Gives the variables Claude needs: its
+    address and a password that is worthless anywhere else."""
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Gate)
+    srv.daemon_threads = True
+    srv.key, srv.token, srv.connect = key, secrets.token_hex(24), connect
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        yield {"ANTHROPIC_BASE_URL": f"http://127.0.0.1:{srv.server_port}", "ANTHROPIC_AUTH_TOKEN": srv.token}
+    finally:
+        srv.shutdown()
+        srv.server_close()
 
 
 def command(payload_file: Path, manual: bool, env: dict[str, str]) -> list[str]:
@@ -193,10 +263,11 @@ def run(p: dict, *, engine: Path = ENGINE, assets: Path = ASSETS, base_env: dict
     """The whole edit. Returns {ok, message, reason, seconds, cost_usd}; `message` is safe for the client."""
     check_payload(p)
     t0 = time.time()
-    env = child_env(dict(os.environ if base_env is None else base_env), engine)
+    base = dict(os.environ if base_env is None else base_env)
+    env, key = child_env(base, engine), base.get("ANTHROPIC_API_KEY", "").strip()
     manual = p["job"] == "manual_edit"
     tag = f"[edit {p['project_id'][:8]}]"
-    if not manual and not env.get("ANTHROPIC_API_KEY"):
+    if not manual and not key:
         log(f"{tag} no ANTHROPIC_API_KEY in the Modal secret 'p1m-claude'")
         return {"ok": False, "message": BROKE, "reason": "no_api_key", "seconds": 0, "cost_usd": 0.0}
     log(f"{tag} owner sounds and fonts: {install_assets(assets, engine)} file(s)")
@@ -213,8 +284,10 @@ def run(p: dict, *, engine: Path = ENGINE, assets: Path = ASSETS, base_env: dict
     if not exe:
         log(f"{tag} {cmd[0]} is not installed in the image")
         return {"ok": False, "message": BROKE, "reason": "missing_program", "seconds": 0, "cost_usd": 0.0}
-    with open(out_f, "wb") as fo, open(err_f, "wb") as fe:
-        proc = subprocess.Popen([exe, *cmd[1:]], cwd=engine, env=env, stdin=subprocess.DEVNULL, stdout=fo, stderr=fe,
+    with open(out_f, "wb") as fo, open(err_f, "wb") as fe, \
+            (contextlib.nullcontext({}) if manual else key_gate(key)) as door:
+        proc = subprocess.Popen([*([] if manual else ISOLATE), exe, *cmd[1:]], cwd=engine, env={**env, **door},
+                                stdin=subprocess.DEVNULL, stdout=fo, stderr=fe,
                                 start_new_session=True)
         try:
             proc.wait(timeout=limit)

@@ -33,7 +33,7 @@ owner's own brand (Phase1Media) and manual timeline edits stay on the PC.
    tools and models). It prints the address of `p1m-start-edit`.
 7. Run `cloud\modal\.venv\Scripts\modal.exe run cloud/modal/app.py::check`. Expect `cuda True 1`, `whisper ok`, and exit 0
    on every line. No Claude spend. Then run the same with `::check_claude` (a few cents of Claude): expect
-   `ENGINE_OK key=` with nothing after it.
+   `ENGINE_OK key=0`.
 8. In Lovable (HQ project → Cloud → Secrets) add `MODAL_START_URL` (the address from step 6), `MODAL_PROXY_KEY`
    (starts with `wk-`) and `MODAL_PROXY_SECRET` (starts with `ws-`). **This switches client edits to Modal.**
 9. Optional: put `P1M_CLIENT_API_KEY=<a Claude API key>` in the engine's `.env.worker` and restart the worker, so backup
@@ -55,7 +55,9 @@ worst case ≈ $2.06. Claude is billed by Anthropic. Each finished edit logs its
 - Modal can take a computer back at any time (GPU computers can't opt out). The edit then starts again from the
   beginning on a new one, and the Claude spend of the lost try isn't counted in the cap.
 - Above 10 edits at once, the rest wait at Modal for a free computer. The Team plan allows 50: raise `MAX_PARALLEL`.
-- Claude's commands can't read the API key (`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`). That needs process isolation inside
-  Modal's containers; the `unshare` line in step 7 tests for it. If it fails, fix that before any client edit.
+- Claude's commands can't read the API key: it never enters their space. The runner keeps it and adds it to Claude's
+  requests through a door on that computer (`key_gate`), and Claude runs in its own process list (`ISOLATE`). Claude
+  Code's own switch (`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`) doesn't work here: its sandbox has no internet. `check` and
+  `check_claude` test this. If they fail, fix that before any client edit.
 - iPhone HDR footage uses Mesa's software Vulkan, as in the cloud routine. Compare the colour of the first HDR edit with
   a PC render.

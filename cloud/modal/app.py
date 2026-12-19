@@ -61,7 +61,6 @@ engine = (
         f"git clone --filter=blob:none {REPO} /engine && cd /engine && git checkout -q {DEPS_REF}",
         "cd /engine && P1M_GPU=1 bash scripts/setup_cloud.sh",
     )
-    .apt_install("bubblewrap")      # Claude Code won't start without it when it hides the API key from its commands
     .run_commands(
         f"cd /engine && git fetch -q origin && git checkout -q {ENGINE_REF}"
         " && .venv/bin/python -m pip install -q --no-deps -e . && .venv/bin/p1m schema >/dev/null",
@@ -142,11 +141,15 @@ def check() -> None:
                                  " m = WhisperModel('large-v3', device='cuda', compute_type='float16',"
                                  " download_root='/engine/models/whisper');"
                                  " list(m.transcribe(n.zeros(16000, dtype='float32'))[0]); print('whisper ok')"],
-                # the PID isolation that hides the API key from Claude's commands
-                ["unshare", "--user", "--pid", "--fork", "true"],
-                ["bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--unshare-pid", "true"]):
+                # the isolation that hides the API key from Claude's commands: graphics card and internet still work
+                [*r.ISOLATE, "python", "-c",
+                 "import torch, os, urllib.request as u; from p1m.env.gpu import libplacebo_available as h;"
+                 " print('isolated: cuda', torch.cuda.is_available(), '| hdr', h(), '| programs it can see',"
+                 " sum(p.isdigit() for p in os.listdir('/proc')), '| hq',"
+                 " u.urlopen('https://phase1mediahq.lovable.app/home').status)"],
+                [*r.ISOLATE, "bash", "-c", "cd remotion && npx remotion compositions src/index.ts | tail -3"]):
         p = subprocess.run(cmd, cwd=r.ENGINE, env=env, capture_output=True, text=True)
-        print(f"--- {' '.join(cmd)[:60]}: exit {p.returncode}\n{(p.stdout + p.stderr)[-3000:]}")
+        print(f"--- {' '.join(c for c in cmd if c not in r.ISOLATE)[:60]}: exit {p.returncode}\n{(p.stdout + p.stderr)[-3000:]}")
 
 
 # `modal run cloud/modal/app.py::check_claude` - Claude Code runs one real command with the same settings as an edit.
@@ -157,8 +160,11 @@ def check_claude() -> None:
     env = r.child_env(dict(os.environ), r.ENGINE)
     cmd = r.command(r.Path("none.json"), False, {"P1M_MAX_BUDGET_USD": "0.50", "P1M_EDIT_MODEL": EDIT_MODEL})
     cmd[cmd.index("-p") + 1] = ("Run this one command with Bash and answer with its exact output only: "
-                                "p1m --help >/dev/null && echo ENGINE_OK key=${ANTHROPIC_API_KEY:+LEAKED}")
-    out = subprocess.run(cmd, cwd=r.ENGINE, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True)
+                                "p1m --help >/dev/null && echo ENGINE_OK key=$(cat /proc/[0-9]*/environ | "
+                                "tr '\\0' '\\n' | grep -c sk-ant)")
+    with r.key_gate(os.environ["ANTHROPIC_API_KEY"].strip()) as door:
+        out = subprocess.run([*r.ISOLATE, *cmd], cwd=r.ENGINE, env={**env, **door}, stdin=subprocess.DEVNULL,
+                             capture_output=True, text=True)
     res = r.claude_result(out.stdout)
-    print(r.redact(f"exit {out.returncode}, cost ${res.get('total_cost_usd')}: {res.get('result') or out.stdout[-800:]}"
+    print(r.redact(f"exit {out.returncode}, cost ${res.get('total_cost_usd')} {list(res.get('modelUsage') or {})}: {res.get('result') or out.stdout[-800:]}"
                    f" {out.stderr[-800:]}"))
