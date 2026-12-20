@@ -92,7 +92,8 @@ On the cloud, first save the routine payload to a file (outside git).
      about.
    - **Caption check: `p1m job captions <id>`.** It blocks the final render and the delivery while a problem is open:
      a doubtful word, text past the frame edge, two captions on top of each other (also small words over a big word
-     behind the head), a big word that came out small.
+     behind the head), a big word that came out small, a word behind the head where the cutout is unsure about the head
+     or hat (known after the draft render: run the check again then, and look at those frames).
      - Fix it. Accept it (`--accept "<reason>"`) only when the chosen style wants it that way, and say so in the
        summary. Never accept a doubtful word or a small big word.
      - **Big words stay big.** Never shrink a chest word to clear a beard, collar or hand. Tell the recipe where the

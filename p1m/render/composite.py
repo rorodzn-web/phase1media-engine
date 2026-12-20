@@ -115,7 +115,9 @@ def _report(base_dir: Path, sid: str) -> dict:
 
 
 def ensure_masks(tl: Timeline, base_dir: Path, resolve, source_info: dict, plan: list[MaskSpec], log=print):
-    from ..masking import head_pass
+    import torch
+
+    from ..masking import head_pass, hints
     from ..masking.sam2_masks import MaskSequence, default_prompts, generate
     out = []
     for spec in plan:
@@ -123,11 +125,18 @@ def ensure_masks(tl: Timeline, base_dir: Path, resolve, source_info: dict, plan:
         path = resolve(src, False)
         fps = ((source_info.get(spec.source) or {}).get("video") or {}).get("fps") or tl.output.fps
         prompts = [p.model_dump() for p in spec.prompts]
+        track = _report(base_dir, spec.source).get("track")
+        only_picked = False
         if not prompts:
-            prompts = default_prompts(_report(base_dir, spec.source).get("track"), spec.src_in, spec.src_out)
+            first = default_prompts(track, spec.src_in, spec.src_out)
+            prompts = hints.pick(path, fingerprint(path), fps, first, track, base_dir / "masks" / spec.source,
+                                 spec.model, log=log)
+            # a mask from before the hints were picked may have lost the cap: only a CPU host (minutes to remake one)
+            # still takes it, and only when the tracker's hint was right
+            only_picked = prompts != first or torch.cuda.is_available()
         d = generate(path, fingerprint(path), spec.src_in, spec.src_out, fps, prompts,
                      base_dir / "masks" / spec.source, model=spec.model, log=log,
-                     allow_superset=not spec.prompts)  # owner-corrected prompts always get an exact run
+                     allow_superset=not spec.prompts, picked=not spec.prompts, only_picked=only_picked)  # owner-corrected prompts always get an exact run
         seq = MaskSequence(d)
         if spec.refine.mode == "crisp" and head_pass.enabled() and seq.head is None:
             try:
@@ -135,6 +144,11 @@ def ensure_masks(tl: Timeline, base_dir: Path, resolve, source_info: dict, plan:
                     seq = MaskSequence(d)
             except Exception as e:  # noqa: BLE001 - the main mask still works; crisp mode falls back to it
                 log(f"  [mask] head close-up skipped: {type(e).__name__}: {e}")
+        seq.unsure = hints.check_head(seq, track)
+        if seq.dropped:
+            log(f"  [mask] {len(seq.dropped)} close-up frame(s) had lost part of the head: main mask used there")
+        for a, b in seq.unsure:
+            log(f"  ! [mask] {spec.source} {a:.2f}-{b:.2f}s: the cutout is unsure about the head or hat")
         out.append((spec, seq))
     return out
 
@@ -443,7 +457,7 @@ def prepare_job(tl: Timeline, base_dir: Path, *, mode: str, w: int, h: int, reso
             log("  ! " + wmsg)
         intervals = depth_intervals(tl)
     report["masks"] = [{"id": s.id, "source": s.source, "range": [s.src_in, s.src_out],
-                        "flagged_ranges": q.meta["flagged_ranges"], "seconds": q.meta["seconds"]} for s, q in masks]
+                        "flagged_ranges": q.meta["flagged_ranges"], "unsure_head": q.unsure, "seconds": q.meta["seconds"]} for s, q in masks]
 
     # 2. audio (dialogue, music, sfx + graphics sound cues)
     gsfx = expand_graphics_sfx(tl)
@@ -475,7 +489,8 @@ def prepare_job(tl: Timeline, base_dir: Path, *, mode: str, w: int, h: int, reso
                                                       base_dir / "analysis" / f"{sid}.facelock.json")
              if f.exists() and (f.suffixes[-2:] != [".facelock", ".json"] or sid in locks)]
     pkey = plate_key(tl.model_dump(mode="json"), w=w, h=h, mode=mode, use_proxies=use_proxies, intervals=intervals,
-                     mask_dirs=[f"{s.model_dump_json()}|{q.dir.name}" for s, q in masks],
+                     mask_dirs=[f"{s.model_dump_json()}|{q.dir.name}" + (f"|{q.dropped}" if q.dropped else "")
+                                for s, q in masks],
                      tracked={k: [v[0].model_dump(mode="json"), v[1], v[2], v[3]] for k, v in tracked.items()},
                      source_fingerprints={sid: fingerprint(resolve(tl.sources[sid], use_proxies)) for sid in used},
                      analysis_blobs=blobs)

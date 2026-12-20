@@ -99,12 +99,13 @@ MODEL_RANK = {"tiny": 0, "small": 1, "base_plus": 2, "large": 3}
 
 
 def find_reusable(cache_root: Path, fingerprint: str, t0: float, t1: float, fps: float, model: str,
-                  max_side: int) -> Path | None:
+                  max_side: int, only_picked: bool = False) -> Path | None:
     """P3 mask reuse: a cached sequence of the same footage (fingerprint), frame grid (fps) and resolution that
     COVERS [t0, t1] and was made by an equal or better model satisfies the request - e.g. the PC's SAM 2 large
     masks serve the cloud's CPU 'small' request, and a depth word nudged inside an already-masked range costs
     nothing. Only for automatic prompts (the caller decides): owner-corrected prompts always get an exact run.
-    Picks the best model, then the tightest range."""
+    Picks the best model, then the tightest range. only_picked: skip masks made before the hints were picked
+    (hints.py, 2026-12-20): they may have lost a cap."""
     best = None
     half = 0.5 / fps
     for d in Path(cache_root).glob("*/meta.json"):
@@ -114,7 +115,7 @@ def find_reusable(cache_root: Path, fingerprint: str, t0: float, t1: float, fps:
             continue
         if (m.get("fps") != fps or m.get("max_side") != max_side or m.get("model") not in MODEL_RANK
                 or MODEL_RANK[m["model"]] < MODEL_RANK.get(model, 0)
-                or m["t0"] > t0 + half or m["t1"] < t1 - half):
+                or m["t0"] > t0 + half or m["t1"] < t1 - half or (only_picked and not m.get("picked"))):
             continue
         same = m.get("fingerprint") == fingerprint or d.parent.name == mask_key(
             fingerprint, m["t0"], m["t1"], m["fps"], m["prompts"], m["model"], m["max_side"])
@@ -128,10 +129,10 @@ def find_reusable(cache_root: Path, fingerprint: str, t0: float, t1: float, fps:
 
 def generate(src: Path, fingerprint: str, t0: float, t1: float, fps: float, prompts: list[dict], cache_root: Path,
              model: str = "large", max_side: int = 1280, force: bool = False, log=print,
-             allow_superset: bool = False) -> Path:
+             allow_superset: bool = False, picked: bool = False, only_picked: bool = False) -> Path:
     """Run SAM 2 on [t0, t1) of `src`; returns the cache dir (PNG per frame + meta.json). Cached by content key.
     allow_superset (automatic prompts only): reuse a cached sequence that covers the range with an equal or
-    better model (`find_reusable`)."""
+    better model (`find_reusable`). picked: the prompts come from hints.pick (noted in the cache)."""
     import torch
     # The exact sequence the timeline asks for (e.g. the PC's SAM 2 large masks pulled with `p1m sync pull`) is
     # used as-is, even on a CPU host that could not make it itself.
@@ -147,7 +148,7 @@ def generate(src: Path, fingerprint: str, t0: float, t1: float, fps: float, prom
     if (out / "meta.json").exists() and not force:
         return out
     if allow_superset and not force:
-        hit = find_reusable(cache_root, fingerprint, t0, t1, fps, model, max_side)
+        hit = find_reusable(cache_root, fingerprint, t0, t1, fps, model, max_side, only_picked)
         if hit is not None:
             hm = json.loads((hit / "meta.json").read_text())
             log(f"  [mask] reusing cached {hm['model']} mask {hm['t0']:.2f}-{hm['t1']:.2f}s for {t0:.2f}-{t1:.2f}s")
@@ -208,7 +209,8 @@ def generate(src: Path, fingerprint: str, t0: float, t1: float, fps: float, prom
                     quality[i]["repaired"] = True
         flags = [i for i, q in enumerate(quality) if q["flag"]]
         meta = {"source": str(src), "fingerprint": fingerprint, "t0": t0, "t1": t1, "fps": fps, "frames": n, "width": w, "height": h,
-                "model": model, "prompts": prompts, "max_side": max_side, "seconds": round(dt, 2),
+                "model": model, "prompts": prompts, "max_side": max_side, "picked": picked,
+                "seconds": round(dt, 2),
                 "quality": quality, "flagged_frames": flags,
                 "flagged_ranges": _ranges([t0 + i / fps for i in flags], 1.5 / fps)}
         write_json(out / "meta.json", meta)

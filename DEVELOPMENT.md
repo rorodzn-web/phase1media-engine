@@ -1452,6 +1452,18 @@ colours on a white shirt, a word clipped by its own exit, a caption beside a che
   line before it) in Sandwich and Stacked, and the check compares front words with words behind the head too.
 - Not covered by the check (by eye, in the p1m-cloud-job skill): a word over a moving hand, contrast after hand changes.
 
+## Cutouts keep the cap (2026-12-20)
+"CUSTOMERS" landed in front of a side-on cap: the tracker's person box sliced through the cap, and SAM 2 was only ~25 %
+sure of it (on other clips it left the cap out altogether). `p1m/masking/hints.py`:
+- **Pick:** on every prompted frame, five hints (the tracker's, a taller box, with or without face and chest points) are
+  tried and scored on the head area. The tracker's hint stays unless another is clearly better; a taller box alone pulled
+  in the Christmas tree on the holiday clips. 91 stored shots: 26 changed, all looked at, none worse.
+- **Close-up pass:** frames where it loses part of the head fall back to the main mask.
+- **Gate:** the render report lists `unsure_head` ranges. A word behind the head during one is a problem in
+  `p1m job captions`, so it blocks delivery (it needs a render of that version first).
+- Not caught by the gate: a hat left out with full confidence and by every hint. Corrected masks (`masks[].prompts`) are
+  used exactly as given.
+
 ## Frame rate: the edit keeps the clip's own (2026-12-20)
 Every plan used to start at 30 fps, so a 24 fps clip repeated every fifth frame and moved unevenly. `plan.delivery_fps`
 now takes the rate most of the edit was filmed at (23.976, 24, 25, 29.97 or 30); 50, 60, 120 and 240 are halved until

@@ -111,6 +111,41 @@ def check_captions(tl: Timeline, transcripts: dict[str, dict] | None = None) -> 
     return sorted(out, key=lambda p: p["t"])
 
 
+def check_cutouts(tl: Timeline, masks: list[dict]) -> list[dict]:
+    """Words behind the head while the render's cutout was unsure about the head or hat (`unsure_head` in the render
+    report): the word then lands on top of the cap instead of behind it."""
+    out = []
+    for g in tl.graphics:
+        if g.layer != "behind_subject":
+            continue
+        spans = (g.props or {}).get("spans") or []
+        text = " ".join(s.get("text", "") for s in spans).strip() or g.id
+        hit = 0.0
+        for c, cs in zip(tl.clips, tl.clip_starts()):
+            for m in masks:
+                for a, b in (m.get("unsure_head") or []) if m["source"] == c.source else []:
+                    lo, hi = max(a, c.src_in), min(b, c.src_out)
+                    if hi > lo:
+                        hit += max(0.0, min(g.end, cs + c.tau_at(hi)) - max(g.start, cs + c.tau_at(lo)))
+        if hit >= 0.1:
+            out.append({"key": f"cutout:{text}@{g.start}", "t": round(g.start, 2), "what":
+                        f"'{text}' goes behind the head, but the cutout is unsure about the head or hat for {hit:.1f}s: "
+                        "look at the frames, then move the word in front (above the head or on the chest) or correct "
+                        "the mask with `masks[].prompts`"})
+    return out
+
+
+def _last_masks(proj, version: int) -> list[dict]:
+    """Mask notes of the newest render of this timeline version ([] when it has not been rendered yet)."""
+    from ..util import read_json
+    files = [f for d in ("previews", "exports") for f in Path(proj.dir(d)).glob("*.render.json")]
+    for f in sorted(files, key=lambda p: p.stat().st_mtime, reverse=True):
+        r = read_json(f)
+        if r.get("timeline_version") == version:
+            return (r.get("composite") or {}).get("masks") or []
+    return []
+
+
 def _accepted_file(project_id: str) -> Path:
     from . import job_dir
     return job_dir(project_id) / "captions_accepted.json"
@@ -127,7 +162,9 @@ def open_problems(project_id: str) -> list[dict]:
            if (p := proj.dir("transcripts") / f"{sid}.json").exists()}
     f = _accepted_file(project_id)
     ok = set(json.loads(f.read_text(encoding="utf-8"))) if f.exists() else set()
-    return [p for p in check_captions(TimelineStore(proj).load(), trs) if p["key"] not in ok]
+    tl = TimelineStore(proj).load()
+    probs = check_captions(tl, trs) + check_cutouts(tl, _last_masks(proj, tl.version))
+    return [p for p in sorted(probs, key=lambda p: p["t"]) if p["key"] not in ok]
 
 
 def accept(project_id: str, reason: str) -> list[dict]:

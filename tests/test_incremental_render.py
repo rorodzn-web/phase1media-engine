@@ -3,7 +3,7 @@ import json
 
 from p1m.masking.sam2_masks import find_reusable, mask_key
 from p1m.render.segcache import plate_key, segment_plan
-from p1m.util import write_json
+from p1m.util import read_json, write_json
 
 FPS = 24.0
 
@@ -98,6 +98,9 @@ def test_mask_reuse_covering_range_and_better_model(tmp_path):
     tight = _mask(tmp_path, "fp2", 1.5, 6.0, "small")
     assert find_reusable(tmp_path, "fp2", 2.0, 5.0, FPS, "small", 1280) == tight
     assert tiny.exists()
+    assert find_reusable(tmp_path, "fp2", 2.0, 5.0, FPS, "small", 1280, only_picked=True) is None    # may lack a cap
+    write_json(tight / "meta.json", {**read_json(tight / "meta.json"), "picked": True})
+    assert find_reusable(tmp_path, "fp2", 2.0, 5.0, FPS, "small", 1280, only_picked=True) == tight
 
 
 def test_plate_key_follows_lut_file_contents(tmp_path):
