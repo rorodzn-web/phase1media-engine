@@ -1,7 +1,8 @@
 import numpy as np
+import pytest
 
 from p1m.analysis.audio import analyze_audio, load_audio, loudness, onsets, silences, tempo_and_beats
-from p1m.analysis.dialogue import analyze_dialogue, find_fillers, find_retakes, keep_ranges, sentences
+from p1m.analysis.dialogue import analyze_dialogue, cut_lines, find_fillers, find_retakes, keep_ranges, sentences
 from p1m.analysis.scenes import detect_cuts, shots_from_cuts
 from p1m.analysis.transcribe import import_transcript, normalize, transcribe_source
 from p1m.util import write_json
@@ -50,6 +51,65 @@ def test_dialogue_fillers_retakes_and_keep_ranges(transcript):
     kept = [w for i, w in enumerate(words) if str(i) not in rep["dropped_words"]]
     for w in kept:
         assert any(r["start"] <= w["start"] and w["end"] <= r["end"] for r in kr)
+
+
+def _say(*lines):
+    """[(text, pause before it)] -> words with timings, 0.25 s each."""
+    out, t = [], 0.0
+    for text, pause in lines:
+        t += pause
+        for w in text.split():
+            out.append({"text": w, "start": round(t, 3), "end": round(t + 0.22, 3)})
+            t += 0.25
+    return out
+
+
+def _cut(*lines):
+    w = _say(*lines)
+    rep = analyze_dialogue({"segments": [{"words": w}]}, source_duration=w[-1]["end"] + 1)
+    return " ".join(w[int(k)]["text"] for k in rep["dropped_words"]), rep
+
+
+@pytest.mark.parametrize("lines", [
+    [("You've got radio.", 0), ("You've got newspaper.", .1), ("You've got direct mail.", .1), ("You've got TikTok.", 1.5)],
+    [("you've got radio", 0), ("you've got newspaper", 1.0), ("you've got direct mail", 1.0)],        # no punctuation
+    [("And the month after that, I'll sell 10 and I'll have 30.", 0),
+     ("And the month after that, I'll sell 10 and I'll have 40.", 1.5)],
+    [("We are fully no longer in social media.", 0), ("We are fully in interest media.", 1.2)],
+    [("That's right.", 0), ("That's right.", 1.2)],
+    [("Say, focus your eyes.", 0), ("Focus your eyes.", .2), ("Say, focus your mind.", 1.5), ("Focus your mind.", .2)],
+    [("He wants to buy a big house downtown.", 0), ("She wants to buy a big house downtown.", 1.5)],
+    [("This house comes with a big pool.", 0), ("This house comes with no big pool.", 1.5)],
+    [("This home has three", 0), ("This home has four bedrooms.", 1.2)],                              # a number is content
+    [("The right agent makes all the difference.", 0), ("Mine sold it in nine days.", .3),
+     ("The right agent makes all the difference.", 1.2)],                                             # a refrain
+    [("Faster, faster, faster, go, go, go.", 0), ("Hit hit hit.", .3), ("It is very very big.", .3)]])
+def test_nothing_is_cut_that_is_not_said_again(lines):
+    assert _cut(*lines)[0] == ""
+
+
+@pytest.mark.parametrize("lines, gone", [
+    ([("So this home is um", 0), ("This home is listed at $1.2 million.", 1.0)], "So this home is um"),
+    ([("For every new member that you refer that can, for", 0),
+      ("For every new member that you refer that starts with us, you get $50.", 2.0)],
+     "For every new member that you refer that can, for"),
+    ([("This home is in the", 0), ("This home is in the best street.", .9)], "This home is in the"),
+    ([("I sold this house in only nine days.", 0), ("So I sold this house in only nine days.", 1.5)],
+     "I sold this house in only nine days."),
+    ([("I sold this house in nine days.", 0), ("Call me when you want the same.", .2),
+      ("I sold this house in nine days.", 2.0), ("Call me when you want the same.", .2)],
+     "I sold this house in nine days. Call me when you want the same."),                              # a passage again
+    ([("Look at the the house and this, this garden.", 0)], "the this,")])
+def test_real_retakes_and_stutters_are_still_cut(lines, gone):
+    assert _cut(*lines)[0] == gone
+
+
+def test_possible_retakes_are_listed_not_cut():
+    gone, rep = _cut(("This house has a great kitchen.", 0), ("This house has an amazing kitchen.", 1.5))
+    assert gone == "" and rep["possible_retakes"][0]["only_here"] == ["great"]
+    assert any(ln.startswith("KEPT") and "great" in ln for ln in cut_lines(rep))
+    _, rep = _cut(("So this home is um", 0), ("This home is listed at $1.2 million.", 1.0))
+    assert cut_lines(rep)[0].startswith("CUT") and "said again" in cut_lines(rep)[0]
 
 
 def test_keep_ranges_padding_never_overlaps_neighbouring_words():

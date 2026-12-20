@@ -294,6 +294,11 @@ def init_job(payload: dict, *, preset: str = "talking_head_high_retention", log=
     report(job, "footage", "Analysing shots, audio and where the speaker is.", overall("footage", 0.7))
     _p1m("analyze", job.slug, log=log)
     _p1m("plan", job.slug, "--preset", preset, log=log)
+    from ..analysis.dialogue import cut_lines
+    from ..project import Project
+    for f in sorted(Project.open(job.slug).dir("analysis").glob("*.dialogue.json")):
+        for line in cut_lines(json.loads(f.read_text(encoding="utf-8"))):
+            log(f"  {f.name.split('.')[0]}: {line}")
     report(job, "footage", "Footage ready: first cut assembled.", overall("footage", 1.0))
     return job
 

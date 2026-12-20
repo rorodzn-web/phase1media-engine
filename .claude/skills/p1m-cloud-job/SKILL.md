@@ -60,9 +60,11 @@ On the cloud, first save the routine payload to a file (outside git).
      `p1m words <slug> --fix 3 "do"` or `--keep 3`. Read the **last sentence** of the clip with extra care. If you
      can't tell what was said, never make that word a big word. This has to happen before `p1m job recipe`.
    - Then look at the contact sheets (`projects/<slug>/frames/*/contact_sheet.jpg`).
-   - **Read what the pacing cut removed** (the transcript against the caption track). It takes lines that start the
-     same way for repeated takes, so it can delete a real list ("You've got radio. You've got newspaper.", "I'll sell 10
-     and I'll have 30."). Put every such line back; only a true retake or stumble stays out.
+   - **Read what the first cut removed: `p1m cuts <slug>`** (also printed by `job init`). It only cuts a broken-off start
+     that is said again, or a long sentence repeated after a pause. Lists, numbers, refrains and chants stay.
+     - `CUT` lines: check that nothing is missing without them; if something is, put the line back (`insert_clip`).
+     - `KEPT … maybe a retake` lines: read both. Cut the earlier one (`split_clip`, `remove_clip`) only when it is
+       clearly a failed take. Words "only said there" are content: when in doubt, it stays.
    - **Group or crowd footage:** check the pacing cut kept call-and-response lines (re-plan with an uncut preset if
      not) and that the tracked subject is the speaker (see memory img5039-gold-edit).
 2. **references (15–20 %):**

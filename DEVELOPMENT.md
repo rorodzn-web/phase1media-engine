@@ -1446,5 +1446,13 @@ colours on a white shirt, a word clipped by its own exit, a caption beside a che
   chosen colour is never changed. Pale running words get the same treatment for the whole video (`_edge_small`). `kit.inside_moves` swaps moves that would push a wide word out of frame.
 - **Gate:** `p1m/jobs/caption_check.py`, `p1m job captions <id> [--accept "reason"]`. `p1m job render` (final) and
   `p1m job deliver` refuse while a problem is open. Drafts and the owner's hand edits (`p1m job manual`) are not blocked.
-- Not covered by the check (by eye, in the p1m-cloud-job skill): a word over a moving hand, contrast after hand changes,
-  lists the pacing cut takes for retakes.
+- Not covered by the check (by eye, in the p1m-cloud-job skill): a word over a moving hand, contrast after hand changes.
+
+## Retake detection: nothing goes unless it is said again (2026-12-19)
+The old rule cut any sentence that looked 60 % like one of the next three, so it deleted lists, numbers, refrains and
+chants. Replayed over 81 stored transcripts it marked 27 different pairs; 2 were real retakes. Now (`analysis/dialogue.py`):
+- **Cut:** a broken-off start whose content words all come again, or a finished sentence of 6+ words repeated whole after
+  a pause of 1 s or more with nothing new kept in between. On the same transcripts: exactly the 2 real ones.
+- **Kept and listed** (`possible_retakes`, `p1m cuts <p>`): similar sentences where words would be lost or the pause is
+  short. The editor decides.
+- **Stutters:** only small words said twice ("the the") and content words without a comma; "go, go, go" and "20 20" stay.

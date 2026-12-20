@@ -20,7 +20,8 @@ Read `CLAUDE.md` first; its golden rules are binding.
 ## 2. First cut
 `p1m plan <project> --preset <id> [--music f --music-license "..."]` - list presets with `p1m presets`.
 Then `p1m timeline show <project>` and sanity-check:
-- Did retake/filler removal keep the right take? (dialogue report lists every dropped word + reason)
+- Did retake/filler removal keep the right take? (`p1m cuts <project>`: what was cut, and similar
+  sentences that were kept for you to judge)
 - Is the hook strong in the first 1-3 s? Are punch-ins on genuinely important words?
 - Is the caption anchor clear of the face? Phase 1 has no face tracking: if the contact sheet shows the face
   low in frame, move captions (`set_caption_style {"position_y":0.75}`) or set `set_reframe {"focus":[x,y]}`.

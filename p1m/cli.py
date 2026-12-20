@@ -283,6 +283,21 @@ def plan(project, preset, only, music, music_license) -> None:
         write_json(proj.dir("analysis") / f"{sid}.dialogue.json", r)
     click.echo(f"  timeline v{tl.version}: {len(tl.clips)} clips, {tl.duration:.2f}s, "
                f"{len(tl.camera)} camera moves, {len(tl.captions.items)} caption pages, {len(tl.audio.sfx)} sfx")
+    _echo_cuts(proj)
+
+
+def _echo_cuts(proj) -> None:
+    from .analysis.dialogue import cut_lines
+    for f in sorted(proj.dir("analysis").glob("*.dialogue.json")):
+        for line in cut_lines(json.loads(f.read_text(encoding="utf-8"))):
+            click.echo(f"  {f.name.split('.')[0]}: {line}")
+
+
+@main.command()
+@click.argument("project")
+def cuts(project) -> None:
+    """What the first cut removed (retakes, fillers) and similar sentences it kept for you to judge."""
+    _echo_cuts(Project.open(project))
 
 
 @main.group()

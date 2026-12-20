@@ -37,6 +37,7 @@ p1m init <name>
 p1m ingest <name> /path/to/clips/            # probe, colour profile (S-Log3 detection), proxies
 p1m transcribe <name>                        # faster-whisper, word timestamps, cached
 p1m words <name>                             # settle the words the speech model was unsure of
+p1m cuts <name>                              # after plan: what the first cut removed, and possible retakes it kept
 p1m analyze <name>                           # shots, audio, fillers/retakes, contact sheets
 p1m plan <name> --preset talking_head_high_retention [--music track.wav --music-license "..."]
 p1m timeline show <name>                     # review; refine with `p1m timeline apply`
