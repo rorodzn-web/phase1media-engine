@@ -86,10 +86,13 @@ On the cloud, first save the routine payload to a file (outside git).
      doesn't support, and report the recipe's "Graphics: …" / "not built yet" notes in the job notes.
    - Swiss Split needs `prepare()` first (`p1m/recipes/styles/swiss_split.py`); Page Cuts on 16:9 footage needs
      `make_plate()` (both noted in the recipe notes).
+   - **Frame rate:** the plan takes it from the footage. Don't change it (24 made into 30 looks uneven) unless the client
+     asks for a certain rate.
    - Then a **draft** render (`p1m job render <id> --draft`). Look at frames and fix what the render report warns
      about.
    - **Caption check: `p1m job captions <id>`.** It blocks the final render and the delivery while a problem is open:
-     a doubtful word, text past the frame edge, two captions on top of each other, a big word that came out small.
+     a doubtful word, text past the frame edge, two captions on top of each other (also small words over a big word
+     behind the head), a big word that came out small.
      - Fix it. Accept it (`--accept "<reason>"`) only when the chosen style wants it that way, and say so in the
        summary. Never accept a doubtful word or a small big word.
      - **Big words stay big.** Never shrink a chest word to clear a beard, collar or hand. Tell the recipe where the

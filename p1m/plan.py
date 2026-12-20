@@ -110,6 +110,25 @@ def plan_camera(tl: Timeline, cam: dict) -> list[dict]:
     return sorted(moves, key=lambda m: m["start"])
 
 
+# frame rates a finished video can have; anything faster is halved first (60 -> 30, 50 -> 25, 120 -> 30)
+DELIVERY_FPS = (23.976, 24.0, 25.0, 29.97, 30.0)
+
+
+def delivery_fps(sources: dict[str, dict], clips: list[dict], default: float = 30.0) -> float:
+    """The frame rate the footage was filmed at, so no frame is repeated or dropped (24 -> 30 repeats every fifth frame
+    and looks uneven). With mixed clips the rate most of the edit was filmed at wins. Webcam-like odd rates keep the
+    default."""
+    seconds: dict[float, float] = {}
+    for c in clips:
+        fps = (((sources.get(c["source"]) or {}).get("probe") or {}).get("video") or {}).get("fps") or 0.0
+        while fps > 31:
+            fps /= 2
+        near = min(DELIVERY_FPS, key=lambda r: abs(r - fps))
+        rate = near if abs(near - fps) <= 0.3 else default
+        seconds[rate] = seconds.get(rate, 0.0) + (c["src_out"] - c["src_in"]) / (c.get("speed") or 1.0)
+    return max(seconds, key=seconds.get) if seconds else default
+
+
 def build_timeline(project_name: str, sources: dict[str, dict], transcripts: dict[str, dict], preset: dict,
                    music: str | None = None, music_license: str | None = None) -> tuple[Timeline, dict]:
     """`sources`: {id: project.json source entry}. Returns (timeline, dialogue reports)."""
@@ -137,7 +156,7 @@ def build_timeline(project_name: str, sources: dict[str, dict], transcripts: dic
                                                              and color.get("source") == "stream-tags") else None}
     data = {
         "project": project_name,
-        "output": {"width": out.get("width", 1080), "height": out.get("height", 1920), "fps": out.get("fps", 30)},
+        "output": {"width": out.get("width", 1080), "height": out.get("height", 1920), "fps": delivery_fps(sources, clips, out.get("fps", 30))},
         "sources": src_refs, "clips": clips,
         "captions": {"enabled": preset.get("captions", {}).get("enabled", True),
                      "style": preset.get("captions", {}).get("style", {}), "items": []},

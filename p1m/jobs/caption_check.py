@@ -99,6 +99,15 @@ def check_captions(tl: Timeline, transcripts: dict[str, dict] | None = None) -> 
                     max(a["size"], b["size"]) > 1.3 * min(a["size"], b["size"]):
                 add("overlap", t0, f"{a['text']}+{b['text']}@{t0}",
                     f"'{a['text']}' and '{b['text']}' run into each other on one line ({t0:.2f}-{t1:.2f}s)")
+    for a in (b for b in boxes if not b["front"]):         # front words on top of a word behind the head (2026-12-20)
+        for b in front:
+            t0, t1 = max(a["g"].start, b["g"].start), min(a["g"].end, b["g"].end)
+            ox = min(a["x1"], b["x1"]) - max(a["x0"], b["x0"])
+            oy = min(a["y1"], b["y1"]) - max(a["y0"], b["y0"])
+            if t1 - t0 > 0.15 and a["text"] != b["text"] and ox > 0.005 and oy > 0.002:
+                add("overlap", t0, f"{a['text']}+{b['text']}@{t0}",
+                    f"'{b['text']}' is drawn over the big word '{a['text']}' behind the head ({t0:.2f}-{t1:.2f}s): make "
+                    "the big word smaller or move one of them")
     return sorted(out, key=lambda p: p["t"])
 
 

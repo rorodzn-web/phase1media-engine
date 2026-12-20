@@ -262,3 +262,46 @@ def test_open_problems_reads_the_jobs_own_project(tmp_path, monkeypatch):
     assert "second listen heard 'do'" in caption_check.open_problems("p")[0]["what"]
     caption_check.accept("p", "checked by ear: he says deal")
     assert caption_check.open_problems("p") == []
+
+
+# ---------------------------------------------------------------- 2026-12-20: "I sold" drawn across the top of a big "10"
+@pytest.mark.parametrize("top", [0.14, 0.18, 0.22, 0.28, 0.34])
+@pytest.mark.parametrize("text", ["10", "365", "SUCKS", "CUSTOMERS"])
+@pytest.mark.parametrize("font", ["anton", "montserrat", "bebas", "dm_serif"])
+@pytest.mark.parametrize("placement", ["sandwich", "stacked"])
+def test_setup_words_never_sit_on_the_word_behind_the_head(tmp_path, top, text, font, placement):
+    ctx = _ctx(tmp_path)
+    ctx.head = lambda t: Head(0.5, top, top + 0.2, 0.12, True)
+    ctx.caption_options.update(placement=placement, pay_font=font)
+    els = _draw(ctx, {"heroes": [{"word": 1, "text": text, "until": 1.6, "width": 0.6}]})
+    big = _big(els, text)
+    assert big["layer"] == "behind_subject"
+    tl, _ = apply_batch(ctx.tl, {}, {"name": "t", "steps": ctx.steps})
+    assert [p for p in check_captions(tl) if "behind the head" in p["what"]] == []
+    shown = {e["props"]["spans"][0]["text"].lower() for e in els if e["type"] == "text"}
+    assert ctx.words[0]["text"].lower() in shown                    # no room over the word: it runs as a normal line
+
+
+def test_the_check_sees_a_front_word_on_a_word_behind_the_head():
+    def g(i, text, size, y, layer, start, end, why):
+        return {"id": i, "type": "text", "start": start, "end": end, "layer": layer, "x": .5, "y": y, "reason": why,
+                "props": {"spans": [{"text": text, "font": "Montserrat", "weight": 900, "size": size}]}}
+
+    def found(y, start=1.0):
+        tl = Timeline.model_validate({
+            "project": "t", "version": 1, "output": {"width": 1080, "height": 1920, "fps": 24},
+            "sources": {"a": {"path": "a.mp4"}}, "clips": [{"id": "c0", "source": "a", "src_in": 0, "src_out": 5}],
+            "graphics": [g("a", "10", .4766, .2359, "behind_subject", 1.0, 2.6, "sandwich: 10 behind the head"),
+                         g("b", "sold", .06, y, "foreground", start, 3.0, "setup over '10'")]})
+        return [p for p in check_captions(tl) if "behind the head" in p["what"]]
+    assert len(found(.1346)) == 1                                   # as delivered on 2026-12-20
+    assert found(.10) == [] and found(.1346, start=2.5) == []       # clear of it; a split-second handover
+
+
+@pytest.mark.parametrize("fps,out", [(23.9761, 23.976), (24, 24.0), (25, 25.0), (29.97, 29.97), (30, 30.0), (59.94, 29.97),
+                                     (60, 30.0), (50, 25.0), (119.88, 29.97), (240, 30.0), (12.5, 30.0), (0, 30.0)])
+def test_the_edit_keeps_the_frame_rate_the_clip_was_filmed_at(fps, out):
+    from p1m.plan import delivery_fps
+    src = {"a": {"probe": {"video": {"fps": fps}}}, "b": {"probe": {"video": {"fps": 30}}}}
+    assert delivery_fps(src, [{"source": "a", "src_in": 0, "src_out": 9}, {"source": "b", "src_in": 0, "src_out": 2}]) == out
+    assert delivery_fps({}, []) == 30.0

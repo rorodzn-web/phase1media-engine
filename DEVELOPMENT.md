@@ -1446,7 +1446,16 @@ colours on a white shirt, a word clipped by its own exit, a caption beside a che
   chosen colour is never changed. Pale running words get the same treatment for the whole video (`_edge_small`). `kit.inside_moves` swaps moves that would push a wide word out of frame.
 - **Gate:** `p1m/jobs/caption_check.py`, `p1m job captions <id> [--accept "reason"]`. `p1m job render` (final) and
   `p1m job deliver` refuse while a problem is open. Drafts and the owner's hand edits (`p1m job manual`) are not blocked.
+- **Setup words over a word behind the head (2026-12-20, first cloud edit with the gate):** "I sold" was drawn across the
+  top of a big "10". The big word was sized without room for them, and the check compared front words only with front
+  words. Now a tall word shrinks from the top until they fit (`_with_setup`, at most 30 %, otherwise they run as a normal
+  line before it) in Sandwich and Stacked, and the check compares front words with words behind the head too.
 - Not covered by the check (by eye, in the p1m-cloud-job skill): a word over a moving hand, contrast after hand changes.
+
+## Frame rate: the edit keeps the clip's own (2026-12-20)
+Every plan used to start at 30 fps, so a 24 fps clip repeated every fifth frame and moved unevenly. `plan.delivery_fps`
+now takes the rate most of the edit was filmed at (23.976, 24, 25, 29.97 or 30); 50, 60, 120 and 240 are halved until
+they fit, odd webcam rates use the preset's 30. Saved timelines keep the rate they have.
 
 ## Retake detection: nothing goes unless it is said again (2026-12-19)
 The old rule cut any sentence that looked 60 % like one of the next three, so it deleted lists, numbers, refrains and

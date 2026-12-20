@@ -624,6 +624,29 @@ def _head_band(ctx: Ctx, start: float, end: float, text: str, width: float, opts
     return x, y, size
 
 
+OVER_GAP = 0.014                    # clear space between a big word and the setup words over it (fraction of the height)
+
+
+def _with_setup(ctx: Ctx, y: float, size: float, opts: Options, ssize: float, sy: float) -> tuple[float, float, float] | None:
+    """(y, size, setup y) of a big word behind the head with its setup words over it, measured with the drawn letters.
+    A tall word (a short number) gets smaller from the top until the setup words fit between it and the safe top; its
+    foot stays where it is. None when it would lose more than 30 %: the setup words then run as a normal line before
+    it. (2026-12-20: "I sold" was drawn across the top of a big "10".)"""
+    k = ctx.width / ctx.height
+    pr, sm = opts.pay_role(), opts.small_role()
+    (pc, ps), (sc, ss) = kit.cap_metrics(pr["f"], pr["w"]), kit.cap_metrics(sm["f"], sm["w"])
+    half, shift = ssize * sc * k / 2, ss * ssize * k
+    cap = size * pc * k
+    foot = y + ps * size * k + cap / 2
+    room = foot - (kit.SAFE_TOP + 0.005 + 2 * half + OVER_GAP)
+    if cap > room:
+        if room < 0.7 * cap:
+            return None
+        size, cap = size * room / cap, room
+        y = foot - cap / 2 - ps * size * k
+    return y, size, max(min(sy, foot - cap - OVER_GAP - half - shift), kit.SAFE_TOP + 0.005 + half - shift)
+
+
 def _chest_y(ctx: Ctx, idx: list[int]) -> float:
     from .captions import chest_y
     return chest_y(ctx, idx)
@@ -694,12 +717,21 @@ def _layout(ctx: Ctx, beats: Beats, intensity: str, opts: Options) -> None:
             _tag(e, "pay")
             continue
         x, y, size = _head_band(ctx, start, h.until, h.text, h.width, opts)
+        hpx = ctx.height / ctx.width
+        setup = _setup_words(ctx, beats, h, 1 if pl == "overlap" else 3) if pl in ("stacked", "overlap") else []
+        if setup and pl == "stacked":
+            sm = opts.small_role()
+            ssize = min(0.088, 0.84 / max(kit.text_w(" ".join(ctx.words[i]["text"] for i in setup), 1.0, sm["f"],
+                                                     sm["w"]), 1e-6))
+            fit = _with_setup(ctx, y, size, opts, ssize, y - size * 0.7 / hpx / 2 - 0.02 - ssize * 0.7 / hpx / 2)
+            if fit:
+                y, size, sy = fit
+            else:
+                setup = []
         _pay(ctx, h.text, h.word, h.until, opts, behind=True, x=x, y=y, size=size, accent=h.accent, hold=h.hold,
              impact_db=cfg["impact_db"])
-        hpx = ctx.height / ctx.width
         cap = size * 0.7 / hpx
         if pl in ("stacked", "overlap"):
-            setup = _setup_words(ctx, beats, h, 1 if pl == "overlap" else 3)
             if setup:
                 used.update(setup)
                 stext = " ".join(ctx.words[i]["text"] for i in setup)
@@ -714,9 +746,6 @@ def _layout(ctx: Ctx, beats: Beats, intensity: str, opts: Options) -> None:
                                  why=f"setup word over '{h.text}' (overlapping its top, behind the head)")
                     _tag(e, "pay")
                 else:
-                    sm = opts.small_role()
-                    ssize = min(0.088, 0.84 / max(kit.text_w(stext, 1.0, sm["f"], sm["w"]), 1e-6))
-                    sy = max(kit.SAFE_TOP + ssize * 0.7 / hpx / 2 + 0.005, y - cap / 2 - 0.02 - ssize * 0.7 / hpx / 2)
                     _line(ctx, setup, h.until, opts, y=sy, size=ssize, x=x, tap_db=None,
                           why=f"setup over '{h.text}'", role="pay")
     for ln in lines:
@@ -916,6 +945,7 @@ def _chest_lines(ctx, beats, lines, opts, small_size, tap, used=(), y_min=0.0) -
 # Below that it reads as a caption, not as the big word the client asked for (owner, 2026-12-19).
 CHEST_BIG_CAP, CHEST_BIG_WIDTH = 0.115, 0.62
 CHEST_SETUP, CHEST_LINE, CHEST_GAP = 0.055, 0.062, 0.014
+HEAD_SETUP = 0.06
 
 
 def _chest_fit(ctx: Ctx, h, opts: Options, top: float, *, setup: bool, below: bool) -> dict | None:
@@ -972,6 +1002,10 @@ def _sandwich(ctx: Ctx, beats: Beats, opts: Options, lines, small_size: float, t
                     break
             if fit is None:
                 ctx.notes.append(f"'{h.text}' went behind the head: there is no room for a big word on the chest.")
+        if fit is None and setup:                          # behind the head: do the setup words fit over it?
+            _, y, size = _head_band(ctx, start, until, h.text, h.width, opts)
+            if _with_setup(ctx, y, size, opts, HEAD_SETUP, y) is None:
+                setup = []
         plan.append({"h": h, "start": start, "until": until, "fit": fit, "setup": setup})
         used.update(setup)
     for a, p in enumerate(plan):                            # two words on the same side never overlap in time
@@ -989,9 +1023,15 @@ def _sandwich(ctx: Ctx, beats: Beats, opts: Options, lines, small_size: float, t
         h, fit, setup, until = p["h"], p["fit"], p["setup"], p["until"]
         if fit is None:
             x, y, size = _head_band(ctx, p["start"], until, h.text, h.width, opts)
+            sy, ssize, sx = 0.0, HEAD_SETUP, x
+            if setup:
+                over = _with_setup(ctx, y, size, opts, ssize, y - _cap_h(ctx, size) / 2 - 0.035)
+                if over:                                   # planned with the same numbers, so this holds
+                    y, size, sy = over
+                else:
+                    setup = []
             _pay(ctx, h.text, h.word, until, opts, behind=True, x=x, y=y, size=size, accent=h.accent,
                  hold=h.hold, impact_db=cfg["impact_db"], why=f"sandwich: {h.text} behind the head")
-            sy, ssize, sx = max(kit.SAFE_TOP + 0.02, y - _cap_h(ctx, size) / 2 - 0.035), 0.06, x
         else:
             _pay(ctx, h.text, h.word, until, opts, behind=False, x=0.5, y=fit["y"], size=fit["size"],
                  accent=h.accent, hold=h.hold, impact_db=cfg["impact_db"], bright=bright,
