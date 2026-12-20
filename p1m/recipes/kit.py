@@ -5,6 +5,8 @@ recipe reproduces the approved look instead of re-inventing it.
 Every function appends ops to `ctx.steps` (batch-plan format) and returns the element it made."""
 from __future__ import annotations
 
+from functools import lru_cache
+
 from ..graphics.effects import _text_w
 from ..project import LIBRARY_ROOT
 from .. import sound_rules
@@ -48,6 +50,25 @@ def next_move(ctx: Ctx) -> tuple[dict, dict]:
     return m
 
 
+def _half_out(m: dict, x: float, w: float, hpx: float) -> float:
+    """How far a word of width `w` at `x` reaches past a frame side when the move is half done (still visible)."""
+    k = {"zoom_through": 1.75, "stretch": 1.3}.get(m["preset"], 1.0)
+    dx = m["distance"] * hpx if m["preset"] in ("slide_left", "slide_right") else 0.0
+    return max(w * k / 2 + dx - x, x + w * k / 2 + dx - 1, 0.0)
+
+
+def inside_moves(pair: tuple[dict, dict], x: float, w: float, hpx: float) -> tuple[dict, dict]:
+    """Owner rule: no clipped words. A wide word zooming or sliding past the frame edge while it can still be read
+    gets a move up or down instead (in and out differ)."""
+    ent, ext = pair
+    if _half_out(ent, x, w, hpx) > 0:
+        ent = mv("rise", 0.2, dist=0.10) if ext["preset"] != "rise" else mv("drop", 0.2, dist=0.10)
+    if _half_out(ext, x, w, hpx) > 0:
+        ext = mv("drop", 0.14, "in_expo", dist=0.10) if ent["preset"] != "drop" else \
+            mv("rise", 0.14, "in_expo", dist=0.10)
+    return ent, ext
+
+
 def span(text, size, font, weight, color=None, grad=None, glow=None, tracking=-0.02, shadow=True) -> dict:
     sp = {"text": text, "font": font, "weight": weight, "size": size, "tracking": tracking}
     if shadow:
@@ -85,6 +106,29 @@ def word(ctx: Ctx, text, start, end, x, y, size, *, font=MICRO_F, weight=700, co
 
 def text_w(text, size, font=MICRO_F, weight=700) -> float:
     return _text_w(text, font, weight, size)
+
+
+# How far the middle of the capitals is drawn below the element's y (font sizes), measured in the renderer on a test
+# card (2026-12-19): the font files alone are off by up to 0.17 for League Spartan, 0.12 for Anton, 0.10 for Poppins.
+DRAWN_SHIFT = {"Montserrat": -0.026, "League Spartan": 0.078, "Anton": 0.111, "Bebas Neue": -0.056, "Archivo Black": 0.019,
+               "Poppins": -0.100, "Manrope": 0.019, "Space Grotesk": 0.078, "Inter": 0.030, "DM Serif Display": 0.019,
+               "Bodoni Moda": -0.011, "Cormorant Garamond": 0.093, "Instrument Serif": -0.019, "Playfair Display": 0.096,
+               "Permanent Marker": 0.030, "Caveat": 0.011, "JetBrains Mono": -0.011}
+
+
+@lru_cache(maxsize=128)
+def cap_metrics(font: str, weight: int = 700) -> tuple[float, float]:
+    """(height of a capital, how far its middle sits below the element's y), both in font sizes, from the real font:
+    0.7 is right for most, but Anton's capitals are 0.86 tall."""
+    try:
+        from ..captions.fonts import _pil_font, resolve
+        f = resolve(font, weight, False)
+        pil = _pil_font(f["path"], 400, weight if f["variable"] else None)
+        asc, desc = pil.getmetrics()
+        top, bottom = pil.getbbox("H", anchor="ls")[1::2]          # relative to the baseline
+        return (bottom - top) / 400, DRAWN_SHIFT.get(font, ((asc - desc) / 2 + (top + bottom) / 2) / 400)
+    except Exception:  # noqa: BLE001 - measuring is best-effort
+        return 0.7, 0.0
 
 
 def fit(text, width, font=HERO_F, weight=900) -> float:

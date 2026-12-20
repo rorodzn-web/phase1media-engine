@@ -217,6 +217,42 @@ def paint(cid: str, finish: str, custom: dict | None = None) -> dict:
     return {"grad": grad, "color": None if grad else c["color"], "glow": glow, "shadow": finish == "standard"}
 
 
+BRIGHT = 0.6                  # picture brightness (0..1) from which pale letters need help
+BRIGHT_SHADOW = {"x": 0, "y": 3, "blur": 18, "color": "rgba(0,0,0,0.8)"}
+
+
+SMALL_EDGE = {"x": 0, "y": 2, "blur": 10, "color": "rgba(0,0,0,0.9)"}
+SMALL_HALO = {"color": "rgba(0,0,0,0.5)", "blur": 9}
+
+
+def _on_bright(ctx: Ctx, t: float, x: float, y: float, w: float, h: float) -> bool:
+    """Is any third of the word over something bright (a white shirt between two dark jacket sides)?"""
+    ls = [ctx.luma(t, x + k * w / 3, y, w=w / 3, h=h) for k in (-1, 0, 1)]
+    return any(v is not None and v >= BRIGHT for v in ls)
+
+
+def _edge_small(ctx: Ctx, els: list[dict]) -> None:
+    """Pale running words wash out on a white shirt or wall. If one does, every running word of the video gets a tight
+    dark edge (one look; it can't be seen on a dark background). The chosen colour stays."""
+    small = []
+    for e in els:
+        sp = (e.get("props") or {}).get("spans") or []
+        if e.get("layer") != "behind_subject" and sp and not sp[0].get("gradient") \
+                and luminance(str(sp[0].get("color") or kit.WHITE)[:7]) > 0.5:
+            small.append((e, sp[0]))
+
+    def bright(e, s):
+        cap, shift = kit.cap_metrics(s.get("font", "Poppins"), int(s.get("weight") or 700))
+        k = ctx.width / ctx.height
+        return _on_bright(ctx, (e["start"] + e["end"]) / 2, e["x"], e["y"] + shift * s["size"] * k,
+                          kit.text_w(s["text"], s["size"], s.get("font", "Poppins"), int(s.get("weight") or 700)),
+                          cap * s["size"] * k)
+    if any(bright(e, s) for e, s in small):
+        for _, s in small:
+            s["shadow"] = SMALL_EDGE
+            s.setdefault("glow", SMALL_HALO)
+
+
 FINISHES = {"standard": ("Soft shadow", "The colour as the style draws it, with a soft shadow."),
             "glow": ("Soft glow", "A soft glow in the word's own colour."),
             "flat": ("Flat", "One solid colour. No gradient, shadow or glow.")}
@@ -502,9 +538,10 @@ def split_lines(lines: list[list[int]], n: int) -> list[list[int]]:
 
 def _line(ctx: Ctx, idx: list[int], end: float, opts: Options, *, y: float, size: float, x: float = 0.5,
           align: str = "center", accents: set[int] | None = None, tap_db=None, why="caption",
-          role: str = "small") -> list[dict]:
+          role: str = "small", latest: float | None = None) -> list[dict]:
     """White words of one line, each appearing on its own onset; `accents` = word indices drawn in the big-word
-    colour (centred / lower-third placements keep the key words coloured inside the line)."""
+    colour (centred / lower-third placements keep the key words coloured inside the line). No word appears after
+    `latest` (timeline time)."""
     sm = opts.small_role()
     texts = [_case(ctx.words[i]["text"], sm["case"]) for i in idx]
     sp = kit.text_w(" ", size, sm["f"], sm["w"])
@@ -517,15 +554,20 @@ def _line(ctx: Ctx, idx: list[int], end: float, opts: Options, *, y: float, size
     cx = x - total / 2 if align == "center" else x if align == "left" else x - total
     wf = _white(opts)
     out = []
+
+    def on(i):
+        t0 = ctx.T(i) - 0.02
+        return max(0.0, t0 if latest is None else min(t0, latest))
+
     for i, t, wd in zip(idx, texts, ws):
         if accents and i in accents:
             pt = _paint(opts)
-            e = kit.word(ctx, t, max(0.0, ctx.T(i) - 0.02), end, cx + wd / 2, y, size, font=sm["f"], weight=sm["w"],
+            e = kit.word(ctx, t, on(i), end, cx + wd / 2, y, size, font=sm["f"], weight=sm["w"],
                          grad=pt["grad"], color=pt["color"] or kit.WHITE, glow=pt["glow"], shadow=pt["shadow"],
                          tracking=sm["tr"], exit=kit.mv("blur", 0.1, "in_cubic", blur=12),
                          why=f"{why}: key word '{t}' in the caption colour")
         else:
-            e = kit.word(ctx, t, max(0.0, ctx.T(i) - 0.02), end, cx + wd / 2, y, size, font=sm["f"], weight=sm["w"],
+            e = kit.word(ctx, t, on(i), end, cx + wd / 2, y, size, font=sm["f"], weight=sm["w"],
                          color=wf["color"], glow=wf["glow"], shadow=wf["shadow"], tracking=sm["tr"],
                          exit=kit.mv("blur", 0.1, "in_cubic", blur=12), why=f"{why}: '{t}' on its onset")
         out.append(_tag(e, role))
@@ -536,21 +578,25 @@ def _line(ctx: Ctx, idx: list[int], end: float, opts: Options, *, y: float, size
 
 
 def _pay(ctx: Ctx, text: str, i: int, end: float, opts: Options, *, behind: bool, x: float, y: float, size: float,
-         accent: bool = True, hold=False, impact_db=None, why="") -> dict:
+         accent: bool = True, hold=False, impact_db=None, why="", bright: bool = False) -> dict:
     pl = opts.pay_role()
     text = _case(text, pl["case"])
     if accent:
         pt = _paint(opts)
     else:                                     # non-payoff heroes: white with a faint white glow (Gold Page rule)
         pt = {"grad": None, "color": kit.WHITE, "glow": {"color": "#FFFFFF33", "blur": 14}, "shadow": False}
-    ent, ext = kit.next_move(ctx)
-    e = kit.word(ctx, text, ctx.T(i) - 0.06, end, x, y, size, font=pl["f"], weight=pl["w"], grad=pt["grad"],
+    wd = kit.text_w(text, size, pl["f"], pl["w"])
+    ent, ext = kit.inside_moves(kit.next_move(ctx), x, wd, ctx.height / ctx.width)
+    start = ctx.T(i) - 0.06
+    e = kit.word(ctx, text, start, end, x, y, size, font=pl["f"], weight=pl["w"], grad=pt["grad"],
                  color=pt["color"] or kit.WHITE, glow=pt["glow"], shadow=pt["shadow"], tracking=pl["tr"],
                  layer="behind_subject" if behind else "foreground", z=4 if behind else 5, enter=ent,
                  exit=kit.NONE if hold else ext,
                  why=why or f"big word: {text} {'behind the head (SAM 2 matte)' if behind else 'in front'}")
     if pl.get("i"):
         e["props"]["spans"][0]["italic"] = True
+    if bright:                                # the chosen colour stays; the dark edge keeps it readable
+        e["props"]["spans"][0]["shadow"] = BRIGHT_SHADOW
     if accent and impact_db is not None:
         e["sfx"] = [kit.hero_cue(ctx, impact_db)]
     return _tag(e, "pay")
@@ -593,7 +639,11 @@ def custom(ctx: Ctx, beats: Beats, intensity: str) -> None:
     opts = Options.from_dict(getattr(ctx, "caption_options", None))
     n0 = len(ctx.steps)
     _layout(ctx, beats, intensity, opts)
+    running = [e for e in (st["args"].get("element") or {} for st in ctx.steps[n0:] if st["op"] == "add_graphic")
+               if e.get("_cap") == "small" or (e.get("_cap") == "pay" and           # + the small words above a big one
+                                               (e["props"].get("spans") or [{}])[0].get("size", 1) <= 0.1)]
     apply_offsets(ctx, ctx.steps[n0:], opts.offsets)
+    _edge_small(ctx, running)                                        # where the words end up after the client's drag
     if opts.small_color and luminance(opts.small_hex()) < 0.2:
         ctx.notes.append(f"Running captions in {opts.small_hex()} may be hard to read on dark footage.")
 
@@ -862,6 +912,117 @@ def _chest_lines(ctx, beats, lines, opts, small_size, tap, used=(), y_min=0.0) -
                   tap_db=tap)
 
 
+# A chest word counts as big when its capitals are this tall or the word is this wide (fractions of the frame width).
+# Below that it reads as a caption, not as the big word the client asked for (owner, 2026-12-19).
+CHEST_BIG_CAP, CHEST_BIG_WIDTH = 0.115, 0.62
+CHEST_SETUP, CHEST_LINE, CHEST_GAP = 0.055, 0.062, 0.014
+
+
+def _chest_fit(ctx: Ctx, h, opts: Options, top: float, *, setup: bool, below: bool) -> dict | None:
+    """Where a big chest word goes between `top` (under the chin or beard) and the Reels buttons, with room for its
+    setup words above and the running line below. None when it would not be big. Measured with the real letter
+    heights of the chosen fonts."""
+    k = ctx.width / ctx.height
+    pr, sm = opts.pay_role(), opts.small_role()
+    (pc, ps), (sc, ss) = kit.cap_metrics(pr["f"], pr["w"]), kit.cap_metrics(sm["f"], sm["w"])
+    up = (CHEST_SETUP * sc * k + CHEST_GAP) if setup else 0.0
+    down = (CHEST_LINE * sc * k + CHEST_GAP) if below else 0.0
+    room = kit.SAFE_BOTTOM - 0.01 - top - up - down
+    if room <= 0:
+        return None
+    size = min(_fit(h.text, min(max(h.width, 0.6) * 1.15, 0.82), opts), 0.21 / pc, room / (pc * k))
+    if size * pc < CHEST_BIG_CAP and kit.text_w(_case(h.text, pr["case"]), size, pr["f"], pr["w"]) < CHEST_BIG_WIDTH:
+        return None
+    cap = size * pc * k
+    y = top + up + (room - cap) / 2                                                         # top edge of the letters
+    return {"size": size, "cap": cap, "mid": y + cap / 2, "y": y + cap / 2 - ps * size * k,
+            "setup_y": y - CHEST_GAP - CHEST_SETUP * sc * k / 2 - ss * CHEST_SETUP * k,
+            "line_y": y + cap + CHEST_GAP + CHEST_LINE * sc * k / 2 - ss * CHEST_LINE * k}
+
+
+def _sandwich(ctx: Ctx, beats: Beats, opts: Options, lines, small_size: float, tap, cfg) -> None:
+    """Even heroes behind the head with their setup words above, odd heroes in front of the chest. A chest word is
+    always big: when the room is tight its setup words run as a normal line before it, and with no room at all the
+    word goes behind the head instead. `beats.extra["chest_top"]` = where the beard or collar ends (fraction of the
+    height) when the tracked chin is too high."""
+    used: set[int] = set()
+    flow = sorted(i for ln in lines for i in ln)
+    plan = []
+    for k, h in enumerate(beats.heroes):
+        start = ctx.T(h.word) - 0.06
+        setup = _setup_words(ctx, beats, h, 2)
+        until, fit = min(h.until, ctx.end), None
+        if k % 2:
+            nxt = next((ctx.T(i) for i in flow if i > h.word), None)
+            leave = round(nxt - 0.02, 3) if nxt is not None and nxt < until else None    # the speech goes on
+            hs = [ctx.head(start + (until - start) * j / 5) for j in range(6)]
+            top = beats.extra.get("chest_top")
+            chin = max(x.face_y + x.face_r * ctx.width / ctx.height for x in hs)
+            tops = [float(top)] if top else [chin + 0.055, chin + 0.035]
+            # the running line either waits for the word to leave (0.75 s is enough to read it, 0.45 s when there is
+            # no room for both) or runs below it
+            hold = leave - start if leave else 9.0
+            ways = [True, False] if leave and hold < 0.75 else [False]
+            ways = [w for w in ways if w or hold >= 0.45]
+            for s, b, tp in ((s, b, tp) for tp in tops for b in ways for s in ((True, False) if setup else (False,))):
+                fit = _chest_fit(ctx, h, opts, tp, setup=s, below=b)
+                if fit:
+                    setup = setup if s else []
+                    until = leave if leave and not b else until
+                    break
+            if fit is None:
+                ctx.notes.append(f"'{h.text}' went behind the head: there is no room for a big word on the chest.")
+        plan.append({"h": h, "start": start, "until": until, "fit": fit, "setup": setup})
+        used.update(setup)
+    for a, p in enumerate(plan):                            # two words on the same side never overlap in time
+        for q in plan[a + 1:]:
+            if bool(q["fit"]) == bool(p["fit"]):
+                first = min([q["start"]] + [ctx.T(i) - 0.02 for i in q["setup"]])
+                p["until"] = max(min(p["until"], first - 0.02), p["start"] + 0.2)
+                break
+    pr = opts.pay_role()                                    # one look for all chest words: if one needs the dark edge,
+    bright = any(_on_bright(ctx, (p["start"] + p["until"]) / 2, 0.5, p["fit"]["mid"],       # they all get it
+                            kit.text_w(_case(p["h"].text, pr["case"]), p["fit"]["size"], pr["f"], pr["w"]),
+                            p["fit"]["cap"]) for p in plan if p["fit"])
+    chest = []
+    for p in plan:
+        h, fit, setup, until = p["h"], p["fit"], p["setup"], p["until"]
+        if fit is None:
+            x, y, size = _head_band(ctx, p["start"], until, h.text, h.width, opts)
+            _pay(ctx, h.text, h.word, until, opts, behind=True, x=x, y=y, size=size, accent=h.accent,
+                 hold=h.hold, impact_db=cfg["impact_db"], why=f"sandwich: {h.text} behind the head")
+            sy, ssize, sx = max(kit.SAFE_TOP + 0.02, y - _cap_h(ctx, size) / 2 - 0.035), 0.06, x
+        else:
+            _pay(ctx, h.text, h.word, until, opts, behind=False, x=0.5, y=fit["y"], size=fit["size"],
+                 accent=h.accent, hold=h.hold, impact_db=cfg["impact_db"], bright=bright,
+                 why=f"sandwich: {h.text} in front of the chest")
+            sy, ssize, sx = fit["setup_y"], CHEST_SETUP, 0.5
+            chest.append((p["start"], until, fit["line_y"]))
+        if setup:
+            _line(ctx, setup, until, opts, y=sy, size=ssize, x=sx, tap_db=None, why=f"setup over '{h.text}'",
+                  role="pay")
+    flow_lines = []
+    for ln in lines:
+        ln = [i for i in ln if i not in used]
+        if not ln:
+            continue
+        a, b = ctx.T(ln[0]) - 0.02, line_end(ctx, ln, beats)
+        nxt = next((s for s, _, _ in chest if s > a), None)
+        latest = None
+        if nxt is not None and nxt < b + 0.14:              # a running line leaves when the next chest word comes; a
+            b, latest = nxt, nxt - 0.14                     # word said right before it shows up a touch early instead
+            a = min(a, latest)                              # of staying on top of it
+        if flow_lines and flow_lines[-1][2] > a:
+            flow_lines[-1][2] = a
+        flow_lines.append([ln, a, b, latest])
+    for ln, a, b, latest in flow_lines:
+        busy = next((ly for s, e, ly in chest if a < e - 0.05 and b > s + 0.05), None)
+        if busy is None:
+            _line(ctx, ln, b, opts, y=_chest_y(ctx, ln), size=small_size, tap_db=tap, latest=latest)
+        else:
+            _line(ctx, ln, b, opts, y=busy, size=min(small_size, CHEST_LINE), tap_db=tap, latest=latest)
+
+
 def _layout_v2(ctx: Ctx, beats: Beats, opts: Options, pl: str, lines, small_size: float, tap, cfg) -> None:
     """The v2 placements. Every one keeps the owner's rules: big words never on the face, running captions inside
     the Reels safe area, one big idea on screen at a time."""
@@ -902,41 +1063,7 @@ def _layout_v2(ctx: Ctx, beats: Beats, opts: Options, pl: str, lines, small_size
         return
 
     if pl == "sandwich":
-        # even heroes behind the head with their setup words above; odd heroes in front of the chest with their
-        # setup words above them; the running line drops below the chest word while one is up
-        used: set[int] = set()
-        chest_spans = []
-        for k, h in enumerate(beats.heroes):
-            start = ctx.T(h.word) - 0.06
-            setup = _setup_words(ctx, beats, h, 2)
-            used.update(setup)
-            if k % 2 == 0:
-                x, y, size = _head_band(ctx, start, h.until, h.text, h.width, opts)
-                _pay(ctx, h.text, h.word, h.until, opts, behind=True, x=x, y=y, size=size, accent=h.accent,
-                     hold=h.hold, impact_db=cfg["impact_db"], why=f"sandwich: {h.text} behind the head")
-                if setup:
-                    sy = max(kit.SAFE_TOP + 0.02, y - _cap_h(ctx, size) / 2 - 0.035)
-                    _line(ctx, setup, h.until, opts, y=sy, size=0.06, x=x, tap_db=None,
-                          why=f"setup over '{h.text}'", role="pay")
-            else:
-                hm = ctx.head_mean(start, min(h.until, ctx.end), n=3)
-                size = min(_fit(h.text, min(h.width, 0.56), opts), 0.16)
-                chin = hm.face_y + hm.face_r * ctx.width / ctx.height
-                y = min(max(chin + 0.13, 0.60), kit.SAFE_BOTTOM - 0.13)
-                _pay(ctx, h.text, h.word, h.until, opts, behind=False, x=0.5, y=y, size=size, accent=h.accent,
-                     hold=h.hold, impact_db=cfg["impact_db"], why=f"sandwich: {h.text} in front of the chest")
-                if setup:
-                    _line(ctx, setup, h.until, opts, y=y - _cap_h(ctx, size) / 2 - 0.03, size=0.055, tap_db=None,
-                          why=f"setup over '{h.text}'", role="pay")
-                chest_spans.append((start, h.until))
-        for ln in lines:
-            ln = [i for i in ln if i not in used]
-            if not ln:
-                continue
-            a, b = ctx.T(ln[0]), line_end(ctx, ln, beats)
-            busy = any(a < e and b > s for s, e in chest_spans)
-            y = round(kit.SAFE_BOTTOM - 0.035, 4) if busy else _chest_y(ctx, ln)
-            _line(ctx, ln, b, opts, y=y, size=min(small_size, 0.062) if busy else small_size, tap_db=tap)
+        _sandwich(ctx, beats, opts, lines, small_size, tap, cfg)
         return
 
     if pl == "upper_third":

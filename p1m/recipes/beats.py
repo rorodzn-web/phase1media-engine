@@ -68,7 +68,7 @@ def _phrase_ends(ctx: Ctx) -> set[int]:
     W = ctx.words
     for i, w in enumerate(W):
         nxt = W[i + 1]["start"] if i + 1 < len(W) else ctx.end
-        if re.search(r"[.,!?;:]$", w["text"]) or nxt - w["end"] >= 0.35 or any(w["end"] <= c <= nxt for c in ctx.cuts):
+        if w.get("stop") or re.search(r"[.,!?;:]$", w["text"]) or nxt - w["end"] >= 0.35 or any(w["end"] <= c <= nxt for c in ctx.cuts):
             out.add(i)
     return out
 

@@ -1430,3 +1430,21 @@ zoom 1.26) vs v43 (without): the face holds one centred spot in every frame. Pre
 - Tested: 26 s rebuild of the reel compared frame by frame, plus the 32.7 s EyeFly clip with and without the grade;
   `tests/test_white_page.py`. Not tested: bright rooms or HDR with the grade, cloud render with the fallback fonts.
 - Not built: the reel's split-screen section (measured in the skill), an HQ Editor option for either style.
+
+## Caption quality gate (2026-12-19, after three test reels)
+Found on the three YouTube test reels (TEST brand, sandwich captions): a misheard last word, small chest words, pale
+colours on a white shirt, a word clipped by its own exit, a caption beside a chest word, two sentences in one line.
+- **Speech:** 1.5 s of silence is added after the speech (a clip that stops on its last word was misheard), words invented
+  in that silence are dropped, and on a GPU the model listens a second time. Words it was unsure of, or heard two ways,
+  are stored as `review` in the transcript and settled with `p1m words <p> [--fix N "text"] [--keep N]`.
+- **Sentence ends** now reach the layout (`ctx.words[i]["stop"]`): the caption track drops full stops, so lines could join
+  two sentences in every style that groups its own lines.
+- **Sandwich (`caption_system._sandwich`):** a chest word's capitals are at least 0.115 of the width tall (real font metrics,
+  `kit.cap_metrics`) or the word is 0.62 wide, otherwise it goes
+  behind the head with a note. `beats.extra.chest_top` sets where the free space starts. Running lines leave before it.
+- **Custom captions:** when one chest word sits on something bright, all of them get a dark soft edge (`BRIGHT_SHADOW`); the
+  chosen colour is never changed. Pale running words get the same treatment for the whole video (`_edge_small`). `kit.inside_moves` swaps moves that would push a wide word out of frame.
+- **Gate:** `p1m/jobs/caption_check.py`, `p1m job captions <id> [--accept "reason"]`. `p1m job render` (final) and
+  `p1m job deliver` refuse while a problem is open. Drafts and the owner's hand edits (`p1m job manual`) are not blocked.
+- Not covered by the check (by eye, in the p1m-cloud-job skill): a word over a moving hand, contrast after hand changes,
+  lists the pacing cut takes for retakes.

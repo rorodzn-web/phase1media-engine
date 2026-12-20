@@ -27,11 +27,16 @@ order: owner's words > Figma board > premium-reel > older styles > execution ski
 8. **Look before you judge.** Use contact sheets (`projects/<p>/frames/<src>/contact_sheet.jpg`) and
    `analysis/<src>.report.json` to see footage; render a draft and inspect frames before calling an edit done.
 
+9. **Captions are checked before a video leaves.** Settle `p1m words <p>` before drawing captions, and let nothing go out
+   with a wrong word, clipped or overlapping text, or a big word that isn't big (`p1m job captions <id>` enforces it on
+   client jobs; on other edits check the same list by eye).
+
 ## Workflow for a new edit
 ```
 p1m init <name>
 p1m ingest <name> /path/to/clips/            # probe, colour profile (S-Log3 detection), proxies
 p1m transcribe <name>                        # faster-whisper, word timestamps, cached
+p1m words <name>                             # settle the words the speech model was unsure of
 p1m analyze <name>                           # shots, audio, fillers/retakes, contact sheets
 p1m plan <name> --preset talking_head_high_retention [--music track.wav --music-license "..."]
 p1m timeline show <name>                     # review; refine with `p1m timeline apply`

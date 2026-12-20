@@ -204,12 +204,63 @@ def transcribe(project, model, device, compute_type, language, import_file, only
         from .env.doctor import inspect
         rec = inspect()["recommendations"]["whisper"]
         model, device, compute_type = rec["model"], rec["device"], rec["compute_type"]
-    tr = FasterWhisperTranscriber(model, device, compute_type)
+    tr = FasterWhisperTranscriber(model, device, compute_type, second_listen=_has_cuda(device))
     for sid, s in sources.items():
         res, cached = transcribe_source(Path(s["original"]), proj.dir("cache"), tr, language, force)
         write_json(proj.dir("transcripts") / f"{sid}.json", {**res, "source": sid})
         n = sum(len(x["words"]) for x in res["segments"])
         click.echo(f"  {sid}: {n} words ({'cached' if cached else model})")
+        if res.get("review"):
+            click.echo(f"  {sid}: {len(res['review'])} doubtful word(s): settle them with `p1m words {project}`")
+
+
+def _has_cuda(device: str) -> bool:
+    """The second listen doubles the listening time: fine on a GPU, too slow on the CPU-only routine."""
+    if device == "cpu":
+        return False
+    from .env.doctor import cuda_device_count
+    return cuda_device_count() > 0
+
+
+@main.command("words")
+@click.argument("project")
+@click.option("--fix", nargs=2, multiple=True, metavar="N TEXT", help="write the right word(s) for doubt N")
+@click.option("--keep", type=int, multiple=True, metavar="N", help="doubt N was heard right")
+def words_cmd(project, fix, keep) -> None:
+    """The doubtful words of the transcript, and settling them. Do this BEFORE the recipe draws the captions."""
+    from .analysis.transcribe import all_words, settle_word
+    from .captions.build import rebuild_captions
+    from .timeline.store import TimelineStore
+    proj = Project.open(project)
+    trs = _transcripts(proj)
+    doubts = [(sid, k) for sid in sorted(trs) for k in range(len(trs[sid].get("review") or []))]
+    todo = [(int(n), t) for n, t in fix] + [(n, None) for n in keep]
+    for n, text in todo:
+        if not 1 <= n <= len(doubts):
+            raise click.UsageError(f"there is no doubt {n} (1..{len(doubts)})")
+        sid, k = doubts[n - 1]
+        trs[sid] = settle_word(trs[sid], k, text)
+        write_json(proj.dir("transcripts") / f"{sid}.json", trs[sid])
+    if fix:
+        st = TimelineStore(proj)
+        tl = st.load()
+        if tl.graphics:
+            click.echo("  the captions are already drawn: apply the recipe again on the cut without graphics, or "
+                       "change the drawn word with update_graphic and set_caption_text")
+        else:
+            new = st.save(rebuild_captions(tl, trs), "transcript corrections")
+            click.echo(f"  captions rebuilt: v{new.version}")
+    for n, (sid, k) in enumerate(doubts, 1):
+        r = trs[sid]["review"][k]
+        ws = all_words(trs[sid])
+        before = " ".join(w["text"] for w in ws if w["end"] <= r["start"] + 1e-3)[-60:]
+        after = " ".join(w["text"] for w in ws if w["start"] >= r["end"] - 1e-3)[:40]
+        alt = f" | second listen: \"{r['alt']}\"" if r.get("alt") is not None else ""
+        state = {"open": "OPEN ", "kept": "kept ", "fixed": "fixed"}[r["status"]]
+        click.echo(f"  {n}. [{state}] {sid} {r['start']:.2f}s  ...{before} [{r.get('fixed') or r['heard']}] {after}..."
+                   f"{alt}  ({r['why']})")
+    if not doubts:
+        click.echo("  no doubtful words")
 
 
 @main.command()
@@ -931,12 +982,41 @@ def job_recipe(project_id, beats_file) -> None:
         click.echo(f"  note: {n}")
 
 
+def _captions_ok(project_id: str) -> None:
+    """A client video with a caption problem is neither rendered nor delivered (p1m/jobs/caption_check.py)."""
+    from .jobs.caption_check import open_problems
+    probs = open_problems(project_id)
+    if probs:
+        for p in probs:
+            click.echo(f"  [caption] {p['t']:6.2f}s  {p['what']}")
+        raise click.ClickException(f"{len(probs)} caption problem(s): fix them, or accept them with "
+                                   f"`p1m job captions {project_id} --accept \"<reason>\"`")
+
+
+@job_group.command("captions")
+@click.argument("project_id")
+@click.option("--accept", "reason", default=None, help="accept what is open now (the style wants it that way)")
+def job_captions(project_id, reason) -> None:
+    """Check the captions: doubtful words, clipped or overlapping text, big words that came out small."""
+    from .jobs.caption_check import accept
+    if reason is not None:
+        if len(reason.strip()) < 10:
+            raise click.UsageError("give a real reason")
+        for p in accept(project_id, reason.strip()):
+            click.echo(f"  accepted: {p['what']}")
+        return
+    _captions_ok(project_id)
+    click.echo("  captions ok")
+
+
 @job_group.command("render")
 @click.argument("project_id")
 @click.option("--draft", is_flag=True, help="draft instead of final")
 def job_render(project_id, draft) -> None:
     """Rendering stage with live percent reports."""
     from .jobs import render_job
+    if not draft:
+        _captions_ok(project_id)
     try:
         res = render_job(project_id, final=not draft)
     except Exception as e:  # noqa: BLE001
@@ -951,6 +1031,7 @@ def job_render(project_id, draft) -> None:
 def job_deliver(project_id, video, summary) -> None:
     """Upload the final video and report completed (only after the upload succeeded)."""
     from .jobs import deliver
+    _captions_ok(project_id)
     try:
         deliver(project_id, Path(video), summary)
     except Exception as e:  # noqa: BLE001

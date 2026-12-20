@@ -55,7 +55,14 @@ On the cloud, first save the routine payload to a file (outside git).
    - `brand` (when present) = name, signed logo links (`logo_on_dark_url` / `logo_on_light_url` for the plate behind
      it) and `end_card` {seconds, line, contact[]}: end on the logo, the line and those contact lines, spelled
      exactly as given. Leave out anything that is missing; never invent contact details.
+   - **Settle the doubtful words first:** `p1m words <slug>` lists every word the speech model was unsure of or heard
+     two ways. Decide each from the sentence, the second listen and the `script` (spelling, names):
+     `p1m words <slug> --fix 3 "do"` or `--keep 3`. Read the **last sentence** of the clip with extra care. If you
+     can't tell what was said, never make that word a big word. This has to happen before `p1m job recipe`.
    - Then look at the contact sheets (`projects/<slug>/frames/*/contact_sheet.jpg`).
+   - **Read what the pacing cut removed** (the transcript against the caption track). It takes lines that start the
+     same way for repeated takes, so it can delete a real list ("You've got radio. You've got newspaper.", "I'll sell 10
+     and I'll have 30."). Put every such line back; only a true retake or stumble stays out.
    - **Group or crowd footage:** check the pacing cut kept call-and-response lines (re-plan with an uncut preset if
      not) and that the tracked subject is the speaker (see memory img5039-gold-edit).
 2. **references (15–20 %):**
@@ -79,6 +86,15 @@ On the cloud, first save the routine payload to a file (outside git).
      `make_plate()` (both noted in the recipe notes).
    - Then a **draft** render (`p1m job render <id> --draft`). Look at frames and fix what the render report warns
      about.
+   - **Caption check: `p1m job captions <id>`.** It blocks the final render and the delivery while a problem is open:
+     a doubtful word, text past the frame edge, two captions on top of each other, a big word that came out small.
+     - Fix it. Accept it (`--accept "<reason>"`) only when the chosen style wants it that way, and say so in the
+       summary. Never accept a doubtful word or a small big word.
+     - **Big words stay big.** Never shrink a chest word to clear a beard, collar or hand. Tell the recipe where the
+       free space starts, `"extra": {"chest_top": 0.66}` in `beats.json`, and run it again: the layout then makes room
+       or puts the word behind the head.
+     - By eye, on one frame per big word and the last second of the video (the check can't see these): the word reads
+       against what is behind it, it doesn't cover a face or a moving hand, every caption is what is said.
    - Apply `notes` with targeted timeline ops.
    - **Music (`output.music`):**
      - `none`: no music;
@@ -130,6 +146,8 @@ judgement** to apply.
     clips.
   - With no state, rebuild from the footage plus `previous_video_url`, and say so in a progress message.
 - **Apply and check:** express the change as timeline ops, check `p1m timeline diff`, render, deliver.
+  - If `p1m job captions` finds something that was already in the version the client has and they didn't ask about it,
+    accept it with that reason and mention it in the summary. A wrong word is always corrected.
 - **Sound-only change:** `p1m remux-audio` on the previous render (seconds, no re-render).
 
 ## 3. When to stop and fail

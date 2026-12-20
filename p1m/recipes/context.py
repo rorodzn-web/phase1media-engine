@@ -10,7 +10,10 @@
 A context never edits the timeline; `p1m recipe` turns its steps into one new timeline version."""
 from __future__ import annotations
 
+from functools import lru_cache
+
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -191,7 +194,6 @@ class Ctx:
     def luma(self, t: float, x: float, y: float, w: float = 0.6, h: float = 0.08) -> float | None:
         """Brightness (0..1, 70th-percentile luma) of the picture around output point (x, y) at timeline time t, read from the source
         proxy (zoom 1). None when no picture can be read (e.g. synthetic tests)."""
-        import subprocess
         c, s = self._clip_at(t)
         src = self.tl.sources.get(c.source) if c is not None else None
         path = (src.proxy or src.path) if src else None
@@ -200,16 +202,10 @@ class Ctx:
         p = Path(path) if Path(path).is_absolute() else self.project.root / path
         if not p.exists():
             return None
-        try:
-            raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{c.src_at(max(0.0, t - s)):.3f}", "-i", str(p),
-                                  "-frames:v", "1", "-vf", f"scale={self.width // 4}:{self.height // 4},format=gray",
-                                  "-f", "rawvideo", "-"], capture_output=True, timeout=30).stdout
-        except Exception:  # noqa: BLE001 - brightness is a hint, never required
-            return None
         W4, H4 = self.width // 4, self.height // 4
-        if len(raw) < W4 * H4:
+        img = _gray_frame(str(p), round(c.src_at(max(0.0, t - s)), 3), W4, H4)
+        if img is None:
             return None
-        img = np.frombuffer(raw[:W4 * H4], np.uint8).reshape(H4, W4)
         x0, x1 = int(max(0, (x - w / 2)) * W4), int(min(1, (x + w / 2)) * W4)
         y0, y1 = int(max(0, (y - h / 2)) * H4), int(min(1, (y + h / 2)) * H4)
         # 70th percentile, not the mean: a dark tree or head inside the box must not hide a bright wall
@@ -217,6 +213,30 @@ class Ctx:
 
     def has_subject_track(self) -> bool:
         return any(self._track(c.source) for c in self.tl.clips)
+
+
+@lru_cache(maxsize=64)
+def _gray_frame(path: str, at: float, w: int, h: int):
+    """One small grey picture of a clip (cached: several words are often checked against the same frame)."""
+    import subprocess
+    try:
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{at:.3f}", "-i", path, "-frames:v", "1", "-vf",
+                              f"scale={w}:{h},format=gray", "-f", "rawvideo", "-"], capture_output=True, timeout=30).stdout
+    except Exception:  # noqa: BLE001 - brightness is a hint, never required
+        return None
+    return np.frombuffer(raw[:w * h], np.uint8).reshape(h, w) if len(raw) >= w * h else None
+
+
+def _spoken_stops(proj: Project, tl: Timeline) -> list[float]:
+    """Start times of the words that end a sentence or clause. The caption track drops full stops and commas, so
+    without this a line can join two sentences ("he did He")."""
+    from ..captions.build import words_on_timeline
+    trs = {}
+    for sid in {c.source for c in tl.clips}:
+        p = proj.dir("transcripts") / f"{sid}.json"
+        if p.exists():
+            trs[sid] = json.loads(p.read_text(encoding="utf-8"))
+    return [w["start"] for w in words_on_timeline(tl, trs) if re.search(r"[.,!?;:][\"'\u201d\u2019)]*$", w["text"])]
 
 
 def load_ctx(project: str | Path | Project, version: int | None = None) -> Ctx:
@@ -228,8 +248,11 @@ def load_ctx(project: str | Path | Project, version: int | None = None) -> Ctx:
         for w in it.words:
             words.append({"i": len(words), "text": w.text, "start": round(w.start, 3), "end": round(w.end, 3)})
     words.sort(key=lambda w: w["start"])
+    stops = _spoken_stops(proj, tl)
     for i, w in enumerate(words):
         w["i"] = i
+        if any(abs(w["start"] - s) < 0.03 for s in stops):
+            w["stop"] = True
     starts = tl.clip_starts()
     return Ctx(project=proj, tl=tl, words=words, end=round(tl.duration, 3), width=tl.output.width,
                height=tl.output.height, cuts=[round(s, 3) for s in starts[1:]])
