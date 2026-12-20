@@ -167,6 +167,55 @@ def test_deliver_uploads_then_reports_completed(app, tmp_path):
     assert app.calls[-1][1]["stage"] == "completed" and app.calls[-1][1]["percent"] == 100
 
 
+def test_a_large_video_goes_up_in_parts(tmp_path, monkeypatch):
+    monkeypatch.setattr(jobs, "SINGLE_PUT_MAX", 10)
+    monkeypatch.setattr(jobs.time, "sleep", lambda s: None)
+    calls, parts, fail = [], {}, [True]
+
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def go(self):
+            q = dict(p.split("=", 1) for p in self.path.split("?")[1].split("&"))
+            body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            calls.append((self.command, q.get("action"), q["pass"]))
+            code, out = 200, {}
+            if q.get("action") == "create":
+                out = {"uploadId": "id/+="}
+            elif self.command == "PUT":
+                assert q["uploadId"] == "id%2F%2B%3D"
+                if q["part"] == "2" and fail:
+                    code = 503
+                    fail.clear()
+                parts[int(q["part"])] = body
+                out = {"partNumber": int(q["part"]), "etag": "e" + q["part"]}
+            else:
+                assert json.loads(body)["parts"] == [{"partNumber": n, "etag": f"e{n}"} for n in (1, 2, 3)]
+                out = {"size": sum(map(len, parts.values()))}
+            b = json.dumps(out).encode()
+            self.send_response(code)
+            self.send_header("Content-Length", str(len(b)))
+            self.end_headers()
+            self.wfile.write(b)
+        do_PUT = do_POST = go
+
+    srv = HTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_port}"
+    video = tmp_path / "v.mp4"
+    video.write_bytes(bytes(range(25)))
+    reports = []
+    monkeypatch.setattr(jobs, "load_job", lambda pid: jobs.parse_payload(payload(base)))
+    monkeypatch.setattr(jobs, "report", lambda job, *a: reports.append(a))
+    monkeypatch.setattr(jobs, "post_retry", lambda *a, **k: (200, {
+        "upload_url": f"{base}/single", "multipart": {"url": f"{base}/mpu/x?pass=p", "part_size": 10}}))
+    jobs.deliver(PID, video, "done")
+    srv.shutdown()
+    assert b"".join(parts[n] for n in (1, 2, 3)) == bytes(range(25))
+    assert [c[0] for c in calls] == ["POST", "PUT", "PUT", "PUT", "PUT", "POST"] and reports[-1][0] == "completed"
+
+
 def test_state_pull_without_parent_is_none_and_zip_traversal_is_refused(app, tmp_path, monkeypatch):
     jobs.save_job(jobs.parse_payload(payload(app.base)))
     assert jobs.state_pull(PID, log=lambda *_: None) is None

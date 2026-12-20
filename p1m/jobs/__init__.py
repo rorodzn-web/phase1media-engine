@@ -13,6 +13,7 @@ import subprocess
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 from dataclasses import dataclass, field
@@ -363,8 +364,44 @@ def deliver(project_id: str, video: Path, summary: str) -> None:
     if code != 200 or not data.get("upload_url"):
         report(job, "failed", f"Couldn't get an upload link for the video (HTTP {code}).")
         raise P1MError(f"edit-output HTTP {code}")
-    _put(data["upload_url"], Path(video), "video/mp4")
+    if data.get("multipart") and Path(video).stat().st_size > SINGLE_PUT_MAX:
+        _put_parts(data["multipart"], Path(video))
+    else:
+        _put(data["upload_url"], Path(video), "video/mp4")
     report(job, "completed", summary or "Your edit is ready.", 100)
+
+
+# Cloudflare refuses request bodies over 100 MB; HQ then also gives a `multipart` link for the brand's folder.
+SINGLE_PUT_MAX = 90 * 1024 * 1024
+
+
+def _put_parts(mp: dict, f: Path) -> None:
+    """Uploads a large video in parts to the client storage (cloud/client-files)."""
+    url, size = mp["url"], int(mp["part_size"])
+
+    def call(method: str, query: str, body: bytes = b"") -> dict:
+        for k in range(4):
+            try:
+                req = urllib.request.Request(f"{url}&{query}", data=body, method=method,
+                                             headers={"Content-Type": "application/octet-stream", **UA})
+                with urllib.request.urlopen(req, timeout=600) as r:
+                    return json.loads(r.read() or b"{}")
+            except urllib.error.HTTPError as e:
+                if e.code < 500:
+                    raise P1MError(f"upload refused (HTTP {e.code})") from None
+            except (urllib.error.URLError, TimeoutError, OSError):
+                pass
+            time.sleep(3 * (k + 1))
+        raise P1MError("upload failed after 4 tries")
+
+    uid = urllib.parse.quote(call("POST", "action=create")["uploadId"], safe="")
+    parts = []
+    with open(f, "rb") as fh:
+        while chunk := fh.read(size):
+            parts.append(call("PUT", f"uploadId={uid}&part={len(parts) + 1}", chunk))
+    done = call("POST", f"action=complete&uploadId={uid}", json.dumps({"parts": parts}).encode())
+    if done.get("size") != f.stat().st_size:
+        raise P1MError("the uploaded video is incomplete")
 
 
 def _put(url: str, f: Path, ctype: str) -> None:

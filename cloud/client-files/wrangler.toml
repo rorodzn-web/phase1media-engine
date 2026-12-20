@@ -1,0 +1,16 @@
+# Deploy from this folder (see README.md):
+#   npx wrangler r2 bucket create phase1media-clients
+#   npx wrangler secret put FILES_SECRET
+#   npx wrangler deploy
+name = "p1m-client-files"
+main = "worker.js"
+compatibility_date = "2025-07-01"
+workers_dev = true
+
+[vars]
+# The only web pages allowed to upload and read from a browser.
+ALLOWED_ORIGINS = "https://phase1mediahq.lovable.app https://id-preview--94a04af5-3e33-466b-bb95-435155384f75.lovable.app"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "phase1media-clients"
