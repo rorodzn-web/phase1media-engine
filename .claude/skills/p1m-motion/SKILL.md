@@ -68,6 +68,33 @@ media.
 - Camera: `add_camera_move` keyframes with a `reason`. Punch-ins use `ease_out_back`, anchored so the head top
   stays fixed (`KH()` in make_plan). Hero lockups move *with* the plate.
 
+## 3b. Text animation library (`props.textfx`, built 2026-12-22)
+40 text animations rebuilt frame by frame from two reels the owner picked (codes A01-A20, B01-B20; board and sample
+video in `Z:/Phase1Media-Editor/text-anim-library`). Any `text` element takes them; the renderer is
+`remotion/src/elements/TextFx.tsx`, the catalogue `p1m/graphics/textfx.py` (`p1m effects` → `animation.text_fx`).
+```json
+"props": {"spans": [...], "textfx": {"in": "bounce_drop", "hold": "letter_wave", "out": "dust_away",
+          "speed": 1.0, "accent": "#FFD400", "ink": "#111111"}},
+"enter": {"preset": "none", "duration": 0}, "exit": {"preset": "none", "duration": 0}
+```
+- `in` starts at the element's start; `hold` starts when `in` has settled; `out` ends exactly at the element's end, so
+  make the element long enough (frames at 30 fps ÷ speed, listed in `TEXT_FX`). Ids or codes ("A05") both work.
+- The word keeps its own paint (colour, gradient, glow, soft shadow, stroke). `accent` = the second colour (crests,
+  carets, highlight boxes, slot letters, falling letters); `ink` = dark text on a highlight box and pills.
+- `speed`: 1 = the reference pace. Running captions usually want 1.5-2.5; hero words 1-1.3.
+- `tag` = the word `split_reveal` shows between the halves; `swap` = the word `strike_swap` rolls in.
+- Python: `textfx("B02", hold="sine_wave", speed=1.8, accent=...)`, or `kit.word(..., textfx=...)` (sets enter/exit to none).
+- **Where they fit** (owner's idea: some for running captions, some for big hero words):
+  - running captions: fade_up, rise, mask_rise, blur_in, letter_flip, word_stagger, typewriter_fast, blur_focus;
+    stressed word: marker_highlight, highlight_swipe;
+  - hero in: scale_punch, zoom_shake, blur_bounce, tracking_close, tracking_expand, slot_roll, split_reveal, scramble,
+    decode_marker, rgb_glitch, extrude_3d, outline_extrude, liquid_fill_fast, count_up (a number that was said);
+  - hero hold: light_sweep, letter_wave, sine_wave, weight_shift (variable fonts only), hand_jitter, outline_echo,
+    liquid_fill;
+  - hero out: diagonal_slice, shutter_close, pixel_break, gravity_fall, dust_away, zoom_into;
+  - scripted moments only: strike_swap (a word that really is replaced in the speech).
+- One hero animation on screen at a time, and vary them like every other move. Works with `layer: behind_subject`.
+
 ## 4. Recipe C and light (owner-approved looks)
 - **Front hero words** use `colorized_difference`. Params: `text, gradient (sunset_deep | electric_deep | any),
   size, x, y, fit_width≈0.58, enter, exit, keyframes, sfx`. It builds the 5-layer stack (difference → color

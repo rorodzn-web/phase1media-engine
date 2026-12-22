@@ -57,3 +57,4 @@ library/sfx/owner/
 # scratch output: mask tests and QA frames from client footage (public repo)
 /.cache/
 cloud/client-files/node_modules/
+remotion/public/textfx-lab.json

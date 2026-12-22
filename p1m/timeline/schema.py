@@ -495,6 +495,12 @@ class Element(Model):
         for c in self.children:
             if c.end > dur + 1e-6:
                 raise ValueError(f"element {self.id}: child {c.id} ends after its parent (children use relative time)")
+        if self.type == "text" and self.props.get("textfx") is not None:
+            from ..graphics.textfx import validate as _textfx
+            try:
+                _textfx(self.props["textfx"])
+            except ValueError as err:
+                raise ValueError(f"element {self.id}: {err}") from None
         return self
 
     def walk(self):

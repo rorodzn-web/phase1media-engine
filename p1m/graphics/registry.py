@@ -108,6 +108,23 @@ def build_registry() -> dict:
                            "anticipate", "overshoot", "silk", "snap"],
                 "use_cases": ["every animation"], "avoid": [], "default_animation": "out_cubic", "sfx": [], "masking": "none",
                 "performance": "pure functions (deterministic)"})
+    from .textfx import catalog as _textfx_catalog
+    out.append({"id": "animation.text_fx", "name": "Text animation library", "category": "animation",
+                "description": "40 text animations rebuilt frame by frame from two reference reels (A01-A20, B01-B20). "
+                               "On any text element: props.textfx = {in, hold, out, speed, accent, ink, tag, swap}; "
+                               "set the element's enter/exit to none. Build with p1m.graphics.textfx.textfx(...) or "
+                               "kit.word(..., textfx=...)",
+                "values": [f"{v['id']} ({v['code']}, {v['job']}, {v['tier']})" for v in _textfx_catalog()],
+                "status": "built", "params": {"in": "id", "hold": "id", "out": "id", "speed": "x (1 = reference pace)",
+                "accent": "colour", "ink": "colour", "tag": "split_reveal word", "swap": "strike_swap word",
+                "seed": "int"}, "preview": "Z:/Phase1Media-Editor/text-anim-library (board + sample video)",
+                "use_cases": ["running captions: fade_up, rise, mask_rise, blur_in, letter_flip, word_stagger, typewriter_fast",
+                              "hero words: scale_punch, zoom_shake, slot_roll, blur_bounce, extrude_3d, count_up",
+                              "hero holds and exits: letter_wave, light_sweep, dust_away, diagonal_slice, gravity_fall"],
+                "avoid": ["a hero animation on every running caption", "two hero animations on screen at once",
+                          "weight_shift on a static font (needs a variable font: Inter, Montserrat, League Spartan, Manrope)"],
+                "default_animation": "fade_up", "sfx": ["tap", "swish", "whoosh"], "masking": "optional (behind_subject works)",
+                "performance": "DOM per letter; pixel_break and dust_away draw on a canvas"})
     return {"schema": "phase1media-effect-registry/2", "generated_by": "p1m effects --write", "effects": out}
 
 

@@ -2778,6 +2778,85 @@
       "sfx": [],
       "masking": "none",
       "performance": "pure functions (deterministic)"
+    },
+    {
+      "id": "animation.text_fx",
+      "name": "Text animation library",
+      "category": "animation",
+      "description": "40 text animations rebuilt frame by frame from two reference reels (A01-A20, B01-B20). On any text element: props.textfx = {in, hold, out, speed, accent, ink, tag, swap}; set the element's enter/exit to none. Build with p1m.graphics.textfx.textfx(...) or kit.word(..., textfx=...)",
+      "values": [
+        "typewriter (A01, in, both)",
+        "mask_rise (A02, in, both)",
+        "scale_punch (A03, in, hero)",
+        "tracking_close (A04, in, hero)",
+        "bounce_drop (A05, in, both)",
+        "blur_focus (A06, in, both)",
+        "slot_roll (A07, in, hero)",
+        "highlight_swipe (A08, hold, both)",
+        "liquid_fill (A09, hold, hero)",
+        "outline_echo (A10, hold, hero)",
+        "weight_shift (A11, hold, hero)",
+        "light_sweep (A12, hold, both)",
+        "letter_wave (A13, hold, hero)",
+        "hand_jitter (A14, hold, hero)",
+        "diagonal_slice (A15, out, hero)",
+        "shutter_close (A16, out, hero)",
+        "pixel_break (A17, out, hero)",
+        "gravity_fall (A18, out, hero)",
+        "dust_away (A19, out, hero)",
+        "zoom_into (A20, out, hero)",
+        "typewriter_fast (B01, in, running)",
+        "fade_up (B02, in, running)",
+        "blur_in (B03, in, both)",
+        "tracking_expand (B04, in, hero)",
+        "marker_highlight (B05, in, both)",
+        "word_stagger (B06, in, running)",
+        "count_up (B07, in, hero)",
+        "scramble (B08, in, both)",
+        "rgb_glitch (B09, in, hero)",
+        "letter_flip (B10, in, running)",
+        "sine_wave (B11, hold, both)",
+        "split_reveal (B12, in, hero)",
+        "extrude_3d (B13, in, hero)",
+        "liquid_fill_fast (B14, in, hero)",
+        "decode_marker (B15, in, hero)",
+        "blur_bounce (B16, in, both)",
+        "zoom_shake (B17, in, hero)",
+        "strike_swap (B18, hold, hero)",
+        "rise (B19, in, running)",
+        "outline_extrude (B20, in, hero)"
+      ],
+      "status": "built",
+      "params": {
+        "in": "id",
+        "hold": "id",
+        "out": "id",
+        "speed": "x (1 = reference pace)",
+        "accent": "colour",
+        "ink": "colour",
+        "tag": "split_reveal word",
+        "swap": "strike_swap word",
+        "seed": "int"
+      },
+      "preview": "Z:/Phase1Media-Editor/text-anim-library (board + sample video)",
+      "use_cases": [
+        "running captions: fade_up, rise, mask_rise, blur_in, letter_flip, word_stagger, typewriter_fast",
+        "hero words: scale_punch, zoom_shake, slot_roll, blur_bounce, extrude_3d, count_up",
+        "hero holds and exits: letter_wave, light_sweep, dust_away, diagonal_slice, gravity_fall"
+      ],
+      "avoid": [
+        "a hero animation on every running caption",
+        "two hero animations on screen at once",
+        "weight_shift on a static font (needs a variable font: Inter, Montserrat, League Spartan, Manrope)"
+      ],
+      "default_animation": "fade_up",
+      "sfx": [
+        "tap",
+        "swish",
+        "whoosh"
+      ],
+      "masking": "optional (behind_subject works)",
+      "performance": "DOM per letter; pixel_break and dust_away draw on a canvas"
     }
   ]
 }

@@ -1477,3 +1477,16 @@ chants. Replayed over 81 stored transcripts it marked 27 different pairs; 2 were
 - **Kept and listed** (`possible_retakes`, `p1m cuts <p>`): similar sentences where words would be lost or the pause is
   short. The editor decides.
 - **Stutters:** only small words said twice ("the the") and content words without a comma; "go, go, go" and "20 20" stay.
+
+## Text animation library (2026-12-22)
+The owner's 40 text animations (rebuilt 1:1 from two reels, board in `Z:/Phase1Media-Editor/text-anim-library`) are a
+text mode: `props.textfx = {in, hold, out, speed, accent, ink, tag, swap, seed}` on any `text` element.
+- Renderer `remotion/src/elements/TextFx.tsx` (TextEl routes to it), catalogue + validation `p1m/graphics/textfx.py`
+  (checked by the Element schema, so `add_graphic` / `update_graphic` / batch plans reject bad ids), registry
+  `animation.text_fx`, `kit.word(..., textfx=...)`, docs in the p1m-motion skill §3b.
+- Test card: `TextFxLab` composition (`textfx.lab(...)` writes `remotion/public/textfx-lab.json`); all 40 rendered and
+  looked at frame by frame on a flat background. Tests: `tests/test_textfx.py` (TS/Python catalogue parity, validation).
+- Status: ✅ on the test card and the EyeFly sample (PC). Modal edits get it after the next push + `deploy.ps1`.
+- Limits: `weight_shift` needs a variable font; `count_up` counts the first number in the text; `pixel_break` and
+  `dust_away` use the word's flat colour (a gradient becomes its middle colour); `slot_roll` lowercase letters with
+  descenders are clipped by the cap-height window (as in the reference).

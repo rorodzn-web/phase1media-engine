@@ -96,11 +96,17 @@ def element(ctx: Ctx, kind, start, end, why, **kw) -> dict:
 
 
 def word(ctx: Ctx, text, start, end, x, y, size, *, font=MICRO_F, weight=700, color=WHITE, grad=None, glow=None,
-         layer="foreground", enter=None, exit=None, z=4, why="", tracking=-0.02, shadow=True, opacity=1.0) -> dict:
+         layer="foreground", enter=None, exit=None, z=4, why="", tracking=-0.02, shadow=True, opacity=1.0,
+         textfx: dict | None = None) -> dict:
+    """One text element. `textfx` = a text-animation config (p1m.graphics.textfx.textfx(...)); it replaces the
+    element's own entrance and exit."""
+    props = {"spans": [span(text, size, font, weight, color, grad, glow, tracking, shadow)],
+             "align": "center", "line_height": 1.25}
+    if textfx:
+        props["textfx"] = textfx
+        enter, exit = NONE, NONE
     return element(ctx, "text", start, end, why or f"'{text}'", layer=layer, z=z, x=round(x, 4), y=round(y, 4),
-                   opacity=opacity,
-                   props={"spans": [span(text, size, font, weight, color, grad, glow, tracking, shadow)],
-                          "align": "center", "line_height": 1.25},
+                   opacity=opacity, props=props,
                    enter=enter or mv("blur", 0.12, blur=14), exit=exit or NONE)
 
 
