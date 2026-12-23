@@ -69,8 +69,8 @@ media.
   stays fixed (`KH()` in make_plan). Hero lockups move *with* the plate.
 
 ## 3b. Text animation library (`props.textfx`, built 2026-12-22)
-40 text animations rebuilt frame by frame from two reels the owner picked (codes A01-A20, B01-B20; board and sample
-video in `Z:/Phase1Media-Editor/text-anim-library`). Any `text` element takes them; the renderer is
+64 text animations rebuilt frame by frame from five reels the owner picked (codes A01-A20, B01-B20, and set C =
+C01-C24 from three more reels, repeats left out; board and sample videos in `Z:/Phase1Media-Editor/text-anim-library`). Any `text` element takes them; the renderer is
 `remotion/src/elements/TextFx.tsx`, the catalogue `p1m/graphics/textfx.py` (`p1m effects` → `animation.text_fx`).
 ```json
 "props": {"spans": [...], "textfx": {"in": "bounce_drop", "hold": "letter_wave", "out": "dust_away",
@@ -82,7 +82,9 @@ video in `Z:/Phase1Media-Editor/text-anim-library`). Any `text` element takes th
 - The word keeps its own paint (colour, gradient, glow, soft shadow, stroke). `accent` = the second colour (crests,
   carets, highlight boxes, slot letters, falling letters); `ink` = dark text on a highlight box and pills.
 - `speed`: 1 = the reference pace. Running captions usually want 1.5-2.5; hero words 1-1.3.
-- `tag` = the word `split_reveal` shows between the halves; `swap` = the word `strike_swap` rolls in.
+- `tag` = the word `split_reveal` shows between the halves, the `ticker_tape` text, the `parallax_layers` subtitle;
+  `swap` = the word `strike_swap` rolls in, or the `word_cycle` list that replaces the last word (`["health", "fitness"]`
+  or `"health|fitness"`; `speed` sets how fast it rolls: about 11 frames ÷ speed per word).
 - Python: `textfx("B02", hold="sine_wave", speed=1.8, accent=...)`, or `kit.word(..., textfx=...)` (sets enter/exit to none).
 - **Where they fit** (owner's idea: some for running captions, some for big hero words):
   - running captions: fade_up, rise, mask_rise, blur_in, letter_flip, word_stagger, typewriter_fast, blur_focus;
@@ -93,6 +95,12 @@ video in `Z:/Phase1Media-Editor/text-anim-library`). Any `text` element takes th
     liquid_fill;
   - hero out: diagonal_slice, shutter_close, pixel_break, gravity_fall, dust_away, zoom_into;
   - scripted moments only: strike_swap (a word that really is replaced in the speech).
+  - set C running captions: pop_in, mask_slide, stretch, jelly, skew_slide; holds color_sweep, gradient_flow;
+  - set C hero in: box_reveal, neon_flicker, spin_in, stroke_draw, letter_shuffle, pixel_reveal, echo_trail, explode_in,
+    count_in (3-2-1, then the word), frame_draw, split_line_open, brush_stroke (ink word on an accent stroke),
+    ticker_tape, parallax_layers, kinetic_stack (5 scrolling rows, a short word, full width), circle_text (a short
+    phrase ending in " • ", small size: the ring is about the phrase's width ÷ 3);
+  - set C hero hold: word_cycle (a list that was really said), gradient_flow (rainbow, or the word's own gradient).
 - One hero animation on screen at a time, and vary them like every other move. Works with `layer: behind_subject`.
 
 ## 4. Recipe C and light (owner-approved looks)

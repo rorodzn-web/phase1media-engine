@@ -11,9 +11,10 @@ TS = Path(__file__).resolve().parents[1] / "remotion" / "src" / "elements" / "Te
 
 
 def test_catalogue_complete_and_unique():
-    assert len(fx.TEXT_FX) == 40
+    assert len(fx.TEXT_FX) == 64
     codes = [v["code"] for v in fx.TEXT_FX.values()]
-    assert sorted(codes) == sorted([f"A{i:02d}" for i in range(1, 21)] + [f"B{i:02d}" for i in range(1, 21)])
+    assert sorted(codes) == sorted([f"A{i:02d}" for i in range(1, 21)] + [f"B{i:02d}" for i in range(1, 21)]
+                                   + [f"C{i:02d}" for i in range(1, 25)])
     assert all(v["job"] in fx.SLOTS for v in fx.TEXT_FX.values())
     assert set(fx.SAMPLE_WORDS) == set(fx.TEXT_FX)
 
@@ -42,6 +43,9 @@ def test_resolve_and_validate():
         fx.validate({"in": "rise", "speed": 0})
     assert fx.length({"in": "rise", "speed": 2}, "in") == pytest.approx(17 / 60)
     assert fx.slot_config("split_reveal")["tag"] and fx.slot_config("strike_swap")["swap"]
+    assert fx.resolve("C16") == "word_cycle" and fx.slot_config("word_cycle")["swap"] == ["Build", "Ship."]
+    assert fx.textfx(hold="word_cycle", swap="Build|Ship")["hold"] == "word_cycle"
+    assert fx.length({"hold": "gradient_flow"}, "hold") == 0.0
 
 
 def _el(textfx):
@@ -58,7 +62,7 @@ def test_schema_rejects_bad_textfx():
 def test_registry_entry():
     from p1m.graphics.registry import build_registry
     e = next(e for e in build_registry()["effects"] if e["id"] == "animation.text_fx")
-    assert len(e["values"]) == 40 and e["status"] == "built"
+    assert len(e["values"]) == 64 and e["status"] == "built"
 
 
 def test_kit_word_uses_textfx():

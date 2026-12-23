@@ -1479,14 +1479,23 @@ chants. Replayed over 81 stored transcripts it marked 27 different pairs; 2 were
 - **Stutters:** only small words said twice ("the the") and content words without a comma; "go, go, go" and "20 20" stay.
 
 ## Text animation library (2026-12-22)
-The owner's 40 text animations (rebuilt 1:1 from two reels, board in `Z:/Phase1Media-Editor/text-anim-library`) are a
+The owner's 64 text animations (rebuilt 1:1 from five reels, board in `Z:/Phase1Media-Editor/text-anim-library`) are a
 text mode: `props.textfx = {in, hold, out, speed, accent, ink, tag, swap, seed}` on any `text` element.
 - Renderer `remotion/src/elements/TextFx.tsx` (TextEl routes to it), catalogue + validation `p1m/graphics/textfx.py`
   (checked by the Element schema, so `add_graphic` / `update_graphic` / batch plans reject bad ids), registry
   `animation.text_fx`, `kit.word(..., textfx=...)`, docs in the p1m-motion skill §3b.
 - Test card: `TextFxLab` composition (`textfx.lab(...)` writes `remotion/public/textfx-lab.json`); all 40 rendered and
   looked at frame by frame on a flat background. Tests: `tests/test_textfx.py` (TS/Python catalogue parity, validation).
-- Status: ✅ on the test card and the EyeFly sample (PC). Modal edits get it after the next push + `deploy.ps1`.
-- Limits: `weight_shift` needs a variable font; `count_up` counts the first number in the text; `pixel_break` and
+- Status: ✅ on the test card and the EyeFly sample (PC). Modal: the first 40 deployed 2026-12-22 (f467fc3).
+- **Set C (2026-12-22):** 24 more (C01-C24) from three more owner reels (DgF-5QUy84_, Df3BsGshhwq, DgsrNoEo9UT); the
+  repeats of A/B were left out (Slot Machine, Shadow Pop, Spotlight, Rotating Word/Word Cube, Letter Bounce, Letterbox,
+  Line Wipe, Scale Slam, Highlight Bars, Diagonal Slice, Zoom Through, Letter Cascade...). Circle Burst was skipped
+  (the owner removed expanding rings) and the speed lines of Skew Slide were left out (no decorative lines). New in the
+  renderer: block skew/scaleX, a `back` layer (behind the word, outside its transform), a flowing gradient paint and a
+  canvas `reveal` mode. Test card + EyeFly sample v4 (`projects/eyefly-textfx/make_sample_c.py`): ✅ on the PC.
+  Modal gets set C after the next push + `deploy.ps1`.
+- Limits: `kinetic_stack` rows run out after about 15 s (hero use only); `circle_text` uses the first line only;
+  `stroke_draw` draws with an SVG text stroke (the dash length is estimated, so some letters finish a little early);
+  `weight_shift` needs a variable font; `count_up` counts the first number in the text; `pixel_break` and
   `dust_away` use the word's flat colour (a gradient becomes its middle colour); `slot_roll` lowercase letters with
   descenders are clipped by the cap-height window (as in the reference).

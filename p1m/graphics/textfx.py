@@ -1,5 +1,6 @@
-"""Text animation library (owner, 2026-12-22): 40 text animations rebuilt frame by frame from two reference reels
-(set A = A01-A20, set B = B01-B20; the owner's review board lives in Z:/Phase1Media-Editor/text-anim-library).
+"""Text animation library (owner, 2026-12-22): 64 text animations rebuilt frame by frame from five reference reels
+(set A = A01-A20, set B = B01-B20, set C = C01-C24 from three more reels, repeats left out; the owner's review board
+lives in Z:/Phase1Media-Editor/text-anim-library).
 
 Any text element can use them through `props.textfx` (drawn by remotion/src/elements/TextFx.tsx):
 
@@ -11,7 +12,9 @@ Any text element can use them through `props.textfx` (drawn by remotion/src/elem
 - `speed` divides every timing (the reference pace is 1.0; running captions usually want 1.5-2.5).
 - The word keeps its own paint (colour or gradient, glow, soft shadow). `accent` is the second colour some animations
   use (crests, carets, highlight boxes, scramble strips); `ink` is the dark colour (text on a highlight box).
-- `tag` = the small word split_reveal shows between the halves; `swap` = the word strike_swap rolls in.
+- `tag` = the small word split_reveal shows between the halves (also the ticker_tape text and the parallax_layers
+  subtitle); `swap` = the word strike_swap rolls in, or for word_cycle the words that replace the last word
+  (a list, or one string split on "|").
 
 `TEXT_FX` is the catalogue (keep the ids, jobs and frame counts in step with TextFx.tsx; tests/test_textfx.py checks).
 `tier` says where an animation reads best: "running" (fast, 1-3 word captions), "hero" (one big word), or "both".
@@ -62,6 +65,31 @@ _RAW = [
     ("strike_swap", "B18", "Strike Rotate", "hold", 27, "hero", "swap", "An accent strike crosses the word out; with `swap` it rolls away and the new word rolls in."),
     ("rise", "B19", "Rise", "in", 17, "running", None, "Letters rise one by one out of a hidden line (fast)."),
     ("outline_extrude", "B20", "Outline Extrude", "in", 17, "hero", None, "Outline fades in and fills, then stacked outline copies extrude it."),
+    # set C (2026-12-22): new ones from three more owner reels; repeats of A/B were left out
+    ("pop_in", "C01", "Pop In", "in", 18, "both", None, "Letters pop up from nothing with an overshoot and a small tilt; every other letter in the accent."),
+    ("mask_slide", "C02", "Mask Slide", "in", 30, "both", None, "A caret bar appears and the word slides out from behind it to the left; the bar fades."),
+    ("spin_in", "C03", "Spin In", "in", 24, "hero", None, "Letters spin in small from upside down one by one, then the word turns its own colour left to right."),
+    ("color_sweep", "C04", "Color Sweep", "hold", 24, "both", None, "Each letter hops up and turns the accent, left to right."),
+    ("box_reveal", "C05", "Box Reveal", "in", 26, "hero", None, "A solid block grows out of a thin bar, then shrinks to the right to uncover the word."),
+    ("neon_flicker", "C06", "Neon Flicker", "in", 24, "hero", None, "A dim word flickers on and off like a neon tube, then stays lit with a glow."),
+    ("stretch", "C07", "Stretch", "in", 24, "both", None, "Letters spring up from the baseline, squashed flat then stretched tall, and settle."),
+    ("circle_text", "C08", "Circle Text", "in", 22, "hero", "short_phrase", "The letters bend into a ring that keeps turning, an accent dot in the middle (best with a phrase ending in ' • ')."),
+    ("stroke_draw", "C09", "Stroke Draw", "in", 30, "hero", None, "The letters' outlines draw themselves, then the fill fades in."),
+    ("skew_slide", "C10", "Skew Slide", "in", 20, "both", None, "The word shoots in from the right leaning forward, overshoots and straightens."),
+    ("kinetic_stack", "C11", "Kinetic Stack", "in", 16, "hero", "short_word", "Five rows of the word scroll in opposite directions; the middle row solid, the rest outlines."),
+    ("letter_shuffle", "C12", "Letter Shuffle", "in", 30, "hero", None, "The letters start in the wrong order and hop over each other into place."),
+    ("pixel_reveal", "C13", "Pixel Reveal", "in", 22, "hero", None, "The word builds out of blocks that flash the accent (Pixel Break in reverse)."),
+    ("jelly", "C14", "Jelly", "in", 22, "both", None, "The word grows in with an elastic wobble, wide then tall, and settles."),
+    ("echo_trail", "C15", "Echo Trail", "in", 22, "hero", None, "The word slides in from the left trailing accent outline copies that catch up and merge."),
+    ("word_cycle", "C16", "Word Cycle", "hold", 21, "hero", "swap_words", "The last word rolls up through a list of words (swap), the rest of the line stays."),
+    ("explode_in", "C17", "Explode In", "in", 18, "hero", None, "Letters fly in from scattered spots, spinning and blurred, and assemble."),
+    ("gradient_flow", "C18", "Gradient Flow", "hold", 0, "hero", None, "A rainbow gradient (or the word's own gradient) flows through the letters, looping."),
+    ("count_in", "C19", "Count In", "in", 22, "hero", None, "3, 2, 1 in the accent, then the word slams in."),
+    ("split_line_open", "C20", "Split Line Open", "in", 22, "hero", None, "A line draws across, splits into two that part, and the word unfolds between them."),
+    ("ticker_tape", "C21", "Ticker Tape", "in", 18, "hero", None, "A tilted accent tape of the word (or tag) shoots in and keeps scrolling; the word scales in above."),
+    ("brush_stroke", "C22", "Brush Stroke", "in", 20, "hero", None, "A painted accent brush stroke sweeps behind the word, then the word rises in, in ink."),
+    ("frame_draw", "C23", "Frame Draw", "in", 28, "hero", None, "An accent frame draws around the word while the spread, dim letters pull in and brighten; corner dots."),
+    ("parallax_layers", "C24", "Parallax Layers", "in", 24, "hero", None, "A giant faint outline of the word drifts behind while the word fades in; tag = an accent subtitle."),
 ]
 
 TEXT_FX: dict[str, dict[str, Any]] = {
@@ -103,7 +131,7 @@ def validate(cfg: dict) -> dict:
 
 def textfx(in_: Optional[str] = None, hold: Optional[str] = None, out: Optional[str] = None, *, speed: float = 1.0,
            accent: Optional[str] = None, ink: Optional[str] = None, tag: Optional[str] = None,
-           swap: Optional[str] = None, seed: Optional[int] = None) -> dict:
+           swap: Optional[str | list[str]] = None, seed: Optional[int] = None) -> dict:
     """Build a props.textfx dict (ids or codes)."""
     cfg = {"in": resolve(in_), "hold": resolve(hold), "out": resolve(out), "speed": speed, "accent": accent,
            "ink": ink, "tag": tag, "swap": swap, "seed": seed}
@@ -140,6 +168,12 @@ SAMPLE_WORDS = {
     "count_up": "10,000+", "scramble": "DECODE", "rgb_glitch": "GLITCH", "letter_flip": "FLIP", "sine_wave": "Wavy text",
     "split_reveal": "SPLIT", "extrude_3d": "DEPTH", "liquid_fill_fast": "FILL", "decode_marker": "CODE",
     "blur_bounce": "Bounce", "zoom_shake": "BOOM", "strike_swap": "Cheap", "rise": "Create", "outline_extrude": "LEVEL UP",
+    "pop_in": "Pop!", "mask_slide": "Slide", "spin_in": "Spin", "color_sweep": "Sweep", "box_reveal": "Reveal",
+    "neon_flicker": "NEON", "stretch": "Stretch", "circle_text": "TEXT • ANIMATION • ", "stroke_draw": "Draw",
+    "skew_slide": "FAST", "kinetic_stack": "MOVE", "letter_shuffle": "Shuffle", "pixel_reveal": "PIXEL",
+    "jelly": "Jelly", "echo_trail": "Echo", "word_cycle": "Just Design", "explode_in": "Boom", "gradient_flow": "Gradient",
+    "count_in": "GO", "split_line_open": "OPEN", "ticker_tape": "LIVE", "brush_stroke": "Brush", "frame_draw": "FRAME",
+    "parallax_layers": "DEPTH",
 }
 
 
@@ -152,6 +186,10 @@ def slot_config(fx_id: str, **kw) -> dict:
         cfg.setdefault("tag", "REVEAL")
     if i == "strike_swap":
         cfg.setdefault("swap", "Premium")
+    if i == "word_cycle":
+        cfg.setdefault("swap", ["Build", "Ship."])
+    if i == "parallax_layers":
+        cfg.setdefault("tag", "Layers")
     return validate(cfg)
 
 

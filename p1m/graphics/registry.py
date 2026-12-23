@@ -110,21 +110,24 @@ def build_registry() -> dict:
                 "performance": "pure functions (deterministic)"})
     from .textfx import catalog as _textfx_catalog
     out.append({"id": "animation.text_fx", "name": "Text animation library", "category": "animation",
-                "description": "40 text animations rebuilt frame by frame from two reference reels (A01-A20, B01-B20). "
+                "description": "64 text animations rebuilt frame by frame from five reference reels (A01-A20, B01-B20, C01-C24). "
                                "On any text element: props.textfx = {in, hold, out, speed, accent, ink, tag, swap}; "
                                "set the element's enter/exit to none. Build with p1m.graphics.textfx.textfx(...) or "
                                "kit.word(..., textfx=...)",
                 "values": [f"{v['id']} ({v['code']}, {v['job']}, {v['tier']})" for v in _textfx_catalog()],
                 "status": "built", "params": {"in": "id", "hold": "id", "out": "id", "speed": "x (1 = reference pace)",
-                "accent": "colour", "ink": "colour", "tag": "split_reveal word", "swap": "strike_swap word",
+                "accent": "colour", "ink": "colour", "tag": "split_reveal word / ticker_tape text / parallax_layers subtitle",
+                "swap": "strike_swap word, or word_cycle words (list or 'a|b')",
                 "seed": "int"}, "preview": "Z:/Phase1Media-Editor/text-anim-library (board + sample video)",
                 "use_cases": ["running captions: fade_up, rise, mask_rise, blur_in, letter_flip, word_stagger, typewriter_fast",
-                              "hero words: scale_punch, zoom_shake, slot_roll, blur_bounce, extrude_3d, count_up",
+                              "hero words: scale_punch, zoom_shake, slot_roll, blur_bounce, extrude_3d, count_up, box_reveal, neon_flicker, count_in",
+                              "running captions (set C): pop_in, mask_slide, stretch, jelly, skew_slide, color_sweep",
+                              "title intros: frame_draw, split_line_open, brush_stroke, ticker_tape, parallax_layers, word_cycle",
                               "hero holds and exits: letter_wave, light_sweep, dust_away, diagonal_slice, gravity_fall"],
                 "avoid": ["a hero animation on every running caption", "two hero animations on screen at once",
                           "weight_shift on a static font (needs a variable font: Inter, Montserrat, League Spartan, Manrope)"],
                 "default_animation": "fade_up", "sfx": ["tap", "swish", "whoosh"], "masking": "optional (behind_subject works)",
-                "performance": "DOM per letter; pixel_break and dust_away draw on a canvas"})
+                "performance": "DOM per letter; pixel_break, pixel_reveal and dust_away draw on a canvas"})
     return {"schema": "phase1media-effect-registry/2", "generated_by": "p1m effects --write", "effects": out}
 
 

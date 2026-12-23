@@ -2783,7 +2783,7 @@
       "id": "animation.text_fx",
       "name": "Text animation library",
       "category": "animation",
-      "description": "40 text animations rebuilt frame by frame from two reference reels (A01-A20, B01-B20). On any text element: props.textfx = {in, hold, out, speed, accent, ink, tag, swap}; set the element's enter/exit to none. Build with p1m.graphics.textfx.textfx(...) or kit.word(..., textfx=...)",
+      "description": "64 text animations rebuilt frame by frame from five reference reels (A01-A20, B01-B20, C01-C24). On any text element: props.textfx = {in, hold, out, speed, accent, ink, tag, swap}; set the element's enter/exit to none. Build with p1m.graphics.textfx.textfx(...) or kit.word(..., textfx=...)",
       "values": [
         "typewriter (A01, in, both)",
         "mask_rise (A02, in, both)",
@@ -2824,7 +2824,31 @@
         "zoom_shake (B17, in, hero)",
         "strike_swap (B18, hold, hero)",
         "rise (B19, in, running)",
-        "outline_extrude (B20, in, hero)"
+        "outline_extrude (B20, in, hero)",
+        "pop_in (C01, in, both)",
+        "mask_slide (C02, in, both)",
+        "spin_in (C03, in, hero)",
+        "color_sweep (C04, hold, both)",
+        "box_reveal (C05, in, hero)",
+        "neon_flicker (C06, in, hero)",
+        "stretch (C07, in, both)",
+        "circle_text (C08, in, hero)",
+        "stroke_draw (C09, in, hero)",
+        "skew_slide (C10, in, both)",
+        "kinetic_stack (C11, in, hero)",
+        "letter_shuffle (C12, in, hero)",
+        "pixel_reveal (C13, in, hero)",
+        "jelly (C14, in, both)",
+        "echo_trail (C15, in, hero)",
+        "word_cycle (C16, hold, hero)",
+        "explode_in (C17, in, hero)",
+        "gradient_flow (C18, hold, hero)",
+        "count_in (C19, in, hero)",
+        "split_line_open (C20, in, hero)",
+        "ticker_tape (C21, in, hero)",
+        "brush_stroke (C22, in, hero)",
+        "frame_draw (C23, in, hero)",
+        "parallax_layers (C24, in, hero)"
       ],
       "status": "built",
       "params": {
@@ -2834,14 +2858,16 @@
         "speed": "x (1 = reference pace)",
         "accent": "colour",
         "ink": "colour",
-        "tag": "split_reveal word",
-        "swap": "strike_swap word",
+        "tag": "split_reveal word / ticker_tape text / parallax_layers subtitle",
+        "swap": "strike_swap word, or word_cycle words (list or 'a|b')",
         "seed": "int"
       },
       "preview": "Z:/Phase1Media-Editor/text-anim-library (board + sample video)",
       "use_cases": [
         "running captions: fade_up, rise, mask_rise, blur_in, letter_flip, word_stagger, typewriter_fast",
-        "hero words: scale_punch, zoom_shake, slot_roll, blur_bounce, extrude_3d, count_up",
+        "hero words: scale_punch, zoom_shake, slot_roll, blur_bounce, extrude_3d, count_up, box_reveal, neon_flicker, count_in",
+        "running captions (set C): pop_in, mask_slide, stretch, jelly, skew_slide, color_sweep",
+        "title intros: frame_draw, split_line_open, brush_stroke, ticker_tape, parallax_layers, word_cycle",
         "hero holds and exits: letter_wave, light_sweep, dust_away, diagonal_slice, gravity_fall"
       ],
       "avoid": [
@@ -2856,7 +2882,7 @@
         "whoosh"
       ],
       "masking": "optional (behind_subject works)",
-      "performance": "DOM per letter; pixel_break and dust_away draw on a canvas"
+      "performance": "DOM per letter; pixel_break, pixel_reveal and dust_away draw on a canvas"
     }
   ]
 }

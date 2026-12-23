@@ -1,5 +1,5 @@
-// Text animation library (owner, 2026-12-22): 40 text animations rebuilt frame by frame from two reference reels
-// (set A = A01-A20, set B = B01-B20), turned into a text mode any text element can use. The ids and their jobs are
+// Text animation library (owner, 2026-12-22): 64 text animations rebuilt frame by frame from five reference reels
+// (set A = A01-A20, set B = B01-B20, set C = C01-C24), turned into a text mode any text element can use. The ids and their jobs are
 // mirrored in p1m/graphics/textfx.py (tests/test_textfx.py checks both lists match).
 //
 //   props.textfx = {in?: id, hold?: id, out?: id, speed?: 1, accent?: '#hex', ink?: '#111111', tag?: 'text',
@@ -108,31 +108,70 @@ export const TEXT_FX: Record<string, Info> = {
   decode_marker: {code: 'B15', job: 'in', frames: 31}, blur_bounce: {code: 'B16', job: 'in', frames: 27},
   zoom_shake: {code: 'B17', job: 'in', frames: 10}, strike_swap: {code: 'B18', job: 'hold', frames: 27},
   rise: {code: 'B19', job: 'in', frames: 17}, outline_extrude: {code: 'B20', job: 'in', frames: 17},
+  pop_in: {code: 'C01', job: 'in', frames: 18}, mask_slide: {code: 'C02', job: 'in', frames: 30},
+  spin_in: {code: 'C03', job: 'in', frames: 24}, color_sweep: {code: 'C04', job: 'hold', frames: 24},
+  box_reveal: {code: 'C05', job: 'in', frames: 26}, neon_flicker: {code: 'C06', job: 'in', frames: 24},
+  stretch: {code: 'C07', job: 'in', frames: 24}, circle_text: {code: 'C08', job: 'in', frames: 22},
+  stroke_draw: {code: 'C09', job: 'in', frames: 30}, skew_slide: {code: 'C10', job: 'in', frames: 20},
+  kinetic_stack: {code: 'C11', job: 'in', frames: 16}, letter_shuffle: {code: 'C12', job: 'in', frames: 30},
+  pixel_reveal: {code: 'C13', job: 'in', frames: 22}, jelly: {code: 'C14', job: 'in', frames: 22},
+  echo_trail: {code: 'C15', job: 'in', frames: 22}, word_cycle: {code: 'C16', job: 'hold', frames: 21},
+  explode_in: {code: 'C17', job: 'in', frames: 18}, gradient_flow: {code: 'C18', job: 'hold', frames: 0},
+  count_in: {code: 'C19', job: 'in', frames: 22}, split_line_open: {code: 'C20', job: 'in', frames: 22},
+  ticker_tape: {code: 'C21', job: 'in', frames: 18}, brush_stroke: {code: 'C22', job: 'in', frames: 20},
+  frame_draw: {code: 'C23', job: 'in', frames: 28}, parallax_layers: {code: 'C24', job: 'in', frames: 24},
 };
 const BY_CODE: Record<string, string> = Object.fromEntries(Object.entries(TEXT_FX).map(([k, v]) => [v.code, k]));
 export const fxId = (x: string | undefined | null) => (!x ? null : TEXT_FX[x] ? x : BY_CODE[x.toUpperCase()] ?? null);
 
 // ------------------------------------------------------------------ per-glyph and per-block state
-type Paint = 'normal' | 'hidden' | {flat: string} | {stroke: string; w: number; fill?: string} | {band: {x: number; w: number}};
+type Paint = 'normal' | 'hidden' | {flat: string} | {stroke: string; w: number; fill?: string} | {band: {x: number; w: number}}
+  | {grad: {colors: string[]; shift: number}};
 type CS = {tx: number; ty: number; rot: number; sc: number; sx: number; sy: number; rx: number; op: number; blur: number;
   tint: {c: string; k: number} | null; weight: number | null; text: string | null; mask: null | 'rise' | 'window';
   my: number; origin: string; bright: number; persp: number;
   strip: {letters: string[]; pos: number; color: string} | null};
 const CS0 = (): CS => ({tx: 0, ty: 0, rot: 0, sc: 1, sx: 1, sy: 1, rx: 0, op: 1, blur: 0, tint: null, weight: null,
   text: null, mask: null, my: 0, origin: '50% 50%', bright: 1, persp: 0, strip: null});
-type BS = {tx: number; ty: number; sc: number; sy: number; rot: number; op: number; blur: number; track: number;
-  origin: string; paint: Paint};
+type BS = {tx: number; ty: number; sc: number; sx: number; sy: number; rot: number; skew: number; op: number; blur: number;
+  track: number; origin: string; paint: Paint};
 type G = {ch: string; s: Span; li: number; gi: number; ci: number; wi: number; space: boolean; x: number; w: number; fp: number};
 type Ln = {gs: G[]; w: number; h: number; top: number; fp: number};
 type Geo = {lines: Ln[]; W: number; H: number; em: number; lh: number; nChars: number; nWords: number};
 type Layer = (r: Render) => React.ReactNode;
 type Deco = (ln: Ln, li: number) => React.ReactNode;
 type Fx = {f: number; t: number; g: G[]; geo: Geo; cs: CS[]; bs: BS; under: Layer[]; over: Layer[]; free: Layer[];
-  deco: Deco[]; accent: string; ink: string; paint: string; seed: number; tag?: string; swap?: string;
-  suffix: Set<number>; px: number};
+  back: Layer[]; deco: Deco[]; accent: string; ink: string; paint: string; seed: number; tag?: string; swap?: any;
+  suffix: Set<number>; px: number; align: string};
 type Render = {copy: (key: string, o?: {paint?: Paint; style?: CSS; char?: (g: G, s: CS) => Partial<CS>}) => React.ReactNode};
 
 const each = (x: Fx, fn: (g: G, s: CS) => void) => x.g.forEach((g) => { if (!g.space) fn(g, x.cs[g.gi]); });
+const firstSpan = (x: Fx): Span => x.g.find((g) => !g.space)?.s ?? ({text: ''} as Span);
+const lineLeft = (x: Fx, ln: Ln) => (x.align === 'left' ? 0 : x.align === 'right' ? x.geo.W - ln.w : (x.geo.W - ln.w) / 2);
+const isLight = (c: string) => { const [r, g, b] = rgba(c); return 0.299 * r + 0.587 * g + 0.114 * b > 200; };
+/** white, unless the word itself is light (then the accent) */
+const lightOr = (x: Fx) => (isLight(x.paint) ? x.accent : '#FFFFFF');
+const swapList = (v: any): string[] => (Array.isArray(v) ? v : String(v ?? '').split('|')).map((w) => String(w).trim()).filter(Boolean);
+const FLOW = ['#FF6A3D', '#FFC53D', '#B8F04A', '#3DE0C8', '#3DA8FF', '#8B6BFF', '#E86BFF'];
+let _mc: CanvasRenderingContext2D | null = null;
+/** baseline of a glyph inside a line box of height lnH, as the DOM places it (half-leading around ascent + descent) */
+const baseOf = (s: Span, fp: number, lnH: number) => {
+  if (!_mc && typeof document !== 'undefined') _mc = document.createElement('canvas').getContext('2d');
+  if (!_mc) return lnH / 2 + 0.35 * fp;
+  _mc.font = `${s.italic ? 'italic ' : ''}${s.weight ?? 400} ${fp}px "${s.font ?? 'Inter'}"`;
+  const m = _mc.measureText('H');
+  const asc = m.fontBoundingBoxAscent ?? fp * 0.8, desc = m.fontBoundingBoxDescent ?? fp * 0.2;
+  return (lnH - (asc + desc)) / 2 + asc;
+};
+/** small spaced capitals under the word in the accent (a subtitle) */
+const subtitle = (x: Fx, text: string, p: number) => {
+  if (p <= 0) return;
+  const s0 = firstSpan(x), em = x.geo.em;
+  x.free.push(() => (
+    <div key="subtitle" style={{position: 'absolute', left: '50%', top: x.geo.H / 2 + 0.52 * em, opacity: p, whiteSpace: 'pre',
+      transform: `translate(-50%, ${((1 - p) * 0.1 * em).toFixed(1)}px)`, fontFamily: `"${s0.font ?? 'Inter'}"`, fontWeight: 700,
+      fontSize: 0.16 * em, letterSpacing: '0.34em', lineHeight: 1.2, color: x.accent}}>{text.toUpperCase()}</div>));
+};
 /** stagger that never spreads a long word over more than `cap` frames */
 const stag = (base: number, n: number, cap: number) => (n > 1 ? Math.min(base, cap / (n - 1)) : base);
 const tintTo = (s: CS, c: string, k: number) => { if (k > 0.001) s.tint = {c, k: c01(k)}; };
@@ -570,10 +609,316 @@ const A: Record<string, Anim> = {
           {caseOf(x.swap!, s0.case)}</span>
       </div>));
   },
+  // ---------------- set C (three more owner reels, 2026-12-22): C01-C24
+  pop_in: (x) => {
+    const st = stag(2.6, x.geo.nChars, 14);
+    let ci = 0;
+    each(x, (g, s) => {
+      const t0 = 1 + st * ci;
+      if (ci % 2 === 1) tintTo(s, x.accent, 1);
+      ci++;
+      if (x.f < t0) { s.op = 0; return; }
+      s.origin = '50% 70%';
+      s.sc *= keys(x.f, t0, 0, [[1.22, 4, 'power2.out'], [0.94, 2, 'sine.inOut'], [1, 3, 'sine.out']]);
+      s.rot += -14 * (1 - tw(x.f, t0, 6, 'power2.out'));
+    });
+  },
+  mask_slide: (x) => {
+    const p = tw(x.f, 2, 12, 'power3.out');
+    const bar = tw(x.f, 0, 3, 'power2.out'), barOp = 1 - tw(x.f, 26, 4);
+    const dx = (1 - p) * (x.geo.W + 0.1 * x.geo.em);
+    x.bs.paint = 'hidden';
+    x.over.push((r) => (
+      <div key="mslide" style={{position: 'absolute', inset: 0, clipPath: 'inset(-50% -50% -50% 0)'}}>
+        {r.copy('mslide-in', {paint: 'normal', style: {transform: `translateX(${(-dx).toFixed(1)}px)`}})}
+      </div>));
+    if (bar > 0 && barOp > 0) x.deco.push((ln, li) => (
+      <div key={`mbar${li}`} style={{position: 'absolute', left: ln.w + 0.07 * ln.fp, top: (ln.h - 0.84 * ln.fp) / 2,
+        width: Math.max(1.5 * x.px, 0.028 * ln.fp), height: 0.84 * ln.fp, background: x.paint, opacity: barOp,
+        transform: `scaleY(${bar})`}} />));
+  },
+  spin_in: (x) => {
+    const st = stag(2.2, x.geo.nChars, 14);
+    const n = x.geo.nChars;
+    let ci = 0;
+    each(x, (g, s) => {
+      const t0 = 1 + st * ci;
+      const p = tw(x.f, t0, 10, 'power2.out');
+      if (x.f < t0) s.op = 0;
+      s.rot += -320 * (1 - p); s.sc *= lerp(0.15, 1, p);
+      tintTo(s, x.accent, tw(x.f, 19 + (n > 1 ? (ci * 4) / (n - 1) : 0), 2));
+      ci++;
+    });
+  },
+  color_sweep: (x) => {
+    const st = stag(2.4, x.geo.nChars, 16);
+    let ci = 0;
+    each(x, (g, s) => {
+      const t0 = 2 + st * ci++;
+      tintTo(s, x.accent, tw(x.f, t0, 3));
+      s.ty += -0.09 * Math.sin(Math.PI * tw(x.f, t0, 6, 'sine.inOut'));
+    });
+  },
+  box_reveal: (x) => {
+    const grow = tw(x.f, 1, 8, 'power2.out'), wipe = tw(x.f, 15, 8, 'power2.inOut'), tail = 1 - tw(x.f, 23, 3);
+    if (x.f < 15) each(x, (g, s) => { s.op = 0; });
+    if (grow <= 0 || tail <= 0) return;
+    x.over.push(() => (
+      <React.Fragment key="boxrev">
+        {x.geo.lines.map((ln, li) => {
+          const fp = ln.fp, bw = ln.w + 0.16 * fp, l0 = lineLeft(x, ln) - 0.08 * fp, thin = Math.max(1.5 * x.px, 0.03 * fp);
+          let left = l0 + (bw - Math.max(thin, bw * grow)) / 2, w = Math.max(thin, bw * grow);
+          if (wipe > 0) { left = l0 + (bw - thin) * wipe; w = Math.max(thin, bw - (bw - thin) * wipe); }
+          return <div key={li} style={{position: 'absolute', left, width: w, top: ln.top + (ln.h - 0.86 * fp) / 2,
+            height: 0.86 * fp, background: x.paint, opacity: tail}} />;
+        })}
+      </React.Fragment>));
+  },
+  neon_flicker: (x) => {
+    const ON = [3, 8, 13, 15, 16, 17, 19, 20, 21];
+    const f = Math.floor(x.f);
+    if (!(f >= 23 || ON.includes(f))) { x.bs.paint = {flat: alpha(x.paint, 0.2)}; return; }
+    const gl = 0.07 * x.geo.em;
+    x.under.push((r) => r.copy('neon-glow2', {style: {filter: `blur(${(gl * 2.6).toFixed(1)}px)`, opacity: 0.6}}));
+    x.under.push((r) => r.copy('neon-glow', {style: {filter: `blur(${gl.toFixed(1)}px)`, opacity: 0.95}}));
+  },
+  stretch: (x) => {
+    const st = stag(1.7, x.geo.nChars, 12);
+    let ci = 0;
+    each(x, (g, s) => {
+      const t0 = 1 + st * ci++;
+      if (x.f < t0) { s.op = 0; return; }
+      s.origin = '50% 88%';
+      s.sy *= keys(x.f, t0, 0.12, [[1.38, 4, 'power2.out'], [0.86, 3, 'sine.inOut'], [1.06, 3, 'sine.inOut'], [1, 3, 'sine.out']]);
+      s.sx *= keys(x.f, t0, 1.9, [[0.84, 4, 'power2.out'], [1.08, 3, 'sine.inOut'], [0.97, 3, 'sine.inOut'], [1, 3, 'sine.out']]);
+    });
+  },
+  circle_text: (x) => {
+    const ln = x.geo.lines[0];
+    if (!ln) return;
+    const R = (ln.w * 1.08) / (2 * Math.PI);
+    const left = lineLeft(x, ln), cx = x.geo.W / 2, cy = x.geo.H / 2;
+    const spin = (x.t * 55 * Math.PI) / 180;
+    const st = stag(1, x.geo.nChars, 18);
+    let ci = 0;
+    each(x, (g, s) => {
+      if (g.li !== 0) { s.op = 0; return; }
+      const a = ((g.x + g.w / 2) / ln.w) * 2 * Math.PI - Math.PI / 2 + spin;
+      const nx = left + g.x + g.w / 2 - cx, ny = ln.top + ln.h / 2 - cy;
+      s.tx += (R * Math.cos(a) - nx) / g.fp; s.ty += (R * Math.sin(a) - ny) / g.fp;
+      s.rot += (a * 180) / Math.PI + 90;
+      const p = tw(x.f, 1 + st * ci++, 4, 'power2.out');
+      s.op *= p; s.sc *= lerp(0.4, 1, p);
+    });
+    const d = tw(x.f, 6, 8, 'back.out'), D = 0.52 * R;
+    if (d > 0) x.over.push(() => <div key="ring-dot" style={{position: 'absolute', left: cx - D / 2, top: cy - D / 2,
+      width: D, height: D, borderRadius: '50%', background: x.accent, transform: `scale(${d.toFixed(3)})`}} />);
+  },
+  stroke_draw: (x) => {
+    const em = x.geo.em, st = stag(1.2, x.geo.nChars, 8);
+    const fill = tw(x.f, 18, 10, 'power1.inOut');
+    const sw = Math.max(1.2 * x.px, 0.016 * em);
+    x.bs.paint = 'hidden';
+    x.over.push(() => (
+      <svg key="sdraw" width={x.geo.W} height={x.geo.H} style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}}>
+        {x.geo.lines.map((ln) => {
+          const left = lineLeft(x, ln);
+          return ln.gs.filter((g) => !g.space).map((g) => {
+            const D = 4.2 * g.fp, p = tw(x.f, st * g.ci, 16, 'power1.inOut');
+            return <text key={`sd${g.gi}`} x={left + g.x} y={ln.top + baseOf(g.s, g.fp, ln.h)} fontFamily={g.s.font ?? 'Inter'}
+              fontWeight={g.s.weight ?? 400} fontStyle={g.s.italic ? 'italic' : 'normal'} fontSize={g.fp} fill="none"
+              stroke={x.paint} strokeWidth={sw} strokeDasharray={`${D} ${D}`} strokeDashoffset={D * (1 - p)}>{g.ch}</text>;
+          });
+        })}
+      </svg>));
+    if (fill > 0) x.over.push((r) => r.copy('sdraw-fill', {paint: 'normal', style: {opacity: fill}}));
+  },
+  skew_slide: (x) => {
+    x.bs.op *= tw(x.f, 1, 2);
+    x.bs.tx += keys(x.f, 1, x.geo.W / x.geo.em + 1.4, [[-0.09, 9, 'power3.out'], [0, 8, 'sine.inOut']]);
+    x.bs.skew += -20 * (1 - tw(x.f, 6, 8, 'power2.out'));
+  },
+  kinetic_stack: (x) => {
+    const s0 = firstSpan(x), fp = x.geo.lines[0]?.fp ?? x.geo.em, em = x.geo.em;
+    const word = x.g.map((g) => g.ch).join('').trim();
+    const row = Array.from({length: 11}, () => word).join(' ');
+    x.bs.paint = 'hidden';
+    x.free.push(() => (
+      <div key="kstack" style={{position: 'absolute', left: '50%', top: '50%', width: 0, height: 0}}>
+        {[-2, -1, 0, 1, 2].map((k, j) => {
+          const dir = j % 2 ? 1 : -1;
+          const p = tw(x.f, 1 + j * 1.5, 7, 'power2.out');
+          const dx = dir * (x.t * 0.55 * em) - dir * (1 - p) * 1.5 * em + (j % 2) * 0.5 * x.geo.W;
+          const paint: CSS = k === 0 ? {color: x.accent}
+            : {color: 'transparent', WebkitTextStroke: `${Math.max(1, 0.012 * fp).toFixed(2)}px ${alpha(x.paint, 0.55)}`};
+          return <div key={k} style={{position: 'absolute', left: 0, top: k * 0.98 * fp - (fp * x.geo.lh) / 2,
+            transform: `translateX(-50%) translateX(${dx.toFixed(1)}px)`, whiteSpace: 'pre', fontFamily: `"${s0.font ?? 'Inter'}"`,
+            fontWeight: s0.weight ?? 800, fontStyle: s0.italic ? 'italic' : 'normal', fontSize: fp, lineHeight: x.geo.lh,
+            letterSpacing: `${s0.tracking ?? 0}em`, opacity: p, ...paint}}>{row}</div>;
+        })}
+      </div>));
+  },
+  letter_shuffle: (x) => {
+    const r = rng(x.seed + 15);
+    x.geo.lines.forEach((ln) => {
+      const vis = ln.gs.filter((g) => !g.space), n = vis.length;
+      if (n < 2) return;
+      const perm = vis.map((_, i) => i);
+      for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
+      if (perm.every((v, i) => v === i)) perm.push(perm.shift()!);
+      const st = stag(2.2, n, 12);
+      vis.forEach((g, i) => {
+        const s = x.cs[g.gi], from = vis[perm[i]];
+        const p = tw(x.f, 8 + st * i, 11, 'power2.inOut');
+        s.tx += ((from.x + (from.w - g.w) / 2 - g.x) * (1 - p)) / g.fp;
+        s.ty += (i % 2 ? -1 : 1) * 0.42 * Math.sin(Math.PI * p);
+      });
+    });
+    each(x, (g, s) => { s.op *= tw(x.f, 0, 6); tintTo(s, '#BDBDBD', 1 - tw(x.f, 0, 6)); });
+  },
+  pixel_reveal: (x) => {
+    if (x.f >= 22) return;
+    x.bs.paint = 'hidden';
+    x.over.push(() => <CanvasFx key="pixrev" x={x} mode="reveal" />);
+  },
+  jelly: (x) => {
+    x.bs.op *= tw(x.f, 0, 1);
+    x.bs.sc *= lerp(0.42, 1, tw(x.f, 0, 4, 'power2.out'));
+    const w = Math.exp(-x.f / 5.5) * Math.sin(x.f * 0.95);
+    x.bs.sx *= 1 + 0.16 * w; x.bs.sy *= 1 - 0.16 * w;
+  },
+  echo_trail: (x) => {
+    const em = x.geo.em;
+    x.bs.tx += -(x.geo.W / em + 1) * (1 - tw(x.f, 0, 5, 'power3.out'));
+    const conv = tw(x.f, 4, 16, 'power2.inOut'), fade = 1 - tw(x.f, 16, 6);
+    if (x.f < 3 || fade <= 0) return;
+    for (let k = 4; k >= 1; k--) {
+      const dx = -k * 0.36 * em * (1 - conv);
+      x.under.push((r) => r.copy(`trail${k}`, {paint: {stroke: x.accent, w: 0.008},
+        style: {transform: `translateX(${dx.toFixed(1)}px)`, opacity: (0.85 - k * 0.15) * fade * tw(x.f, 3, 2)}}));
+    }
+  },
+  word_cycle: (x) => {
+    const words = swapList(x.swap);
+    const last = x.geo.nWords - 1;
+    const lw = x.g.filter((g) => g.wi === last && !g.space);
+    if (!words.length || !lw.length) return;
+    const ln = x.geo.lines[lw[0].li], s0 = lw[0].s, fp = lw[0].fp;
+    const list = [lw.map((g) => g.ch).join(''), ...words.map((w) => caseOf(w, s0.case))];
+    let pos = 0;
+    for (let k = 1; k < list.length; k++) pos += tw(x.f, 6 + 11 * (k - 1), 4, 'power2.inOut');
+    lw.forEach((g) => { x.cs[g.gi].op = 0; });
+    const h = ln.h, left = lineLeft(x, ln) + lw[0].x;
+    const paint = textPaint({...s0}, 1080 * x.px, x.t);
+    x.free.push(() => (
+      <div key="wcycle" style={{position: 'absolute', left, top: ln.top, height: h, clipPath: `inset(${(-0.04 * fp).toFixed(1)}px -3em ${(-0.04 * fp).toFixed(1)}px -0.3em)`}}>
+        <div style={{transform: `translateY(${(-pos * h).toFixed(2)}px)`}}>
+          {list.map((w, i) => <div key={i} style={{height: h, lineHeight: `${h}px`, whiteSpace: 'pre', fontFamily: `"${s0.font ?? 'Inter'}"`,
+            fontWeight: s0.weight ?? 800, fontStyle: s0.italic ? 'italic' : 'normal', fontSize: fp,
+            letterSpacing: `${s0.tracking ?? 0}em`, ...paint}}>{w}</div>)}
+        </div>
+      </div>));
+  },
+  explode_in: (x) => {
+    const r = rng(x.seed + 77);
+    each(x, (g, s) => {
+      const dx = (r() - 0.5) * 5, dy = (r() - 0.5) * 2.6, rot = (r() - 0.5) * 200, d0 = r() * 4;
+      const p = tw(x.f, d0, 13, 'power3.out');
+      s.tx += dx * (1 - p); s.ty += dy * (1 - p); s.rot += rot * (1 - p);
+      s.sc *= lerp(0.7, 1, p); s.blur += 0.05 * (1 - p); s.op *= tw(x.f, d0, 3);
+    });
+  },
+  gradient_flow: (x) => {
+    const own = gradColors(firstSpan(x).gradient);
+    x.bs.paint = 'hidden';
+    x.over.push((r) => r.copy('gflow', {paint: {grad: {colors: own && own.length > 1 ? own : FLOW, shift: x.t * 0.9}}}));
+  },
+  count_in: (x) => {
+    const f = x.f;
+    if (f < 15) {
+      x.bs.op = 0;
+      const k = Math.floor(f / 5), p = (f - 5 * k) / 5, s0 = firstSpan(x), fp = x.geo.lines[0]?.fp ?? x.geo.em;
+      x.free.push(() => (
+        <div key="countin" style={{position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)',
+          whiteSpace: 'pre', fontFamily: `"${s0.font ?? 'Inter'}"`, fontWeight: s0.weight ?? 800, fontSize: 1.1 * fp,
+          lineHeight: 1, color: x.accent, opacity: lerp(1, 0.25, p)}}>{String(3 - k)}</div>));
+      return;
+    }
+    x.bs.sc *= lerp(1.5, 1, tw(f, 15, 6, 'expo.out'));
+  },
+  split_line_open: (x) => {
+    const em = x.geo.em, {W, H} = x.geo;
+    const draw = tw(x.f, 0, 10, 'power2.out'), open = tw(x.f, 12, 9, 'power3.out');
+    const gap = 0.5 * em * open;
+    x.bs.sy *= Math.max(0.001, open);
+    if (open <= 0) x.bs.op = 0;
+    const th = Math.max(1.5 * x.px, 0.022 * em) * (x.f >= 10 && x.f < 12 ? 2 : 1), lw = W + 0.5 * em;
+    const line = (key: string, dy: number) => <div key={key} style={{position: 'absolute', left: (W - lw) / 2, width: lw,
+      top: H / 2 + dy - th / 2, height: th, background: x.paint, transform: `scaleX(${draw.toFixed(3)})`}} />;
+    x.free.push(() => <React.Fragment key="slo">{line('slo-a', -gap)}{line('slo-b', gap)}</React.Fragment>);
+  },
+  ticker_tape: (x) => {
+    const em = x.geo.em, {H} = x.geo, s0 = firstSpan(x);
+    const reveal = tw(x.f, 0, 8, 'power2.out'), p = tw(x.f, 7, 9, 'power2.out');
+    x.bs.op *= p; x.bs.sc *= lerp(0.72, 1, p); x.bs.blur += 0.04 * (1 - p);
+    each(x, (g, s) => tintTo(s, '#9A9A9A', 1 - tw(x.f, 7, 10)));
+    const label = (x.tag ?? x.g.map((g) => g.ch).join('').trim()).toUpperCase();
+    const bandH = 0.27 * em, fs = 0.15 * em;
+    x.back.push(() => (
+      <div key="tape" style={{position: 'absolute', left: '50%', top: H / 2 + 0.5 * em, width: 1080 * x.px * 1.6, height: bandH,
+        transform: 'translate(-50%, -50%) rotate(-8deg)', overflow: 'hidden',
+        clipPath: `inset(-10% ${(100 * (1 - reveal)).toFixed(1)}% -10% 0)`, background: x.accent}}>
+        <div style={{position: 'absolute', left: 0, top: 0, height: bandH, lineHeight: `${bandH}px`, whiteSpace: 'pre',
+          fontFamily: `"${s0.font ?? 'Inter'}"`, fontWeight: 800, fontSize: fs, color: x.ink, letterSpacing: '0.04em',
+          transform: `translateX(${(-x.t * 0.9 * em).toFixed(1)}px)`}}>{`${label}  •  `.repeat(60)}</div>
+      </div>));
+  },
+  brush_stroke: (x) => {
+    const em = x.geo.em, {W, H} = x.geo;
+    const p = tw(x.f, 2, 12, 'power2.inOut');
+    const x0 = -0.28 * em, x1 = W + 0.28 * em, y = H / 2 + 0.01 * em;
+    const d = Array.from({length: 25}, (_, k) => `${k ? 'L' : 'M'}${lerp(x0, x1, k / 24).toFixed(1)} ` +
+      `${(y + 0.045 * em * Math.sin(k * 0.7 + 1) - 0.06 * em * (k / 24)).toFixed(1)}`).join(' ');
+    const L = (x1 - x0) * 1.05;
+    if (x.f >= 2) x.under.push(() => (
+      <svg key="brush" width={W} height={H} style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}}>
+        <path d={d} fill="none" stroke={x.accent} strokeWidth={0.72 * em} strokeLinecap="round" strokeLinejoin="round"
+          strokeDasharray={`${L} ${L}`} strokeDashoffset={L * (1 - p)} />
+      </svg>));
+    each(x, (g, s) => { s.mask = 'rise'; s.my = 110 * (1 - tw(x.f, 13, 7, 'power3.out')); tintTo(s, x.ink, 1); });
+  },
+  frame_draw: (x) => {
+    const em = x.geo.em, {W, H} = x.geo;
+    const x0 = -0.42 * em, x1 = W + 0.42 * em, y0 = H / 2 - 0.62 * em, y1 = H / 2 + 0.62 * em;
+    const P = 2 * (x1 - x0 + y1 - y0);
+    const d = tw(x.f, 0, 20, 'power1.inOut'), dots = tw(x.f, 21, 5, 'back.out'), p = tw(x.f, 9, 15, 'power2.out');
+    const sw = Math.max(1.5 * x.px, 0.024 * em);
+    x.bs.track += 0.42 * (1 - p); x.bs.op *= tw(x.f, 9, 6);
+    each(x, (g, s) => tintTo(s, '#8E8E8E', 1 - p));
+    x.free.push(() => (
+      <svg key="frame" width={W} height={H} style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}}>
+        <path d={`M${x0} ${y0} H${x1} V${y1} H${x0} Z`} fill="none" stroke={x.accent} strokeWidth={sw}
+          strokeDasharray={`${P} ${P}`} strokeDashoffset={P * (1 - d)} />
+        {dots > 0 ? [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([a, b], i) => (
+          <circle key={i} cx={a} cy={b} r={sw * 1.6 * dots} fill={x.accent} />)) : null}
+      </svg>));
+  },
+  parallax_layers: (x) => {
+    const em = x.geo.em;
+    const a = tw(x.f, 0, 10, 'power1.out'), p = tw(x.f, 6, 12, 'power2.out');
+    x.bs.op *= p; x.bs.sc *= lerp(0.94, 1, p);
+    each(x, (g, s) => tintTo(s, '#8A8A8A', 1 - p));
+    const dx = (-0.35 + x.t * 0.12) * em;
+    x.back.push((r) => (
+      <div key="plx" style={{position: 'absolute', inset: 0, transform: `translateX(${dx.toFixed(1)}px) scale(2.6)`, opacity: 0.55 * a}}>
+        {r.copy('plx-copy', {paint: {stroke: alpha(x.paint, 0.35), w: 0.006}})}
+      </div>));
+    if (x.tag) subtitle(x, x.tag, tw(x.f, 14, 8, 'power2.out'));
+  },
 };
 
 // ------------------------------------------------------------------ canvas effects (pixel break, dust)
-const CanvasFx: React.FC<{x: Fx; mode: 'pixel' | 'dust'}> = ({x, mode}) => {
+const CanvasFx: React.FC<{x: Fx; mode: 'pixel' | 'dust' | 'reveal'}> = ({x, mode}) => {
   const ref = useRef<HTMLCanvasElement>(null);
   const {W: bw, H: bh, em} = x.geo;
   const pad = Math.round(mode === 'dust' ? em * 1.6 : em * 0.4);
@@ -638,6 +983,20 @@ const CanvasFx: React.FC<{x: Fx; mode: 'pixel' | 'dust'}> = ({x, mode}) => {
         if (hash(Math.round(xx / (8 * k)) + 1000, Math.round(y / (8 * k)) + 7) < dis * 1.02) continue;
         g.fillStyle = `rgba(${Math.round(r / sum)},${Math.round(gg / sum)},${Math.round(bb / sum)},${Math.min(1, a).toFixed(3)})`;
         g.fillRect(xx, y, b, b);
+      }
+    } else if (mode === 'reveal') {
+      // C13: the word assembles from blocks that flash the accent before showing the letters
+      const src = off.getContext('2d')!.getImageData(0, 0, cw, ch).data;
+      const b = Math.max(3, Math.round(0.12 * em));
+      for (let y = 0; y < ch; y += b) for (let xx = 0; xx < cw; xx += b) {
+        let ink = false;
+        for (let yy = y; yy < Math.min(ch, y + b) && !ink; yy += 2)
+          for (let x2 = xx; x2 < Math.min(cw, xx + b); x2 += 2) if (src[(yy * cw + x2) * 4 + 3] > 60) { ink = true; break; }
+        if (!ink) continue;
+        const ta = 2 + hash(xx / b + 300, y / b + 11) * 15;
+        if (f < ta) continue;
+        if (f < ta + 3) { g.fillStyle = x.accent; g.fillRect(xx, y, b, b); }
+        else g.drawImage(off, xx, y, b, b, xx, y, b, b);
       }
     } else if (dots) {
       const {pts, x0, x1} = dots;
@@ -741,11 +1100,11 @@ export const TextFxEl: React.FC<{c: ElCtx}> = ({c}) => {
   const geo: Geo = {lines, W: Math.max(1, ...lines.map((l) => l.w)), H: topY, em, lh, nChars: ci, nWords: wi};
   const first = gs.find((g) => !g.space)?.s ?? spans[0] ?? ({text: ''} as Span);
   const paintCol = flatOf(first);
-  const fx: Fx = {f: 0, t: 0, g: gs, geo, cs: gs.map(CS0), under: [], over: [], free: [], deco: [],
-    bs: {tx: 0, ty: 0, sc: 1, sy: 1, rot: 0, op: 1, blur: 0, track: 0, origin: '50% 50%', paint: 'normal'},
+  const fx: Fx = {f: 0, t: 0, g: gs, geo, cs: gs.map(CS0), under: [], over: [], free: [], back: [], deco: [],
+    bs: {tx: 0, ty: 0, sc: 1, sx: 1, sy: 1, rot: 0, skew: 0, op: 1, blur: 0, track: 0, origin: '50% 50%', paint: 'normal'},
     accent: cfg.accent ?? (paintCol.toUpperCase().startsWith('#FFF') || paintCol.toUpperCase().startsWith('#F2') ? '#C1AFFB' : '#FFFFFF'),
     ink: cfg.ink ?? '#111111', paint: paintCol, seed: cfg.seed ?? strSeed(el.id), tag: cfg.tag, swap: cfg.swap,
-    suffix: new Set<number>(), px: W / 1080};
+    suffix: new Set<number>(), px: W / 1080, align: el.props.align ?? 'center'};
   if (suffixStart >= 0) gs.forEach((g, i) => { if (i >= suffixStart && !g.space) fx.suffix.add(g.ci); });
   // ---- run the slots (each with its own local clock)
   const run = (id: string | null, local: number) => {
@@ -790,6 +1149,12 @@ export const TextFxEl: React.FC<{c: ElCtx}> = ({c}) => {
       Object.assign(css, {color: 'transparent', backgroundImage:
         'linear-gradient(90deg, rgba(255,255,255,0) 0%, #FFFFFF 42%, #FFFFFF 58%, rgba(255,255,255,0) 100%)',
         backgroundSize: `${bw}px 100%`, backgroundRepeat: 'no-repeat', backgroundPosition: `${bx - g.x}px 0`,
+        WebkitBackgroundClip: 'text', backgroundClip: 'text'} as CSS);
+    } else if ('grad' in paint) {
+      const cols = paint.grad.colors, period = 2.4 * ln.w;
+      Object.assign(css, {color: 'transparent', WebkitTextFillColor: 'transparent',
+        backgroundImage: `linear-gradient(90deg, ${[...cols, cols[0]].join(', ')})`, backgroundSize: `${period}px 100%`,
+        backgroundRepeat: 'repeat-x', backgroundPosition: `${(-g.x - paint.grad.shift * ln.w).toFixed(1)}px 0`,
         WebkitBackgroundClip: 'text', backgroundClip: 'text'} as CSS);
     }
     const filters = [css.filter as string | undefined, st.blur > 0 ? `blur(${(st.blur * fp).toFixed(2)}px)` : '',
@@ -850,8 +1215,10 @@ export const TextFxEl: React.FC<{c: ElCtx}> = ({c}) => {
   const b = fx.bs;
   return (
     <div style={{position: 'relative', display: 'inline-block'}}>
+      {fx.back.map((l) => l(R))}
       <div style={{position: 'relative', transformOrigin: b.origin, opacity: c01(b.op),
-        transform: `translate(${(b.tx * em).toFixed(2)}px, ${(b.ty * em).toFixed(2)}px) rotate(${b.rot}deg) scale(${b.sc}) scaleY(${b.sy})`,
+        transform: `translate(${(b.tx * em).toFixed(2)}px, ${(b.ty * em).toFixed(2)}px) rotate(${b.rot}deg) skewX(${b.skew}deg) ` +
+          `scale(${b.sc}) scaleX(${b.sx}) scaleY(${b.sy})`,
         filter: b.blur > 0 ? `blur(${(b.blur * em).toFixed(2)}px)` : undefined}}>
         {fx.under.map((l) => l(R))}
         {linesNode('base', b.paint, undefined, true)}
