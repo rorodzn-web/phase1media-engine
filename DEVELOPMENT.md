@@ -1515,4 +1515,6 @@ text mode: `props.textfx = {in, hold, out, speed, accent, ink, tag, swap, seed}`
 - On-screen text is read from several frames at once (`ocr_frames(workers=)`): same result, less time.
 - Live on Modal since 2026-12-24 (6cba81d), `::check` passed. Compared PC and Modal on two owner clips and one reel, run the
   way an edit runs: same words, word times within 0.02 s. The second listen flagged 3 more doubtful words in one clip, OCR
-  differed in 2 of 25 texts; the likely cause is ffmpeg (6.1 there, 9.1 on the PC), which is not pinned.
+  differed in 2 of 25 texts; the cause was ffmpeg (6.1 there, 9.1 on the PC).
+- `setup_cloud.sh` now installs ffmpeg 9.1 too (pinned build + checksum). On Modal, sound and frames are then identical to the
+  PC's, and iPhone HDR footage has the same brightness (mean 137.23 vs 137.25; with 6.1 it was 146.5, the known "brighter").

@@ -18,6 +18,7 @@ def test_the_libraries_that_shape_an_edit_are_pinned():
 
 def test_the_cloud_installs_and_checks_them():
     setup = (ROOT / "scripts" / "setup_cloud.sh").read_text(encoding="utf-8")
+    assert f"linux64-gpl-{pins.FFMPEG}.tar.xz" in setup and "sha256sum -c" in setup
     assert setup.count('-c "$PINS"') == 3 and "pin_versions.py --check" in setup
     assert "/scripts/constraints.txt" in (ROOT / "cloud" / "modal" / "app.py").read_text(encoding="utf-8")
 

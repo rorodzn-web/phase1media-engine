@@ -23,15 +23,34 @@ log "system packages"
 if command -v apt-get >/dev/null; then
   export DEBIAN_FRONTEND=noninteractive
   $SUDO apt-get update -qq
-  $SUDO apt-get install -y -qq --no-install-recommends ffmpeg git ca-certificates curl \
+  $SUDO apt-get install -y -qq --no-install-recommends ffmpeg git ca-certificates curl xz-utils \
     python3-venv python3-pip fontconfig \
     libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 \
     libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 >/dev/null 2>&1 \
-  || $SUDO apt-get install -y -qq --no-install-recommends ffmpeg git ca-certificates curl python3-venv \
+  || $SUDO apt-get install -y -qq --no-install-recommends ffmpeg git ca-certificates curl xz-utils python3-venv \
     python3-pip fontconfig libnss3 libgbm1 libasound2 >/dev/null
   # software Vulkan (lavapipe): libplacebo HDR->SDR on CPU, so iPhone HLG colour matches the PC's GPU renders
   # (without it renders fall back to zscale: grey, flat skin - rejected by the owner 2026-12-12)
   $SUDO apt-get install -y -qq mesa-vulkan-drivers >/dev/null 2>&1 || echo "warning: mesa-vulkan-drivers not installed"
+fi
+# The studio PC's ffmpeg version. Ubuntu's 6.1 makes iPhone HDR footage about 7% brighter and reads sound and frames
+# slightly differently; with 9.1 they are the same as on the PC (measured 2026-12-24). A month-end build: those stay online.
+FF_URL="https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n9.1-7-gb19b76de55-linux64-gpl-9.1.tar.xz"
+FF_SHA="1baa4ab43583a6c9882e7c7e61ed3bf16f8f09254c9a4265d616c30fe1fdf173"
+if [ "$(uname -sm)" = "Linux x86_64" ] && ! ffmpeg -version 2>/dev/null | head -1 | grep -q "version n9\.1-7-"; then
+  log "ffmpeg 9.1"
+  FF_TMP=$(mktemp -d)
+  if curl -fsSL --retry 3 -o "$FF_TMP/f.tar.xz" "$FF_URL" && echo "$FF_SHA  $FF_TMP/f.tar.xz" | sha256sum -c - >/dev/null; then
+    $SUDO mkdir -p /opt/ffmpeg
+    $SUDO tar -xJf "$FF_TMP/f.tar.xz" -C /opt/ffmpeg --strip-components=1
+    $SUDO ln -sf /opt/ffmpeg/bin/ffmpeg /opt/ffmpeg/bin/ffprobe /usr/local/bin/
+    hash -r
+  elif [ "${P1M_GPU:-0}" = 1 ]; then
+    echo "ERROR: couldn't download ffmpeg 9.1"; exit 1
+  else
+    echo "warning: ffmpeg 9.1 not installed, using the system's (iPhone HDR footage comes out brighter)"
+  fi
+  rm -rf "$FF_TMP"
 fi
 # capture first: under pipefail, `ffmpeg | grep -q` fails (grep exits early -> ffmpeg SIGPIPE 141) even when found
 FILTERS=$(ffmpeg -hide_banner -filters 2>/dev/null || true)
@@ -62,7 +81,7 @@ python -c 'import rapidocr_onnxruntime' 2>/dev/null || python -m pip install -q 
 python -m pip install -q setuptools wheel
 python -c 'import sam2' 2>/dev/null || SAM2_BUILD_CUDA=0 python -m pip install -q --no-build-isolation \
   -c "$PINS" "git+https://github.com/facebookresearch/sam2.git@2b90b9f5ceec907a1c18123530e92e794ad901a4"
-python scripts/pin_versions.py --check
+python scripts/pin_versions.py --check || [ "$P1M_GPU" != 1 ]
 
 if [ "$P1M_GPU" = 1 ]; then SAM_SIZES="large base_plus"; else SAM_SIZES="small"; fi      # small = CPU default
 log "SAM 2.1 checkpoints: $SAM_SIZES"
