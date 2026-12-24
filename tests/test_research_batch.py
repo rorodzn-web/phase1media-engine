@@ -23,7 +23,7 @@ def hq(monkeypatch):
         state["loaded"] += 1
         return "model"
 
-    def measure(job, log=print, transcriber=None, text_seconds=None):
+    def measure(job, log=print, transcriber=None, text_workers=1):
         assert transcriber == "model"
         if job["job_id"] in state["bad"] or "*" in state["bad"]:
             raise RuntimeError("download: blocked")

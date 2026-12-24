@@ -38,7 +38,8 @@ if modal.is_local():
     # The image is built from GitHub, so deploy.ps1 refuses to run while this commit isn't pushed.
     ENGINE_REF = _git("rev-parse", "HEAD")
     # The slow layer (CUDA, models, Chrome) is rebuilt only when one of these files changes.
-    DEPS_REF = _git("log", "-1", "--format=%H", "--", ":/scripts/setup_cloud.sh", ":/pyproject.toml",
+    DEPS_REF = _git("log", "-1", "--format=%H", "--", ":/scripts/setup_cloud.sh", ":/scripts/constraints.txt",
+                    ":/pyproject.toml",
                     ":/remotion/package-lock.json")
 else:
     ENGINE_REF = DEPS_REF = "HEAD"
@@ -157,7 +158,7 @@ def check() -> None:
     import edit_runner as r
     env = r.child_env({**os.environ, "ANTHROPIC_API_KEY": ""}, r.ENGINE)
     print("owner sounds and fonts:", r.install_assets(r.ASSETS, r.ENGINE))
-    for cmd in (["nvidia-smi", "-L"], ["claude", "--version"], ["p1m", "doctor"],
+    for cmd in (["nvidia-smi", "-L"], ["python", "scripts/pin_versions.py", "--check"], ["claude", "--version"], ["p1m", "doctor"],
                 ["python", "-c", "import torch, ctranslate2, sam2; print('cuda', torch.cuda.is_available(),"
                                  " ctranslate2.get_cuda_device_count()); import os; print('cpus', os.cpu_count())"],
                 ["python", "-c", "import subprocess, tempfile; from pathlib import Path as P;"

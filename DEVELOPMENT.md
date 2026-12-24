@@ -1510,5 +1510,7 @@ text mode: `props.textfx = {in, hold, out, speed, accent, ink, tag, swap, seed}`
 - First live run (2026-12-24): downloads and HQ worked, every transcript failed. The image's newer PyAV no longer accepts
   what faster-whisper's `decode_audio` passes; client edits on Modal use the same step. Fixed: `read_speech_wav` reads our
   own WAV (same samples), `::check` now transcribes a real file, and a reel without a transcript counts as failed.
-- On-screen text is read only in the first 20 s of a daily reel (it took most of the ~50 s per reel).
+- The cause: the image wasn't pinned. `scripts/constraints.txt` now holds the studio PC's exact versions; `setup_cloud.sh`
+  installs them and `scripts/pin_versions.py --check` (also in `::check`) fails when the cloud differs.
+- On-screen text is read from several frames at once (`ocr_frames(workers=)`): same result, less time.
   ⚠️ The fix is tested on the PC; on Modal it needs a push + `deploy.ps1` + `::check`.

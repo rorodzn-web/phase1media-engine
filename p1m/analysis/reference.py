@@ -14,7 +14,9 @@ import json
 import re
 import shutil
 import subprocess
+import threading
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import cv2
@@ -25,14 +27,17 @@ from ..util import P1MError, ffmpeg_base, require_tool, run, write_json
 _OCR = None
 
 
-def _ocr():
+def _ocr(own_threads: int | None = None):
+    """The text reader. `own_threads`: a separate one that uses this many threads (for reading frames side by side)."""
     global _OCR
-    if _OCR is None:
+    if _OCR is None or own_threads:
         try:
             from rapidocr_onnxruntime import RapidOCR
         except ImportError as e:  # pragma: no cover
             raise P1MError("RapidOCR is not installed: pip install rapidocr_onnxruntime --no-deps "
                            "pyclipper Shapely six tqdm PyYAML (keep opencv-python-headless)") from e
+        if own_threads:
+            return RapidOCR(intra_op_num_threads=own_threads, inter_op_num_threads=1)
         _OCR = RapidOCR()
     return _OCR
 
@@ -82,13 +87,24 @@ def contact_sheets(frames: list[tuple[float, Path]], out: Path, cols: int = 8, r
 
 
 # ------------------------------------------------------------------ text events
-def ocr_frames(frames: list[tuple[float, Path]], min_conf: float = 0.6, log=print) -> list[dict]:
+def ocr_frames(frames: list[tuple[float, Path]], min_conf: float = 0.6, log=print, workers: int = 1) -> list[dict]:
+    """`workers` > 1 reads that many frames at the same time, one thread each: the same result, sooner."""
+    if workers > 1:
+        local = threading.local()
+
+        def read(item):
+            if not hasattr(local, "ocr"):
+                local.ocr = _ocr(own_threads=1)
+            im = cv2.imread(str(item[1]))
+            return im.shape[:2], local.ocr(im)[0]
+
+        with ThreadPoolExecutor(workers) as pool:
+            results = list(pool.map(read, frames))
+    else:
+        ocr = _ocr()
+        results = ((im.shape[:2], ocr(im)[0]) for im in (cv2.imread(str(f)) for _, f in frames))
     dets = []
-    ocr = _ocr()
-    for i, (t, f) in enumerate(frames):
-        im = cv2.imread(str(f))
-        h, w = im.shape[:2]
-        res, _ = ocr(im)
+    for i, ((t, f), ((h, w), res)) in enumerate(zip(frames, results)):
         for box, txt, conf in res or []:
             if float(conf) < min_conf or not norm_text(txt):
                 continue

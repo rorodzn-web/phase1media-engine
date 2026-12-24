@@ -52,14 +52,17 @@ if [ "$P1M_GPU" = 1 ]; then      # same versions as the studio PC
 else
   python -m pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
 fi
-python -m pip install -q -e ".[asr,dev,ref]"
+# every library in the studio PC's version (scripts/constraints.txt), so the cloud works like the PC
+PINS=scripts/constraints.txt
+python -m pip install -q -c "$PINS" -e ".[asr,dev,ref]"
 # reference analysis OCR (Apache-2.0; models bundled). --no-deps: it would pull the GUI opencv-python
-python -c 'import rapidocr_onnxruntime' 2>/dev/null || python -m pip install -q --no-deps "rapidocr_onnxruntime>=1.4,<2"
+python -c 'import rapidocr_onnxruntime' 2>/dev/null || python -m pip install -q --no-deps -c "$PINS" rapidocr_onnxruntime
 # no build isolation: sam2's build requires torch, and an isolated build would pull the multi-GB CUDA torch;
 # SAM2_BUILD_CUDA=0 skips the optional CUDA extension (CPU host)
 python -m pip install -q setuptools wheel
 python -c 'import sam2' 2>/dev/null || SAM2_BUILD_CUDA=0 python -m pip install -q --no-build-isolation \
-  "git+https://github.com/facebookresearch/sam2.git"
+  -c "$PINS" "git+https://github.com/facebookresearch/sam2.git@2b90b9f5ceec907a1c18123530e92e794ad901a4"
+python scripts/pin_versions.py --check
 
 if [ "$P1M_GPU" = 1 ]; then SAM_SIZES="large base_plus"; else SAM_SIZES="small"; fi      # small = CPU default
 log "SAM 2.1 checkpoints: $SAM_SIZES"
