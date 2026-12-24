@@ -1,4 +1,4 @@
-"""Virality checker reel measurement on the studio PC (HQ research engine, 2026-12-13).
+"""Virality checker reel measurement on the studio PC, and on Modal for the daily batch of hits (research_batch.py).
 
 When idle, the worker asks HQ for an `analyse_reel` job (`/api/public/research-claim`). HQ hands over a temporary
 video link that Meta's Business Discovery API returned for a public Reel. This module:
@@ -29,7 +29,7 @@ DOWNLOAD_TIMEOUT_S = 120
 ALLOWED_HOST = re.compile(r"(^|\.)(cdninstagram\.com|fbcdn\.net)$")
 # A reel the owner uploaded to HQ: a signed link to HQ's private storage
 UPLOAD_HOST = re.compile(r"^[a-z0-9-]+\.supabase\.co$")
-# The public reel page, used only when Meta withholds the video and someone clicked Analyze
+# The public reel page, used only when Meta withholds the video
 PAGE_URL = re.compile(r"^https://www\.instagram\.com/(reel|reels|p)/[A-Za-z0-9_-]{5,40}/?$")
 HOOK_MAX_S = 6.0
 HOOK_MAX_WORDS = 25
@@ -47,8 +47,8 @@ def safe_media_url(url: str) -> str:
 
 
 def download_page(page_url: str, work: Path, log=print) -> Path:
-    """Logged-out download of one public reel page (no cookies, no account). Only used on an Analyze click when
-    Meta's API withholds the video; the file is deleted with the work folder after measuring."""
+    """Logged-out download of one public reel page (no cookies, no account), when Meta's API withholds the video: on
+    an Analyze click, or for a daily hit (owner's decision, 2026-12-24). Deleted with the work folder after measuring."""
     if not PAGE_URL.match(page_url or ""):
         raise P1MError("download: not an Instagram reel link")
     from ..analysis.refboard import download as ytdlp_download
@@ -107,7 +107,14 @@ def words_per_minute(words: list[dict]) -> float | None:
     return round(len(words) / (span / 60.0), 1) if span > 1 else None
 
 
-def measure(video: Path, work: Path, log=print) -> dict:
+def reel_transcriber():
+    """No voice-activity filter and no verbatim prompt: keep the opening words exactly as spoken. Multilingual model
+    already on the engine drive (reels aren't all English). A batch makes one and keeps it loaded."""
+    from ..analysis.transcribe import FasterWhisperTranscriber
+    return FasterWhisperTranscriber(model="large-v3", vad=False, initial_prompt=None)
+
+
+def measure(video: Path, work: Path, log=print, transcriber=None) -> dict:
     """Facts only. Each part is optional: a missing tool is reported in `unavailable`, never guessed."""
     from ..analysis.reference import _probe, clean_events, extract_frames, ocr_frames, text_events
     from ..analysis.scenes import detect_cuts
@@ -124,12 +131,8 @@ def measure(video: Path, work: Path, log=print) -> dict:
         observed["unavailable"].append(f"cuts: {e}")
     words: list[dict] = []
     try:
-        from ..analysis.transcribe import FasterWhisperTranscriber, all_words, transcribe_source
-        # No voice-activity filter and no verbatim prompt: keep the opening words exactly as spoken.
-        tr, _ = transcribe_source(video, work / "cache",
-                                  # multilingual model already on the engine drive (reels aren't all English)
-                                  FasterWhisperTranscriber(model="large-v3", vad=False, initial_prompt=None),
-                                  language=None)
+        from ..analysis.transcribe import all_words, transcribe_source
+        tr, _ = transcribe_source(video, work / "cache", transcriber or reel_transcriber(), language=None)
         words = all_words(tr)
         observed["transcript"] = {
             "language": tr.get("language"),
@@ -153,7 +156,7 @@ def measure(video: Path, work: Path, log=print) -> dict:
     return observed
 
 
-def run(job: dict, log=print) -> dict:
+def run(job: dict, log=print, transcriber=None) -> dict:
     """Download, measure, delete. Returns the observed facts."""
     media_url, page_url = job.get("media_url"), job.get("page_url")
     if not media_url and not page_url:
@@ -164,6 +167,6 @@ def run(job: dict, log=print) -> dict:
     try:
         video = download(media_url, work / "reel.mp4") if media_url else download_page(page_url, work, log=log)
         log(f"[research] measuring reel {job.get('reel_id')} ({video.stat().st_size // 1024} KB)")
-        return measure(video, work, log=log)
+        return measure(video, work, log=log, transcriber=transcriber)
     finally:
         shutil.rmtree(work, ignore_errors=True)       # the video is never kept

@@ -5,6 +5,7 @@ import http.client
 import http.server
 import json
 import os
+import subprocess
 import sys
 import threading
 import time
@@ -224,3 +225,34 @@ def test_a_replaced_attempt_is_never_started_and_claudes_own_reason_is_kept(watc
     watcher.status, watcher.result = 200, {"ok": False, "message": R.BROKE, "reason": "reported_failed"}
     watcher.run()
     assert [r[0] for r in watcher.reports] == ["footage", "footage"]
+
+
+# ---- the daily batch of hit reels
+BATCH = {"base": "https://phase1mediahq.lovable.app", "batch_id": "0a1b2c3d-0000-4000-8000-000000000001", "token": "c" * 64}
+
+
+@pytest.mark.parametrize("bad", [
+    {"base": "https://evil.example"}, {"base": "http://phase1mediahq.lovable.app"},
+    {"base": "https://phase1mediahq.lovable.app/other"}, {"batch_id": "x"}, {"token": "short"},
+])
+def test_only_hqs_own_batches_are_accepted(bad):
+    assert R.check_research({**BATCH, "extra": 1}) == BATCH
+    with pytest.raises(R.BadPayload):
+        R.check_research({**BATCH, **bad})
+    with pytest.raises(R.BadPayload):
+        R.check_research(None)
+
+
+def test_the_batch_gets_its_token_by_stdin_and_no_keys(tmp_path, monkeypatch):
+    seen = {}
+
+    def fake(cmd, **kw):
+        seen.update(cmd=cmd, **kw)
+        return subprocess.CompletedProcess(cmd, 0, 'noise\n{"measured": 4, "failed": 1}\n', "")
+    monkeypatch.setattr(R.subprocess, "run", fake)
+    logs = []
+    out = R.run_research(BATCH, engine=tmp_path, base_env={"PATH": "", "ANTHROPIC_API_KEY": "sk-ant-x", "MODAL_TOKEN": "t"},
+                         log=logs.append)
+    assert out == {"ok": True, "measured": 4, "failed": 1}
+    assert json.loads(seen["input"]) == BATCH and BATCH["token"] not in " ".join(seen["cmd"])
+    assert not {"ANTHROPIC_API_KEY", "MODAL_TOKEN"} & set(seen["env"]) and BATCH["token"] not in "".join(logs)

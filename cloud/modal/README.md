@@ -44,6 +44,14 @@ Never paste a key into a chat, a file in this folder or GitHub.
 ## After an engine change
 Push it to GitHub, then run `deploy.ps1` again. Running edits finish on the old version.
 
+## Daily reel measuring (HQ auto-research)
+A second, smaller computer in the same app: `p1m-measure-reels` (`start_research` → `measure_reels`). HQ starts it at most
+once a day with a one-day batch token; it asks HQ for one reel at a time, measures it (`p1m/jobs/research_batch.py`, speech
+model loaded once), sends the facts back and deletes the video. No Claude, no R2, nothing stored. Limits: one computer,
+60 reels, 25 minutes, stops after 8 failures in a row. HQ finds its address from `MODAL_START_URL` (same app, other
+label), so there is no new secret. It runs only while auto-research is switched on in HQ's Script builder. Reels without a
+Meta link come from their public Instagram page, logged out; Instagram may block that, and those reels are then skipped.
+
 ## Costs to expect (Modal's prices, 2026-12-15)
 GPU L4 + 8 CPU cores + 32 GB is about $0.0229 a minute: a 10-minute edit ≈ $0.23 (time not measured yet), a 90-minute
 worst case ≈ $2.06. Claude is billed by Anthropic. Each finished edit logs its time and Claude cost:

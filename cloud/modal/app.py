@@ -20,6 +20,7 @@ MAX_JOB_MIN = 90           # time per try
 WATCH_HOURS = 4            # waiting in line + every try together
 GPU = "L4"                 # 24 GB; about $0.74 an hour
 CPU, MEMORY_MB = 8.0, 32768
+RESEARCH_CPU, RESEARCH_MEMORY_MB, RESEARCH_MAX_MIN = 4.0, 16384, 35    # the daily batch of hit reels
 EDIT_MODEL = ""            # "" = Claude Code's default model for an API key
 
 REPO = "https://github.com/rorodzn-web/phase1media-engine.git"
@@ -125,6 +126,28 @@ def start(payload: dict):
     except edit_runner.BadPayload as e:
         return JSONResponse({"error": str(e)}, status_code=400)
     return {"ok": True, "call_id": watch.spawn(payload).object_id}
+
+
+# The daily batch of hit reels (HQ auto-research): one computer, one batch at a time, no API key on it.
+@app.function(image=engine, gpu=GPU, cpu=(RESEARCH_CPU, RESEARCH_CPU), memory=RESEARCH_MEMORY_MB,
+              timeout=RESEARCH_MAX_MIN * 60, retries=0, max_containers=1, single_use_containers=True,
+              restrict_modal_access=True)
+def measure_reels(payload: dict) -> dict:
+    import edit_runner
+    return edit_runner.run_research(payload, limit=(RESEARCH_MAX_MIN - 2) * 60)
+
+
+@app.function(image=light, cpu=0.125, memory=256, timeout=60, max_containers=2)
+@modal.fastapi_endpoint(method="POST", label="p1m-measure-reels", requires_proxy_auth=True)
+def start_research(payload: dict):
+    from fastapi.responses import JSONResponse
+
+    import edit_runner
+    try:
+        spec = edit_runner.check_research(payload)
+    except edit_runner.BadPayload as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
+    return {"ok": True, "call_id": measure_reels.spawn(spec).object_id}
 
 
 # `modal run cloud/modal/app.py::check` - a minute of one GPU computer (about a cent), no Claude spend.

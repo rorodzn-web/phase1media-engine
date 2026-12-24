@@ -1499,3 +1499,12 @@ text mode: `props.textfx = {in, hold, out, speed, accent, ink, tag, swap, seed}`
   `weight_shift` needs a variable font; `count_up` counts the first number in the text; `pixel_break` and
   `dust_away` use the word's flat colour (a gradient becomes its middle colour); `slot_roll` lowercase letters with
   descenders are clipped by the cap-height window (as in the reference).
+
+## Daily reel measuring on Modal for HQ auto-research (2026-12-24)
+- `p1m/jobs/research_batch.py`: claims `auto_reel` jobs from HQ one by one with a batch token, measures them with
+  `research.run` (one shared speech model, `reel_transcriber`) and posts results. Limits in the file.
+- `cloud/modal/app.py`: `start_research` (label `p1m-measure-reels`, proxy auth) → `measure_reels` (L4 GPU, one at a time);
+  `edit_runner.run_research` checks the payload and passes only a clean environment.
+- Tested: `tests/test_research_batch.py`, `tests/test_modal_runner.py`; on the PC end to end against a local HQ (2 real
+  reels, 55 s); a throwaway Modal app downloaded 6 of 6 public reels logged out (2-4 s each).
+  ⚠️ `measure_reels` itself has not run on Modal yet: it needs a push + `deploy.ps1`.

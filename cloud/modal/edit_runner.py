@@ -79,6 +79,34 @@ def check_payload(p: object) -> dict:
     return p
 
 
+def check_research(p: object) -> dict:
+    """The daily batch of hit reels: only HQ's own address, a batch id and that batch's token."""
+    u = urlparse(str(p.get("base") or "")) if isinstance(p, dict) else None
+    if u is None or u.scheme != "https" or u.netloc not in APP_HOSTS or u.path not in ("", "/"):
+        raise BadPayload("not an HQ address")
+    if not UUID_RE.fullmatch(str(p.get("batch_id") or "")) or not re.fullmatch(r"[a-f0-9]{64}", str(p.get("token") or "")):
+        raise BadPayload("missing batch id or token")
+    return {k: p[k] for k in ("base", "batch_id", "token")}
+
+
+def run_research(p: dict, *, engine: Path = ENGINE, base_env: dict[str, str] | None = None, limit: float = 1800,
+                 log=print) -> dict:
+    """Measures the batch with the engine's own Python. No API key is on this computer; the token goes in by stdin."""
+    spec = check_research(p)
+    env = child_env(dict(os.environ if base_env is None else base_env), engine)
+    exe = shutil.which("python", path=env["PATH"]) or "python"
+    tag = f"[research {spec['batch_id'][:8]}]"
+    try:
+        r = subprocess.run([exe, "-m", "p1m.jobs.research_batch"], cwd=engine, env=env, input=json.dumps(spec),
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=limit)
+    except subprocess.TimeoutExpired:
+        log(f"{tag} stopped: time limit")
+        return {"ok": False, "note": "time limit"}
+    res = claude_result(r.stdout)                     # the last JSON line
+    log(redact(f"{tag} exit {r.returncode} {json.dumps(res)}" + ("" if r.returncode == 0 else f"\n{r.stderr[-2000:]}")))
+    return {"ok": r.returncode == 0, **res}
+
+
 def _auth(p: dict) -> str:
     h = (p.get("progress_reporting") or {}).get("headers")
     return str(h.get("Authorization") or "") if isinstance(h, dict) else ""
