@@ -1518,3 +1518,5 @@ text mode: `props.textfx = {in, hold, out, speed, accent, ink, tag, swap, seed}`
   differed in 2 of 25 texts; the cause was ffmpeg (6.1 there, 9.1 on the PC).
 - `setup_cloud.sh` now installs ffmpeg 9.1 too (pinned build + checksum). On Modal, sound and frames are then identical to the
   PC's, and iPhone HDR footage has the same brightness (mean 137.23 vs 137.25; with 6.1 it was 146.5, the known "brighter").
+  Live since 2026-12-24 (3eaf861), `::check` passed. Same draft render of an HDR clip on both: same length, framing, sound
+  and brightness (142.6 vs 142.8). A full client edit on this image has not run yet.
