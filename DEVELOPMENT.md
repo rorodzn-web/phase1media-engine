@@ -1513,4 +1513,6 @@ text mode: `props.textfx = {in, hold, out, speed, accent, ink, tag, swap, seed}`
 - The cause: the image wasn't pinned. `scripts/constraints.txt` now holds the studio PC's exact versions; `setup_cloud.sh`
   installs them and `scripts/pin_versions.py --check` (also in `::check`) fails when the cloud differs.
 - On-screen text is read from several frames at once (`ocr_frames(workers=)`): same result, less time.
-  ⚠️ The fix is tested on the PC; on Modal it needs a push + `deploy.ps1` + `::check`.
+- Live on Modal since 2026-12-24 (6cba81d), `::check` passed. Compared PC and Modal on two owner clips and one reel, run the
+  way an edit runs: same words, word times within 0.02 s. The second listen flagged 3 more doubtful words in one clip, OCR
+  differed in 2 of 25 texts; the likely cause is ffmpeg (6.1 there, 9.1 on the PC), which is not pinned.
