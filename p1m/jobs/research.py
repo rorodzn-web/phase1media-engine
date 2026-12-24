@@ -114,8 +114,9 @@ def reel_transcriber():
     return FasterWhisperTranscriber(model="large-v3", vad=False, initial_prompt=None)
 
 
-def measure(video: Path, work: Path, log=print, transcriber=None) -> dict:
-    """Facts only. Each part is optional: a missing tool is reported in `unavailable`, never guessed."""
+def measure(video: Path, work: Path, log=print, transcriber=None, text_seconds: float | None = None) -> dict:
+    """Facts only. Each part is optional: a missing tool is reported in `unavailable`, never guessed.
+    `text_seconds`: read on-screen text only this far into the reel (reading it takes most of the time)."""
     from ..analysis.reference import _probe, clean_events, extract_frames, ocr_frames, text_events
     from ..analysis.scenes import detect_cuts
 
@@ -147,6 +148,9 @@ def measure(video: Path, work: Path, log=print, transcriber=None) -> dict:
         observed["unavailable"].append(f"transcript: {e}")
     try:
         frames = extract_frames(video, work / "f2", 2.0, width=720)
+        if text_seconds and duration > text_seconds:
+            frames = [f for f in frames if f[0] <= text_seconds]
+            observed["on_screen_text_until_s"] = text_seconds
         events = text_events(ocr_frames(frames, log=log), 0.5)
         events, _ = clean_events(events, words)
         observed["on_screen_text"] = [{"start": round(float(e["start"]), 2), "end": round(float(e["end"]), 2),
@@ -156,7 +160,7 @@ def measure(video: Path, work: Path, log=print, transcriber=None) -> dict:
     return observed
 
 
-def run(job: dict, log=print, transcriber=None) -> dict:
+def run(job: dict, log=print, transcriber=None, text_seconds: float | None = None) -> dict:
     """Download, measure, delete. Returns the observed facts."""
     media_url, page_url = job.get("media_url"), job.get("page_url")
     if not media_url and not page_url:
@@ -167,6 +171,6 @@ def run(job: dict, log=print, transcriber=None) -> dict:
     try:
         video = download(media_url, work / "reel.mp4") if media_url else download_page(page_url, work, log=log)
         log(f"[research] measuring reel {job.get('reel_id')} ({video.stat().st_size // 1024} KB)")
-        return measure(video, work, log=log, transcriber=transcriber)
+        return measure(video, work, log=log, transcriber=transcriber, text_seconds=text_seconds)
     finally:
         shutil.rmtree(work, ignore_errors=True)       # the video is never kept

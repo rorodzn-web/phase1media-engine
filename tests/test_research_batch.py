@@ -23,7 +23,7 @@ def hq(monkeypatch):
         state["loaded"] += 1
         return "model"
 
-    def measure(job, log=print, transcriber=None):
+    def measure(job, log=print, transcriber=None, text_seconds=None):
         assert transcriber == "model"
         if job["job_id"] in state["bad"] or "*" in state["bad"]:
             raise RuntimeError("download: blocked")
@@ -95,3 +95,23 @@ def test_facts_fit_hqs_format_as_json(hq):
     hq["jobs"] = jobs(1)
     go()
     json.dumps(sent(hq, "research-result")[0])
+
+
+def test_a_broken_speech_tool_counts_as_failed_and_stops_the_batch(hq, monkeypatch):
+    """2026-12-24: a library change on Modal broke every transcript, and the reels still passed as measured."""
+    hq["jobs"] = jobs(20)
+    monkeypatch.setattr(research_batch.research, "run",
+                        lambda job, **kw: {"version": 1, "duration_s": 5, "unavailable": ["transcript: open() broke"]})
+    out = go()
+    assert (out["measured"], out["failed"]) == (0, research_batch.MAX_FAILS_IN_A_ROW)
+    assert all(b["error"].startswith("transcript:") and "observed" not in b for b in sent(hq, "result"))
+
+
+def test_speech_audio_is_read_without_other_libraries(tmp_path):
+    import numpy as np
+    from p1m.analysis.transcribe import extract_speech_wav, read_speech_wav
+    from p1m.util import ffmpeg_base, run
+    src = tmp_path / "a.m4a"
+    run(ffmpeg_base() + ["-f", "lavfi", "-i", "sine=300:duration=2:sample_rate=44100", "-ac", "2", str(src)])
+    audio = read_speech_wav(extract_speech_wav(src, tmp_path / "a.wav"))
+    assert audio.dtype == np.float32 and abs(len(audio) / 16000 - 2) < 0.1 and 0.05 < abs(audio).max() <= 1

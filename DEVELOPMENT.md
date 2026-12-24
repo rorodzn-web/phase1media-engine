@@ -1507,4 +1507,8 @@ text mode: `props.textfx = {in, hold, out, speed, accent, ink, tag, swap, seed}`
   `edit_runner.run_research` checks the payload and passes only a clean environment.
 - Tested: `tests/test_research_batch.py`, `tests/test_modal_runner.py`; on the PC end to end against a local HQ (2 real
   reels, 55 s); a throwaway Modal app downloaded 6 of 6 public reels logged out (2-4 s each).
-  ⚠️ `measure_reels` itself has not run on Modal yet: it needs a push + `deploy.ps1`.
+- First live run (2026-12-24): downloads and HQ worked, every transcript failed. The image's newer PyAV no longer accepts
+  what faster-whisper's `decode_audio` passes; client edits on Modal use the same step. Fixed: `read_speech_wav` reads our
+  own WAV (same samples), `::check` now transcribes a real file, and a reel without a transcript counts as failed.
+- On-screen text is read only in the first 20 s of a daily reel (it took most of the ~50 s per reel).
+  ⚠️ The fix is tested on the PC; on Modal it needs a push + `deploy.ps1` + `::check`.

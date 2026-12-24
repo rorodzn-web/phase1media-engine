@@ -160,10 +160,13 @@ def check() -> None:
     for cmd in (["nvidia-smi", "-L"], ["claude", "--version"], ["p1m", "doctor"],
                 ["python", "-c", "import torch, ctranslate2, sam2; print('cuda', torch.cuda.is_available(),"
                                  " ctranslate2.get_cuda_device_count()); import os; print('cpus', os.cpu_count())"],
-                ["python", "-c", "from faster_whisper import WhisperModel; import numpy as n;"
-                                 " m = WhisperModel('large-v3', device='cuda', compute_type='float16',"
-                                 " download_root='/engine/models/whisper');"
-                                 " list(m.transcribe(n.zeros(16000, dtype='float32'))[0]); print('whisper ok')"],
+                ["python", "-c", "import subprocess, tempfile; from pathlib import Path as P;"
+                                 " from p1m.analysis.transcribe import transcribe_source;"
+                                 " from p1m.jobs.research import reel_transcriber; d = P(tempfile.mkdtemp());"
+                                 " subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i',"
+                                 " 'sine=300:duration=3', str(d / 'a.m4a')], check=True);"
+                                 " t = transcribe_source(d / 'a.m4a', d, reel_transcriber(), language=None)[0];"
+                                 " print('whisper ok, heard a', round(t['duration'], 1), 's file')"],
                 # the isolation that hides the API key from Claude's commands: graphics card and internet still work
                 [*r.ISOLATE, "python", "-c",
                  "import torch, os, urllib.request as u; from p1m.env.gpu import libplacebo_available as h;"

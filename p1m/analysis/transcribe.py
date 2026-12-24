@@ -19,6 +19,7 @@ import importlib.util
 import os
 import re
 import tempfile
+import wave
 from pathlib import Path
 from typing import Protocol
 
@@ -36,6 +37,16 @@ def extract_speech_wav(src: Path, dst: Path) -> Path:
     """16 kHz mono PCM: the input format whisper-family models expect."""
     run(ffmpeg_base() + ["-i", str(src), "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(dst)])
     return dst
+
+
+def read_speech_wav(path: Path):
+    """The samples of a file made by `extract_speech_wav`, as whisper wants them (-1..1). Read here, not with
+    faster-whisper's decode_audio: that one breaks with newer PyAV versions (Modal, 2026-12-24)."""
+    import numpy as np
+    with wave.open(str(path), "rb") as w:
+        if (w.getnchannels(), w.getsampwidth(), w.getframerate()) != (1, 2, 16000):
+            raise P1MError(f"{path} isn't 16 kHz mono 16-bit audio")
+        return np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float32) / 32768.0
 
 
 class FasterWhisperTranscriber:
@@ -71,8 +82,7 @@ class FasterWhisperTranscriber:
             self._model = WhisperModel(self.model, device=self.device, compute_type=self.compute_type,
                                        download_root=str(Path(root) / "whisper"))
         import numpy as np
-        from faster_whisper import decode_audio  # type: ignore
-        audio = decode_audio(str(wav_path), sampling_rate=16000)
+        audio = read_speech_wav(wav_path)
         duration = len(audio) / 16000
         # A clip that stops right on its last word is misheard ("will do" -> "will deal"): the model needs a little
         # silence after the speech (measured 2026-12-19 on three clips).

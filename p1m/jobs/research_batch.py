@@ -13,6 +13,7 @@ import json
 import sys
 import time
 
+from ..util import P1MError
 from . import _post, post_retry
 from . import research
 
@@ -21,6 +22,7 @@ MAX_SECONDS = 25 * 60          # stop taking new reels after this; Modal stops t
 MAX_FAILS_IN_A_ROW = 8         # e.g. Instagram stopped answering: don't keep knocking (nor pay for it)
 CLAIM_TIMEOUT_S = 90           # HQ may first ask Meta for a fresh video link
 PAUSE_S = 2.0                  # between page downloads
+TEXT_SECONDS = 20.0            # on-screen text is read only this far (the hook): it takes most of the time
 
 
 def run(spec: dict, log=print, sleep=time.sleep, clock=time.monotonic) -> dict:
@@ -51,7 +53,12 @@ def run(spec: dict, log=print, sleep=time.sleep, clock=time.monotonic) -> dict:
         try:
             if transcriber is None:
                 transcriber = research.reel_transcriber()
-            body["observed"] = research.run(job, log=log, transcriber=transcriber)
+            observed = research.run(job, log=log, transcriber=transcriber, text_seconds=TEXT_SECONDS)
+            # a reel without its words teaches nothing, and a broken speech tool must stop the batch, not pass as done
+            deaf = next((u for u in observed.get("unavailable", []) if u.startswith("transcript:")), None)
+            if deaf:
+                raise P1MError(deaf)
+            body["observed"] = observed
             ok = True
         except Exception as e:  # noqa: BLE001 - one bad reel never stops the batch
             body["error"] = str(e)[:380] or type(e).__name__
