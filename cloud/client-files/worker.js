@@ -6,6 +6,7 @@
 //
 // Pass: base64url(JSON {o, k, e, m?}) + "." + base64url(HMAC-SHA256 of the first part)
 //   o "get" read one file | "up" write one file | "manage" delete/copy under a folder | "brands" make brand folders
+//     "brand" count, empty or forget one whole brand (HQ's owner, "Delete brand")
 //   k the file's key (for "manage": a folder, ending in "/")   e expiry, unix seconds   m largest allowed size, bytes
 //
 // Layout: clients/<brand id>/<video id>/originals/<file> and .../finished/<file>
@@ -21,6 +22,7 @@
 //   DELETE   /mpu/<key>?uploadId=           abort
 //   POST     /manage                        body {delete:[keys]} | {deletePrefix} | {copy:{from,to}}
 //   POST     /brands                        body {brands:[{id,name}]} -> {created, renamed}
+//   POST     /brand                         body {action:"count"|"delete"|"forget"} -> {files} left in that brand
 //   GET      /health                        {ok:true}, no pass
 
 const enc = new TextEncoder();
@@ -217,6 +219,33 @@ async function handle(request, env, url, json) {
     if (created || renamed)
       await B.put(INDEX, JSON.stringify(index, null, 2), {httpMetadata: {contentType: 'application/json'}});
     return json({created, renamed});
+  }
+
+  if (url.pathname === '/brand' && method === 'POST') {
+    // A pass of its own, for exactly one brand's folder: a "manage" pass can never empty a brand.
+    const id = /^clients\/([^/]+)\/$/.exec(pass.k)?.[1];
+    if (pass.o !== 'brand' || !id || !ID.test(id)) return json({error: 'not allowed'}, 403);
+    const {action} = await request.json();
+    const note = `clients/${id}/_brand.txt`;
+    const files = async () => (await listAll(B, `clients/${id}/`)).filter((k) => k !== note);
+    if (action === 'count') return json({files: (await files()).length});
+    if (action === 'delete') {
+      await removeAll(B, await files());
+      return json({files: (await files()).length});
+    }
+    if (action === 'forget') {
+      const left = (await files()).length;
+      if (left) return json({error: 'this brand still has files', files: left}, 409);
+      const stored = await B.get(INDEX);
+      const index = stored ? await stored.json() : {};
+      if (index[id] !== undefined) {
+        delete index[id];
+        await B.put(INDEX, JSON.stringify(index, null, 2), {httpMetadata: {contentType: 'application/json'}});
+      }
+      await B.delete(note);
+      return json({files: 0});
+    }
+    return json({error: 'bad request'}, 400);
   }
   return json({error: 'not found'}, 404);
 }

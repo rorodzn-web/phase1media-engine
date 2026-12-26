@@ -93,6 +93,27 @@ await is(post('/manage', manage, {deletePrefix: `clients/${A}/${V2}/`}), 200);
 ok(!(await bucket.head(copy)) && (await bucket.head(key)), 'only that video was deleted');
 await is(post('/manage', manage, {delete: [key]}), 200);
 ok(!(await bucket.head(key)), 'deleted');
+
+// a whole brand, with its own pass
+const brand = sign({o: 'brand', k: `clients/${A}/`});
+for (let i = 0; i < 1005; i++) await bucket.put(`clients/${A}/${V}/originals/f${i}.mov`, 'x');
+await bucket.put(other, 'x');
+await is(post('/brand', manage, {action: 'delete'}), 403, 'emptying a brand with a manage pass');
+await is(post('/brand', brands, {action: 'delete'}), 403, 'emptying a brand with a brands pass');
+for (const k of ['clients/', `clients/${A}`, 'clients/x/', `clients/${A}/${V}/`, `clients/${A}/../`])
+  await is(post('/brand', sign({o: 'brand', k}), {action: 'delete'}), 403, `brand pass for ${k}`);
+await is(post('/manage', brand, {delete: [other]}), 403, 'a brand pass elsewhere');
+await is(post('/brand', brand, {action: 'x'}), 400);
+const before = (await (await is(post('/brand', brand, {action: 'count'}), 200)).json()).files;
+ok(before >= 1005, 'counts past one page');
+await is(post('/brand', brand, {action: 'forget'}), 409, 'forgetting a brand that has files');
+assert.deepEqual(await (await is(post('/brand', brand, {action: 'delete'}), 200)).json(), {files: 0});
+ok(await bucket.head(other), "the other brand's file is still there");
+ok(await bucket.head(`clients/${A}/_brand.txt`), 'the folder stays until the brand is deleted');
+await is(post('/brand', brand, {action: 'forget'}), 200);
+ok(!(await bucket.head(`clients/${A}/_brand.txt`)), 'folder forgotten');
+assert.deepEqual(Object.keys(await (await bucket.get('clients/_index.json')).json()), [Z]);
+await is(post('/brand', brand, {action: 'forget'}), 200, 'twice is fine');
 await is(fetch(`${base}/health`), 200);
 console.log(`ok: ${n} checks`);
 await mf.dispose();

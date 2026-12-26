@@ -12,8 +12,9 @@ clients/<brand id>/<edit id>/finished/<video>    delivered by the machine that m
 
 **Access.** HQ is the only one that can sign passes (secret `CLIENT_FILES_SECRET` in HQ = `FILES_SECRET` here).
 A pass allows one action on one file until it expires. The browser and the editing machine never hold a key, and a
-machine working on one edit can read that edit's files only. Deleting is limited to one brand's files per pass, and a
-whole brand can't be deleted at all.
+machine working on one edit can read that edit's files only. Deleting is limited to one brand's files per pass.
+Emptying a whole brand needs its own kind of pass (`brand`), which HQ signs only for the owner's "Delete brand"; the
+brand's folder is forgotten only when no file is left in it.
 
 **Deploy** (from this folder; `wrangler` is installed in `../vault`):
 ```
