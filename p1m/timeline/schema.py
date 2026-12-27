@@ -501,6 +501,12 @@ class Element(Model):
                 _textfx(self.props["textfx"])
             except ValueError as err:
                 raise ValueError(f"element {self.id}: {err}") from None
+        if self.type == "text" and self.props.get("everyword") is not None:
+            from ..graphics.everyword import validate as _everyword
+            try:
+                _everyword(self.props["everyword"])
+            except ValueError as err:
+                raise ValueError(f"element {self.id}: {err}") from None
         return self
 
     def walk(self):

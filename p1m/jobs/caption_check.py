@@ -62,6 +62,16 @@ def check_captions(tl: Timeline, transcripts: dict[str, dict] | None = None) -> 
                 add("word", r["start"], f"{sid}@{r['start']}",
                     f"doubtful word '{r['heard']}' at {r['start']:.2f}s of the clip{alt}: settle it with `p1m words`")
 
+    for g in tl.graphics:                                  # Every Word: its tucked, overlapping words are the style
+        ew = (g.props or {}).get("everyword") if g.type == "text" else None
+        if ew:
+            from ..graphics.everyword import ink
+            w = ew.get("fit") or ink(ew["text"], int(ew.get("weight") or 800), float(ew.get("tracking", -0.07)))[1] * ew["size"]
+            h = 0.7 * ew["size"] * tl.output.width / tl.output.height
+            if g.x - w / 2 < -0.005 or g.x + w / 2 > 1.005 or g.y - h / 2 < -0.005 or g.y + h / 2 > 1.005:
+                add("clipped", g.start, f"{ew['text']}@{g.start}", f"'{ew['text']}' runs past the edge of the frame")
+            if g.end - g.start < 0.3:
+                add("short", g.start, f"{ew['text']}@{g.start}", f"'{ew['text']}' is on screen for only {g.end - g.start:.2f}s")
     boxes = _boxes(tl)
     for b in boxes:
         g = b["g"]
@@ -119,7 +129,7 @@ def check_cutouts(tl: Timeline, masks: list[dict]) -> list[dict]:
         if g.layer != "behind_subject":
             continue
         spans = (g.props or {}).get("spans") or []
-        text = " ".join(s.get("text", "") for s in spans).strip() or g.id
+        text = " ".join(s.get("text", "") for s in spans).strip() or (g.props or {}).get("text") or g.id
         hit = 0.0
         for c, cs in zip(tl.clips, tl.clip_starts()):
             for m in masks:

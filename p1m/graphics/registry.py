@@ -128,6 +128,16 @@ def build_registry() -> dict:
                           "weight_shift on a static font (needs a variable font: Inter, Montserrat, League Spartan, Manrope)"],
                 "default_animation": "fade_up", "sfx": ["tap", "swish", "whoosh"], "masking": "optional (behind_subject works)",
                 "performance": "DOM per letter; pixel_break, pixel_reveal and dust_away draw on a canvas"})
+    out.append({"id": "animation.every_word", "name": "Every Word caption", "category": "animation",
+                "description": "A caption word that recolours the picture behind it (light tone over dark, deep tone over bright), slides "
+                               "in with motion blur, never stops drifting, and whips, sucks or flickers out. props.everyword = "
+                               "{text, size, light, deep, from, out, ...}; build with p1m.graphics.everyword.word(...)",
+                "status": "built", "params": {"from": "bottom | left | right | top",
+                "out": "whip_left | whip_right | genie | flicker | none", "light/deep": "tones(brand colour)"},
+                "preview": "skill every-word", "use_cases": ["the Every Word caption placement (p1m/recipes/everyword.py)"],
+                "avoid": ["mixing with other caption styles", "a parent with opacity, filter or a blend mode (stops the recolouring)"],
+                "default_animation": "from bottom, whip_right", "sfx": ["everyword"], "masking": "optional (behind_subject works)",
+                "performance": "one backdrop filter per coloured word; motion blur draws up to 40 copies of a fast word"})
     return {"schema": "phase1media-effect-registry/2", "generated_by": "p1m effects --write", "effects": out}
 
 

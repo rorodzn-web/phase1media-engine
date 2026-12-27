@@ -1520,3 +1520,15 @@ text mode: `props.textfx = {in, hold, out, speed, accent, ink, tag, swap, seed}`
   PC's, and iPhone HDR footage has the same brightness (mean 137.23 vs 137.25; with 6.1 it was 146.5, the known "brighter").
   Live since 2026-12-24 (3eaf861), `::check` passed. Same draft render of an HDR clip on both: same length, framing, sound
   and brightness (142.6 vs 142.8). A full client edit on this image has not run yet.
+
+## Every Word captions (2026-12-27, owner-picked reel DhVen0MRmFy)
+- New text mode `props.everyword` on `text` elements: `remotion/src/elements/EveryWord.tsx` + `p1m/graphics/everyword.py` (tones from one
+  brand colour, validation, `word(...)`). Letters recolour the picture through a backdrop filter; motion blur is drawn as sub-frame copies
+  inside the letter mask. Keep opacity, filter and blend modes off its parents, or the recolouring stops working.
+- Font family `P1M Everyword` (`library/fonts/everyword`, built from Montserrat by `scripts/make_everyword_font.py`, OFL). Outfit and Urbanist
+  (OFL) were added too, as runners-up.
+- Automatic layout `p1m/recipes/everyword.py`, caption placement `every_word` in `caption_system.py`, new option `brand_colors` (1-3).
+- Sounds: 11 CC0 synths `library/sfx/ew_*.wav` (`audio_sfx.py`), mapping `sound_rules.EVERY_WORD`.
+- `caption_check.py` knows the style: tucked words are fine, clipped or too-short ones are not. Tests: `tests/test_everyword.py`.
+- Found while grading the test clip: HLG proxies have bluer, lighter shadows than the originals (b* -8 vs -2, L 15 vs 10 on a black
+  shirt). Fit colour-correction LUTs on frames of the originals run through `hdr_to_sdr_chain`, not on proxies or drafts.

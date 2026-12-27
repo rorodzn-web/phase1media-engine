@@ -133,7 +133,94 @@ def impact_soft(seed=9):
     return _norm(_stereo(body + hit, 0.2), -6)
 
 
+# ------------------------------------------------------------------ Every Word caption sounds
+# Levels per octave band over time (dB), measured on the owner's reference reel; rebuilt from fresh noise.
+_BANDS = (57, 110, 212, 424, 850, 1730, 3500, 7100)
+_WORD = (0.05, ((-29, -24, -24, -25, -20, -23, -27, -29, -33, -34, -36, -40),
+                (-33, -29, -30, -26, -26, -27, -29, -31, -32, -33, -35, -40),
+                (-32, -31, -30, -29, -28, -27, -30, -31, -34, -37, -39, -44),
+                (-40, -37, -35, -32, -31, -34, -35, -38, -40, -42, -45, -50),
+                (-49, -46, -43, -40, -40, -41, -43, -46, -48, -50, -53, -58),
+                (-56, -53, -50, -47, -46, -47, -49, -52, -55, -58, -61, -66),
+                (-68, -65, -61, -58, -57, -58, -61, -64, -67, -70, -73, -78),
+                (-74, -70, -66, -62, -61, -63, -66, -70, -74, -78, -80, -84)))
+_EXIT = (0.05, ((-36, -33, -30, -26, -21, -20, -20, -22, -24, -25, -27, -29, -32, -36),
+                (-37, -34, -31, -27, -21, -20, -22, -24, -26, -28, -29, -31, -34, -38),
+                (-40, -38, -35, -31, -28, -27, -27, -28, -28, -28, -29, -32, -35, -40),
+                (-46, -44, -41, -38, -36, -35, -34, -34, -33, -33, -34, -36, -39, -44),
+                (-54, -52, -49, -46, -43, -43, -41, -40, -39, -39, -41, -44, -48, -54),
+                (-60, -58, -55, -52, -49, -48, -46, -45, -45, -46, -48, -52, -57, -63),
+                (-70, -68, -65, -60, -58, -57, -57, -57, -57, -58, -60, -63, -68, -74),
+                (-74, -72, -68, -62, -57, -57, -58, -60, -62, -64, -66, -70, -75, -80)))
+_SUCK = (0.05, ((-36, -32, -28, -27, -21, -22, -24, -23, -26, -32, -42),
+                (-38, -35, -31, -29, -26, -24, -25, -26, -30, -36, -46),
+                (-36, -34, -31, -27, -26, -27, -28, -30, -32, -38, -48),
+                (-42, -39, -35, -30, -29, -29, -30, -29, -32, -38, -50),
+                (-46, -43, -37, -32, -30, -29, -29, -31, -33, -40, -52),
+                (-50, -47, -43, -39, -37, -35, -35, -35, -38, -46, -58),
+                (-60, -57, -54, -51, -47, -46, -45, -46, -49, -56, -66),
+                (-66, -62, -57, -53, -49, -49, -51, -52, -55, -62, -72)))
+
+
+def _painted(shape, seed: int, peak_db: float = -3.0) -> np.ndarray:
+    """Stereo noise painted with a band-by-time level table (wide: each side gets its own noise)."""
+    step, rows = shape
+    n = int(step * (len(rows[0]) - 1) * SR)
+    t = np.arange(n) / SR
+    sides = []
+    for side in range(2):
+        x = np.zeros(n)
+        for k, (fc, row) in enumerate(zip(_BANDS, rows)):
+            b = _bp(np.concatenate([_noise(4800, seed * 97 + side * 31 + k + 500), _noise(n, seed * 97 + side * 31 + k)]),
+                    fc / 2 ** 0.5, fc * 2 ** 0.5)[4800:]
+            x += b / b.std() * 10 ** (np.interp(t, np.arange(len(row)) * step, row) / 20)
+        sides.append(x)
+    x = np.stack(sides, axis=1)
+    mid = x.mean(axis=1, keepdims=True)
+    x = mid + (x - mid) * 1.15
+    f = int(0.02 * SR)
+    x[:f] *= np.linspace(0, 1, f)[:, None]
+    x[-f:] *= np.linspace(1, 0, f)[:, None]
+    return _norm(x, peak_db)
+
+
+def glass_ding(f0: float, high: tuple = ((4.23, 1.45, 170), (5.45, 1.0, 135)), d: float = 1.1) -> np.ndarray:
+    """A small glass bell: one round low partial that rings on, bright high ones that die fast."""
+    t = _t(d)
+    x = np.sin(2 * np.pi * f0 * t) * 10 ** (-(70 * t) / 20)
+    for ratio, amp, fall in high:
+        x += amp * np.sin(2 * np.pi * f0 * ratio * t + ratio) * 10 ** (-(fall * t) / 20)
+    x *= np.minimum(1, t / 0.003)
+    x[-960:] *= np.linspace(1, 0, 960)
+    return _norm(_stereo(x, 0.4), -3)
+
+
+def crackle(seed=21) -> np.ndarray:
+    """The electric flicker of a caption cutting out: a handful of tiny bright clicks over 0.12 s."""
+    n = int(0.14 * SR)
+    out = np.zeros((n, 2))
+    rng = np.random.default_rng(seed)
+    for at, g in ((0.0, 0.6), (0.021, 1.0), (0.041, 0.75), (0.069, 1.0), (0.099, 0.8), (0.113, 0.7)):
+        m = int(0.007 * SR)
+        c = _bp(rng.standard_normal(m), 2500, 11000) * np.exp(-np.arange(m) / SR * 700)
+        i, pan = int(at * SR), rng.uniform(-0.6, 0.6)
+        out[i:i + m, 0] += c * g * (1 - pan)
+        out[i:i + m, 1] += c * g * (1 + pan)
+    return _norm(out, -4)
+
+
 LIBRARY = {
+    "ew_word_01.wav": (lambda: _painted(_WORD, 31), ["everyword", "whoosh-soft", "word"], "Every Word: soft deep whoosh, coloured word landing (peak at 0.2 s)"),
+    "ew_word_02.wav": (lambda: _painted(_WORD, 32), ["everyword", "whoosh-soft", "word"], "Every Word: soft deep whoosh, take 2 (peak at 0.2 s)"),
+    "ew_word_03.wav": (lambda: _painted(_WORD, 33), ["everyword", "whoosh-soft", "word"], "Every Word: soft deep whoosh, take 3 (peak at 0.2 s)"),
+    "ew_exit_01.wav": (lambda: _painted(_EXIT, 41), ["everyword", "whoosh-exit"], "Every Word: longer whoosh, block leaving sideways (peak at 0.27 s)"),
+    "ew_exit_02.wav": (lambda: _painted(_EXIT, 42), ["everyword", "whoosh-exit"], "Every Word: longer whoosh, take 2 (peak at 0.27 s)"),
+    "ew_suck_01.wav": (lambda: _painted(_SUCK, 51), ["everyword", "suck"], "Every Word: airy suck, block pulled into a corner (peak at 0.22 s)"),
+    "ew_ding_low.wav": (lambda: glass_ding(1497, ((4.23, 2.7, 170), (5.45, 1.8, 135))), ["everyword", "ding-glass"], "Every Word: glass ding, lower note"),
+    "ew_ding_high.wav": (lambda: glass_ding(1776), ["everyword", "ding-glass"], "Every Word: glass ding, higher note"),
+    "ew_ding_open.wav": (lambda: glass_ding(1650, ((5.044, 1.0, 34), (5.28, 0.7, 60), (5.638, 0.9, 32))), ["everyword", "ding-glass"], "Every Word: sparkling ding for the hook word"),
+    "ew_ding_last.wav": (lambda: glass_ding(1820, ((5.585, 0.8, 80), (5.963, 0.75, 62), (6.342, 1.0, 50))), ["everyword", "ding-glass"], "Every Word: sparkling ding for the last word"),
+    "ew_crackle_01.wav": (crackle, ["everyword", "crackle"], "Every Word: electric flicker, block cutting out, 0.14 s"),
     "whoosh_fast_01.wav": (lambda: whoosh(0.4, 500, 6000, 11), ["whoosh", "transition", "fast", "camera-move", "snap-zoom"],
                            "fast airy pass, 0.4 s"),
     "whoosh_deep_01.wav": (lambda: whoosh(0.8, 150, 2200, 12), ["whoosh", "transition", "deep", "slide"],

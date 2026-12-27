@@ -108,6 +108,26 @@ def cue(event: str, k: int = 0, *, gain_shift: float = 0.0) -> dict | None:
     return {"on": "enter", "path": p.path, "gain_db": p.gain_db, "offset": round(-p.peak_at, 3)}
 
 
+# The Every Word captions have their own sounds (measured on the owner's reel DhVen0MRmFy, rebuilt as CC0 synths by
+# audio_sfx.py): event -> (files in rotation, gain, seconds from the file start to the moment it belongs to).
+EVERY_WORD: dict[str, tuple[tuple[str, ...], float, float]] = {
+    "word": (("ew_word_01.wav", "ew_word_02.wav", "ew_word_03.wav"), -6.0, 0.2),      # a big coloured word comes in
+    "exit": (("ew_exit_01.wav", "ew_exit_02.wav"), -1.0, 0.2),                        # a block leaves sideways
+    "suck": (("ew_suck_01.wav",), -1.5, 0.2),                                         # a block is sucked into a corner
+    "crackle": (("ew_crackle_01.wav",), -34.0, 0.0),                                  # a block flickers out
+    "ding_open": (("ew_ding_open.wav",), -12.0, 0.0),                                 # the hook word lands
+    "ding_low": (("ew_ding_low.wav",), -5.0, 0.0),                                    # payoff words, in turn
+    "ding_high": (("ew_ding_high.wav",), -5.0, 0.0),
+    "ding_last": (("ew_ding_last.wav",), -5.0, 0.0),                                  # the last payoff word
+}
+
+
+def every_word(event: str, k: int = 0) -> Pick:
+    files, gain, at = EVERY_WORD[event]
+    f = files[k % len(files)]
+    return Pick(str(SFX_ROOT / f), f, gain, at, False)
+
+
 def resolve_tag(tag: str, k: int = 0) -> tuple[str, float] | None:
     """A graphics cue tagged with an event name ('ui_enter', 'hero_word', ...) -> (path, offset to its peak)."""
     if tag not in RULES:

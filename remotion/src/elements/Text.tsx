@@ -11,6 +11,7 @@ import {presetState, stateClip, stateTransform, unitState} from '../anim/motion'
 import type {ElCtx} from './ElementView';
 import {textPaint} from './style';
 import {TextFxEl} from './TextFx';
+import {EveryWordEl} from './EveryWord';
 
 type Span = Record<string, any> & {text: string};
 
@@ -81,6 +82,7 @@ const MorphText: React.FC<{c: ElCtx}> = ({c}) => {
 
 export const TextEl: React.FC<{c: ElCtx}> = ({c}) => {
   if (Array.isArray(c.el.props.morph_words) && c.el.props.morph_words.length) return <MorphText c={c} />;
+  if (c.el.props.everyword) return <EveryWordEl c={c} />;
   if (c.el.props.textfx) return <TextFxEl c={c} />;
   const {el, t, dur, W, H} = c;
   const base = el.style ?? {};

@@ -1,0 +1,2 @@
+P1M Everyword: modified from Montserrat (c) The Montserrat.Git Project Authors, SIL OFL 1.1.
+Changes: static 700/800, round a by default, straight y, narrow straight quotes, 4% narrower.

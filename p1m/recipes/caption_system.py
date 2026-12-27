@@ -105,7 +105,8 @@ RENDER_CHECKED: set[str] = {"looks_v2", "fonts", "white_flat", "custom_colors", 
                              # v2 placements checked on capsys-test (check/v2/grab_pl_*)
                              *(f"placement:{p}" for p in ("headroom", "sandwich", "walk_in", "upper_third",
                                                           "under_speaker", "kinetic", "letterbox",
-                                                          "split_card"))}
+                                                          "split_card")),
+                             "placement:every_word"}     # 2026-12-27, ew-r1-options-test + ew-capsys-test
 
 # ---------- colours: the 25 engine colours of the Caption Style Library ----------
 COLORS = [
@@ -326,6 +327,14 @@ PLACEMENTS_V2 = {
                 "blurb": "A full-width word you stand in front of.",
                 "preview": [_pv("pay", "home", "behind", 24, 2, 96, 20),
                             _pv("small", "in nine days", "front", 70, 8, 84, 5)]},
+    "every_word": {"label": "Every Word", "mask": True, "group": "behind",
+                   "blurb": "Every word you say, sliding in and out with its own sounds. Big words in your brand colours, "
+                            "small words in white. Uses its own font.",
+                   "preview": [_pv("small", "but we got", "behind", 33, 26, 48, 4),
+                               _pv("pay", "more", "behind", 37, 6, 84, 11),
+                               _pv("small", "good", "front", 50, 14, 26, 4),
+                               _pv("pay", "news", "front", 53.5, 6, 84, 11),
+                               _pv("small", "for you", "front", 64, 50, 32, 4)]},
     "upper_third": {"label": "Upper third", "mask": False, "group": "front",
                     "blurb": "Captions in the top third, clear of your face.",
                     "preview": [_pv("small", "this home just", "front", 14, 14, 72, 6),
@@ -369,6 +378,7 @@ class Options:
     small_weight: int | None = None      # one of that font's weights
     custom_color: dict | None = None     # the client's own big-word colour (check_custom_color)
     small_color: dict | None = None      # {"solid": "#RRGGBB"} running-caption colour; None = white
+    brand_colors: list | None = None     # 1-3 "#RRGGBB": the Every Word placement gives its big words these in turn
     offsets: dict = field(default_factory=dict)   # {"pay"|"small": {dx, dy, s}} the client's drag / resize
 
     def pay_role(self) -> dict:
@@ -428,6 +438,10 @@ class Options:
             if o.small_weight not in ok:
                 raise KeyError(f"running-caption weight {o.small_weight} not available (have: {ok})")
         o.custom_color = check_custom_color(o.custom_color)
+        if o.brand_colors is not None:
+            if not isinstance(o.brand_colors, list) or len(o.brand_colors) > 3:
+                raise ValueError("brand_colors must be a list of up to 3 #RRGGBB colours")
+            o.brand_colors = [_hex(c, "brand_colors") for c in o.brand_colors] or None
         if o.small_color is not None:
             if not isinstance(o.small_color, dict) or set(o.small_color) != {"solid"}:
                 raise ValueError("small_color must be {\"solid\": \"#RRGGBB\"}")
@@ -498,6 +512,8 @@ def catalog_section() -> dict:
     for flag in ("custom_colors", "small_colors", "offsets"):
         if flag in ok:
             sec[flag] = True
+    if "placement:every_word" in ok:
+        sec["brand_colors"] = True                       # caption_options.brand_colors: 1-3 colours used in turn
     return sec
 
 
@@ -660,6 +676,11 @@ def _hide_burn_in(ctx: Ctx) -> None:
 
 def custom(ctx: Ctx, beats: Beats, intensity: str) -> None:
     opts = Options.from_dict(getattr(ctx, "caption_options", None))
+    if opts.placement == "every_word":                # its own font, motion, layers and sounds
+        from .everyword import layout
+        _hide_burn_in(ctx)
+        layout(ctx, beats, opts)
+        return
     n0 = len(ctx.steps)
     _layout(ctx, beats, intensity, opts)
     running = [e for e in (st["args"].get("element") or {} for st in ctx.steps[n0:] if st["op"] == "add_graphic")
