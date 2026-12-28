@@ -3,7 +3,7 @@
 // mirrored in p1m/graphics/textfx.py (tests/test_textfx.py checks both lists match).
 //
 //   props.textfx = {in?: id, hold?: id, out?: id, speed?: 1, accent?: '#hex', ink?: '#111111', tag?: 'text',
-//                   swap?: 'text', seed?: int}
+//                   swap?: 'text', seed?: int, in_speed?, hold_speed?, out_speed?: a slot's own speed}
 //
 // `in` plays from the element's start, `hold` starts when the in-animation has settled, `out` ends exactly at the
 // element's end. Timings are the reference's (frames at 30 fps) divided by `speed`. Every value is a pure function of
@@ -135,14 +135,15 @@ const CS0 = (): CS => ({tx: 0, ty: 0, rot: 0, sc: 1, sx: 1, sy: 1, rx: 0, op: 1,
   text: null, mask: null, my: 0, origin: '50% 50%', bright: 1, persp: 0, strip: null});
 type BS = {tx: number; ty: number; sc: number; sx: number; sy: number; rot: number; skew: number; op: number; blur: number;
   track: number; origin: string; paint: Paint};
-type G = {ch: string; s: Span; li: number; gi: number; ci: number; wi: number; space: boolean; x: number; w: number; fp: number};
+type G = {ch: string; s: Span; li: number; gi: number; ci: number; wi: number; space: boolean; x: number; w: number; fp: number;
+  kern: number};
 type Ln = {gs: G[]; w: number; h: number; top: number; fp: number};
 type Geo = {lines: Ln[]; W: number; H: number; em: number; lh: number; nChars: number; nWords: number};
 type Layer = (r: Render) => React.ReactNode;
 type Deco = (ln: Ln, li: number) => React.ReactNode;
 type Fx = {f: number; t: number; g: G[]; geo: Geo; cs: CS[]; bs: BS; under: Layer[]; over: Layer[]; free: Layer[];
   back: Layer[]; deco: Deco[]; accent: string; ink: string; paint: string; seed: number; tag?: string; swap?: any;
-  suffix: Set<number>; px: number; align: string};
+  suffix: Set<number>; px: number; align: string; alone: boolean};
 type Render = {copy: (key: string, o?: {paint?: Paint; style?: CSS; char?: (g: G, s: CS) => Partial<CS>}) => React.ReactNode};
 
 const each = (x: Fx, fn: (g: G, s: CS) => void) => x.g.forEach((g) => { if (!g.space) fn(g, x.cs[g.gi]); });
@@ -193,9 +194,11 @@ const typeOn = (x: Fx, times: number[], blinkOn: number, blinkOff: number, color
   each(x, (g, s) => { const t0 = times[ci++] ?? 0; if (x.f >= t0) shown++; else s.op = 0; });
   const last = times[times.length - 1] ?? 0;
   const blink = x.f > last + 2 ? (Math.floor(x.f - last) + blinkOn) % (blinkOn + blinkOff) < blinkOn : true;
-  if (blink) caret(x, shown, color, wEm, 0.74, gap);
+  // with another animation to follow, the cursor goes once the word is typed: it must not outlive the word
+  if (blink && (x.alone || x.f <= last + 2)) caret(x, shown, color, wEm, 0.74, gap);
 };
-const POOL = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%@$&';
+// no vowels: random letters must never spell a word in a client's video
+const POOL = 'BCDFGHJKLMNPQRSTVWXZ0123456789#%&';
 const scramble = (x: Fx, lock: (ci: number) => number, salt: number, grey: string | null) => {
   let ci = 0;
   each(x, (g, s) => {
@@ -286,7 +289,7 @@ const A: Record<string, Anim> = {
   },
   slot_roll: (x) => {
     const r = rng(x.seed + 707);
-    const L = 'ABCDEFGHIKLMNOPRSTUVXYZ';
+    const L = 'BCDFGHKLMNPRSTVXZ';
     let ci = 0;
     const n = x.geo.nChars;
     each(x, (g, s) => {
@@ -765,7 +768,10 @@ const A: Record<string, Anim> = {
       if (n < 2) return;
       const perm = vis.map((_, i) => i);
       for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
-      if (perm.every((v, i) => v === i)) perm.push(perm.shift()!);
+      // consonants first, then vowels: a word's own letters can spell another word, and some of those are rude
+      const vowel = (i: number) => +/[aeiouy]/i.test(vis[i].ch);
+      perm.sort((a, b) => vowel(a) - vowel(b));
+      if (perm.every((v, i) => vis[v].ch === vis[i].ch)) [perm[0], perm[1]] = [perm[1], perm[0]];
       const st = stag(2.2, n, 12);
       vis.forEach((g, i) => {
         const s = x.cs[g.gi], from = vis[perm[i]];
@@ -882,7 +888,7 @@ const A: Record<string, Anim> = {
     const L = (x1 - x0) * 1.05;
     if (x.f >= 2) x.under.push(() => (
       <svg key="brush" width={W} height={H} style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}}>
-        <path d={d} fill="none" stroke={x.accent} strokeWidth={0.72 * em} strokeLinecap="round" strokeLinejoin="round"
+        <path d={d} fill="none" stroke={x.accent} strokeWidth={0.94 * em} strokeLinecap="round" strokeLinejoin="round"
           strokeDasharray={`${L} ${L}`} strokeDashoffset={L * (1 - p)} />
       </svg>));
     each(x, (g, s) => { s.mask = 'rise'; s.my = 110 * (1 - tw(x.f, 13, 7, 'power3.out')); tintTo(s, x.ink, 1); });
@@ -1038,13 +1044,15 @@ export const TextFxEl: React.FC<{c: ElCtx}> = ({c}) => {
   const {el, t, dur, W} = c;
   const cfg = el.props.textfx ?? {};
   const speed = Math.max(0.1, cfg.speed ?? 1);
+  const spd = {in: Math.max(0.1, cfg.in_speed ?? speed), hold: Math.max(0.1, cfg.hold_speed ?? speed),
+    out: Math.max(0.1, cfg.out_speed ?? speed)};
   const ids = {in: fxId(cfg.in), hold: fxId(cfg.hold), out: fxId(cfg.out)};
-  const inLen = ids.in ? TEXT_FX[ids.in].frames / FR / speed : 0;
-  const outLen = ids.out ? TEXT_FX[ids.out].frames / FR / speed : 0;
+  const inLen = ids.in ? TEXT_FX[ids.in].frames / FR / spd.in : 0;
+  const outLen = ids.out ? TEXT_FX[ids.out].frames / FR / spd.out : 0;
   const base = el.style ?? {};
   let spans: Span[] = (el.props.spans ?? [{text: el.props.text ?? ''}]).map((s: Span) => ({...base, ...s}));
   // count-up rewrites the number before layout
-  const fIn = t * speed * FR;
+  const fIn = t * spd.in * FR;
   let suffixStart = -1;
   if (ids.in === 'count_up') {
     let off = 0;
@@ -1086,7 +1094,11 @@ export const TextFxEl: React.FC<{c: ElCtx}> = ({c}) => {
         const before = prefix ? measureText({text: prefix, ...font(s, fp)}).width : 0;
         prefix += ch;
         const after = measureText({text: prefix, ...font(s, fp)}).width;
-        const g: G = {ch, s, li, gi: gi++, ci: space ? -1 : ci++, wi, space, x: start + before, w: after - before, fp};
+        // each letter is its own box, so the font's letter-pair spacing is added by hand (kern): the letters then sit
+        // where normal text puts them, and boxes, outlines and canvases built from g.x line up with them
+        const own = measureText({text: ch, ...font(s, fp)}).width;
+        const g: G = {ch, s, li, gi: gi++, ci: space ? -1 : ci++, wi, space, x: start + after - own, w: own, fp,
+          kern: after - own - before};
         L.gs.push(g); gs.push(g);
       }
       x = start + (prefix ? measureText({text: prefix, ...font(s, fp)}).width : 0);
@@ -1104,17 +1116,18 @@ export const TextFxEl: React.FC<{c: ElCtx}> = ({c}) => {
     bs: {tx: 0, ty: 0, sc: 1, sx: 1, sy: 1, rot: 0, skew: 0, op: 1, blur: 0, track: 0, origin: '50% 50%', paint: 'normal'},
     accent: cfg.accent ?? (paintCol.toUpperCase().startsWith('#FFF') || paintCol.toUpperCase().startsWith('#F2') ? '#C1AFFB' : '#FFFFFF'),
     ink: cfg.ink ?? '#111111', paint: paintCol, seed: cfg.seed ?? strSeed(el.id), tag: cfg.tag, swap: cfg.swap,
-    suffix: new Set<number>(), px: W / 1080, align: el.props.align ?? 'center'};
+    suffix: new Set<number>(), px: W / 1080, align: el.props.align ?? 'center',
+    alone: !ids.hold && !ids.out};
   if (suffixStart >= 0) gs.forEach((g, i) => { if (i >= suffixStart && !g.space) fx.suffix.add(g.ci); });
   // ---- run the slots (each with its own local clock)
-  const run = (id: string | null, local: number) => {
+  const run = (id: string | null, local: number, sp: number) => {
     if (!id || local < 0) return;
-    fx.t = local * speed; fx.f = fx.t * FR;
+    fx.t = local * sp; fx.f = fx.t * FR;
     A[id](fx);
   };
-  run(ids.in, t);
-  run(ids.hold, t - inLen);
-  if (ids.out) run(ids.out, t - Math.max(0, dur - outLen));
+  run(ids.in, t, spd.in);
+  run(ids.hold, t - inLen, spd.hold);
+  if (ids.out) run(ids.out, t - Math.max(0, dur - outLen), spd.out);
   // the in-animation always wins the first frames: a hold that has not started yet does nothing
   // ---- render
   const charNode = (g: G, s: CS, paint: Paint, key: string, extra?: Partial<CS>): React.ReactNode => {
@@ -1126,7 +1139,8 @@ export const TextFxEl: React.FC<{c: ElCtx}> = ({c}) => {
       fontWeight: st.weight ?? sp.weight ?? 400, fontStyle: sp.italic ? 'italic' : 'normal', fontSize: fp,
       letterSpacing: `${(sp.tracking ?? 0) + (last ? 0 : fx.bs.track)}em`, lineHeight: lh,
       opacity: (sp.opacity ?? 1) * st.op};
-    if (g.space) return <span key={key} style={css}>{g.ch}</span>;
+    const marginLeft = Math.abs(g.kern) > 0.01 ? g.kern : undefined;
+    if (g.space) return <span key={key} style={{...css, marginLeft}}>{g.ch}</span>;
     const p = textPaint(sp, W, t);
     const ln = lines[g.li];
     const tintK = st.tint?.k ?? 0;
@@ -1172,7 +1186,7 @@ export const TextFxEl: React.FC<{c: ElCtx}> = ({c}) => {
       const pos = Math.min(n + 0.3, st.strip.pos);
       const cell = (extra: CSS): CSS => ({...css, ...extra, height: h, lineHeight: `${h}px`, transform: undefined, filter: undefined});
       return (
-        <span key={key} style={{display: 'inline-block', position: 'relative', fontSize: fp, letterSpacing: css.letterSpacing,
+        <span key={key} style={{display: 'inline-block', position: 'relative', marginLeft, fontSize: fp, letterSpacing: css.letterSpacing,
           lineHeight: lh, clipPath: `inset(${win.toFixed(1)}px -0.6em ${win.toFixed(1)}px -0.6em)`}}>
           <span style={{...css, visibility: 'hidden'}}>{g.ch}</span>
           <span style={{position: 'absolute', left: 0, right: 0, top, display: 'flex', flexDirection: 'column', alignItems: 'center',
@@ -1188,13 +1202,13 @@ export const TextFxEl: React.FC<{c: ElCtx}> = ({c}) => {
     if (st.mask === 'rise') {
       const inner = {...css, transform: `translateY(${st.my.toFixed(2)}%) ${css.transform}`};
       return (
-        <span key={key} style={{display: 'inline-block', position: 'relative', fontSize: fp, lineHeight: lh,
+        <span key={key} style={{display: 'inline-block', position: 'relative', marginLeft, fontSize: fp, lineHeight: lh,
           clipPath: 'inset(-1em -0.6em 0 -0.6em)'}}>
           <span style={inner}>{body}{overlay}</span>
         </span>
       );
     }
-    return <span key={key} style={css}>{body}{overlay}</span>;
+    return <span key={key} style={{...css, marginLeft}}>{body}{overlay}</span>;
   };
   const align = el.props.align ?? 'center';
   const linesNode = (key: string, paint: Paint, extra?: (g: G, s: CS) => Partial<CS>, withDeco = false) => (

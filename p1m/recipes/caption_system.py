@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from . import kit
+from . import caption_fx, kit
 from .beats import INTENSITY, Beats, clean, line_end
 from .context import Ctx
 
@@ -106,7 +106,8 @@ RENDER_CHECKED: set[str] = {"looks_v2", "fonts", "white_flat", "custom_colors", 
                              *(f"placement:{p}" for p in ("headroom", "sandwich", "walk_in", "upper_third",
                                                           "under_speaker", "kinetic", "letterbox",
                                                           "split_card")),
-                             "placement:every_word"}     # 2026-12-27, ew-r1-options-test + ew-capsys-test
+                             "placement:every_word",     # 2026-12-27, ew-r1-options-test + ew-capsys-test
+                             "animations"}               # 2026-12-28, all 61 on capsys-test (v46-v54)
 
 # ---------- colours: the 25 engine colours of the Caption Style Library ----------
 COLORS = [
@@ -380,6 +381,10 @@ class Options:
     small_color: dict | None = None      # {"solid": "#RRGGBB"} running-caption colour; None = white
     brand_colors: list | None = None     # 1-3 "#RRGGBB": the Every Word placement gives its big words these in turn
     offsets: dict = field(default_factory=dict)   # {"pay"|"small": {dx, dy, s}} the client's drag / resize
+    animations: list = field(default_factory=list)   # up to 10 text animation ids, this video's turn first (caption_fx)
+
+    def paint_now(self) -> dict:
+        return paint(self.color, self.finish, self.custom_color)
 
     def pay_role(self) -> dict:
         """The look's big-word role with the client's font on top (case and tracking stay the look's)."""
@@ -449,6 +454,7 @@ class Options:
             if o.small_color["solid"] == "#FFFFFF":
                 o.small_color = None
         o.offsets = check_offsets(o.offsets)
+        o.animations = caption_fx.check_animations(o.animations)
         return o
 
 
@@ -514,6 +520,9 @@ def catalog_section() -> dict:
             sec[flag] = True
     if "placement:every_word" in ok:
         sec["brand_colors"] = True                       # caption_options.brand_colors: 1-3 colours used in turn
+    if "animations" in ok:                               # caption_options.animations: ids, a few per video in turn
+        sec["animations"] = {"max": caption_fx.MAX_PICKS, "per_video": caption_fx.PER_VIDEO,
+                             "ids": list(caption_fx.OFFERED)}
     return sec
 
 
@@ -582,6 +591,7 @@ def _line(ctx: Ctx, idx: list[int], end: float, opts: Options, *, y: float, size
                          grad=pt["grad"], color=pt["color"] or kit.WHITE, glow=pt["glow"], shadow=pt["shadow"],
                          tracking=sm["tr"], exit=kit.mv("blur", 0.1, "in_cubic", blur=12),
                          why=f"{why}: key word '{t}' in the caption colour")
+            e["_fx"] = "key"
         else:
             e = kit.word(ctx, t, on(i), end, cx + wd / 2, y, size, font=sm["f"], weight=sm["w"],
                          color=wf["color"], glow=wf["glow"], shadow=wf["shadow"], tracking=sm["tr"],
@@ -615,6 +625,7 @@ def _pay(ctx: Ctx, text: str, i: int, end: float, opts: Options, *, behind: bool
         e["props"]["spans"][0]["shadow"] = BRIGHT_SHADOW
     if accent and impact_db is not None:
         e["sfx"] = [kit.hero_cue(ctx, impact_db)]
+    e["_fx"] = "big"
     return _tag(e, "pay")
 
 
@@ -683,6 +694,7 @@ def custom(ctx: Ctx, beats: Beats, intensity: str) -> None:
         return
     n0 = len(ctx.steps)
     _layout(ctx, beats, intensity, opts)
+    caption_fx.apply(ctx, [st["args"]["element"] for st in ctx.steps[n0:] if st["op"] == "add_graphic"], opts, luminance)
     running = [e for e in (st["args"].get("element") or {} for st in ctx.steps[n0:] if st["op"] == "add_graphic")
                if e.get("_cap") == "small" or (e.get("_cap") == "pay" and           # + the small words above a big one
                                                (e["props"].get("spans") or [{}])[0].get("size", 1) <= 0.1)]
@@ -735,6 +747,7 @@ def _layout(ctx: Ctx, beats: Beats, intensity: str, opts: Options) -> None:
             text = _case(h.text, opts.pay_role()["case"])
             e = kit.hero_front(ctx, text, h.word, h.until, width=pt_w, accent=None)
             _restyle(e, opts, h.accent, text)
+            e["_fx"] = "big"
             _tag(e, "pay")
             continue
         x, y, size = _head_band(ctx, start, h.until, h.text, h.width, opts)
@@ -978,17 +991,19 @@ def _chest_fit(ctx: Ctx, h, opts: Options, top: float, *, setup: bool, below: bo
     (pc, ps), (sc, ss) = kit.cap_metrics(pr["f"], pr["w"]), kit.cap_metrics(sm["f"], sm["w"])
     up = (CHEST_SETUP * sc * k + CHEST_GAP) if setup else 0.0
     down = (CHEST_LINE * sc * k + CHEST_GAP) if below else 0.0
+    tail = 0.16 if below and re.search("[,;]", h.text) else 0.0      # the comma of "1,250" hangs under the letters
     room = kit.SAFE_BOTTOM - 0.01 - top - up - down
     if room <= 0:
         return None
-    size = min(_fit(h.text, min(max(h.width, 0.6) * 1.15, 0.82), opts), 0.21 / pc, room / (pc * k))
+    size = min(_fit(h.text, min(max(h.width, 0.6) * 1.15, 0.82), opts), 0.21 / pc, room / ((pc + tail) * k))
     if size * pc < CHEST_BIG_CAP and kit.text_w(_case(h.text, pr["case"]), size, pr["f"], pr["w"]) < CHEST_BIG_WIDTH:
         return None
     cap = size * pc * k
-    y = top + up + (room - cap) / 2                                                         # top edge of the letters
+    hang = size * tail * k
+    y = top + up + (room - cap - hang) / 2                                                  # top edge of the letters
     return {"size": size, "cap": cap, "mid": y + cap / 2, "y": y + cap / 2 - ps * size * k,
             "setup_y": y - CHEST_GAP - CHEST_SETUP * sc * k / 2 - ss * CHEST_SETUP * k,
-            "line_y": y + cap + CHEST_GAP + CHEST_LINE * sc * k / 2 - ss * CHEST_LINE * k}
+            "line_y": y + cap + hang + CHEST_GAP + CHEST_LINE * sc * k / 2 - ss * CHEST_LINE * k}
 
 
 def _sandwich(ctx: Ctx, beats: Beats, opts: Options, lines, small_size: float, tap, cfg) -> None:

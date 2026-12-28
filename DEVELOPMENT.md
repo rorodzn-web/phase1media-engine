@@ -1539,3 +1539,21 @@ text mode: `props.textfx = {in, hold, out, speed, accent, ink, tag, swap, seed}`
   shirt). Fit colour-correction LUTs on frames of the originals run through `hdr_to_sdr_chain`, not on proxies or drafts.
 - Every Word tilt (2026-12-27, tested on the Legacy Membership clip): the hook word swings +7 to -7 degrees (it was only in the
   reel rebuild before), every other big word 3 degrees each way in turn (owner picked this over reel-exact), white words in front.
+
+## Text animations in client captions (2026-12-28, owner-approved plan)
+- `caption_options.animations` (up to 10 ids): the big words of the custom captions move with the client's own picks from the text
+  animation library. One video uses the first 3 that suit its words, in turn; HQ rotates the list per video. No picks = the usual movement.
+  Not for `every_word` and `under_speaker`. Rules in `p1m/recipes/caption_fx.py`, tests in `tests/test_caption_fx.py`.
+- 61 of the 64 are offered (not `strike_swap`, `word_cycle`, `circle_text`: they need words nobody said). Which ones suit a word depends on
+  its place (15 spread too far to be in front of the person; `count_in` only in front, behind the head its 3-2-1 is hidden), its length, its
+  font and the time it is up. Colours: the word keeps its own, the second colour comes from `brand_colors`, else white.
+- `props.textfx` has a speed per slot now: `in_speed`, `hold_speed`, `out_speed` (each falls back to `speed`).
+- Fixed on the way: `measureText` could cache widths measured with a stand-in font before the real one was ready, so boxes, outlines and
+  highlights ended short of the word. `useEngineFonts` returns `ready` and Composite / TextFxLab draw nothing until then. Letters drawn one by
+  one now keep the font's kerning.
+- Letter Shuffle puts consonants before vowels and random letters have no vowels, so nothing can spell another word. The typewriter's cursor
+  goes once the word is typed when another animation follows.
+- Lines of small words near a big word: boxes and waves (`TALL`) make the word a little smaller or go to another word, and letters that
+  climb in from below (`CLIMB`) skip a word that has a line under it. Sandwich also leaves room for the comma of a big "1,250".
+- Checked on real footage (capsys-test, all 61 behind the head; in front, sandwich and in-line runs too). A new one needs: the engine, a
+  moving preview in HQ (`src/assets/text-animations`), and its line in HQ's `src/lib/client/animations.ts`.

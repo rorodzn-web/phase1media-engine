@@ -85,6 +85,8 @@ C01-C24 from three more reels, repeats left out; board and sample videos in `Z:/
 - `tag` = the word `split_reveal` shows between the halves, the `ticker_tape` text, the `parallax_layers` subtitle;
   `swap` = the word `strike_swap` rolls in, or the `word_cycle` list that replaces the last word (`["health", "fitness"]`
   or `"health|fitness"`; `speed` sets how fast it rolls: about 11 frames ÷ speed per word).
+- Client captions: `caption_options.animations` (`p1m/recipes/caption_fx.py`) picks and times them by itself; per-slot speeds are
+  `in_speed`, `hold_speed`, `out_speed`.
 - Python: `textfx("B02", hold="sine_wave", speed=1.8, accent=...)`, or `kit.word(..., textfx=...)` (sets enter/exit to none).
 - **Where they fit** (owner's idea: some for running captions, some for big hero words):
   - running captions: fade_up, rise, mask_rise, blur_in, letter_flip, word_stagger, typewriter_fast, blur_focus;

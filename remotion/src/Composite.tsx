@@ -25,8 +25,8 @@ const Layer: React.FC<{els: ElementT[]}> = ({els}) => {
 
 export const Composite: React.FC<CompositeProps> = ({timeline, job}) => {
   const frame = useCurrentFrame();
-  useEngineFonts(job?.fonts ?? timeline?.fonts);
-  if (!timeline || !job) return null;
+  const ready = useEngineFonts(job?.fonts ?? timeline?.fonts);
+  if (!timeline || !job || !ready) return null;
   const g = timeline.graphics ?? [];
   const by = (l: ElementT['layer']) => g.filter((e) => e.layer === l);
   const subject = inRanges(frame, job.subjectFrames);

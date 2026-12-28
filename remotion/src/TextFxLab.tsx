@@ -11,8 +11,8 @@ export type LabProps = {lab: {fonts: FontEntry[]; width: number; height: number;
   background: string; image?: string; graphics: ElementT[]} | null};
 
 export const TextFxLab: React.FC<LabProps> = ({lab}) => {
-  useEngineFonts(lab?.fonts);
-  if (!lab) return null;
+  const ready = useEngineFonts(lab?.fonts);
+  if (!lab || !ready) return null;
   return (
     <CompCtx.Provider value={{job: null, mediaBase: ''}}>
       <AbsoluteFill style={{background: lab.background}}>

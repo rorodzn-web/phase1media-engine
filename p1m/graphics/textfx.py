@@ -9,7 +9,8 @@ Any text element can use them through `props.textfx` (drawn by remotion/src/elem
 
 - `in` plays from the element's start, `hold` starts when the in-animation has settled, `out` ends exactly at the
   element's end. Ids or codes ("A05") both work. Leave the element's own `enter`/`exit` as "none" (`kit.NONE`).
-- `speed` divides every timing (the reference pace is 1.0; running captions usually want 1.5-2.5).
+- `speed` divides every timing (the reference pace is 1.0; running captions usually want 1.5-2.5). `in_speed`,
+  `hold_speed` and `out_speed` set one slot's own speed.
 - The word keeps its own paint (colour or gradient, glow, soft shadow). `accent` is the second colour some animations
   use (crests, carets, highlight boxes, scramble strips); `ink` is the dark colour (text on a highlight box).
 - `tag` = the small word split_reveal shows between the halves (also the ticker_tape text and the parallax_layers
@@ -98,7 +99,7 @@ TEXT_FX: dict[str, dict[str, Any]] = {
 }
 BY_CODE = {v["code"]: k for k, v in TEXT_FX.items()}
 SLOTS = ("in", "hold", "out")
-KEYS = {"in", "hold", "out", "speed", "accent", "ink", "tag", "swap", "seed"}
+KEYS = {"in", "hold", "out", "speed", "in_speed", "hold_speed", "out_speed", "accent", "ink", "tag", "swap", "seed"}
 
 
 def resolve(x: Optional[str]) -> Optional[str]:
@@ -123,9 +124,10 @@ def validate(cfg: dict) -> dict:
         i = resolve(cfg.get(slot))
         if i and TEXT_FX[i]["job"] != slot:
             raise ValueError(f"props.textfx.{slot}: '{i}' is a {TEXT_FX[i]['job']} animation")
-    sp = cfg.get("speed", 1.0)
-    if not isinstance(sp, (int, float)) or not 0.1 <= sp <= 6:
-        raise ValueError("props.textfx.speed must be a number between 0.1 and 6")
+    for k in ("speed", "in_speed", "hold_speed", "out_speed"):
+        sp = cfg.get(k, 1.0)
+        if not isinstance(sp, (int, float)) or not 0.1 <= sp <= 6:
+            raise ValueError(f"props.textfx.{k} must be a number between 0.1 and 6")
     return cfg
 
 
@@ -141,7 +143,7 @@ def textfx(in_: Optional[str] = None, hold: Optional[str] = None, out: Optional[
 def length(cfg: dict, slot: str) -> float:
     """Seconds the slot's animation takes at the config's speed (0 for looping holds or an empty slot)."""
     i = resolve(cfg.get(slot))
-    return TEXT_FX[i]["frames"] / 30.0 / float(cfg.get("speed", 1.0)) if i else 0.0
+    return TEXT_FX[i]["frames"] / 30.0 / float(cfg.get(f"{slot}_speed", cfg.get("speed", 1.0))) if i else 0.0
 
 
 def check_element(e: dict) -> None:

@@ -24,14 +24,21 @@ const loadOne = (f: FontEntry): Promise<void> => {
   return p;
 };
 
-/** Load (and verify) all engine fonts before rendering. */
-export const useEngineFonts = (fonts: FontEntry[] | undefined) => {
+/** Load (and verify) all engine fonts before rendering. False until they are in: draw no text before that. Text
+ *  measured with a stand-in font keeps that wrong width for the rest of the render (measureText remembers it). */
+export const useEngineFonts = (fonts: FontEntry[] | undefined): boolean => {
   const [handle] = useState(() => delayRender('Loading + verifying fonts'));
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     Promise.all((fonts ?? []).map(loadOne))
-      .then(() => continueRender(handle))
+      .then(() => setReady(true))
       .catch((err) => cancelRender(err));
-  }, [fonts, handle]);
+  }, [fonts]);
+  // released only once the text is on the page, so its own waits (images, masks) are already registered
+  useEffect(() => {
+    if (ready) continueRender(handle);
+  }, [ready, handle]);
+  return ready;
 };
 
 export const pickFont = (fonts: FontEntry[] | undefined, family: string, weight: number, italic: boolean) => {

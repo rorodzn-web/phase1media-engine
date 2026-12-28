@@ -312,3 +312,14 @@ def test_dropped_placements_are_gone_and_old_picks_still_render(tmp_path, gone, 
     assert gone not in {p["id"] for p in catalog_section()["placements"]}
     assert Options.from_dict({"look": "gold_page", "placement": gone}).placement == to
     assert _els(_run(tmp_path, {"look": "gold_page", "placement": gone}))
+
+
+def test_a_comma_in_a_big_chest_number_clears_the_line_below(tmp_path):
+    ctx = _run(tmp_path, {"look": "gold_page", "placement": "sandwich"})
+    h = type("H", (), {"width": 0.7, "text": "1250"})()
+    o = Options.from_dict({"look": "gold_page", "placement": "sandwich"})
+    a = CS._chest_fit(ctx, h, o, 0.5, setup=False, below=True)
+    h.text = "1,250"
+    b = CS._chest_fit(ctx, h, o, 0.5, setup=False, below=True)
+    gap = lambda f: f["line_y"] - f["mid"] - f["cap"] / 2                # noqa: E731
+    assert gap(b) - gap(a) > 0.1 * b["size"] * 1080 / 1920 and CS._chest_fit(ctx, h, o, 0.5, setup=False, below=False)
