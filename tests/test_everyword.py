@@ -86,11 +86,17 @@ def test_bright_orange_blends_between_two_tones_like_the_blue():
     assert ew.tones("#D4AF37")[1] == "#A56A04"                  # gold is not an orange
 
 
-def test_it_has_its_own_sounds_and_no_word_taps(tmp_path):
+def test_it_has_its_own_sounds_and_a_click_on_every_white_caption(tmp_path):
     ctx = _run(tmp_path, OPTS)
     assert not ctx.taps
-    files = {s["args"]["path"].replace("\\", "/").rsplit("/", 1)[-1] for s in ctx.steps if s["op"] == "add_sfx"}
-    assert files and all(f.startswith("ew_") for f in files)
+    sfx = [s["args"] for s in ctx.steps if s["op"] == "add_sfx"]
+    clicks = [a for a in sfx if a["tag"] == "tick"]
+    rest = {a["path"].replace("\\", "/").rsplit("/", 1)[-1] for a in sfx if a["tag"] != "tick"}
+    assert rest and all(f.startswith("ew_") for f in rest)
+    whites = [e for e in ctx.steps if e["op"] == "add_graphic" and e["args"]["element"]["props"]["everyword"].get("light") is None]
+    assert len(clicks) == len(whites) > 0
+    ats = sorted(a["at"] for a in clicks)
+    assert all(b - a >= 0.069 for a, b in zip(ats, ats[1:]))
     for ev, (names, _, _) in sound_rules.EVERY_WORD.items():
         for k in range(len(names)):
             from pathlib import Path

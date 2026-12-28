@@ -8,7 +8,8 @@ DhVen0MRmFy). Every spoken word is on screen:
 
 `beats.extra["blocks"]` can set the grouping by hand: [[{"pre": [0], "big": [1], "post": [2, 3]}, ...], ...] (word
 indices). Colours come from the caption options: `brand_colors` (1-3, used in turn), else the picked colour.
-The style has its own sounds (sound_rules.EVERY_WORD), so the usual word taps and hero swishes are not added."""
+The style has its own sounds (sound_rules.EVERY_WORD); the owner's click lands on every white caption and the two
+Page 2 whooshes take turns on some of the big words (sound_rules.every_word_big)."""
 from __future__ import annotations
 
 import re
@@ -228,6 +229,8 @@ def layout(ctx: Ctx, beats: Beats, opts) -> list[dict]:
     off = opts.offsets or {}
     els: list[dict] = []
     dings: list[float] = []
+    big_at: list[float] = []
+    white_at: list[float] = []
     n_big = 0
     for bi, b in enumerate(blocks):
         side, out = SIDES[bi % len(SIDES)], EXITS[bi % len(EXITS)]
@@ -327,12 +330,23 @@ def layout(ctx: Ctx, beats: Beats, opts) -> list[dict]:
                 els.append(e)
                 ctx.S("add_graphic", e["reason"], element=e)
                 if role == "big":
-                    _sound(ctx, "word", at, n_big)
+                    big_at.append(at)
                     if payoff & set(g["big"]) and (not dings or at - dings[-1] > 1.2):
                         dings.append(at)
+                else:
+                    white_at.append(at)
         if not last:
             _sound(ctx, {"genie": "suck", "flicker": "crackle"}.get(out, "exit"),
                    end - {"genie": 3, "flicker": 2}.get(out, 5) / 30, bi)
+    order = sorted(big_at)
+    for t, p in zip(order, sound_rules.every_word_big(order)):
+        _play(ctx, "word", t, p, "whoosh")
+    last_tap = -1.0
+    for j, t in enumerate(sorted(white_at)):                   # the click lands as the white words are there
+        t = max(t + 2 / 30, last_tap + 0.07)
+        last_tap = t
+        _play(ctx, "white caption", t, sound_rules.pick("running_caption_word", j, gain_shift=sound_rules.EVERY_WORD_CLICK_UP),
+              "tick")
     for j, t in enumerate(dings):
         name = "ding_open" if j == 0 else "ding_last" if j == len(dings) - 1 and j > 1 else \
             "ding_low" if j % 2 else "ding_high"
@@ -341,8 +355,10 @@ def layout(ctx: Ctx, beats: Beats, opts) -> list[dict]:
 
 
 def _sound(ctx: Ctx, event: str, t: float, n: int) -> None:
-    p = sound_rules.every_word(event, n)
-    at = t - p.peak_at
+    _play(ctx, event, t, sound_rules.every_word(event, n), "chime" if event.startswith("ding") else "whoosh")
+
+
+def _play(ctx: Ctx, what: str, t: float, p: sound_rules.Pick, tag: str) -> None:
     if t < ctx.end:
-        ctx.S("add_sfx", f"every word: {event}", path=p.path, at=round(max(0.0, at), 3), gain_db=p.gain_db,
-              tag="chime" if event.startswith("ding") else "whoosh")
+        ctx.S("add_sfx", f"every word: {what}", path=p.path, at=round(max(0.0, t - p.peak_at), 3), gain_db=p.gain_db,
+              tag=tag)

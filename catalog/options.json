@@ -1830,6 +1830,25 @@
       "preview": "previews/sounds/owner_page_swish.m4a"
     },
     {
+      "id": "owner/page_whoosh.wav",
+      "label": "page whoosh (the first whoosh in Page 2)",
+      "tags": [
+        "whoosh",
+        "page",
+        "swish",
+        "hero",
+        "hero-word"
+      ],
+      "duration": 1.15,
+      "license": "owner-supplied (Phase1Media's own sound files; not redistributed)",
+      "synthetic": false,
+      "owner": true,
+      "use": [
+        "hero_word"
+      ],
+      "preview": "previews/sounds/owner_page_whoosh.m4a"
+    },
+    {
       "id": "owner/woosh.wav",
       "label": "short woosh",
       "tags": [
@@ -3487,19 +3506,11 @@
         "event": "running_caption_word",
         "label": "Running captions",
         "when": "each word of the small running captions, on its onset",
-        "note": "the owner raised it 6 dB after the first draft (2026-12-12): about as loud as the old tap; taps stay at least 70 ms apart",
+        "note": "the owner raised it 6 dB after the first draft (2026-12-12): about as loud as the old tap; only the 00:08 click since 2026-12-27; taps stay at least 70 ms apart",
         "sounds": [
           {
             "id": "owner/tap_deep_01.wav",
             "preview": "previews/sounds/owner_tap_deep_01.m4a"
-          },
-          {
-            "id": "owner/tap_deep_02.wav",
-            "preview": "previews/sounds/owner_tap_deep_02.m4a"
-          },
-          {
-            "id": "owner/tap_deep_03.wav",
-            "preview": "previews/sounds/owner_tap_deep_03.m4a"
           }
         ],
         "gain_db": -19.0,
@@ -3512,11 +3523,15 @@
         "event": "hero_word",
         "label": "Big hero words",
         "when": "a big hero word coming in (its peak lands on the word)",
-        "note": "mostly the page swish, every third one the woosh; the fallback is the old soft impact",
+        "note": "both Page 2 whooshes in turn so it never gets repetitive (owner, 2026-12-27), every third one the short woosh; the fallback is the old soft impact",
         "sounds": [
           {
             "id": "owner/page_swish.wav",
             "preview": "previews/sounds/owner_page_swish.m4a"
+          },
+          {
+            "id": "owner/page_whoosh.wav",
+            "preview": "previews/sounds/owner_page_whoosh.m4a"
           },
           {
             "id": "owner/woosh.wav",

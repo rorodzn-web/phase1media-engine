@@ -368,8 +368,8 @@ class Plan:
                     self.S("add_sfx", "caption tap (owner rule)", path=c.path, at=round(max(0, t - c.peak_at), 3),
                            gain_db=c.gain_db, tag="tick")
                     last = t
-            for s, _ in spans:
-                c = sound_rules.pick("hero_word", 0) or sound_rules.pick("ui_enter", 0)
+            for k, (s, _) in enumerate(spans):               # both Page 2 whooshes in turn (owner, 2026-12-27)
+                c = sound_rules.pick("hero_word", k % 2) or sound_rules.pick("ui_enter", 0)
                 if c:
                     self.S("add_sfx", "page swish (owner rule)", path=c.path, at=round(max(0, s + 0.07 - c.peak_at), 3),
                            gain_db=c.gain_db, tag="whoosh")

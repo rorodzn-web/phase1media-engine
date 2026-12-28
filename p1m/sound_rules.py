@@ -3,7 +3,7 @@
 One table for the engine recipes, graphics sound cues, the timeline editor and the HQ catalog:
 
   running_caption_word  deep iPhone tap, subtle            (small running captions, one per word)
-  hero_word             page swish, sometimes the woosh    (big hero words; the swish's peak lands on the word)
+  hero_word             Page 2's two whooshes + the woosh  (big hero words, never the same one twice in a row)
   ui_enter              woosh                              (listicles, cards, counters, graphics coming in)
   music_start           finger snap                        (the video goes from no music to music)
 
@@ -40,13 +40,15 @@ class Rule:
 
 RULES: dict[str, Rule] = {r.event: r for r in [
     Rule("running_caption_word", "Running captions", "each word of the small running captions, on its onset",
-         ("owner/tap_deep_01.wav", "owner/tap_deep_02.wav", "owner/tap_deep_03.wav"), -19.0,
+         ("owner/tap_deep_01.wav",), -19.0,
          fallback=tuple(f"real/iphone_typing_caitlin_0{k}.wav" for k in range(1, 7)), fallback_gain_db=-12.0,
          fallback_peak=0.0, note="the owner raised it 6 dB after the first draft (2026-12-12): about as loud as the old tap; "
-         "taps stay at least 70 ms apart"),
+         "only the 00:08 click since 2026-12-27; taps stay at least 70 ms apart"),
     Rule("hero_word", "Big hero words", "a big hero word coming in (its peak lands on the word)",
-         ("owner/page_swish.wav", "owner/page_swish.wav", "owner/woosh.wav"), -16.0,
-         fallback=(), note="mostly the page swish, every third one the woosh; the fallback is the old soft impact"),
+         ("owner/page_swish.wav", "owner/page_whoosh.wav", "owner/woosh.wav",
+          "owner/page_whoosh.wav", "owner/page_swish.wav", "owner/woosh.wav"), -16.0,
+         fallback=(), note="both Page 2 whooshes in turn so it never gets repetitive (owner, 2026-12-27), every third "
+         "one the short woosh; the fallback is the old soft impact"),
     Rule("ui_enter", "Graphics and listicles", "a listicle, card, counter or other graphic coming in",
          ("owner/woosh.wav",), -16.0, fallback=("real/swoosh_air_qubodup.mp3",), fallback_gain_db=-16.0,
          fallback_peak=0.10),
@@ -126,6 +128,31 @@ def every_word(event: str, k: int = 0) -> Pick:
     files, gain, at = EVERY_WORD[event]
     f = files[k % len(files)]
     return Pick(str(SFX_ROOT / f), f, gain, at, False)
+
+
+# Owner, 2026-12-27: the 00:08 click on every white caption, and both Page 2 whooshes on some of the big words, in turn
+# and at uneven distances; the big words in between keep the style's own soft whoosh. The level sits with the style's
+# other whooshes, which are louder than the usual hero sounds.
+EVERY_WORD_WHOOSHES = ("owner/page_swish.wav", "owner/page_whoosh.wav")
+EVERY_WORD_WHOOSH_DB = -10.0
+EVERY_WORD_CLICK_UP = 8.0                  # dB over the running captions' subtle level: this style is louder and hides it
+EVERY_WORD_GAPS = (2, 3, 4)                # big words from one Page 2 whoosh to the next
+EVERY_WORD_APART = 1.4                     # seconds: they are 1.2 s long and never run into each other
+
+
+def every_word_big(times: list[float]) -> list[Pick]:
+    """The sound of each big Every Word word, given when they come in."""
+    out = [every_word("word", k + 1) for k in range(len(times))]
+    if any(f not in owner_index() for f in EVERY_WORD_WHOOSHES):
+        return out
+    n, due, last = 0, min(1, len(times) - 1), -9.0
+    for k, t in enumerate(times):
+        if k < due or t - last < EVERY_WORD_APART:
+            continue
+        f = EVERY_WORD_WHOOSHES[n % 2]
+        out[k] = Pick(str(_owner_path(f)), f, EVERY_WORD_WHOOSH_DB, float(owner_index()[f].get("peak_at", 0)), True)
+        due, last, n = k + EVERY_WORD_GAPS[n % len(EVERY_WORD_GAPS)], t, n + 1
+    return out
 
 
 def resolve_tag(tag: str, k: int = 0) -> tuple[str, float] | None:

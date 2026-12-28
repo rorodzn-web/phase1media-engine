@@ -58,7 +58,7 @@ save the base version again as the newest one first (the plan adds to whatever i
 **Captions only:** leave out `pages`, set `"opening_flash": false, "punches": []`.
 
 ## 4. Sound
-The owner's sound rules, not the reel's: deep tap on each caption, one page swish per page (`p1m/sound_rules.py`).
+The owner's sound rules, not the reel's: deep tap on each caption, one Page 2 whoosh per page, the two in turn (`p1m/sound_rules.py`).
 `--no-sound` turns both off.
 
 ## 5. Check before delivering

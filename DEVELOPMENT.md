@@ -1287,14 +1287,15 @@ the HQ Editor agree on which sound goes with which moment.
     80 ms each, peak at 0.02 s.
   - `page_swish`: the third of Page 2's three swishes (2.36–3.58 s), with a 80 ms fade in and 300 ms fade out.
     Peak at 0.456 s.
+  - `page_whoosh` (2026-12-27): Page 2's first whoosh (0.45–1.60 s), peak at 0.357 s, −6 dBFS so it sounds as loud as the swish.
   - `woosh`: woosh_9 whole, peak at 0.104 s.
   - `finger_snap`: the snap plus 1.4 s of its reverb, with a 600 ms fade. Peak at 0.059 s.
   - Taps and snap are peak-normalised to −3 dBFS, swish and woosh to −7 dBFS (like the CC0 whoosh).
 - **Rules** (`p1m/sound_rules.py`, `RULES`):
   | Event | Sound | Level |
   |---|---|---|
-  | `running_caption_word` | deep taps, rotated | −19 dB at balanced (owner raised the first draft's −25 by 6 dB) |
-  | `hero_word` | page swish, page swish, woosh | −16 dB, peak on the word |
+  | `running_caption_word` | the 00:08 tap only (since 2026-12-27) | −19 dB at balanced (owner raised the first draft's −25 by 6 dB) |
+  | `hero_word` | page swish, page whoosh, woosh, page whoosh, page swish, woosh (since 2026-12-27) | −16 dB, peak on the word |
   | `ui_enter` | woosh | −16 dB |
   | `music_start` | finger snap | −8 dB, only after ≥0.5 s with no music |
 
@@ -1529,6 +1530,8 @@ text mode: `props.textfx = {in, hold, out, speed, accent, ink, tag, swap, seed}`
   (OFL) were added too, as runners-up.
 - Automatic layout `p1m/recipes/everyword.py`, caption placement `every_word` in `caption_system.py`, new option `brand_colors` (1-3).
 - Sounds: 11 CC0 synths `library/sfx/ew_*.wav` (`audio_sfx.py`), mapping `sound_rules.EVERY_WORD`.
+  Owner after a real edit (2026-12-27): the 00:08 click on every white caption (−11 dB; at −19 the voice hid it on that edit) and both Page 2
+  whooshes in turn on every 2nd to 4th big word (`every_word_big`, −10 dB); the other big words keep the soft whoosh.
 - `caption_check.py` knows the style: tucked words are fine, clipped or too-short ones are not. Tests: `tests/test_everyword.py`.
 - Found while grading the test clip: HLG proxies have bluer, lighter shadows than the originals (b* -8 vs -2, L 15 vs 10 on a black
   shirt). Fit colour-correction LUTs on frames of the originals run through `hdr_to_sdr_chain`, not on proxies or drafts.

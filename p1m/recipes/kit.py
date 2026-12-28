@@ -267,8 +267,8 @@ def flush_taps(ctx: Ctx) -> None:
 
 
 def hero_cue(ctx: Ctx, impact_db: float) -> dict:
-    """Sound on a big hero word coming in. Owner rule (2026-12-12): the page swish (every third one the woosh),
-    its peak on the word; without the owner's files, the old soft impact. `impact_db` is the intensity's level."""
+    """Sound on a big hero word coming in. Owner rule (2026-12-12): Page 2's two whooshes in turn (every third
+    one the woosh), its peak on the word; without the owner's files, the old soft impact. `impact_db` is the intensity's level."""
     c = sound_rules.cue("hero_word", ctx.n_hero_sfx, gain_shift=impact_db - IMPACT_REF_DB)
     ctx.n_hero_sfx += 1
     return c or {"on": "enter", "tag": "impact", "gain_db": impact_db}
