@@ -24,7 +24,8 @@ a caption: simple words white, important words in colour.
 | **Colour** | one brand colour becomes a light tone (over dark picture) and a deep tone (over bright picture); the letters are a window that recolours the footage. Two or three brand colours take turns. Owner (2026-12-27): every colour must visibly blend between its two tones like the blue; bright orange runs from golden yellow to strong orange (automatic) |
 | **In** | all words of a block from the same side, 4 frames apart, fast then easing for their whole life, blurred by their own speed. They never stand still |
 | **Out** | all together: whip sideways (7 frames), sucked into the lower right corner (3 frames), or a flicker. Rotates in the reel's order |
-| **Hook** | the first big word catches a sweep of light once |
+| **Hook** | the first big word catches a sweep of light once and swings from +7 to -7 degrees while it is up |
+| **Tilt** | every other big word swings 3 degrees each way over its life, direction in turn. Owner's choice (2026-12-27) over the reel, where they stay straight. White words never tilt and always sit in front |
 
 ## 2. Sounds
 Owner (2026-12-27, after a real edit): **the 00:08 iPhone click on every white caption** (`owner/tap_deep_01`, −11 dB: 8 over the usual subtle level, which this louder style hides) and

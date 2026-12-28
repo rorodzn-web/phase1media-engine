@@ -29,6 +29,8 @@ BIG_W, BIG_EM = 0.84, 0.335      # big word: this wide, but never larger than th
 SMALL_EM, SMALL_W = 0.105, 0.70  # white words
 SMALL_MIN = 0.07        # the reel's smallest white words
 X_H, CAP = 0.55, 0.70   # x-height and capital height of the font (em)
+HOOK_ROCK = [7, -7]     # degrees over the hook word's life (measured on the reel's opening word)
+ROCK = 3                # the other big words swing this far each way, in turn (owner 2026-12-27; the reel keeps them straight)
 HIDDEN = 0.34           # most of a big word the head may cover before the word moves up or to the chest
 FACE_GAP = 0.03         # front words start this far under the chin
 MIN_ON = 0.75           # a block is up at least this long, or it joins its neighbour
@@ -180,7 +182,6 @@ def _place(ctx: Ctx, g: dict, k: float, *, big_w: float = BIG_W) -> dict:
         if under > 0:                                          # capitals, numbers or tall letters underneath: rise
             lift = min(1.0, under / 0.5)                       # toward their tops, all the way when they are the most
             y = -((X_H + (CAP - X_H) * lift) * size + (0.02 + 0.01 * lift) * s) * k
-        out["pre_front"] = under > 0                           # else the white goes over the few tall letters
         out["pre"] = (t, s, pw, y, x0)
         out["top"] = min(out["top"], y - CAP * s * k)
     if g["post"]:
@@ -321,11 +322,14 @@ def layout(ctx: Ctx, beats: Beats, opts) -> list[dict]:
                     extra["target"] = [round(x0 + w, 4), round(min(y + p["foot"] + 0.02, 0.9), 4)]
                 if role == "big" and bi == 0 and gi == 0:
                     extra["sweep"] = [0.08, 0.68]               # the hook word catches the light once
+                    extra["rock"] = HOOK_ROCK                    # and swings over while it is up, as in the reel
+                elif role == "big":
+                    extra["rock"] = [ROCK, -ROCK] if n_big % 2 else [-ROCK, ROCK]
                 if role != "big" and _bright(ctx, (at + end) / 2, cx, cy, ww, CAP * size * k):
                     extra["shadow"] = 0.7
                 e = ew.word(ctx.next_id(), text, round(at, 3), round(end, 3), x=cx, y=cy, size=size, layer=lay,
                             pair=pair if role == "big" else None, color=None if role == "big" else opts.small_hex(),
-                            from_=side, out="none" if last else out, z={"pre": 5 if p.get("pre_front") else 3, "big": 4, "post": 5}[role],
+                            from_=side, out="none" if last else out, z=4 if role == "big" else 5,
                             fit=round(ww, 5), reason=f"every word: '{text}'", **extra)
                 els.append(e)
                 ctx.S("add_graphic", e["reason"], element=e)

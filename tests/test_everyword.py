@@ -86,6 +86,15 @@ def test_bright_orange_blends_between_two_tones_like_the_blue():
     assert ew.tones("#D4AF37")[1] == "#A56A04"                  # gold is not an orange
 
 
+def test_the_hook_word_swings_and_every_other_big_word_tilts_gently_in_turn(tmp_path):
+    els = _words(_run(tmp_path, OPTS))
+    big = [e["props"]["everyword"] for e in els if e["props"]["everyword"].get("light")]
+    assert big[0]["rock"] == [7, -7] and len(big) > 2
+    assert [p["rock"] for p in big[1:]] == [[3, -3] if i % 2 else [-3, 3] for i in range(len(big) - 1)]
+    white = [e for e in els if not e["props"]["everyword"].get("light")]
+    assert all("rock" not in e["props"]["everyword"] and e["z"] > 4 for e in white)    # never under a tilted letter
+
+
 def test_it_has_its_own_sounds_and_a_click_on_every_white_caption(tmp_path):
     ctx = _run(tmp_path, OPTS)
     assert not ctx.taps

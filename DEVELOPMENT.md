@@ -1537,3 +1537,5 @@ text mode: `props.textfx = {in, hold, out, speed, accent, ink, tag, swap, seed}`
 - `caption_check.py` knows the style: tucked words are fine, clipped or too-short ones are not. Tests: `tests/test_everyword.py`.
 - Found while grading the test clip: HLG proxies have bluer, lighter shadows than the originals (b* -8 vs -2, L 15 vs 10 on a black
   shirt). Fit colour-correction LUTs on frames of the originals run through `hdr_to_sdr_chain`, not on proxies or drafts.
+- Every Word tilt (2026-12-27, tested on the Legacy Membership clip): the hook word swings +7 to -7 degrees (it was only in the
+  reel rebuild before), every other big word 3 degrees each way in turn (owner picked this over reel-exact), white words in front.
