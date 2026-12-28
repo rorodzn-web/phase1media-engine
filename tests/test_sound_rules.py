@@ -106,5 +106,15 @@ def test_every_word_mixes_both_page_whooshes(owner_lib):
     assert sr.every_word_big([]) == [] and sr.every_word_big([1.0])[0].owner
 
 
+def test_every_words_payoff_words_always_get_a_page_whoosh(owner_lib):
+    times = [0.14, 0.85, 1.63, 3.58, 4.64, 5.13, 6.64]                          # the owner's own test edit
+    got = [p.file for p in sr.every_word_big(times, {2, 6})]
+    at = [k for k, f in enumerate(got) if f.startswith("owner/")]
+    assert at == [2, 4, 6] or at == [2, 3, 6]
+    assert [got[k] for k in at] == [sr.EVERY_WORD_WHOOSHES[i % 2] for i in range(len(at))]
+    close = [p.owner for p in sr.every_word_big([0.0, 1.0, 1.3, 4.0], {1, 2})]
+    assert close[1] and not close[2]                                            # too close: they share one
+
+
 def test_every_word_without_the_owners_files_keeps_its_own(no_owner):
     assert all(p.file.startswith("ew_word") for p in sr.every_word_big([0.0, 1.0, 2.0, 3.0]))

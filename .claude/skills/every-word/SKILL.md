@@ -32,8 +32,7 @@ Owner (2026-12-27, after a real edit): **the 00:08 iPhone click on every white c
 never gets repetitive. The other big words keep the soft whoosh. Without the owner's files: a CC0 tap and the soft whoosh.
 The rest is its own set:
 `sound_rules.EVERY_WORD`, our own CC0 synths matched to the reel band by band: soft deep whoosh on every big word, longer whoosh on a
-sideways exit, airy suck on the corner exit, tiny crackle on the flicker, glass ding on payoff words (two notes in turn, a brighter
-one for the first and last).
+sideways exit, airy suck on the corner exit, tiny crackle on the flicker. No dings: payoff words always get one of the Page 2 whooshes (owner, 2026-12-27).
 
 ## 3. Build
 Caption options (HQ sends the same): `{"placement": "every_word", "brand_colors": ["#1877F2", "#F5A524"]}` with captions `custom`.

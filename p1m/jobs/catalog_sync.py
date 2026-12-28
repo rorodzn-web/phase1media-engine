@@ -28,7 +28,9 @@ BATCH = 30
 
 
 def build_sound_previews(options: dict, root: Path = CATALOG_DIR, log=print) -> int:
-    """AAC previews of the library sounds the editor offers (CC0 / CC-BY files from library/sfx)."""
+    """AAC previews of the library sounds the editor offers (CC0 / CC-BY files from library/sfx), ending as softly as in
+    a finished video (`smooth_end`)."""
+    from ..render.audio import SR, decode, smooth_end
     from ..util import ffmpeg_base, run
     n = 0
     for snd in options.get("sounds", []):
@@ -37,7 +39,10 @@ def build_sound_previews(options: dict, root: Path = CATALOG_DIR, log=print) -> 
             continue
         src = ENGINE_ROOT / "library" / "sfx" / snd["id"]
         dest.parent.mkdir(parents=True, exist_ok=True)
-        run(ffmpeg_base() + ["-i", str(src), "-vn", "-ac", "2", "-c:a", "aac", "-b:a", "128k", "-t", "20", str(dest)])
+        x = decode(src)
+        x = smooth_end(x[: 20 * SR], cut=len(x) > 20 * SR)
+        run(ffmpeg_base() + ["-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-c:a", "aac", "-b:a", "128k", str(dest)],
+            input=x.astype("float32").tobytes())
         n += 1
     if n:
         log(f"  built {n} sound preview(s)")

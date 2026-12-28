@@ -1532,6 +1532,8 @@ text mode: `props.textfx = {in, hold, out, speed, accent, ink, tag, swap, seed}`
 - Sounds: 11 CC0 synths `library/sfx/ew_*.wav` (`audio_sfx.py`), mapping `sound_rules.EVERY_WORD`.
   Owner after a real edit (2026-12-27): the 00:08 click on every white caption (−11 dB; at −19 the voice hid it on that edit) and both Page 2
   whooshes in turn on every 2nd to 4th big word (`every_word_big`, −10 dB); the other big words keep the soft whoosh.
+  Same day: payoff words get a Page 2 whoosh instead of the glass ding (the `ew_ding_*` files stay in the library, unused by the style), and
+  `render/audio.py` `smooth_end` fades out every effect that would stop hard (all styles, tests in `tests/test_smooth_end.py`).
 - `caption_check.py` knows the style: tucked words are fine, clipped or too-short ones are not. Tests: `tests/test_everyword.py`.
 - Found while grading the test clip: HLG proxies have bluer, lighter shadows than the originals (b* -8 vs -2, L 15 vs 10 on a black
   shirt). Fit colour-correction LUTs on frames of the originals run through `hdr_to_sdr_chain`, not on proxies or drafts.

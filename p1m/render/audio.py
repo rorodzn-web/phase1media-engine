@@ -59,6 +59,26 @@ def _fade(x: np.ndarray, fin: float, fout: float) -> np.ndarray:
     return x
 
 
+def smooth_end(x: np.ndarray, cut: bool = False) -> np.ndarray:
+    """A sound never stops hard (owner, 2026-12-27): one that is still audible where it ends, or that the end of the video
+    cuts short, fades out. A sound that already dies away is left exactly as it is."""
+    level = np.abs(x).max(axis=1) if len(x) else np.zeros(0)
+    peak = float(level.max()) if len(level) else 0.0
+    if peak <= 1e-5:
+        return x
+    n = int(np.flatnonzero(level > peak * 1e-4)[-1]) + 1       # silence after the sound doesn't count
+    end = float(level[max(0, n - int(0.010 * SR)):n].max()) / peak
+    if end < 10 ** (-45 / 20):
+        return x
+    if cut:
+        fade = min(0.25, 0.5 * n / SR)
+    else:                                                      # a riser ends at its loudest: keep its build
+        fade = min(0.06 if end > 10 ** (-15 / 20) else 0.15, 0.3 * n / SR)
+    x = x.copy()
+    _fade(x[:n], 0.0, fade)
+    return x
+
+
 def db(g: float) -> float:
     return 10 ** (g / 20)
 
@@ -164,8 +184,11 @@ def render_audio(tl: Timeline, resolve, workdir: Path, use_proxies: bool = False
         if start >= total:
             continue
         n = (total - start) if mc.duration is None else min(int(mc.duration * SR), total - start)
-        x = _fit(decode(mc.path, mc.src_in, n / SR + 0.05), n)
-        x = _fade(x, mc.fade_in, mc.fade_out) * db(mc.gain_db)
+        x = decode(mc.path, mc.src_in, n / SR + 0.05)[:n]
+        end = (start + len(x)) / SR
+        goes_on = any(o is not mc and not o.muted and abs(o.start - end) < 0.05 for o in tl.audio.music)
+        fade_out = mc.fade_out if mc.fade_out >= 0.05 or goes_on else 0.4      # never a hard stop, unless it carries on
+        x = _fit(_fade(x, mc.fade_in, fade_out), n) * db(mc.gain_db)
         if mc.duck.enabled and np.abs(dlg).max() > 1e-4:
             env = duck_envelope(dlg[start:start + n], mc.duck.depth_db, mc.duck.attack_ms, mc.duck.release_ms)
             x *= env[:, None]
@@ -186,9 +209,10 @@ def render_audio(tl: Timeline, resolve, workdir: Path, use_proxies: bool = False
                          axis=1).astype(np.float32)
         if ev.fade_in or ev.fade_out:
             x = _fade(x, ev.fade_in, ev.fade_out)
-        x = x[: total - start] * db(ev.gain_db)
+        x = smooth_end(x[: total - start], cut=len(x) > total - start) * db(ev.gain_db)
         mix[start:start + len(x)] += x
 
+    _fade(mix, 0.0, 0.05)                      # the video itself doesn't end on a hard stop either
     pre = write_wav(workdir / "mix_pre.wav", mix)
     exp = tl.export
     meas = loudness(pre)

@@ -20,6 +20,9 @@ The owner's high-energy reels are the exception, as noted below.
 - A **"recording"** tag marks a full source take. Never cue those directly; cue their slices (`_01`…`_06`).
 
 ## 2. The owner's decisions (Premium Reel; newest wins)
+**No hard stops (owner, 2026-12-27):** no sound may end with a hard cut. The mixer fades out every effect that is still audible where it
+ends or is cut short by the end of the video, and music without a fade-out (`render/audio.py`, `smooth_end`). New cuts still get their own fade.
+
 | Sound | Decision | File / setting |
 |---|---|---|
 | **Owner sound rules (2026-12-12, newest — apply to every style except Swiss Split)** | **OWNER'S OWN SOUNDS**, from `Z:\Phase1Media-Editor\SOUNDS\MAIN`. Code: `p1m/sound_rules.py` (one table for the recipes, graphics cues, timeline editor and the HQ catalog's `sound_rules`) | Files: `library/sfx/owner/` (gitignored, public repo; rebuild with `python scripts/cut_owner_sfx.py`). Missing (cloud) → the CC0 sounds below, and no snap |

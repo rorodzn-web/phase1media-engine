@@ -117,10 +117,6 @@ EVERY_WORD: dict[str, tuple[tuple[str, ...], float, float]] = {
     "exit": (("ew_exit_01.wav", "ew_exit_02.wav"), -1.0, 0.2),                        # a block leaves sideways
     "suck": (("ew_suck_01.wav",), -1.5, 0.2),                                         # a block is sucked into a corner
     "crackle": (("ew_crackle_01.wav",), -34.0, 0.0),                                  # a block flickers out
-    "ding_open": (("ew_ding_open.wav",), -12.0, 0.0),                                 # the hook word lands
-    "ding_low": (("ew_ding_low.wav",), -5.0, 0.0),                                    # payoff words, in turn
-    "ding_high": (("ew_ding_high.wav",), -5.0, 0.0),
-    "ding_last": (("ew_ding_last.wav",), -5.0, 0.0),                                  # the last payoff word
 }
 
 
@@ -137,21 +133,32 @@ EVERY_WORD_WHOOSHES = ("owner/page_swish.wav", "owner/page_whoosh.wav")
 EVERY_WORD_WHOOSH_DB = -10.0
 EVERY_WORD_CLICK_UP = 8.0                  # dB over the running captions' subtle level: this style is louder and hides it
 EVERY_WORD_GAPS = (2, 3, 4)                # big words from one Page 2 whoosh to the next
+EVERY_WORD_PAYOFF_APART = 0.7              # two payoff words closer than this share one
 EVERY_WORD_APART = 1.4                     # seconds: they are 1.2 s long and never run into each other
 
 
-def every_word_big(times: list[float]) -> list[Pick]:
-    """The sound of each big Every Word word, given when they come in."""
+def every_word_big(times: list[float], payoffs: set[int] = frozenset()) -> list[Pick]:
+    """The sound of each big Every Word word, given when they come in. Payoff words (their positions) always get one of
+    the Page 2 whooshes (owner, 2026-12-27: no more glass ding on them); the rest are spread around those."""
     out = [every_word("word", k + 1) for k in range(len(times))]
     if any(f not in owner_index() for f in EVERY_WORD_WHOOSHES):
         return out
-    n, due, last = 0, min(1, len(times) - 1), -9.0
-    for k, t in enumerate(times):
-        if k < due or t - last < EVERY_WORD_APART:
+    chosen: list[int] = []
+    for k in sorted(payoffs):
+        if not chosen or times[k] - times[chosen[-1]] >= EVERY_WORD_PAYOFF_APART:
+            chosen.append(k)
+    n = 0
+    for k in range(1 if len(times) > 1 else 0, len(times)):
+        before = [c for c in chosen if c < k]
+        after = [c for c in chosen if c >= k]
+        if (before and k - before[-1] < EVERY_WORD_GAPS[n % len(EVERY_WORD_GAPS)]) or (after and after[0] - k < 2) or \
+                any(abs(times[k] - times[c]) < EVERY_WORD_APART for c in chosen):
             continue
-        f = EVERY_WORD_WHOOSHES[n % 2]
+        chosen = sorted([*chosen, k])
+        n += 1
+    for i, k in enumerate(chosen):
+        f = EVERY_WORD_WHOOSHES[i % 2]
         out[k] = Pick(str(_owner_path(f)), f, EVERY_WORD_WHOOSH_DB, float(owner_index()[f].get("peak_at", 0)), True)
-        due, last, n = k + EVERY_WORD_GAPS[n % len(EVERY_WORD_GAPS)], t, n + 1
     return out
 
 
