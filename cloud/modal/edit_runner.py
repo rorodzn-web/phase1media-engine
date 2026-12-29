@@ -51,6 +51,7 @@ push to git. Report progress with `p1m job report`, deliver with `p1m job delive
 TOO_LONG = "This edit took longer than allowed and was stopped."
 TOO_COSTLY = "This edit reached its safety limit and was stopped."
 BROKE = "This edit stopped before it was finished."
+PASSED_ON = "HQ is moving your edit to a computer that has the right version."
 
 
 class BadPayload(ValueError):
@@ -76,6 +77,9 @@ def check_payload(p: object) -> dict:
             raise BadPayload(f"{key} is not an HQ address")
     if not re.fullmatch(r"Bearer [a-f0-9]{64}", _auth(p)):
         raise BadPayload("missing the job's callback token")
+    here = os.environ.get("P1M_RELEASE_SHA")
+    if here and p.get("engine") is not None and (p["engine"] if isinstance(p["engine"], dict) else {}).get("sha") != here:
+        raise BadPayload(f"this is engine {here[:7]}, the job was sent for another version")
     return p
 
 
@@ -112,11 +116,13 @@ def _auth(p: dict) -> str:
     return str(h.get("Authorization") or "") if isinstance(h, dict) else ""
 
 
-def report(p: dict, stage: str, message: str, percent: int | None = None, tries: int = 4) -> int:
+def report(p: dict, stage: str, message: str, percent: int | None = None, tries: int = 4, engine: dict | None = None) -> int:
     """Progress report to HQ. Returns the HTTP status (0 = unreachable); 401 = this attempt was replaced."""
     body: dict = {"project_id": p["project_id"], "stage": stage, "message": message[:1000]}
     if percent is not None:
         body["percent"] = percent
+    if engine:
+        body["engine"] = {"runner": "modal", **engine}
     req = urllib.request.Request(p["progress_reporting"]["url"], data=json.dumps(body).encode(), method="POST",
                                  headers={"Authorization": _auth(p), "Content-Type": "application/json",
                                           "User-Agent": "p1m-engine/1.0"})
@@ -236,8 +242,19 @@ def command(payload_file: Path, manual: bool, env: dict[str, str]) -> list[str]:
 
 
 def install_assets(assets: Path, engine: Path) -> int:
-    """The owner's own sounds and fonts: private storage -> the engine's library. Without them the engine uses its
-    free ones."""
+    """The owner's own sounds and fonts: private storage -> the engine's library, exactly the files this version was
+    tested with (release/assets.lock.json, by checksum). A missing one is found by `p1m release job`, which refuses
+    edits that need it. Versions from before releases copy whatever is there."""
+    lock = engine / "release" / "assets.lock.json"
+    if lock.exists():
+        n = 0
+        for a in json.loads(lock.read_text(encoding="utf-8"))["assets"]:
+            src, dest = assets / "by-sha" / a["sha256"], engine / a["path"]
+            if src.is_file():
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, dest)
+                n += 1
+        return n
     n = 0
     for part in (("sfx", "owner"), ("fonts", "custom")):
         src = assets.joinpath(*part)
@@ -245,6 +262,17 @@ def install_assets(assets: Path, engine: Path) -> int:
             shutil.copytree(src, engine.joinpath("library", *part), dirs_exist_ok=True)
             n += sum(1 for f in src.rglob("*") if f.is_file())
     return n
+
+
+def release_answer(engine: Path, env: dict[str, str], *args: str, timeout: float = 600) -> dict:
+    """`p1m release ...` from the engine on this computer: its last line is JSON."""
+    exe = shutil.which("python", path=env["PATH"]) or "python"
+    try:
+        r = subprocess.run([exe, "-m", "p1m.release", *args], cwd=engine, env=env, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "code": "no_answer", "problems": ["the version check took too long"]}
+    return claude_result(r.stdout) or {"ok": False, "code": "no_answer", "problems": [redact(r.stderr)[-300:]]}
 
 
 def claude_result(stdout: str) -> dict:
@@ -304,6 +332,12 @@ def run(p: dict, *, engine: Path = ENGINE, assets: Path = ASSETS, base_env: dict
     job_dir.mkdir(parents=True)
     payload_file = job_dir / "payload.json"
     payload_file.write_text(json.dumps(p), encoding="utf-8")
+    if p.get("engine") is not None:            # sent for a release: exactly that one, and able to make this look, or nothing
+        ans = release_answer(engine, env, "job", str(payload_file))
+        if not ans.get("ok"):
+            log(redact(f"{tag} refused: {json.dumps(ans)}"))
+            return {"ok": False, "message": PASSED_ON, "reason": "incompatible", "seconds": round(time.time() - t0),
+                    "cost_usd": 0.0, "refused": ans.get("code") or "no_answer", "problems": [str(x)[:200] for x in ans.get("problems") or []][:5]}
     out_f, err_f = job_dir / "run.out", job_dir / "run.err"
     limit = float(env.get("P1M_MAX_JOB_MIN") or DEFAULT_JOB_MIN) * 60
     timed_out = False

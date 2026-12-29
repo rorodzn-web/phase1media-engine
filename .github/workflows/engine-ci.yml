@@ -1,0 +1,54 @@
+# Every change to the engine is tested before it can become a release (docs/RELEASES.md). No secrets, no paid services.
+name: engine-ci
+on:
+  push:
+    paths-ignore: ["docs/**", "*.md"]
+  pull_request:
+  workflow_call:
+    inputs:
+      sha: { type: string, required: true }
+permissions: { contents: read }
+concurrency:
+  group: engine-ci-${{ inputs.sha || github.ref }}
+  cancel-in-progress: true
+jobs:
+  release-files:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.sha || github.sha }}" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: The manifest describes exactly these files
+        run: |
+          python -m p1m.release manifest
+          python - <<'P'
+          from pathlib import Path
+          from p1m.release import core
+          assert core.build_manifest(Path(".")) == core.load_manifest(Path(".")), "run `p1m release manifest --write` and commit it"
+          P
+      - name: No private sound or font in the public repo
+        run: |
+          test -z "$(git ls-files library/sfx/owner library/fonts/custom)"
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { part: [0, 1, 2] }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.sha || github.sha }}" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: bash scripts/setup_cloud.sh
+      - name: Tests (part ${{ matrix.part }} of 3)
+        run: .venv/bin/python -m pytest -q $(ls -S tests/test_*.py | awk 'NR%3==${{ matrix.part }}')
+      - name: Modal runner tests with the Modal client
+        if: matrix.part == 0
+        run: |
+          python -m venv /tmp/m && /tmp/m/bin/pip install -q "modal>=1.6.4,<1.7" "fastapi[standard]==0.115.6" pytest
+          /tmp/m/bin/python -m pytest -q --noconftest tests/test_modal_runner.py

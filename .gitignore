@@ -53,6 +53,8 @@ catalog/previews/
 
 # owner-supplied sounds (SOUNDS/MAIN): not redistributed; rebuilt by scripts/cut_owner_sfx.py
 library/sfx/owner/
+# commercial fonts: private, fetched by checksum (release/assets.lock.json)
+library/fonts/custom/
 
 # scratch output: mask tests and QA frames from client footage (public repo)
 /.cache/

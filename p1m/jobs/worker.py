@@ -19,10 +19,12 @@ import time
 from pathlib import Path
 
 from ..project import ENGINE_ROOT
+from ..release import check as release_check
+from ..release import pc
 from ..util import P1MError
-from . import JOBS_ROOT, _post, parse_payload, save_job
+from . import JOBS_ROOT, PASSED_ON, _post, parse_payload, report, save_job
 
-ENV_FILE = ENGINE_ROOT / ".env.worker"
+ENV_FILE = Path(os.environ.get("P1M_WORKER_ENV") or ENGINE_ROOT / ".env.worker")
 # Phase1Media HQ (Client > Editor) since 2026-12-12; the stand-alone Editor app (9549edec…) is retired.
 DEFAULT_APP = "https://project--94a04af5-3e33-466b-bb95-435155384f75-dev.lovable.app"
 HEARTBEAT_S = 30
@@ -92,9 +94,40 @@ class Worker:
         self.auth = f"Bearer {env['P1M_WORKER_TOKEN']}"
         self.machine = env["P1M_WORKER_MACHINE"]
         self.base = env["P1M_APP_URL"].rstrip("/")
-        self.version = _engine_version()
+        self.home = Path(os.environ["P1M_RUNTIME_HOME"]) if os.environ.get("P1M_RUNTIME_HOME") else None
+        self.sync_error = ""                     # why the newest release isn't used here (HQ shows it)
+        self._sync_after = 0.0
+        self.check_version()
         self.current: str | None = None
         self.app_filters: bool | None = None     # None = not asked yet; the heartbeat reply says
+
+    def check_version(self) -> None:
+        """What this worker really runs, read from its own files (not from a setting)."""
+        self.engine = release_check()
+        self.version = self.engine["sha"][:7]
+        if self.home:
+            self.engine["installed"] = pc.installed(self.home)
+
+    def engine_report(self) -> dict:
+        keys = ("sha", "release", "manifest", "ok", "capabilities", "supports", "text_animations", "at")
+        return {**{k: self.engine.get(k) for k in keys}, "problems": [p[:200] for p in self.engine["problems"][:5]],
+                "installed": self.engine.get("installed", [self.engine["sha"]]), "managed": bool(self.home),
+                "sync_error": self.sync_error[:300]}
+
+    def update_if_needed(self, active: str | None) -> None:
+        """Between jobs only: put the active release beside this one, check it, and let the launcher start it."""
+        if not self.home or not active or active == self.engine["sha"] or time.time() < self._sync_after:
+            return
+        self.log(f"[worker] HQ's active engine is {active[:7]}, this is {self.version}: getting it")
+        try:
+            self.heartbeat("idle", updating=True)
+            pc.sync(active, self.home, log=self.log)
+        except Exception as e:  # noqa: BLE001 - keep the version that works
+            self.sync_error, self._sync_after = str(e), time.time() + 900
+            self.log(f"[worker] not updated: {e}")
+            return
+        self.log("[worker] installed and checked: starting it")
+        raise SystemExit(pc.UPDATE)
 
     def ready(self) -> bool:
         """The standalone Claude CLI exists and is signed in (checked at most every 10 min)."""
@@ -109,9 +142,9 @@ class Worker:
         """manual_edit needs no Claude (deterministic); video_edit needs the signed-in Claude Code CLI."""
         return ["video_edit", "manual_edit"] if (self.dry or self.ready()) else ["manual_edit"]
 
-    def heartbeat(self, status: str) -> dict:
+    def heartbeat(self, status: str, updating: bool = False) -> dict:
         body = {"machine_id": self.machine, "status": status, "engine_version": self.version,
-                "capabilities": self.capabilities()}
+                "capabilities": self.capabilities(), "engine": {**self.engine_report(), "updating": updating}}
         if self.current:
             body["current_project_id"] = self.current
         code, data = _post(f"{self.base}/api/public/worker-heartbeat", self.auth, body)
@@ -121,7 +154,8 @@ class Worker:
 
     def claim(self) -> dict | None:
         code, data = _post(f"{self.base}/api/public/worker-claim", self.auth,
-                           {"machine_id": self.machine, "capabilities": self.capabilities()})
+                           {"machine_id": self.machine, "capabilities": self.capabilities(),
+                            "engine_shas": self.engine.get("installed") or [self.engine["sha"]]})
         if code != 200:
             raise P1MError(f"claim refused (HTTP {code})")
         return data.get("job")
@@ -136,10 +170,16 @@ class Worker:
             return 0
         if not job.manual and "video_edit" not in self.capabilities():
             raise P1MError("an AI edit was handed to a PC that can only run manual edits")
+        root, env = self.release_for(job)
+        if root is None:
+            self.current = None
+            return 4
         if job.manual:                       # timeline-editor job: deterministic, no Claude needed
             exe = Path(sys.executable).with_name("p1m.exe" if sys.platform == "win32" else "p1m")
             cmd = [str(exe)] if exe.exists() else [sys.executable, "-m", "p1m.cli"]
-            return self._run(d, [*cmd, "job", "manual", job.project_id], "manual.log")
+            if env:
+                cmd = [str(pc.python_of(root)), "-m", "p1m.cli"]
+            return self._run(d, [*cmd, "job", "manual", job.project_id], "manual.log", env or None, root)
         claude = find_claude(self.env)
         if not claude:
             raise P1MError("standalone Claude Code CLI not found (install it and run `claude setup-token`)")
@@ -150,8 +190,20 @@ class Worker:
             self.log("[worker] client edit: using the client API key")
             budget = float(self.env.get("P1M_CLIENT_BUDGET_USD") or 6)
             return self._run(d, [*cmd, "--max-budget-usd", f"{budget:.2f}"], "claude.log",
-                             {"ANTHROPIC_API_KEY": key, "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1"})
-        return self._run(d, cmd, "claude.log")
+                             {**env, "ANTHROPIC_API_KEY": key, "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1"}, root)
+        return self._run(d, cmd, "claude.log", env or None, root)
+
+    def release_for(self, job) -> tuple[Path | None, dict]:
+        """The folder whose code makes this job: an older installed release when the job was sent for that one."""
+        want = str((job.raw.get("engine") or {}).get("sha") or "")
+        if not want or want == self.engine["sha"]:
+            return ENGINE_ROOT, {}
+        rel = pc.release_dir(self.home, want) if self.home else None
+        if rel:
+            return rel, pc.env_of(self.home, rel)
+        self.log(f"[worker] {job.slug} was sent for {want[:7]}, which isn't installed here: handed back")
+        report(job, "failed", PASSED_ON, engine={"refused": "wrong_version", "problems": [f"the PC has {self.version}"]})
+        return None, {}
 
     def research_once(self) -> bool:
         """Virality checker: measure one reel a client picked (facts only; see p1m/jobs/research.py)."""
@@ -178,9 +230,9 @@ class Worker:
         self.log(f"[worker] research result for reel {job.get('reel_id')}: HTTP {code}")
         return True
 
-    def _run(self, d: Path, cmd: list[str], log_name: str, extra_env: dict | None = None) -> int:
+    def _run(self, d: Path, cmd: list[str], log_name: str, extra_env: dict | None = None, root: Path = ENGINE_ROOT) -> int:
         with KeepAwake(), open(d / log_name, "w", encoding="utf-8") as logf:
-            p = subprocess.Popen(cmd, cwd=ENGINE_ROOT, stdout=logf, stderr=subprocess.STDOUT,
+            p = subprocess.Popen(cmd, cwd=root, stdout=logf, stderr=subprocess.STDOUT,
                                  env={**os.environ, **extra_env} if extra_env else None)
             t0 = time.time()
             while p.poll() is None:                      # keep the heartbeat going while the job runs
@@ -215,6 +267,7 @@ class Worker:
                     continue
                 st = self.heartbeat("idle")
                 self.app_filters = bool(st.get("capabilities_supported"))
+                self.update_if_needed((st.get("engine") or {}).get("active_sha"))
                 if limited and not self.app_filters:
                     continue                 # next pass goes offline (the app ignored our capabilities)
                 if limited and not warned:
@@ -237,10 +290,3 @@ class Worker:
                 return
             time.sleep(HEARTBEAT_S)
 
-
-def _engine_version() -> str:
-    try:
-        r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ENGINE_ROOT, capture_output=True, text=True)
-        return r.stdout.strip() or "unknown"
-    except Exception:  # noqa: BLE001
-        return "unknown"

@@ -7,6 +7,7 @@ The editorial judgement (beat sheet, frame checks, notes) stays with Claude, whi
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -24,6 +25,8 @@ from ..project import ENGINE_ROOT
 from ..util import P1MError
 
 JOBS_ROOT = ENGINE_ROOT / "jobs"
+# What the client may read when a computer has to pass an edit on. The real reason goes in `problems`.
+PASSED_ON = "HQ is moving your edit to a computer that has the right version."
 STAGES = ["footage", "references", "editing", "rendering", "completed", "failed"]
 # stage -> (start, end) of the overall bar (docs/JOB_CONTRACT_V2.md §6)
 BAR = {"footage": (0, 15), "references": (15, 20), "editing": (20, 55), "rendering": (55, 98), "completed": (100, 100)}
@@ -195,10 +198,13 @@ def overall(stage: str, frac: float | None) -> int | None:
     return int(round(a + (b - a) * max(0.0, min(1.0, frac if frac is not None else 0.0))))
 
 
-def report(job: Job, stage: str, message: str, percent: int | None = None) -> bool:
+def report(job: Job, stage: str, message: str, percent: int | None = None, engine: dict | None = None) -> bool:
     if stage not in STAGES:
         raise P1MError(f"unknown stage {stage}")
     body = {"project_id": job.project_id, "stage": stage, "message": message.strip()[:1000] or stage}
+    if job.raw.get("engine"):                                       # which version really made it (docs/RELEASES.md)
+        from ..release.core import git_sha
+        body["engine"] = {"sha": git_sha(ENGINE_ROOT), "runner": os.environ.get("P1M_RUNNER") or job.runner, **(engine or {})}
     if percent is not None:
         body["percent"] = int(max(0, min(100, percent)))
     code, _ = post_retry(job.endpoints["progress"], job.auth, body)
@@ -258,10 +264,22 @@ def download_broll(job: Job, root: Path, log=print) -> list[Path]:
     return out
 
 
+def require_version(job: Job) -> None:
+    """A job sent for a release only runs on exactly that release, on a computer that can make its look. Otherwise HQ is
+    told why, so it can use another computer, and nothing is rendered here."""
+    from ..release import Incompatible, check_job
+    try:
+        check_job(job.raw, ENGINE_ROOT)
+    except Incompatible as e:
+        report(job, "failed", PASSED_ON, engine={"refused": e.code, "problems": [p[:200] for p in e.problems[:5]]})
+        raise P1MError(f"not run here ({e.code}): {e}") from None
+
+
 def init_job(payload: dict, *, preset: str = "talking_head_high_retention", log=print) -> Job:
     """footage stage: download in order, init, ingest, transcribe, analyze, base cut."""
     job = parse_payload(payload)
     save_job(job)
+    require_version(job)
     report(job, "footage", f"Downloading {len(job.clips)} clip(s).",
            overall("footage", 0.0))
     from ..project import Project

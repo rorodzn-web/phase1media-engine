@@ -1,0 +1,499 @@
+{
+ "assets": "193161d8d79a",
+ "captions": {
+  "behind_subject": {
+   "requires": [
+    "ffmpeg",
+    "gpu_masks",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "8c36ba2d6101"
+  },
+  "bold_pop": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "c93eb7e0d93e"
+  },
+  "clean_lower_third": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "90debb8e0f83"
+  },
+  "custom": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "7d17827aa38d"
+  },
+  "editorial_serif": {
+   "requires": [
+    "ffmpeg",
+    "gpu_masks",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "3083906e6bb3"
+  },
+  "gold_dusk_lockups": {
+   "requires": [
+    "ffmpeg",
+    "gpu_masks",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "0af30ab47907"
+  },
+  "gold_heroes": {
+   "requires": [
+    "ffmpeg",
+    "gpu_masks",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "1fdcd2bfe17e"
+  },
+  "none": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "b5b58cf90184"
+  },
+  "property_hero": {
+   "requires": [
+    "ffmpeg",
+    "gpu_masks",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "1fee079ff429"
+  },
+  "swiss_typed": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "4a00e1b0f880"
+  }
+ },
+ "captions_default": {
+  "editorial": "editorial_serif",
+  "gold_dusk": "gold_dusk_lockups",
+  "kb_fast": "none",
+  "page_cuts": "gold_heroes",
+  "property_promo": "property_hero",
+  "swiss_split": "swiss_typed",
+  "talking_head": "behind_subject"
+ },
+ "catalog_version": 1,
+ "contract": 1,
+ "effects": {
+  "face_track": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "dd0928ffcef7"
+  },
+  "flash": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "29cd7eeb11e1"
+  },
+  "flicker": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "bd855fe24d6b"
+  },
+  "glitch": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "532de2b7f022"
+  },
+  "light_leak": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "f42b8794a8da"
+  },
+  "light_rays": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "af201085132f"
+  },
+  "smooth_zoom": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "286bc329f354"
+  },
+  "soft_wipe": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "b2a070f80f7d"
+  },
+  "speed_ramp": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "be95b1d35599"
+  },
+  "subtle_zoom": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "ab47b5117096"
+  },
+  "whip_pan": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "083f899b4717"
+  }
+ },
+ "libraries": "91ebdfa307ea",
+ "placements": {
+  "above_head": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "c6c2d7b8ef2b"
+  },
+  "all_behind": {
+   "requires": [
+    "ffmpeg",
+    "gpu_masks",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "d6e9c889906f"
+  },
+  "behind_chest": {
+   "requires": [
+    "ffmpeg",
+    "gpu_masks",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "b5ba12dd0a50"
+  },
+  "centered": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "9aa055e2880f"
+  },
+  "every_word": {
+   "requires": [
+    "ffmpeg",
+    "gpu_masks",
+    "libraries",
+    "owner_sounds",
+    "person_outline",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "25a696f859cf"
+  },
+  "headroom": {
+   "requires": [
+    "ffmpeg",
+    "gpu_masks",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "99145203be29"
+  },
+  "hook_title": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "60a2f77376fa"
+  },
+  "kinetic": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "b9bf61aa5a71"
+  },
+  "letterbox": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "60fdd8c6b42a"
+  },
+  "lower_third": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "3d34548c9955"
+  },
+  "overlap": {
+   "requires": [
+    "ffmpeg",
+    "gpu_masks",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "392fe6bc5669"
+  },
+  "sandwich": {
+   "requires": [
+    "ffmpeg",
+    "gpu_masks",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "1d1153c1409e"
+  },
+  "split_card": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "d82c6b9a3998"
+  },
+  "stacked": {
+   "requires": [
+    "ffmpeg",
+    "gpu_masks",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "02f9ba6081eb"
+  },
+  "under_speaker": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "9095a5ae1928"
+  },
+  "upper_third": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "75a60310803a"
+  },
+  "walk_in": {
+   "requires": [
+    "ffmpeg",
+    "gpu_masks",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "5a0d8748f12b"
+  }
+ },
+ "remotion": "8fa6e76b78db",
+ "rules": {
+  "p1m-cloud-job": "55b17dc0b8c9",
+  "p1m-motion": "2b6db3646c9a",
+  "p1m-sound": "575781cb8eb3",
+  "phase1media-editor": "5858646de954",
+  "phase1media-master": "55608e17e4cc"
+ },
+ "schema": 1,
+ "styles": {
+  "editorial": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "5eb23fddd2e1"
+  },
+  "gold_dusk": {
+   "requires": [
+    "ffmpeg",
+    "gpu_masks",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "582c7fa435cb"
+  },
+  "kb_fast": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "9102d23db985"
+  },
+  "page_cuts": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "4837474d856f"
+  },
+  "property_promo": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "4e7a97ff7145"
+  },
+  "swiss_split": {
+   "requires": [
+    "ffmpeg",
+    "gpu_masks",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "e32008e5f924"
+  },
+  "talking_head": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "682c7660e362"
+  }
+ },
+ "text_animations": []
+}

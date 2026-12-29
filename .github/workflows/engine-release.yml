@@ -1,0 +1,36 @@
+# Puts one exact, tested commit on Modal as a release of its own and proves it there. Started by hand. It never changes what
+# clients use: the owner makes a release active in HQ. Secrets live in the "engine-staging" environment (docs/RELEASES.md).
+name: engine-release
+on:
+  workflow_dispatch:
+    inputs:
+      sha: { description: "Full 40-character commit", required: true, type: string }
+      videos: { description: "Render the test videos (about 10-40 cents)", type: boolean, default: true }
+permissions: { contents: read }
+concurrency: { group: engine-release, cancel-in-progress: false }      # one at a time, never two racing
+jobs:
+  test:
+    uses: ./.github/workflows/engine-ci.yml
+    with: { sha: "${{ inputs.sha }}" }
+  stage:
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    environment: engine-staging
+    env:
+      SHA: ${{ inputs.sha }}
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+      MODAL_ENVIRONMENT: main
+    steps:
+      - name: A full commit, not a branch name
+        run: '[[ "$SHA" =~ ^[0-9a-f]{40}$ ]]'
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.sha }}", fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q "modal>=1.6.4,<1.7" "fastapi[standard]==0.115.6"
+      - name: Deploy beside the active release, then check and render there
+        run: python cloud/modal/release.py stage ${{ inputs.videos && '--clip volume' || '' }}
+      # The test videos aren't uploaded here: this repo is public. HQ gets the results from the studio PC, which also has the
+      # style previews: `release.py check`, then `release.py register`.

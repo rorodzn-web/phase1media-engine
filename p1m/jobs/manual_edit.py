@@ -188,9 +188,10 @@ def restore_project(job, *, log=print) -> Project:
 
 def run_manual(project_id: str, *, log=print) -> Path:
     """Whole manual-edit job: restore, apply, render (or remux), deliver, editor pack, state push."""
-    from . import SupersededError, deliver, load_job, overall, render_job, report, state_push
+    from . import SupersededError, deliver, load_job, overall, render_job, report, require_version, state_push
     from . import editor_pack
     job = load_job(project_id)
+    require_version(job)
     me = job.raw.get("manual_edit") or {}
     try:
         base = int(me.get("base_version"))

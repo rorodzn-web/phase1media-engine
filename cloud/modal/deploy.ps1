@@ -1,3 +1,5 @@
+# OLD WAY, kept until the first release is active in HQ: replaces the one shared app. New versions: docs/RELEASES.md
+# (cloud/modal/release.py stage), which never touches what clients use.
 # Put the current engine version on Modal. Run it once after setup (README.md), then again after every engine change.
 # Edits already running finish on the old version. Building and checking use a few cents of Modal time.
 #   powershell -ExecutionPolicy Bypass -File cloud\modal\deploy.ps1

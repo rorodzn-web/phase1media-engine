@@ -256,3 +256,81 @@ def test_the_batch_gets_its_token_by_stdin_and_no_keys(tmp_path, monkeypatch):
     assert out == {"ok": True, "measured": 4, "failed": 1}
     assert json.loads(seen["input"]) == BATCH and BATCH["token"] not in " ".join(seen["cmd"])
     assert not {"ANTHROPIC_API_KEY", "MODAL_TOKEN"} & set(seen["env"]) and BATCH["token"] not in "".join(logs)
+
+
+# ---- releases (docs/RELEASES.md): an app per version, and never a second edit for one try
+@pytest.fixture()
+def door(monkeypatch):
+    pytest.importorskip("modal")
+    pytest.importorskip("fastapi")
+    import app as A
+    d = SimpleNamespace(store={}, started=[], sha="a" * 40, boom=False)
+
+    class Store(dict):
+        def put(self, k, v, skip_if_exists=False):
+            if skip_if_exists and k in self:
+                return False
+            self[k] = v
+            return True
+
+    def spawn(p):
+        if d.boom:
+            raise RuntimeError("no computers")
+        d.started.append(p)
+        return SimpleNamespace(object_id=f"fc-{len(d.started)}")
+    d.store = Store()
+    monkeypatch.setattr(A, "attempts", d.store)
+    monkeypatch.setattr(A, "checks", {d.sha: {"ok": True, "sha": d.sha}})
+    monkeypatch.setattr(A, "RELEASE_SHA", d.sha)
+    monkeypatch.setenv("P1M_RELEASE_SHA", d.sha)
+    monkeypatch.setattr(A, "watch", SimpleNamespace(spawn=spawn))
+    monkeypatch.setattr(A, "health", SimpleNamespace(spawn=lambda: SimpleNamespace(object_id="fc-h")))
+    d.post = A.start.local if hasattr(A.start, "local") else A.start.get_raw_f()
+    return d
+
+
+def test_the_same_try_sent_twice_starts_and_costs_one_edit(door):
+    p = payload(engine={"sha": door.sha})
+    assert door.post(p)["call_id"] == "fc-1"
+    again = door.post(p)
+    assert again["duplicate"] and again["call_id"] == "fc-1" and len(door.started) == 1
+
+
+def test_a_start_that_failed_can_be_tried_again(door):
+    door.boom = True
+    with pytest.raises(RuntimeError):
+        door.post(payload())
+    door.boom = False
+    assert door.post(payload())["ok"] and len(door.started) == 1
+
+
+def test_a_job_for_another_version_is_turned_away_at_the_door(door):
+    r = door.post(payload(engine={"sha": "b" * 40}))
+    assert r.status_code == 400 and not door.started
+    assert door.post(payload(engine="x")).status_code == 400
+
+
+def test_hq_can_ask_what_this_release_really_runs(door):
+    assert door.post({"op": "status"}) == {"ok": True, "sha": door.sha, "check": {"ok": True, "sha": door.sha}, "call_id": None}
+    assert door.post({"op": "check"})["call_id"] == "fc-h" and not door.started
+
+
+def test_a_computer_that_cannot_make_the_look_says_so_without_claude(box, monkeypatch):
+    seen = []
+    monkeypatch.setattr(R, "release_answer", lambda e, env, *a, **k: (seen.append(a[0]),
+                        {"ok": False, "code": "missing_capability", "problems": ["no graphics card"]})[1])
+    r = box.go("raise SystemExit('Claude was started')", payload(engine={"sha": "a" * 40}))
+    assert seen == ["job"] and (r["reason"], r["refused"], r["cost_usd"]) == ("incompatible", "missing_capability", 0.0)
+    assert r["message"] == R.PASSED_ON and r["problems"] == ["no graphics card"]
+
+
+def test_private_files_come_by_checksum_when_the_version_has_a_list(tmp_path):
+    engine, assets = tmp_path / "e", tmp_path / "a"
+    (engine / "release").mkdir(parents=True)
+    (assets / "by-sha").mkdir(parents=True)
+    (assets / "sfx/owner").mkdir(parents=True)
+    (assets / "sfx/owner/tap.wav").write_bytes(b"newest, not approved")
+    (assets / "by-sha" / ("c" * 64)).write_bytes(b"approved")
+    (engine / "release/assets.lock.json").write_text(json.dumps({"assets": [{"path": "library/sfx/owner/tap.wav", "sha256": "c" * 64}]}))
+    assert R.install_assets(assets, engine) == 1
+    assert (engine / "library/sfx/owner/tap.wav").read_bytes() == b"approved"

@@ -27,6 +27,12 @@ Load `phase1media-master` first; this skill is the job contract. The look follow
     `apt-get install -y -q mesa-vulkan-drivers` (add `apt-get update -q` first if needed). A render that prints
     "WARNING: HDR (HLG/PQ) footage but no Vulkan device" must not be delivered: install it and render again.
 
+**Version (payload has an `engine` block):** the job runs on exactly that release or not at all.
+- Cloud routine only, before anything else: `git fetch -q origin && git checkout -q --detach <engine.sha>`, then read this skill
+  again from that version.
+- `p1m job init` and `p1m job manual` check the version and the abilities this computer needs. When they stop with
+  "not run here", HQ has been told: end the job. Never switch the style, skip a missing part or work around the check.
+
 **Status:**
 - **Tested:** the `p1m job` commands, against a local fake app and real footage.
 - **Untested:** the end-to-end run with the real app (plan R6).

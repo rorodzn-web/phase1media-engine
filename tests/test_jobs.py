@@ -251,7 +251,7 @@ def test_worker_drains_the_queue_without_waiting_between_jobs(app, monkeypatch):
                  log=lambda *a: None)
     monkeypatch.setattr(w, "ready", lambda: True)
     monkeypatch.setattr(W, "find_claude", lambda env: "claude")
-    monkeypatch.setattr(w, "_run", lambda d, cmd, name: ran.append(name) or 0)
+    monkeypatch.setattr(w, "_run", lambda d, cmd, name, *a: ran.append(name) or 0)
     w.loop(once=True)
     assert ran == ["claude.log", "claude.log"] and not app.queue and not slept
     paths = [c[0].rsplit("-", 1)[-1] for c in app.calls]
@@ -287,7 +287,7 @@ def test_worker_without_claude_takes_only_manual_edits_when_the_app_routes_by_ca
     ran = []
     w = W.Worker({"P1M_WORKER_TOKEN": WTOKEN, "P1M_WORKER_MACHINE": "studio-pc", "P1M_APP_URL": app.base},
                  log=lambda *a: None)
-    monkeypatch.setattr(w, "_run", lambda d, cmd, name: ran.append(name) or 0)
+    monkeypatch.setattr(w, "_run", lambda d, cmd, name, *a: ran.append(name) or 0)
     w.loop(once=True)
     assert [c[0] for c in app.calls] == (["/api/public/worker-heartbeat", "/api/public/worker-claim"] * 2
                                          + ["/api/public/research-claim"])   # idle: ask for a reel to measure
@@ -343,7 +343,7 @@ def test_manual_edit_payload_runs_without_claude(app, monkeypatch):
     ran = []
     w = W.Worker({"P1M_WORKER_TOKEN": WTOKEN, "P1M_WORKER_MACHINE": "studio-pc", "P1M_APP_URL": app.base},
                  log=lambda *a: None)
-    monkeypatch.setattr(w, "_run", lambda d, cmd, name: ran.append((cmd[-3:], name)) or 0)
+    monkeypatch.setattr(w, "_run", lambda d, cmd, name, *a: ran.append((cmd[-3:], name)) or 0)
     assert w.run_job(p) == 0
     assert ran == [(["job", "manual", PID], "manual.log")]
 
@@ -366,7 +366,7 @@ def test_client_edits_on_the_pc_use_the_client_api_key_only_when_there_is_one(ap
         w = W.Worker({"P1M_WORKER_TOKEN": WTOKEN, "P1M_WORKER_MACHINE": "studio-pc", "P1M_APP_URL": app.base, **env},
                      log=lambda *a: None)
         monkeypatch.setattr(w, "ready", lambda: True)
-        monkeypatch.setattr(w, "_run", lambda d, cmd, name, extra=None: ran.append((cmd, extra)) or 0)
+        monkeypatch.setattr(w, "_run", lambda d, cmd, name, extra=None, *a: ran.append((cmd, extra)) or 0)
         return w
     w = worker(P1M_CLIENT_API_KEY="sk-ant-x", P1M_CLIENT_BUDGET_USD="4")
     w.run_job(payload(app.base, client_edit=True))

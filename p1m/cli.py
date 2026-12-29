@@ -1102,6 +1102,14 @@ def job_state(op, project_id) -> None:
         click.echo(f"  parent state -> {p}" if p else "  no parent state")
 
 
+@main.command("release", context_settings={"ignore_unknown_options": True, "help_option_names": []})
+@click.argument("args", nargs=-1, type=click.UNPROCESSED)
+def release_cmd(args) -> None:
+    """Which version this is and what it can make: manifest, check, job, assets, sync, smoke (docs/RELEASES.md)."""
+    from .release.__main__ import main as release_main
+    sys.exit(release_main(list(args)))
+
+
 @main.command()
 @click.option("--once", is_flag=True, help="one heartbeat + claim, then exit")
 @click.option("--dry-run", is_flag=True, help="claim and save jobs but don't start Claude")

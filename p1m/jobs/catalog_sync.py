@@ -79,8 +79,9 @@ def _sha(f: Path) -> str:
 
 
 def publish(env: dict, *, force: bool = False, dry_run: bool = False, root: Path = CATALOG_DIR,
-            log=print) -> dict:
-    options = json.loads((root / "options.json").read_text(encoding="utf-8"))
+            log=print, options: dict | None = None, commit: bool = True) -> dict:
+    """`commit=False` only uploads the previews: the list itself then goes to HQ with its engine release."""
+    options = options or json.loads((root / "options.json").read_text(encoding="utf-8"))
     if not dry_run:
         build_sound_previews(options, root, log=log)
     files = preview_files(options, root)
@@ -116,6 +117,8 @@ def publish(env: dict, *, force: bool = False, dry_run: bool = False, root: Path
         state_file.write_text(json.dumps(state, indent=1), encoding="utf-8")
         log(f"  uploaded {min(i + BATCH, len(todo))}/{len(todo)}")
 
+    if not commit:
+        return {"uploaded": len(todo), "missing": None}
     code, data = post_retry(url, auth, {"machine_id": machine, "op": "commit", "options": options})
     if code != 200:
         raise P1MError(f"catalog-sync commit refused (HTTP {code}): {data.get('error', '')}")

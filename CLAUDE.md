@@ -109,5 +109,8 @@ If ingest reports `s-log3*`, attach a conversion LUT before rendering:
 ## Development rules
 - Modular: new capability = new module + timeline fields + tests + registry entry. Keep presets data-only.
 - Run `pytest -q` before every commit; commit at each milestone.
+- **Releases (docs/RELEASES.md):** a new or changed style, rule, font or sound is not "added" until everything it needs is in one
+  commit on GitHub, `p1m release manifest --write` was run, and that release passed its check and test videos on Modal and the PC.
+  Work on a branch. Never make a release active, publish its catalog or change the render worker without the owner's yes.
 - Keep `camera.ts` and `camera.py` in sync (tests/test_remotion_parity.py).
 - When near context/usage limits, write the exact continuation point into DEVELOPMENT.md.

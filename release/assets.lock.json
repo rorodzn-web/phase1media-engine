@@ -1,0 +1,140 @@
+{
+ "schema": 1,
+ "assets": [
+  {
+   "path": "library/sfx/owner/finger_snap.wav",
+   "sha256": "409e6e31588f328d712bb9c8ee8eca66ab955babf6308323cc4be32001d97b18",
+   "size": 284238,
+   "feature": "owner_sounds",
+   "licence": "supplied by the owner; not redistributed"
+  },
+  {
+   "path": "library/sfx/owner/index.json",
+   "sha256": "3e82ec6d62003a76fac20dae096b306b882ee0528ab4dc494f43d570ac1477f7",
+   "size": 3813,
+   "feature": "owner_sounds",
+   "licence": "supplied by the owner; not redistributed"
+  },
+  {
+   "path": "library/sfx/owner/page_swish.wav",
+   "sha256": "a538c5bdf3379897438b2c7e2cfe57a19741c1c34327b3020cacf9703a1b0818",
+   "size": 234318,
+   "feature": "owner_sounds",
+   "licence": "supplied by the owner; not redistributed"
+  },
+  {
+   "path": "library/sfx/owner/page_whoosh.wav",
+   "sha256": "3738f804441d7f00509c3d6b404cf243226e4a03317439e3a4afc7b1b5f2a2f5",
+   "size": 220878,
+   "feature": "owner_sounds",
+   "licence": "supplied by the owner; not redistributed"
+  },
+  {
+   "path": "library/sfx/owner/tap_deep_01.wav",
+   "sha256": "59a44961f7f5d63fb6e9c74e056bee2a2e5b986e18f93c8c27bff2fed07c791c",
+   "size": 15438,
+   "feature": "owner_sounds",
+   "licence": "supplied by the owner; not redistributed"
+  },
+  {
+   "path": "library/sfx/owner/tap_deep_02.wav",
+   "sha256": "35a3fd615a982093925d1b031d6225b10511b4fa3ab74b363c231989dce3782d",
+   "size": 15438,
+   "feature": "owner_sounds",
+   "licence": "supplied by the owner; not redistributed"
+  },
+  {
+   "path": "library/sfx/owner/tap_deep_03.wav",
+   "sha256": "36c73da6a50e3b193f554d6d30a8582e0344a546bc5a386939e1630d1e190e1e",
+   "size": 15438,
+   "feature": "owner_sounds",
+   "licence": "supplied by the owner; not redistributed"
+  },
+  {
+   "path": "library/sfx/owner/woosh.wav",
+   "sha256": "08d8f8e13e20bd99c3fb1fb3fec1b55fe8f80d0f75f54984a47d9d5422f2f2db",
+   "size": 75314,
+   "feature": "owner_sounds",
+   "licence": "supplied by the owner; not redistributed"
+  },
+  {
+   "path": "library/fonts/custom/helvetica/Helvetica Bold.ttf",
+   "sha256": "b9c6a623d515b01b2918c2a3edc577fef6bcabc0669230b218aa4b3ce337806b",
+   "size": 53100,
+   "feature": "owner_fonts",
+   "licence": "commercial font licensed to the owner; not redistributed"
+  },
+  {
+   "path": "library/fonts/custom/impact/impact.ttf",
+   "sha256": "d8bbdb72e3f930157824b2e59677d3a912d4512c14a948e6656a2e3fb0c935ad",
+   "size": 206784,
+   "feature": "owner_fonts",
+   "licence": "commercial font licensed to the owner; not redistributed"
+  },
+  {
+   "path": "library/fonts/custom/palatinolinotype/palabi.ttf",
+   "sha256": "d0e722b91ffd5391cc2e7d6e976f274d5aee9fe0b8d0fedfffe093763e695cde",
+   "size": 335292,
+   "feature": "owner_fonts",
+   "licence": "commercial font licensed to the owner; not redistributed"
+  }
+ ],
+ "models": [
+  {
+   "path": "models/whisper/models--Systran--faster-whisper-large-v3/snapshots/edaa852ec7e145841d8ffdb056a99866b5f0a478/config.json",
+   "sha256": "a9306624f5ec14270a014b647e5c316b6e03a662c369758d1b90697a7b0655b9",
+   "size": 2394,
+   "feature": "speech_model",
+   "source": "huggingface.co/Systran/faster-whisper-large-v3 (MIT)"
+  },
+  {
+   "path": "models/whisper/models--Systran--faster-whisper-large-v3/snapshots/edaa852ec7e145841d8ffdb056a99866b5f0a478/model.bin",
+   "sha256": "69f74147e3334731bc3a76048724833325d2ec74642fb52620eda87352e3d4f1",
+   "size": 3087284237,
+   "feature": "speech_model",
+   "source": "huggingface.co/Systran/faster-whisper-large-v3 (MIT)"
+  },
+  {
+   "path": "models/whisper/models--Systran--faster-whisper-large-v3/snapshots/edaa852ec7e145841d8ffdb056a99866b5f0a478/preprocessor_config.json",
+   "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711",
+   "size": 340,
+   "feature": "speech_model",
+   "source": "huggingface.co/Systran/faster-whisper-large-v3 (MIT)"
+  },
+  {
+   "path": "models/whisper/models--Systran--faster-whisper-large-v3/snapshots/edaa852ec7e145841d8ffdb056a99866b5f0a478/tokenizer.json",
+   "sha256": "6d8cbd7cd0d8d5815e478dac67b85a26bbe77c1f5e0c6d76d1ce2abc0e5f21ca",
+   "size": 2480617,
+   "feature": "speech_model",
+   "source": "huggingface.co/Systran/faster-whisper-large-v3 (MIT)"
+  },
+  {
+   "path": "models/whisper/models--Systran--faster-whisper-large-v3/snapshots/edaa852ec7e145841d8ffdb056a99866b5f0a478/vocabulary.json",
+   "sha256": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1",
+   "size": 1068114,
+   "feature": "speech_model",
+   "source": "huggingface.co/Systran/faster-whisper-large-v3 (MIT)"
+  },
+  {
+   "path": "models/sam2/sam2.1_hiera_large.pt",
+   "sha256": "2647878d5dfa5098f2f8649825738a9345572bae2d4350a2468587ece47dd318",
+   "size": 898083611,
+   "feature": "gpu_masks",
+   "source": "dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt (Apache-2.0)"
+  },
+  {
+   "path": "models/sam2/sam2.1_hiera_base_plus.pt",
+   "sha256": "a2345aede8715ab1d5d31b4a509fb160c5a4af1970f199d9054ccfb746c004c5",
+   "size": 323606802,
+   "feature": "gpu_masks",
+   "source": "dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_base_plus.pt (Apache-2.0)"
+  },
+  {
+   "path": "models/torch/hub/checkpoints/keypointrcnn_resnet50_fpn_coco-fc266e95.pth",
+   "sha256": "fc266e953d2b302cdcbb9ae66f71f6b0d4649928bf02dc573961e361e4918926",
+   "size": 237034793,
+   "feature": "person_outline",
+   "source": "download.pytorch.org (BSD-3-Clause)"
+  }
+ ]
+}

@@ -1549,3 +1549,12 @@ text mode: `props.textfx = {in, hold, out, speed, accent, ink, tag, swap, seed}`
   - Tested without rendering a video: on the real cutout of the cloud edit the old timeline shows 5 hidden words, the clipped "I'll" and the
     ducking; the new layout shows none. The holiday promo's words come out clean without the hand-made fixes of v49. Not yet run: a full
     render with the new rules, and Modal. The music level itself is still the editor's choice (nothing measured or approved for client edits).
+
+## Engine releases (2026-12-29)
+- Why: the Every Word rules were on GitHub but not on Modal, and the PC's worker said `db858be` while its jobs used the development folder.
+- `p1m/release/`: `core.py` (manifest, private files by checksum, health, "may this job run here"), `pc.py` (engine-runtime, launcher),
+  `smoke.py` (three real test videos). `release/manifest.json`, `release/assets.lock.json`. CLI: `p1m release ...`.
+- `cloud/modal`: a release gets an app of its own (`P1M_RELEASE_SHA`), `health` and `smoke` run inside the rented computer, and `start` never
+  starts the same try twice. `release.py` stages, checks and registers. GitHub Actions: `engine-ci`, `engine-release`.
+- The worker reports the version it really runs, follows HQ's active release between jobs, and hands back jobs it can't make exactly.
+- Status and what was really run: docs/RELEASES.md and the section's test list in `tests/test_release.py`, `tests/test_modal_runner.py`.

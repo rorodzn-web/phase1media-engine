@@ -1,10 +1,14 @@
 """Phase1Media client edits on Modal: one rented GPU computer per edit (setup: README.md, deploy: deploy.ps1).
 
+    Every release gets an app of its own (release.py: "phase1media-edits-<commit>"), tested before HQ sends it anything;
+    HQ keeps the address of the active one, so going back is one switch and running edits are never touched.
+
     HQ --POST--> start  (checks the job, answers at once)
                    `--> watch (tiny CPU container: tells HQ if the edit's computer dies, runs too long or fails)
                           `--> edit (GPU computer: p1m engine + Claude Code with the owner's API key, then shuts off)
 
 Costs while nothing is being edited: nothing runs. All limits are the constants below."""
+import json
 import os
 import subprocess
 import sys
@@ -21,6 +25,7 @@ WATCH_HOURS = 4            # waiting in line + every try together
 GPU = "L4"                 # 24 GB; about $0.74 an hour
 CPU, MEMORY_MB = 8.0, 32768
 RESEARCH_CPU, RESEARCH_MEMORY_MB, RESEARCH_MAX_MIN = 4.0, 16384, 35    # the daily batch of hit reels
+SMOKE_MIN = 20             # test videos of a new release: at most about 40 cents
 EDIT_MODEL = ""            # "" = Claude Code's default model for an API key
 
 REPO = "https://github.com/rorodzn-web/phase1media-engine.git"
@@ -41,16 +46,23 @@ if modal.is_local():
     DEPS_REF = _git("log", "-1", "--format=%H", "--", ":/scripts/setup_cloud.sh", ":/scripts/constraints.txt",
                     ":/pyproject.toml",
                     ":/remotion/package-lock.json")
+    RELEASE_SHA = os.environ.get("P1M_RELEASE_SHA", "")       # set by release.py: an app for this one version
+    if RELEASE_SHA and RELEASE_SHA != ENGINE_REF:
+        raise SystemExit("the files here are not the release that was asked for")
 else:
     ENGINE_REF = DEPS_REF = "HEAD"
+    RELEASE_SHA = os.environ.get("P1M_RELEASE_SHA", "")
+TAIL = f"-{RELEASE_SHA[:7]}" if RELEASE_SHA else ""
 
-app = modal.App("phase1media-edits")
+app = modal.App(f"phase1media-edits{TAIL}")
 secret = modal.Secret.from_name("p1m-claude", required_keys=["ANTHROPIC_API_KEY"])
 assets = modal.Volume.from_name("p1m-assets", create_if_missing=True)      # the owner's private sounds and fonts
 attempts = modal.Dict.from_name("p1m-attempts", create_if_missing=True)    # attempt id -> {call, since}
 
+checks = modal.Dict.from_name("p1m-release-checks", create_if_missing=True)      # commit -> its last check, for HQ
+
 light = modal.Image.debian_slim(python_version="3.12").pip_install("fastapi[standard]==0.115.6") \
-    .add_local_python_source("edit_runner")
+    .env({"P1M_RELEASE_SHA": RELEASE_SHA}).add_local_python_source("edit_runner")
 
 engine = (
     modal.Image.from_registry("ubuntu:24.04", add_python="3.12")
@@ -70,7 +82,7 @@ engine = (
     .env({
         "P1M_ENGINE_DIR": "/engine", "P1M_ASSETS_DIR": "/assets", "P1M_MAX_BUDGET_USD": str(MAX_BUDGET_USD),
         "P1M_MAX_JOB_MIN": str(MAX_JOB_MIN), "P1M_EDIT_MODEL": EDIT_MODEL,
-        "P1M_REMOTION_CONCURRENCY": str(int(CPU)),
+        "P1M_REMOTION_CONCURRENCY": str(int(CPU)), "P1M_RELEASE_SHA": RELEASE_SHA,
     })
     .add_local_python_source("edit_runner")
 )
@@ -99,34 +111,80 @@ def watch(payload: dict) -> None:
             return
         call, since = edit.spawn(payload), time.time()
         attempts[key] = {"call": call.object_id, "since": since}
-    message, reason = r.BROKE, ""
+    message, reason, refused = r.BROKE, "", None
     try:
         res = call.get(timeout=max(1, since + WATCH_HOURS * 3600 - time.time()))
         if res["ok"]:
             return
         message, reason = res["message"], res["reason"]
+        if reason == "incompatible":             # HQ picks another computer; this is not a failed edit
+            refused = {"sha": RELEASE_SHA or None, "refused": res["refused"], "problems": res["problems"]}
     except (TimeoutError, modal.exception.TimeoutError):     # our wait ran out, or Modal's own limit on the edit
         message, reason = r.TOO_LONG, "time_limit"
         call.cancel(terminate_containers=True)
     except Exception as e:  # noqa: BLE001 - the computer ran out of memory or was lost
         reason = type(e).__name__
     # If Claude already reported the failure with a clear reason, keep that one.
-    code = None if reason == "reported_failed" else r.report(payload, "failed", message)
+    code = None if reason == "reported_failed" else r.report(payload, "failed", message, **({"engine": refused} if refused else {}))
     print(f"[watch {key[:8]}] ended without a video: {reason} (HQ answered {code})")
 
 
 # HQ must send the proxy token (Modal-Key / Modal-Secret headers); Modal refuses everyone else before this runs.
 @app.function(image=light, cpu=0.125, memory=256, timeout=60, max_containers=2)
-@modal.fastapi_endpoint(method="POST", label="p1m-start-edit", requires_proxy_auth=True)
+@modal.fastapi_endpoint(method="POST", label=f"p1m-start-edit{TAIL}", requires_proxy_auth=True)
 def start(payload: dict):
     from fastapi.responses import JSONResponse
 
     import edit_runner
+    if RELEASE_SHA and payload.get("op") in ("status", "check"):       # HQ's Engine page: no edit, no Claude
+        call = health.spawn().object_id if payload["op"] == "check" else None
+        return {"ok": True, "sha": RELEASE_SHA, "check": checks.get(RELEASE_SHA), "call_id": call}
     try:
         edit_runner.check_payload(payload)
     except edit_runner.BadPayload as e:
         return JSONResponse({"error": str(e)}, status_code=400)
-    return {"ok": True, "call_id": watch.spawn(payload).object_id}
+    # HQ asking twice for the same try (a lost answer) must not start, or pay for, a second edit.
+    once = f"start:{payload['attempt']['id']}"
+    if not attempts.put(once, {"since": time.time()}, skip_if_exists=True):
+        return {"ok": True, "duplicate": True, "call_id": (attempts.get(once) or {}).get("call", "")}
+    try:
+        call = watch.spawn(payload).object_id
+    except Exception:
+        attempts.pop(once)
+        raise
+    attempts[once] = {"since": time.time(), "call": call}
+    return {"ok": True, "call_id": call}
+
+
+# What a rented computer of this release really has: commit, files, private sounds, models, graphics card. About a cent.
+@app.function(image=engine, gpu=GPU, cpu=(CPU, CPU), memory=MEMORY_MB, timeout=600, retries=0, max_containers=1,
+              volumes={"/assets": assets.read_only()})
+def health() -> dict:
+    import edit_runner as r
+    env = r.child_env({**os.environ, "ANTHROPIC_API_KEY": ""}, r.ENGINE)
+    r.install_assets(r.ASSETS, r.ENGINE)
+    ans = r.release_answer(r.ENGINE, env, "check", "--deep", "--json", *(["--expect", RELEASE_SHA] if RELEASE_SHA else []))
+    checks[RELEASE_SHA or ans.get("sha") or "unknown"] = ans
+    return ans
+
+
+# Short test videos with the real styles on a rented computer (release.py smoke). No Claude, no HQ. A few cents.
+@app.function(image=engine, gpu=GPU, cpu=(CPU, CPU), memory=MEMORY_MB, timeout=SMOKE_MIN * 60, retries=0, max_containers=1,
+              single_use_containers=True, volumes={"/assets": assets.read_only()})
+def smoke(clip: bytes | None = None, only: str = "") -> dict:
+    """clip=None: the private test clip on the volume (/smoke/clip.mp4)."""
+    import edit_runner as r
+    env = r.child_env({**os.environ, "ANTHROPIC_API_KEY": ""}, r.ENGINE)
+    r.install_assets(r.ASSETS, r.ENGINE)
+    out = Path("/tmp/smoke")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "in.mp4").write_bytes(clip or Path("/assets/smoke/clip.mp4").read_bytes())
+    p = subprocess.run(["python", "-m", "p1m.release", "smoke", str(out / "in.mp4"), "--out", str(out), "--only", only],
+                       cwd=r.ENGINE, env=env, capture_output=True, text=True)
+    files = {f.name: f.read_bytes() for f in out.iterdir() if f.name not in ("in.mp4", "clip.mp4") and f.suffix in (".mp4", ".jpg", ".json")}
+    if RELEASE_SHA and "smoke.json" in files:         # for `release.py check` on the studio PC after a run from GitHub Actions
+        checks[f"smoke:{RELEASE_SHA}"] = json.loads(files["smoke.json"])
+    return {"exit": p.returncode, "log": (p.stdout + p.stderr)[-4000:], "files": files}
 
 
 # The daily batch of hit reels (HQ auto-research): one computer, one batch at a time, no API key on it.
@@ -139,7 +197,7 @@ def measure_reels(payload: dict) -> dict:
 
 
 @app.function(image=light, cpu=0.125, memory=256, timeout=60, max_containers=2)
-@modal.fastapi_endpoint(method="POST", label="p1m-measure-reels", requires_proxy_auth=True)
+@modal.fastapi_endpoint(method="POST", label=f"p1m-measure-reels{TAIL}", requires_proxy_auth=True)
 def start_research(payload: dict):
     from fastapi.responses import JSONResponse
 
