@@ -188,11 +188,11 @@ def install_assets(store: Path, root: Path = ROOT) -> dict:
     return res
 
 
-def push_assets(store: Path, root: Path = ROOT) -> dict:
-    """This copy's library -> the private store. Never overwrites: a name is the file's own checksum."""
+def push_assets(store: Path, root: Path = ROOT, files: Path | None = None) -> dict:
+    """The library here (or in the folder `files`) -> the private store. Never overwrites: a name is the file's own checksum."""
     res: dict = {"added": 0, "kept": 0, "missing": []}
     for a in lock(root)["assets"]:
-        src, dest = root / a["path"], stored(store, a["sha256"])
+        src, dest = (files or root) / a["path"], stored(store, a["sha256"])
         if dest.is_file():
             res["kept"] += 1
         elif not src.is_file() or file_sha(src) != a["sha256"]:

@@ -208,6 +208,7 @@ def sync(sha: str, home: Path | None = None, log=print, activate: bool = True) -
         _share(rel, data)
         link(rel / ".venv", _python_env(home, rel, data, log))
         link(rel / "remotion" / "node_modules", _node_env(home, rel, data, log))
+        core.push_assets(home / "assets", rel, files=data)       # a file this release added, if it is the approved one
         got = core.install_assets(home / "assets", rel)
         if got["missing"] or got["wrong"]:
             raise SyncError("private files are not in this PC's store: " + ", ".join(got["missing"] + got["wrong"]))

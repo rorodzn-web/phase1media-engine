@@ -258,9 +258,15 @@ def test_a_release_that_fails_its_check_is_never_switched_to(eng, home, monkeypa
 
 def test_a_missing_private_sound_stops_the_switch(eng, home):
     shutil.rmtree(home / "assets")
+    sha, tap = push(eng), eng / "library/sfx/owner/tap.wav"
+    approved = tap.read_bytes()
+    tap.write_bytes(b"another sound")            # the development folder has a newer, not released one
     with pytest.raises(pc.SyncError, match="tap.wav"):
-        pc.sync(push(eng), home, log=lambda *_: None)
+        pc.sync(sha, home, log=lambda *_: None)
     assert pc.current(home) == {}
+    tap.write_bytes(approved)
+    pc.sync(sha, home, log=lambda *_: None)      # the approved file is taken from there by itself
+    assert pc.current(home)["sha"] == sha
 
 
 def test_the_launcher_restarts_for_an_update_and_goes_back_from_a_release_that_does_not_start(eng, home):
