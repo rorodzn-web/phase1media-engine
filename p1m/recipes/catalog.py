@@ -46,6 +46,7 @@ CAPTION_INFO = {
                           "single white words at the chest.", "Masks your head - slower on the cloud."),
     "custom": ("Build your own", "Pick the font pairing, colour, finish, words on screen and placement.",
                "Placements behind your head mask your head - slower on the cloud."),
+    "release_test": ("Release Test", "Test only.", None),
     "none": ("No Captions", "No words on screen (subtitle files are still delivered).", None),
 }
 

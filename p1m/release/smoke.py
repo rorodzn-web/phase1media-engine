@@ -12,6 +12,8 @@ from pathlib import Path
 SECONDS = 7.0
 BRAND = ["#E0263A", "#1FA95B"]            # colours no preset uses: seeing them proves the brand's own were taken
 CASES = {
+    "release_test": {"style": "talking_head", "captions": "release_test", "effects": [], "intensity": "light",
+                     "caption_options": {"custom_color": {"solid": "#FF00C8"}}},
     "standard": {"style": "talking_head", "captions": "behind_subject", "effects": ["subtle_zoom"], "intensity": "balanced"},
     "every_word": {"style": "talking_head", "captions": "custom", "effects": ["subtle_zoom"], "intensity": "balanced",
                    "caption_options": {"look": "gold_page", "placement": "every_word", "brand_colors": BRAND}},

@@ -76,6 +76,16 @@ def clean_lower_third(ctx: Ctx, beats: Beats, intensity: str) -> None:
                  why=f"lower-third caption: '{text}'")
 
 
+def release_test(ctx: Ctx, beats: Beats, intensity: str) -> None:
+    """TEST ONLY (branch test/release-drift, never released): loud magenta lines that no real style uses."""
+    _hide_burn_in(ctx)
+    for ln in (beats.lines if not beats.heroes else _merge_heroes(beats)):
+        text = " ".join(ctx.words[i]["text"] for i in ln).upper()
+        kit.word(ctx, text, ctx.T(ln[0]) - 0.03, line_end(ctx, ln, beats), 0.5, 0.80, min(0.12, 0.84 / max(kit.text_w(
+            text, 1.0, kit.THIN_F, 500), 1e-6)), font=kit.THIN_F, weight=500, color="#FF00C8", enter=kit.mv("blur", 0.2, blur=10),
+            exit=kit.mv("fade", 0.15, "in_cubic"), why=f"release test caption: '{text}'")
+
+
 def _merge_heroes(beats: Beats) -> list[list[int]]:
     """Clean captions have no hero tier: put hero words back into the line flow."""
     idx = sorted({i for ln in beats.lines for i in ln} | {h.word for h in beats.heroes})
@@ -111,4 +121,5 @@ PRESETS: dict[str, Callable[[Ctx, Beats, str], None]] = {
     "gold_heroes": gold_heroes,
     "clean_lower_third": clean_lower_third,
     "none": no_captions,
+    "release_test": release_test,
 }
