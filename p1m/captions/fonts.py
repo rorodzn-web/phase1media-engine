@@ -161,7 +161,8 @@ def _instance(src: Path, dst: Path, family: str, weight: int, italic: bool, axes
 # ------------------------------------------------------------------ metrics
 @lru_cache(maxsize=256)
 def _pil_font(path: str, size: int, weight: int | None = None) -> ImageFont.FreeTypeFont:
-    f = ImageFont.truetype(path, size)
+    # The same letter spacing everywhere: Linux (Modal) would pick another engine than the studio PC and place words elsewhere
+    f = ImageFont.truetype(path, size, layout_engine=ImageFont.Layout.BASIC)
     if weight is not None:
         try:
             axes = f.get_variation_axes()
