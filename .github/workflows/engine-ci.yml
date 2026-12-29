@@ -48,6 +48,7 @@ jobs:
       - name: Tests (part ${{ matrix.part }} of 3)
         shell: bash
         run: |
+          set +e                      # the names of failed tests still have to be printed
           .venv/bin/python -m pytest -q $(ls -S tests/test_*.py | awk 'NR%3==${{ matrix.part }}') 2>&1 | tee out.txt
           code=${PIPESTATUS[0]}
           grep -E '^(FAILED|ERROR) ' out.txt | head -20 | sed 's/^/::error::/' || true      # names on the run's page
