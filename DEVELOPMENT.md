@@ -1558,3 +1558,11 @@ text mode: `props.textfx = {in, hold, out, speed, accent, ink, tag, swap, seed}`
   starts the same try twice. `release.py` stages, checks and registers. GitHub Actions: `engine-ci`, `engine-release`.
 - The worker reports the version it really runs, follows HQ's active release between jobs, and hands back jobs it can't make exactly.
 - Status and what was really run: docs/RELEASES.md and the section's test list in `tests/test_release.py`, `tests/test_modal_runner.py`.
+- **Really run on 2026-12-29:** three test videos on Modal (0a0204f) and on the PC copy (578fc5c); a throwaway style that only existed on
+  branch `test/release-drift` rendered on Modal from its commit alone; a whole edit through a local HQ and the real launcher (claim, render,
+  deliver, all with the same version), with another release made active halfway: the edit finished on its own version.
+- **Found by doing so:** Remotion packages only load from a folder called `node_modules`; Modal's file list spells its field `filename`;
+  Linux measured words with another spacing engine than Windows, so captions sat slightly elsewhere on Modal (now the same one).
+- **Known, not fixed:** Every Word can put a front group over the mouth on close shots (render warning only, `p1m job captions` lets it
+  through; the same warning also fires for harmless words on a beard, so it can't simply block). Python 3.10 on the PC is no longer
+  supported from Modal's tool 1.7 on.
