@@ -14,11 +14,13 @@ from __future__ import annotations
 
 import re
 
+import numpy as np
+
 from .. import sound_rules
 from ..graphics import everyword as ew
 from . import kit
 from .beats import STOP, Beats, clean, phrase_ends
-from .context import Ctx
+from .context import COLS, ROWS, Ctx
 
 SIDES = ("bottom", "left", "left", "bottom", "right", "left", "bottom", "bottom", "left", "left")
 EXITS = ("whip_right", "genie", "whip_right", "whip_left", "whip_right", "flicker", "whip_right", "whip_left",
@@ -33,6 +35,12 @@ HOOK_ROCK = [7, -7]     # degrees over the hook word's life (measured on the ree
 ROCK = 3                # the other big words swing this far each way, in turn (owner 2026-12-27; the reel keeps them straight)
 HIDDEN = 0.34           # most of a big word the head may cover before the word moves up or to the chest
 FACE_GAP = 0.03         # front words start this far under the chin
+CLEAR = 0.03            # most of a white word the person may ever cover
+AROUND = 0.012          # white words keep this far (frame widths) from the person: the picture zooms and drifts a little
+SHRINK = (1.0, 0.92, 0.84, 0.76)     # a group that has no room above the head gets a little smaller, never less
+TUCKED = (0.04, 0.085)  # a white word beside the head still belongs to its big word: at most this far off, at least this large
+IN_SIGHT = 0.102        # a white word near the side it comes from is fully in the picture after 4 frames
+HOLD = {"pre": 0.6, "big": 0.5, "post": 0.35}      # a quick word comes in a touch early, so it is up at least this long
 MIN_ON = 0.75           # a block is up at least this long, or it joins its neighbour
 
 
@@ -194,6 +202,125 @@ def _place(ctx: Ctx, g: dict, k: float, *, big_w: float = BIG_W) -> dict:
     return out
 
 
+def _person(ctx: Ctx, a: float, b: float, heads: list) -> np.ndarray:
+    """What the person covers at some moment of a..b (ROWS x COLS): the real outline, caps and hair included; without
+    one, a block from the top of the tracker's box down, as wide as the head."""
+    m = ctx.outline(a, b)
+    if m is None:
+        m = np.zeros((ROWS, COLS), bool)
+        for h in heads:
+            x0, x1 = h.x - 0.95 * h.face_r, h.x + 0.95 * h.face_r
+            m[max(0, round(h.top * ROWS)):, max(0, round(x0 * COLS)):max(0, round(x1 * COLS))] = True
+    return m
+
+
+def _grow(m: np.ndarray) -> np.ndarray:
+    """The person with AROUND of air on every side."""
+    n = max(1, round(AROUND * COLS))
+    out = m.copy()
+    for d in range(1, n + 1):
+        out[:, d:] |= m[:, :-d]
+        out[:, :-d] |= m[:, d:]
+    wide = out.copy()
+    for d in range(1, n + 1):
+        out[:-d] |= wide[d:]
+        out[d:] |= wide[:-d]
+    return out
+
+
+def _cells(m: np.ndarray, box: tuple[float, float, float, float]) -> np.ndarray:
+    x0, x1, y0, y1 = box
+    r0, c0 = int(max(0, min(ROWS - 1, y0 * ROWS))), int(max(0, min(COLS - 1, x0 * COLS)))
+    return m[r0:max(r0 + 1, int(np.ceil(min(1.0, y1) * ROWS))), c0:max(c0 + 1, int(np.ceil(min(1.0, x1) * COLS)))]
+
+
+def _covered(m: np.ndarray, box) -> float:
+    return float(_cells(m, box).mean())
+
+
+def _ink_box(p: dict, role: str, x0: float, y: float, k: float) -> tuple[float, float, float, float]:
+    """Where the letters of one word are (x0, x1, y0, y1 in frame fractions), the big word's baseline at `y`."""
+    text, size, w, dy = p[role][:4]
+    left = x0 + (p[role][4] if role != "big" else 0.0)
+    tall = CAP if re.search(r"[A-Zbdfhklt0-9?!$%]", text) else X_H
+    foot = 0.2 if role != "big" and re.search(r"[gjpqy]", text) else 0.0
+    return left, left + w, y + dy - tall * size * k, y + dy + foot * size * k
+
+
+def _whites_clear(p: dict, x0: float, y: float, k: float, near: np.ndarray, tucked: bool) -> list[str]:
+    """The white words of a group that would be hidden at this height. One that fits beside the head moves there
+    (`tucked`: only when it stays close to its big word)."""
+    bad = []
+    for role in ("pre", "post"):
+        if role not in p:
+            continue
+        box = _ink_box(p, role, x0, y, k)
+        if _covered(near, box) <= CLEAR:
+            continue
+        cols = np.where(_cells(near, (0.0, 1.0, box[2], box[3])).any(axis=0))[0]
+        t, s, w, dy, dx = p[role]
+        e = {"size": s, "w": w, "x": x0 + dx}
+        if _beside_head(e, cols[0] / COLS, (cols[-1] + 1) / COLS, "left" if role == "pre" else "right"):
+            q = {**p, role: (t, e["size"], e["w"], dy, e["x"] - x0)}
+            off = max(e["x"] - x0 - p["big"][2], x0 - e["x"] - e["w"])
+            if tucked and (off > TUCKED[0] or e["size"] < min(s, TUCKED[1])):
+                bad.append(role)
+                continue
+            if _covered(near, _ink_box(q, role, x0, y, k)) <= CLEAR:
+                p[role] = q[role]
+                continue
+        bad.append(role)
+    return bad
+
+
+def _left(w: float) -> float:
+    return min(max(0.5 - w / 2, 0.04), 0.96 - w)
+
+
+def _behind_head(ctx: Ctx, g: dict, k: float, hm, heads: list, m: np.ndarray, lo: float):
+    """(group, baseline, white words that must go in front) for the group behind the head, or None when there is no
+    room: at face height while the big word can be read there, else above the head with only its feet covered. White
+    words are never hidden: beside the head, else the group rises, else it gets a little smaller, else the white word
+    alone goes in front of the hat or hair - never of the face."""
+    near = _grow(m)
+    fallback = None
+    for shrink, tucked in [(v, True) for v in SHRINK[:2]] + [(v, False) for v in SHRINK]:
+        p = _place(ctx, g, k)
+        if shrink < 1:
+            p = _place(ctx, g, k, big_w=p["big"][2] * shrink)
+        text, size, w = p["big"][:3]
+        x0, capy, floor = _left(w), CAP * size * k, lo - p["top"]
+        limit = 0.26 if len(text) <= 4 else HIDDEN
+        y = max(hm.face_y + capy * 0.45, floor)                # the capitals' middle at face height
+        if 1.9 * hm.face_r / max(w, 1e-6) <= limit and _covered(m, _ink_box(p, "big", x0, y, k)) <= limit:
+            q = dict(p)
+            if not _whites_clear(q, x0, y, k, near, tucked):
+                return q, y, []
+        rows = np.where(_cells(m, (x0, x0 + w, 0.0, 1.0)).any(axis=1))[0]
+        top = rows[0] / ROWS if len(rows) else min(h.top for h in heads)
+        y = top + capy * 0.25                                  # a close-up: only the feet go behind the hair
+        if y + p["top"] < lo - 0.02:
+            continue                                           # no room above
+        y = max(y, floor)
+        while True:
+            q = dict(p)
+            bad = _whites_clear(q, x0, y, k, near, tucked)
+            if not bad:
+                return q, y, []
+            if y <= floor + 1e-6:
+                break
+            y = max(floor, y - 0.004)
+        if fallback is None and not tucked:
+            fallback = q, y, bad
+    if fallback:
+        q, y, bad = fallback
+        for role in bad:
+            a, b, c, d = _ink_box(q, role, _left(q["big"][2]), y, k)
+            if any(d > h.face_y - 0.8 * h.face_r * k and a < h.x + h.face_r and b > h.x - h.face_r for h in heads):
+                return None
+    return fallback
+
+
 def _bright(ctx: Ctx, t: float, x: float, y: float, w: float, h: float) -> bool:
     from .caption_system import _on_bright
     return _on_bright(ctx, t, x, y, w, h)
@@ -222,6 +349,9 @@ def layout(ctx: Ctx, beats: Beats, opts) -> list[dict]:
     if not ctx.words:
         return []
     k = ctx.width / ctx.height
+    for m in ctx.tl.audio.music:                               # owner: the music never goes up and down around the words
+        if m.duck.enabled:
+            ctx.S("update_music", "one constant music level", music_id=m.id, steady=True)
     pairs = palette(opts)
     blocks = beats.extra.get("blocks") or auto_blocks(ctx, beats)
     blocks = [[{"pre": list(g.get("pre") or []), "big": list(g["big"]), "post": list(g.get("post") or [])} for g in b]
@@ -245,25 +375,26 @@ def layout(ctx: Ctx, beats: Beats, opts) -> list[dict]:
         if end - t0 < 0.45 and out == "genie":
             out = "whip_right"
         last = bi == len(blocks) - 1 and ctx.end - end < 0.05
-        heads = [ctx.head(t0 + (end - t0) * j / 5) for j in range(6)]
+        def seen(a: float) -> list:                            # the head all the time from a on: it moves a lot in 2 s
+            n = max(6, int((end - a) / 0.15) + 1)
+            return [ctx.head(a + (end - a) * j / (n - 1)) for j in range(n)]
+        heads = seen(t0)
         hm = ctx.head_mean(t0, end)
-        chin = max(h.face_y + h.face_r * k for h in heads)
-        head_w = 1.9 * hm.face_r
         lo, hi = max(0.10, kit.SAFE_TOP * 0.9), kit.SAFE_BOTTOM
         for gi, g in enumerate(b):
             big_text = _text(ctx, g["big"])
-            p = _place(ctx, g, k)
-            w = p["big"][2]
+            tg = max(t0, ctx.T(_first(g)) - 0.07) if gi else t0
+            chin = max(h.face_y + h.face_r * k for h in (seen(tg) if gi else heads))
             behind = gi == 0 and not (len(b) == 1 and bi % 4 == 3)
+            up_front: list[str] = []
             if behind:
-                limit = 0.26 if len(big_text) <= 4 else HIDDEN
-                capy = CAP * p["big"][1] * k
-                y = hm.face_y + capy * 0.45                    # the capitals' middle at face height
-                if head_w / max(w, 1e-6) > limit:              # a close-up: only the feet go behind the hair
-                    y = min(h.top for h in heads) + capy * 0.25
-                    if y + p["top"] < lo - 0.02:
-                        behind = False                         # no room above either: it goes in front, on the chest
-                y = max(y, lo - p["top"])
+                spot = _behind_head(ctx, g, k, hm, heads, _person(ctx, t0, end, heads), lo)
+                behind = spot is not None                      # no room: it goes in front, on the chest
+            if behind:
+                p, y, up_front = spot
+            else:
+                p = _place(ctx, g, k)
+            w = p["big"][2]
             if not behind:
                 floor = chin + FACE_GAP                        # two front groups share the chest, one above the other
                 if gi == 1 and in_front:
@@ -279,26 +410,10 @@ def layout(ctx: Ctx, beats: Beats, opts) -> list[dict]:
                 if gi == 1 and els:                            # keep off the group above
                     y = max(y, min(prev_foot - p["top"] - 0.005, hi - p["foot"]))
             prev_foot, in_front = y + p["foot"], not behind
-            x0 = min(max(0.5 - w / 2, 0.04), 0.96 - w)
-            if behind:                                         # white words don't hide behind the head
-                hl = min(h.x - 1.1 * h.face_r for h in heads)
-                hr = max(h.x + 1.1 * h.face_r for h in heads)
-                htop = min(h.top for h in heads)
-                for role in ("pre", "post"):
-                    if role not in p or y + p[role][3] <= htop + 0.004:
-                        continue
-                    t_, s_, w_, y_, dx_ = p[role]
-                    e_ = {"size": s_, "w": w_, "x": x0 + dx_}
-                    if e_["x"] + w_ <= hl or e_["x"] >= hr:
-                        continue
-                    if _beside_head(e_, hl, hr, "left" if role == "pre" else "right"):
-                        p[role] = (t_, e_["size"], e_["w"], y_, e_["x"] - x0)
-                    elif role == "post":                       # too long: the whole group rises above the head
-                        y = max(htop - y_, lo - p["top"])
+            x0 = _left(w)
             layer = "behind_subject" if behind else "foreground"
             pair = pairs[n_big % len(pairs)]
             n_big += 1
-            tg = max(t0, ctx.T(_first(g)) - 0.07) if gi else t0
             step = 0
             for role in ("pre", "big", "post"):
                 if role not in p:
@@ -307,17 +422,22 @@ def layout(ctx: Ctx, beats: Beats, opts) -> list[dict]:
                 base = y + p[role][3]
                 left = x0 + (p[role][4] if role != "big" else 0.0)
                 at = max(tg + step * STEP, ctx.T(g[role][0]) - LEAD)
-                at = min(at, max(t0, end - 0.35))
+                at = min(at, max(t0, end - HOLD[role]))
                 step += 1
                 lay = layer
                 if role == "post" and behind and base - CAP * size * k > chin:
                     lay = "foreground"                         # below the chin it may sit in front
+                if role in up_front:
+                    lay = "foreground"
                 o = off.get("pay" if role == "big" else "small") or {}
                 sc = min(o.get("s", 1.0), 0.94 / ww)
                 size, ww = size * sc, ww * sc
                 cx = min(max(left + p[role][2] / 2 + o.get("dx", 0.0), 0.03 + ww / 2), 0.97 - ww / 2)
                 cy = min(max(base - CAP / 2 * size * k + o.get("dy", 0.0), 0.05), 0.95)
                 extra: dict = {}
+                room = {"left": cx - ww / 2, "right": 1 - cx - ww / 2}.get(side)
+                if role != "big" and room is not None and room < IN_SIGHT:
+                    extra["dist"] = round(ew.SLIDE[0] * max(room, 0.02) / IN_SIGHT, 4)      # not cut off by the edge
                 if out == "genie" and not last:
                     extra["target"] = [round(x0 + w, 4), round(min(y + p["foot"] + 0.02, 0.9), 4)]
                 if role == "big" and bi == 0 and gi == 0:

@@ -24,6 +24,7 @@ from ..project import Project
 from ..render.camera import affine_for
 from ..timeline.schema import Timeline
 
+ROWS, COLS = 320, 180              # size of Ctx.outline pictures
 FALLBACK_HEAD = {"x": 0.5, "top": 0.27, "face_y": 0.36, "face_r": 0.07}
 
 
@@ -58,6 +59,7 @@ class Ctx:
     _tracks: dict[str, Any] = field(default_factory=dict)
     _src_dims: dict[str, tuple[int, int]] = field(default_factory=dict)
     _head_cache: dict[float, Head] = field(default_factory=dict)
+    _outlines: dict[str, dict] | None = None          # source -> {still number: person mask} (masking/outline.py)
 
     # ------------------------------------------------------------------ plan building
     def S(self, op: str, why: str, **args) -> dict:
@@ -108,6 +110,64 @@ class Ctx:
             self._src_dims[source] = (int(info.get("width") or self.width), int(info.get("height") or self.height))
         return self._src_dims[source]
 
+    def _mapping(self, c, src_t: float):
+        """(to_out, scale): source point (fractions) -> output point (fractions) at zoom 1, after the face lock."""
+        sw, sh = self._dims(c.source)
+        lp, fl = None, self.face_lock
+        if fl and c.source in fl["paths"]:
+            from ..analysis.facelock import lock_at
+            lp = lock_at(fl["paths"][c.source], src_t)
+        if lp is not None:              # the lock holds the nose on `at`, zoomed by the clip's base zoom
+            k = fl["zoom"].get(c.id, 1.0) * max(self.width / sw, self.height / sh)
+            return (lambda x, y: (fl["at"][0] + (x - lp[0]) * sw * k / self.width,
+                                  fl["at"][1] + (y - lp[1]) * sh * k / self.height)), k
+        m = affine_for(sw, sh, self.width, self.height, tuple(c.reframe.focus), 1.0, (0.5, 0.5), c.reframe.mode)
+        return (lambda x, y: ((m[0, 0] * x * sw + m[0, 2]) / self.width, (m[1, 1] * y * sh + m[1, 2]) / self.height)), m[0, 0]
+
+    def outline(self, a: float, b: float):
+        """Everything the person covers at some moment between timeline times a and b: a bool picture of the OUTPUT
+        frame, ROWS x COLS, at zoom 1. None when there is no graphics card, footage or track to read it from."""
+        from ..masking import outline as ol
+        if self._outlines is None:
+            self._outlines = {}
+            need: dict[str, list[float]] = {}
+            for c, s in zip(self.tl.clips, self.tl.clip_starts()):
+                n = int(c.duration * ol.FPS * 2) + 2
+                need.setdefault(c.source, []).extend(c.src_at(c.duration * i / (n - 1)) for i in range(n))
+            for sid, ts in need.items():
+                src, tr = self.tl.sources.get(sid), self._track(sid)
+                p = Path(src.proxy or src.path) if src and tr else None
+                p = p if p is None or p.is_absolute() else self.project.root / p
+                if p is None or not p.exists():
+                    continue
+                try:
+                    self._outlines[sid] = ol.outlines(p, ts, tr, self.project.dir("masks") / sid / "outline")
+                except Exception as e:  # noqa: BLE001 - the tracker's estimate still works
+                    self.notes.append(f"The person's outline couldn't be read ({type(e).__name__}: {e}); "
+                                      "the captions were placed by the face tracker.")
+        got, seen = None, set()
+        xs, ys = (np.arange(COLS) + 0.5) / COLS, (np.arange(ROWS) + 0.5) / ROWS
+        for i in range(int((b - a) * ol.FPS * 2) + 2):
+            t = min(a + i / ol.FPS / 2, b)
+            c, s = self._clip_at(t)
+            if c is None:
+                continue
+            src_t = c.src_at(max(0.0, t - s))
+            k = max(0, round(src_t * ol.FPS))
+            m = self._outlines.get(c.source, {}).get(k)
+            if m is None or (c.id, k) in seen:
+                continue
+            seen.add((c.id, k))
+            to_out, _ = self._mapping(c, src_t)
+            (x0, y0), (x1, y1) = to_out(0.0, 0.0), to_out(1.0, 1.0)
+            ix = np.floor((xs - x0) / (x1 - x0) * m.shape[1]).astype(int)
+            iy = np.floor((ys - y0) / (y1 - y0) * m.shape[0]).astype(int)
+            pic = m[np.clip(iy, 0, m.shape[0] - 1)][:, np.clip(ix, 0, m.shape[1] - 1)].copy()
+            pic[:, (ix < 0) | (ix >= m.shape[1])] = False
+            pic[(iy < 0) | (iy >= m.shape[0])] = False
+            got = pic if got is None else got | pic
+        return got
+
     def head(self, t: float) -> Head:
         key = round(t, 2)
         if key in self._head_cache:
@@ -119,31 +179,13 @@ class Ctx:
             tr = self._track(c.source)
             sub = subject_at(tr, c.src_at(max(0.0, t - s))) if tr else None
             if sub and sub.get("person"):
-                sw, sh = self._dims(c.source)
-                m = affine_for(sw, sh, self.width, self.height, tuple(c.reframe.focus), 1.0, (0.5, 0.5),
-                               c.reframe.mode)
-
-                def to_out(x, y):
-                    px = m[0, 0] * x * sw + m[0, 2]
-                    py = m[1, 1] * y * sh + m[1, 2]
-                    return px / self.width, py / self.height
-                fl = self.face_lock
-                lp = None
-                if fl and c.source in fl["paths"]:
-                    from ..analysis.facelock import lock_at
-                    lp = lock_at(fl["paths"][c.source], c.src_at(max(0.0, t - s)))
-                if lp is not None:              # the lock holds the nose on `at`, zoomed by the clip's base zoom
-                    k = fl["zoom"].get(c.id, 1.0) * max(self.width / sw, self.height / sh)
-
-                    def to_out(x, y, lp=lp, k=k):     # noqa: F811
-                        return (fl["at"][0] + (x - lp[0]) * sw * k / self.width,
-                                fl["at"][1] + (y - lp[1]) * sh * k / self.height)
-                    m = np.array([[k, 0, 0], [0, k, 0]])
+                to_out, kx = self._mapping(c, c.src_at(max(0.0, t - s)))
+                sw, _ = self._dims(c.source)
                 b = sub["person"]
                 f = sub.get("face")
                 fx, fy = to_out(f["x"], f["y"]) if f else to_out((b[0] + b[2]) / 2, b[1] + (b[3] - b[1]) * 0.12)
                 _, top = to_out(0, b[1])
-                fr = (f["r"] * sw * m[0, 0] / self.width) if f else 0.07
+                fr = (f["r"] * sw * kx / self.width) if f else 0.07
                 h = Head(float(np.clip(fx, 0, 1)), float(np.clip(top, 0, 1)), float(np.clip(fy, 0, 1)),
                          float(fr), True)
         if h is None:

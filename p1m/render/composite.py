@@ -536,6 +536,11 @@ def prepare_job(tl: Timeline, base_dir: Path, *, mode: str, w: int, h: int, reso
     for wmsg in face_overlaps(tl, face_screen) + safe_zone_issues(tl):
         report["warnings"].append(wmsg)
         log("  ! " + wmsg)
+    report["hidden_words"] = hidden_words(tl, pdir / "subject", subject_frames, fps)
+    for x in report["hidden_words"]:
+        wmsg = f"'{x['text']}' ({x['t']:.2f}s) is hidden behind the person: up to {x['share']:.0%} of it, for {x['seconds']:.1f}s"
+        report["warnings"].append(wmsg)
+        log("  ! " + wmsg)
 
     # 4. props for Remotion
     d = tl.model_dump(mode="json")
@@ -553,6 +558,47 @@ def prepare_job(tl: Timeline, base_dir: Path, *, mode: str, w: int, h: int, reso
     (JOBS_DIR / "latest.json").write_text(json.dumps(props), encoding="utf-8")  # Studio preview of the last job
     report["subject_frames"] = len(subject_frames)
     return {"props": props_path, "audio": audio, "report": report, "job": job, "frames": total, "plate_key": pkey}
+
+
+def hidden_words(tl: Timeline, subject_dir: Path, subject_frames: list[int], fps: float) -> list[dict]:
+    """Every Word captions behind the person, measured on the cutout this render uses (caps, hair, zooms and all):
+    white words that are more than 10 % covered for 0.2 s or longer, and big words more than half covered while they
+    are up. [{"id", "text", "t", "share", "seconds"}]"""
+    from ..graphics.everyword import ink, slide_at
+    k = tl.output.width / tl.output.height
+    words = []
+    for g in tl.graphics:
+        s = (g.props or {}).get("everyword") if g.type == "text" else None
+        if s and g.layer == "behind_subject":
+            w = s.get("fit") or ink(s["text"], int(s.get("weight") or 800), float(s.get("tracking", -0.07)))[1] * s["size"]
+            words.append((g, s, w, 0.7 * s["size"] * k, []))
+    have = set(subject_frames)
+    step = max(1, round(fps / 8))
+    for f in range(0, max(have, default=-1) + 1, step):
+        t = f / fps
+        up = [x for x in words if x[0].start + 0.13 <= t < x[0].end - 0.2]     # not while it flies in or out
+        if not up or f not in have:
+            continue
+        pic = cv2.imread(str(subject_dir / f"{f:06d}.png"), cv2.IMREAD_UNCHANGED)
+        if pic is None or pic.shape[2] < 4:
+            continue
+        H, W = pic.shape[:2]
+        for g, s, w, h, seen in up:
+            d = slide_at(t - g.start, g.end - g.start, s.get("dist") or 0.28)
+            dx, dy = {"left": (-d, 0), "right": (d, 0), "top": (0, -d * k)}.get(s.get("from"), (0, d * k))
+            x0, x1 = max(0.0, g.x + dx - w / 2), min(1.0, g.x + dx + w / 2)
+            y0, y1 = max(0.0, g.y + dy - h / 2), min(1.0, g.y + dy + h / 2)
+            box = pic[int(y0 * H):int(y1 * H) + 1, int(x0 * W):int(x1 * W) + 1, 3]
+            seen.append(float((box > 127).mean()) if box.size else 0.0)
+    out = []
+    for g, s, _w, _h, seen in words:
+        big = bool(s.get("light"))
+        bad = [v for v in seen if v > (0.5 if big else 0.10)]
+        secs = len(bad) * step / fps
+        if (big and len(bad) > len(seen) / 2) or (not big and secs >= 0.2):
+            out.append({"id": g.id, "text": s["text"], "t": round(g.start, 2), "share": round(max(bad), 2),
+                        "seconds": round(secs, 2)})
+    return out
 
 
 def _plate_pass(tl: Timeline, pdir: Path, *, resolve, source_info, w, h, mode, use_proxies, fps, total, intervals,

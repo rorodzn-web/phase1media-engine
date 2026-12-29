@@ -1539,3 +1539,13 @@ text mode: `props.textfx = {in, hold, out, speed, accent, ink, tag, swap, seed}`
   shirt). Fit colour-correction LUTs on frames of the originals run through `hdr_to_sdr_chain`, not on proxies or drafts.
 - Every Word tilt (2026-12-27, tested on the Legacy Membership clip): the hook word swings +7 to -7 degrees (it was only in the
   reel rebuild before), every other big word 3 degrees each way in turn (owner picked this over reel-exact), white words in front.
+- Every Word rules (2026-12-29, after the first cloud edit hid small words behind a cap; owner: "just fix the rules for the style"):
+  - `masking/outline.py` + `Ctx.outline`: SAM 2 cuts the person out of 4 stills a second before the captions are placed (about 30 s once for a
+    29 s clip on the studio PC, then cached; graphics card only, a CPU host keeps the tracker's estimate). The tracker's box cuts through caps.
+  - White words are never behind the head, hair or cap: beside it, else the group rises, else it gets up to 24 % smaller, else that word goes in
+    front of the hat or hair, never of the face. Quick words are up at least 0.35-0.6 s. A small word near its entry side travels less.
+  - `hidden_words` in the render report (measured on the real cutout); `p1m job captions` stops on those, on words the edge cuts while they come
+    in, and on ducking music (`update_music {"steady": true}`; the recipe does it for a track that is already there).
+  - Tested without rendering a video: on the real cutout of the cloud edit the old timeline shows 5 hidden words, the clipped "I'll" and the
+    ducking; the new layout shows none. The holiday promo's words come out clean without the hand-made fixes of v49. Not yet run: a full
+    render with the new rules, and Modal. The music level itself is still the editor's choice (nothing measured or approved for client edits).

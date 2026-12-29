@@ -785,7 +785,9 @@ _SFX_FIELDS = ("at", "gain_db", "fade_in", "fade_out", "pitch", "muted", "lane")
 
 
 def update_music(tl: Timeline, music_id: str, **changes: Any) -> Timeline:
-    """Move / trim / level / fade / mute a music clip, or put it on another editor lane."""
+    """Move / trim / level / fade / mute a music clip, or put it on another editor lane. steady=True keeps it at one
+    level (no ducking under the voice), steady=False ducks it again."""
+    steady = changes.pop("steady", None)
     bad = set(changes) - set(_MUSIC_FIELDS)
     if bad:
         raise P1MError(f"update_music can't change {sorted(bad)}")
@@ -794,6 +796,8 @@ def update_music(tl: Timeline, music_id: str, **changes: Any) -> Timeline:
     if m is None:
         raise P1MError(f"no music clip {music_id}")
     m.update(changes)
+    if steady is not None:
+        m["duck"]["enabled"] = not steady
     return Timeline.model_validate(d)
 
 

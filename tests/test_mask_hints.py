@@ -89,12 +89,12 @@ def test_the_newest_render_of_the_version_is_read_drafts_and_finals(tmp_path):
     import os
     from types import SimpleNamespace
 
-    from p1m.jobs.caption_check import _last_masks
+    from p1m.jobs.caption_check import _last_render
     proj = SimpleNamespace(dir=lambda d: tmp_path / d)
-    assert _last_masks(proj, 2) == []                                  # nothing rendered yet
+    assert _last_render(proj, 2) == {}                                  # nothing rendered yet
     for k, (d, v, s) in enumerate([("previews", 2, "draft"), ("exports", 2, "final"), ("previews", 3, "other")]):
         (tmp_path / d).mkdir(exist_ok=True)
         f = tmp_path / d / f"{s}.render.json"
         f.write_text(json.dumps({"timeline_version": v, "composite": {"masks": [{"source": s}]}}), encoding="utf-8")
         os.utime(f, (1000 + k, 1000 + k))
-    assert _last_masks(proj, 2) == [{"source": "final"}]
+    assert _last_render(proj, 2)["masks"] == [{"source": "final"}]
