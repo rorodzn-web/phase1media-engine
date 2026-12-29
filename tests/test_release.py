@@ -373,3 +373,12 @@ def test_the_list_of_styles_is_not_rebuilt_without_the_owners_sounds(monkeypatch
     for flag in ("--write", "--publish"):
         r = CliRunner().invoke(cli.main, ["catalog", flag])
         assert r.exit_code and "would lose the owner's sounds" in r.output
+
+
+def test_private_files_already_on_modal_are_recognised_whatever_its_tool_calls_the_field():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("modal_release", core.ROOT / "cloud/modal/release.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    assert m.names('[{"filename": "by-sha/abc", "type": "file"}]') == m.names('[{"Filename": "by-sha/abc"}]') == {"abc"}
+    assert m.names("[]") == set()
