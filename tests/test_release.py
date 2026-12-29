@@ -364,3 +364,12 @@ def test_the_right_version_number_is_not_enough_the_renderer_has_to_load(tmp_pat
     (pkg / "package.json").write_text('{"name":"@remotion/bundler","type":"module","main":"i.js"}')
     (pkg / "i.js").write_text("import 'something-that-is-not-there';")
     assert "something-that-is-not-there" in core._remotion_loads(tmp_path)[0]
+
+
+def test_the_list_of_styles_is_not_rebuilt_without_the_owners_sounds(monkeypatch):
+    from click.testing import CliRunner
+    from p1m import cli
+    monkeypatch.setattr(core, "private_sounds_missing", lambda *a: ["library/sfx/owner/tap.wav is missing"])
+    for flag in ("--write", "--publish"):
+        r = CliRunner().invoke(cli.main, ["catalog", flag])
+        assert r.exit_code and "would lose the owner's sounds" in r.output

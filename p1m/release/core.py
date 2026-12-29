@@ -229,6 +229,10 @@ def _pins(root: Path) -> list[str]:
     return [] if r.returncode == 0 else (r.stdout or r.stderr).strip().splitlines()
 
 
+def private_sounds_missing(root: Path = ROOT) -> list[str]:
+    return _files_ok(root, [a for a in lock(root)["assets"] if a["feature"] == "owner_sounds"], True)
+
+
 def _remotion_loads(root: Path) -> list[str]:
     """The right version number is not enough: the renderer has to load from this folder (about a second)."""
     try:
@@ -252,7 +256,6 @@ def probe(root: Path = ROOT, deep: bool = False) -> dict[str, list[str]]:
     """capability -> why it does NOT work here ([] = it works)."""
     lk = lock(root)
     models = {f: [m for m in lk["models"] if m["feature"] == f] for f in ("speech_model", MASKS, OUTLINE)}
-    sounds = [a for a in lk["assets"] if a["feature"] == "owner_sounds"]
     pins = _pins(root)
     want = _read(root, "remotion/package-lock.json")["packages"]["node_modules/remotion"]["version"]
     try:
@@ -266,7 +269,7 @@ def probe(root: Path = ROOT, deep: bool = False) -> dict[str, list[str]]:
         "remotion": _remotion_loads(root) if have == want else
                     [f"remotion {want} is needed, here: {have or 'not installed'}"],
         # sounds are small and are what drifted before: always checked in full
-        "owner_sounds": _files_ok(root, sounds, True),
+        "owner_sounds": private_sounds_missing(root),
         "speech_model": _files_ok(root, models["speech_model"], deep),
         MASKS: gpu + _files_ok(root, models[MASKS], deep),
         OUTLINE: gpu + _files_ok(root, models[OUTLINE], deep),

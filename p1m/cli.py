@@ -1131,6 +1131,9 @@ def worker(once, dry_run) -> None:
 def catalog(write, publish, force, dry_run) -> None:
     """List the Editor app's option catalog (styles, caption styles, effects, intensity)."""
     from .recipes.catalog import catalog as build_catalog
+    from .release import core
+    if (write or publish) and (bad := core.private_sounds_missing()):
+        raise click.ClickException("the list would lose the owner's sounds, they are not in this folder: " + "; ".join(bad[:3]))
     cat = build_catalog()
     if write:
         p = write_json(ENGINE_ROOT / "catalog" / "options.json", cat)
