@@ -6,6 +6,19 @@
 param([Parameter(Mandatory)][string]$Data, [string]$RuntimeHome = "", [string]$Sha = "",
       [string]$Repo = "https://github.com/rorodzn-web/phase1media-engine.git", [switch]$Install)
 $ErrorActionPreference = "Stop"
+# Windows ends the task but not the worker it started, and that one keeps the log file open. An edit that is rendering is never stopped.
+function Stop-OldWorker {
+    $all = Get-CimInstance Win32_Process
+    $own = @($all | Where-Object { $_.Name -match '^(python|p1m|cmd|conhost)\.exe$' -and
+        $_.CommandLine -match 'p1m\.exe"? +worker|p1m\.cli worker|p1m\.release\.pc ' })
+    $ids = @($own | ForEach-Object { $_.ProcessId })
+    if (@($all | Where-Object { $_.ParentProcessId -in $ids -and $_.ProcessId -notin $ids -and $_.Name -ne 'conhost.exe' }).Count) {
+        throw "the render worker is making a video: try again when it is done"
+    }
+    Stop-ScheduledTask -TaskName "Phase1Media render worker" -ErrorAction SilentlyContinue
+    foreach ($i in $ids) { Stop-Process -Id $i -Force -ErrorAction SilentlyContinue }
+    if ($ids) { Start-Sleep -Seconds 1 }
+}
 $engine = Split-Path -Parent $PSScriptRoot
 if (-not $RuntimeHome) { $RuntimeHome = Join-Path (Split-Path -Parent $Data) "engine-runtime" }
 $py = Join-Path $Data ".venv\Scripts\python.exe"
@@ -33,7 +46,7 @@ if ($Install) {
     $trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
     $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
         -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit ([TimeSpan]::Zero)
-    Stop-ScheduledTask -TaskName "Phase1Media render worker" -ErrorAction SilentlyContinue
+    Stop-OldWorker
     Register-ScheduledTask -TaskName "Phase1Media render worker" -Action $action -Trigger $trigger -Settings $settings `
         -Description "Phase1Media: render edit jobs on this PC with the released engine" -Force | Out-Null
     Start-ScheduledTask -TaskName "Phase1Media render worker"

@@ -1566,3 +1566,7 @@ text mode: `props.textfx = {in, hold, out, speed, accent, ink, tag, swap, seed}`
 - **Known, not fixed:** Every Word can put a front group over the mouth on close shots (render warning only, `p1m job captions` lets it
   through; the same warning also fires for harmless words on a beard, so it can't simply block). Python 3.10 on the PC is no longer
   supported from Modal's tool 1.7 on.
+- **Live since 2026-12-29:** release `engine-2026.12.29-1` (`771111c`) is active in HQ; tables 0032, HQ `a3f7e6d`, PC worker on `engine-runtime`.
+  Way back: HQ > Editor > Settings > "Switch releases off"; PC: `scripts\install_worker_task.ps1` in the development folder.
+- Learned in the rollout: Windows ends the scheduled task but not the worker it started, which keeps the log locked, so the new one can't
+  start. Both install scripts now end an idle leftover worker and refuse while a video is being made.

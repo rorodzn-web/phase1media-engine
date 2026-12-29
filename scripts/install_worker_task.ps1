@@ -9,6 +9,19 @@
 # standalone Claude Code CLI (`claude setup-token`).
 param([switch]$Visible)
 $ErrorActionPreference = "Stop"
+# Windows ends the task but not the worker it started, and that one keeps the log file open. An edit that is rendering is never stopped.
+function Stop-OldWorker {
+    $all = Get-CimInstance Win32_Process
+    $own = @($all | Where-Object { $_.Name -match '^(python|p1m|cmd|conhost)\.exe$' -and
+        $_.CommandLine -match 'p1m\.exe"? +worker|p1m\.cli worker|p1m\.release\.pc ' })
+    $ids = @($own | ForEach-Object { $_.ProcessId })
+    if (@($all | Where-Object { $_.ParentProcessId -in $ids -and $_.ProcessId -notin $ids -and $_.Name -ne 'conhost.exe' }).Count) {
+        throw "the render worker is making a video: try again when it is done"
+    }
+    Stop-ScheduledTask -TaskName "Phase1Media render worker" -ErrorAction SilentlyContinue
+    foreach ($i in $ids) { Stop-Process -Id $i -Force -ErrorAction SilentlyContinue }
+    if ($ids) { Start-Sleep -Seconds 1 }
+}
 $engine = Split-Path -Parent $PSScriptRoot
 $exe = Join-Path $engine ".venv\Scripts\p1m.exe"
 if (-not (Test-Path $exe)) { throw "p1m not found at $exe" }
@@ -27,7 +40,7 @@ if ($Visible) {
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
     -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit ([TimeSpan]::Zero)
-Stop-ScheduledTask -TaskName "Phase1Media render worker" -ErrorAction SilentlyContinue
+Stop-OldWorker
 Register-ScheduledTask -TaskName "Phase1Media render worker" -Action $action -Trigger $trigger -Settings $settings `
     -Description "Phase1Media Editor: render edit jobs on this PC (p1m worker)" -Force | Out-Null
 Start-ScheduledTask -TaskName "Phase1Media render worker"
