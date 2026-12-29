@@ -10,7 +10,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "8c36ba2d6101"
+   "version": "dcdbe0ec0a25"
   },
   "bold_pop": {
    "requires": [
@@ -20,7 +20,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "c93eb7e0d93e"
+   "version": "6f8437b83ad2"
   },
   "clean_lower_third": {
    "requires": [
@@ -30,7 +30,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "90debb8e0f83"
+   "version": "a8f1ed6e6a0b"
   },
   "custom": {
    "requires": [
@@ -40,7 +40,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "7d17827aa38d"
+   "version": "95c0e628cb0f"
   },
   "editorial_serif": {
    "requires": [
@@ -51,7 +51,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "3083906e6bb3"
+   "version": "32a8294945b6"
   },
   "gold_dusk_lockups": {
    "requires": [
@@ -62,7 +62,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "0af30ab47907"
+   "version": "46380b1a4a3a"
   },
   "gold_heroes": {
    "requires": [
@@ -73,7 +73,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "1fdcd2bfe17e"
+   "version": "9b49f409de68"
   },
   "none": {
    "requires": [
@@ -83,7 +83,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "b5b58cf90184"
+   "version": "4d6758d8993d"
   },
   "property_hero": {
    "requires": [
@@ -94,7 +94,17 @@
     "remotion",
     "speech_model"
    ],
-   "version": "1fee079ff429"
+   "version": "f8a36cd9af5c"
+  },
+  "release_test": {
+   "requires": [
+    "ffmpeg",
+    "libraries",
+    "owner_sounds",
+    "remotion",
+    "speech_model"
+   ],
+   "version": "0c00878c57a3"
   },
   "swiss_typed": {
    "requires": [
@@ -104,7 +114,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "4a00e1b0f880"
+   "version": "9bf13230fa0a"
   }
  },
  "captions_default": {
@@ -240,7 +250,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "c6c2d7b8ef2b"
+   "version": "5b1d1dae1c82"
   },
   "all_behind": {
    "requires": [
@@ -251,7 +261,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "d6e9c889906f"
+   "version": "14fa11945972"
   },
   "behind_chest": {
    "requires": [
@@ -262,7 +272,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "b5ba12dd0a50"
+   "version": "760195f9fc61"
   },
   "centered": {
    "requires": [
@@ -272,7 +282,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "9aa055e2880f"
+   "version": "d16c168966cf"
   },
   "every_word": {
    "requires": [
@@ -284,7 +294,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "25a696f859cf"
+   "version": "059963bdfcda"
   },
   "headroom": {
    "requires": [
@@ -295,7 +305,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "99145203be29"
+   "version": "dc83f954852f"
   },
   "hook_title": {
    "requires": [
@@ -305,7 +315,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "60a2f77376fa"
+   "version": "b4aeda7c24d9"
   },
   "kinetic": {
    "requires": [
@@ -315,7 +325,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "b9bf61aa5a71"
+   "version": "540c15527179"
   },
   "letterbox": {
    "requires": [
@@ -325,7 +335,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "60fdd8c6b42a"
+   "version": "2960480c6e43"
   },
   "lower_third": {
    "requires": [
@@ -335,7 +345,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "3d34548c9955"
+   "version": "e1800c244b51"
   },
   "overlap": {
    "requires": [
@@ -346,7 +356,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "392fe6bc5669"
+   "version": "834e81a4a4de"
   },
   "sandwich": {
    "requires": [
@@ -357,7 +367,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "1d1153c1409e"
+   "version": "3ad0bf647396"
   },
   "split_card": {
    "requires": [
@@ -367,7 +377,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "d82c6b9a3998"
+   "version": "aa5457e0719d"
   },
   "stacked": {
    "requires": [
@@ -378,7 +388,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "02f9ba6081eb"
+   "version": "1751cb20112a"
   },
   "under_speaker": {
    "requires": [
@@ -388,7 +398,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "9095a5ae1928"
+   "version": "1ffbe8bb6abb"
   },
   "upper_third": {
    "requires": [
@@ -398,7 +408,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "75a60310803a"
+   "version": "2497ff6dc48d"
   },
   "walk_in": {
    "requires": [
@@ -409,7 +419,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "5a0d8748f12b"
+   "version": "8d517cba3002"
   }
  },
  "remotion": "8fa6e76b78db",
@@ -492,7 +502,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "682c7660e362"
+   "version": "8bc6e8f5ae5d"
   }
  },
  "text_animations": []

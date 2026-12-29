@@ -14,7 +14,8 @@
         "gold_heroes",
         "clean_lower_third",
         "custom",
-        "none"
+        "none",
+        "release_test"
       ],
       "captions_locked": false,
       "effects_default": [
@@ -274,6 +275,20 @@
         "poster": "previews/captions/none.jpg",
         "loop": "previews/captions/none.mp4",
         "loop_webm": "previews/captions/none.webm"
+      }
+    },
+    {
+      "id": "release_test",
+      "label": "Release Test",
+      "blurb": "Test only.",
+      "cost_note": null,
+      "styles": [
+        "talking_head"
+      ],
+      "preview": {
+        "poster": "previews/captions/release_test.jpg",
+        "loop": "previews/captions/release_test.mp4",
+        "loop_webm": "previews/captions/release_test.webm"
       }
     },
     {
