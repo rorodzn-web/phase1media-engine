@@ -118,7 +118,7 @@ def run(clip: Path, out: Path, only: list[str], root: Path) -> int:
     def p1m(*a: str) -> str:
         r = subprocess.run([*exe, *a], cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode:
-            raise RuntimeError(f"p1m {a[0]}: {(r.stdout + r.stderr)[-600:]}")
+            raise RuntimeError(f"p1m {a[0]}: {core.why(r.stderr or r.stdout)}")
         return r.stdout
 
     t0 = time.time()

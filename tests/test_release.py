@@ -343,3 +343,24 @@ def test_a_job_for_an_older_installed_release_runs_there_and_others_are_handed_b
     assert worker.release_for(SimpleNamespace(raw={}, slug="x"))[1] == {}
     assert worker.release_for(SimpleNamespace(raw={"engine": {"sha": "c" * 40}}, slug="x"))[0] is None
     assert back == [("failed", "wrong_version")]
+
+
+def test_a_failed_check_says_what_went_wrong_not_where_in_the_stack():
+    node = """node:internal/modules/run_main:107
+    const err = new Error(message);
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'react' imported from Z:/x/index.js
+    at packageResolve (node:internal/modules/esm/resolve:859:18)
+  code: 'ERR_MODULE_NOT_FOUND'"""
+    assert core.why(node).startswith("Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'react'")
+    assert core.why("all fine until it stopped") == "all fine until it stopped"
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node")
+def test_the_right_version_number_is_not_enough_the_renderer_has_to_load(tmp_path):
+    pkg = tmp_path / "remotion/node_modules/@remotion/bundler"
+    pkg.mkdir(parents=True)
+    (pkg / "package.json").write_text('{"name":"@remotion/bundler","type":"module","main":"i.js"}')
+    (pkg / "i.js").write_text("import 'something-that-is-not-there';")
+    assert "something-that-is-not-there" in core._remotion_loads(tmp_path)[0]

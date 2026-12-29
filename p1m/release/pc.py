@@ -3,7 +3,7 @@
     engine-runtime/
       repo.git/              its own clone of GitHub
       assets/by-sha/         private sounds and fonts, by checksum
-      envs/<key>/            Python libraries, one folder per pinned list      node/<key>/  same for Remotion
+      envs/<key>/            Python libraries, one folder per pinned list      node/<key>/node_modules/  same for Remotion
       releases/<sha12>/      one folder per release; never changed once `.ready` is written
       current.json           which release new jobs use; replaced in one step, only after the new one passed its check
       runtime.json           {"data": <folder with projects/, jobs/, models/>, "repo": <url>}
@@ -142,7 +142,7 @@ def _python_env(home: Path, rel: Path, data: Path, log) -> Path:
 
 def _node_env(home: Path, rel: Path, data: Path, log) -> Path:
     key = core.file_sha(rel / "remotion/package-lock.json", text=True)[:12]
-    node = home / "node" / key
+    node = home / "node" / key / "node_modules"       # packages only find each other in a folder with this name
     if node.is_dir():
         return node
     if core.file_sha(data / "remotion/package-lock.json", text=True)[:12] != key:

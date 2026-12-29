@@ -229,6 +229,25 @@ def _pins(root: Path) -> list[str]:
     return [] if r.returncode == 0 else (r.stdout or r.stderr).strip().splitlines()
 
 
+def _remotion_loads(root: Path) -> list[str]:
+    """The right version number is not enough: the renderer has to load from this folder (about a second)."""
+    try:
+        r = subprocess.run(["node", "--input-type=module", "-e",
+                            "await import('@remotion/bundler'); await import('@remotion/renderer'); process.exit(0)"],
+                           cwd=root / "remotion", capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return [f"the renderer does not load: {type(e).__name__}"]
+    return [f"the renderer does not load: {why(r.stderr, 160)}"] if r.returncode else []
+
+
+def why(text: str, size: int = 400) -> str:
+    """The line that says what went wrong, not the end of a stack trace."""
+    rows = [x.strip() for x in text.splitlines()]
+    lines = [x for x in rows if re.match(r"\w*(Error|Exception)\b", x)] or \
+            [x for x in rows if re.search(r"error|cannot find|not found|failed", x, re.I) and not x.startswith("at ")]
+    return (lines[0] if lines else text.strip()[-size:])[:size]
+
+
 def probe(root: Path = ROOT, deep: bool = False) -> dict[str, list[str]]:
     """capability -> why it does NOT work here ([] = it works)."""
     lk = lock(root)
@@ -244,7 +263,8 @@ def probe(root: Path = ROOT, deep: bool = False) -> dict[str, list[str]]:
     return {
         "ffmpeg": [p for p in pins if p.startswith("ffmpeg")],
         "libraries": [p for p in pins if not p.startswith("ffmpeg")],
-        "remotion": [] if have == want else [f"remotion {want} is needed, here: {have or 'not installed'}"],
+        "remotion": _remotion_loads(root) if have == want else
+                    [f"remotion {want} is needed, here: {have or 'not installed'}"],
         # sounds are small and are what drifted before: always checked in full
         "owner_sounds": _files_ok(root, sounds, True),
         "speech_model": _files_ok(root, models["speech_model"], deep),
