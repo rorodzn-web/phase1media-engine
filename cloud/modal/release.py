@@ -54,10 +54,15 @@ def ready_commit() -> str:
     return sha
 
 
+def names(listing: str) -> set[str]:
+    """File names in Modal's own list. Its tool has written both `Filename` and `filename`."""
+    return {Path({k.lower(): v for k, v in x.items()}["filename"]).name for x in json.loads(listing)}
+
+
 def push_private_files() -> None:
     """New private files only, each under its checksum: what an older release uses is never replaced."""
     try:
-        have = {Path(x["Filename"]).name for x in json.loads(modal("volume", "ls", "p1m-assets", "/by-sha", "--json"))}
+        have = names(modal("volume", "ls", "p1m-assets", "/by-sha", "--json"))
     except SystemExit:
         have = set()
     for a in core.lock(ROOT)["assets"]:
@@ -123,6 +128,8 @@ def stage(clip: Path | None, only: str) -> None:
     print(f"  test videos: {d}")
     if not smoke.get("ok"):
         raise SystemExit("The test videos did not pass. Nothing changed for clients.")
+    if only:
+        print("  only some test videos were made: HQ takes a release with all of them")
 
 
 def register(previews: Path) -> None:
