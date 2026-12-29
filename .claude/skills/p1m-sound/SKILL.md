@@ -55,6 +55,8 @@ When the owner rejects a sound, **don't swap in your own pick**. Build an auditi
 - Music:
   - only with `license` text (`p1m plan --music f --music-license "…"`);
   - ducks under dialogue (default 10 dB; reels 12–15 dB);
+  - **not in Every Word**: one constant level there (`update_music {"music_id","steady":true}`), the owner dislikes music
+    that goes up and down around the words;
   - `set_music_gain`.
   - No AI or stock music without a verified licence, and no paid music services.
 - Loudness: the export normalises to −14 LUFS with a −1 dBTP ceiling (`export.loudness_lufs`,

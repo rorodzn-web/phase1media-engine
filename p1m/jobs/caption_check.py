@@ -65,11 +65,17 @@ def check_captions(tl: Timeline, transcripts: dict[str, dict] | None = None) -> 
     for g in tl.graphics:                                  # Every Word: its tucked, overlapping words are the style
         ew = (g.props or {}).get("everyword") if g.type == "text" else None
         if ew:
-            from ..graphics.everyword import ink
+            from ..graphics.everyword import ink, slide_at
             w = ew.get("fit") or ink(ew["text"], int(ew.get("weight") or 800), float(ew.get("tracking", -0.07)))[1] * ew["size"]
             h = 0.7 * ew["size"] * tl.output.width / tl.output.height
             if g.x - w / 2 < -0.005 or g.x + w / 2 > 1.005 or g.y - h / 2 < -0.005 or g.y + h / 2 > 1.005:
                 add("clipped", g.start, f"{ew['text']}@{g.start}", f"'{ew['text']}' runs past the edge of the frame")
+            elif ew.get("from") in ("left", "right"):          # still cut by the edge when it can be read (0.2 s in)
+                d = slide_at(0.2, g.end - g.start, ew.get("dist") or 0.28)
+                if (d - (g.x - w / 2) if ew["from"] == "left" else g.x + w / 2 + d - 1) > 0.012:
+                    add("clipped", g.start, f"{ew['text']}@{g.start}:comes in",
+                        f"'{ew['text']}' is cut off by the frame edge while it comes in: move it away from the edge, or "
+                        "give it a smaller `dist`")
             if g.end - g.start < 0.3:
                 add("short", g.start, f"{ew['text']}@{g.start}", f"'{ew['text']}' is on screen for only {g.end - g.start:.2f}s")
     boxes = _boxes(tl)
@@ -145,15 +151,33 @@ def check_cutouts(tl: Timeline, masks: list[dict]) -> list[dict]:
     return out
 
 
-def _last_masks(proj, version: int) -> list[dict]:
-    """Mask notes of the newest render of this timeline version ([] when it has not been rendered yet)."""
+def check_hidden(tl: Timeline, hidden: list[dict]) -> list[dict]:
+    """Every Word captions the render found behind the person (`hidden_words` in the render report)."""
+    ids = {g.id for g in tl.graphics}
+    return [{"key": f"hidden:{h['text']}@{h['t']}", "t": h["t"], "what":
+             f"'{h['text']}' is hidden behind the person (up to {h['share']:.0%} of it, for {h['seconds']:.1f}s): move it up "
+             "or beside the head, or put it in front where it doesn't cover the face"} for h in hidden if h["id"] in ids]
+
+
+def check_music(tl: Timeline) -> list[dict]:
+    """Every Word keeps the music at one level (owner, 2026-12-27: no music going up and down around the words)."""
+    if not any("everyword" in (g.props or {}) for g in tl.graphics):
+        return []
+    return [{"key": f"music:{m.id}", "t": round(m.start, 2), "what":
+             f"the music '{m.id}' goes down under the voice and comes back up: keep it at one level with `p1m timeline "
+             f"apply <project> update_music '{{\"music_id\":\"{m.id}\",\"steady\":true}}'`"}
+            for m in tl.audio.music if m.duck.enabled and m.duck.depth_db > 0 and not m.muted]
+
+
+def _last_render(proj, version: int) -> dict:
+    """What the newest render of this timeline version found ({} when it has not been rendered yet)."""
     from ..util import read_json
     files = [f for d in ("previews", "exports") for f in Path(proj.dir(d)).glob("*.render.json")]
     for f in sorted(files, key=lambda p: p.stat().st_mtime, reverse=True):
         r = read_json(f)
         if r.get("timeline_version") == version:
-            return (r.get("composite") or {}).get("masks") or []
-    return []
+            return r.get("composite") or {}
+    return {}
 
 
 def _accepted_file(project_id: str) -> Path:
@@ -173,7 +197,9 @@ def open_problems(project_id: str) -> list[dict]:
     f = _accepted_file(project_id)
     ok = set(json.loads(f.read_text(encoding="utf-8"))) if f.exists() else set()
     tl = TimelineStore(proj).load()
-    probs = check_captions(tl, trs) + check_cutouts(tl, _last_masks(proj, tl.version))
+    seen = _last_render(proj, tl.version)
+    probs = (check_captions(tl, trs) + check_cutouts(tl, seen.get("masks") or []) +
+             check_hidden(tl, seen.get("hidden_words") or []) + check_music(tl))
     return [p for p in sorted(probs, key=lambda p: p["t"]) if p["key"] not in ok]
 
 

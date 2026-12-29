@@ -23,6 +23,24 @@ REEL = {"pink": ("#F69FAA", "#EA1F40"), "green": ("#18FF09", "#12F07A"), "blue":
 MIN_LUMA = 0.50      # the light tone is at least this bright, so any brand colour reads on a dark picture
 
 
+# EveryWord.tsx slideAt: how far a word still has to travel k frames (30 a second) after it appears, in frame widths
+SLIDE = (0.28, 0.2, 0.154, 0.124, 0.102, 0.085, 0.072, 0.061, 0.052, 0.043, 0.037, 0.031, 0.026, 0.0215, 0.0175, 0.0145,
+         0.0115, 0.009, 0.0065, 0.0042, 0.002, 0.0)
+
+
+def slide_at(t: float, life: float, dist: float = SLIDE[0]) -> float:
+    """Travel left (frame widths, on the side the word comes from) `t` seconds after it appeared."""
+    k0, g = t * 30, dist / SLIDE[0]
+    k = k0 if k0 <= 6 else 6 + (k0 - 6) * 15 / (max(17.0, life * 24) - 6)
+    n = len(SLIDE) - 1
+    if k <= 0:
+        return dist
+    if k >= n:
+        return -min(14.0, k - n) * 0.0018
+    i = int(k)
+    return g * (SLIDE[i] + (SLIDE[i + 1] - SLIDE[i]) * (k - i))
+
+
 def _rgb(h: str) -> tuple[float, float, float]:
     h = h.strip().lstrip("#")
     if len(h) == 3:
