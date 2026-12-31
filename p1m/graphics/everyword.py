@@ -113,13 +113,17 @@ def curve(light: str, deep: str) -> str:
 
 
 @lru_cache(maxsize=512)
-def ink(text: str, weight: int = 800, tracking: float = TRACKING, font: str = FONT) -> tuple[float, float]:
-    """(left overhang, ink width) of a word in ems, with tracking, as the renderer draws it."""
+def ink(text: str, weight: int = 800, tracking: float = TRACKING, exact: bool = False, font: str = FONT) -> tuple[float, float]:
+    """(left overhang, ink width) of a word in ems, with tracking, as the renderer draws it. The width includes the air after the
+    last letter, which makes a lone "I" far too tall; `exact` leaves it out (Glass; Every Word keeps the sizes the owner approved)."""
     from ..captions.fonts import _pil_font, resolve
     f = resolve(font, weight)
     if not f:
         return 0.0, len(text) * 0.55
-    b = _pil_font(f["path"], 1000, weight if f["variable"] else None).getbbox(text)
+    pen = _pil_font(f["path"], 1000, weight if f["variable"] else None)
+    b = pen.getbbox(text)
+    if exact and (m := pen.getmask(text).getbbox()):
+        return b[0] / 1000, (m[2] - m[0]) / 1000 + tracking * (len(text) - 1)
     return b[0] / 1000, (b[2] - b[0]) / 1000 + tracking * (len(text) - 1)
 
 

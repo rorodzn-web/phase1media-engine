@@ -15,6 +15,7 @@ from p1m.recipes.glass import _box, _call, free_space
 from p1m.timeline.schema import Element, Timeline
 from p1m.recipes.beats import load_beats
 from p1m.recipes.caption_system import custom
+from p1m.recipes.caption_system import Options
 from p1m.recipes.context import Ctx
 from p1m.timeline.batch import apply_batch
 from tests.test_caption_system import _els, _Proj, _run
@@ -227,3 +228,56 @@ def test_moving_light_is_checked():
     for bad in ({"from": [.5, .55]}, {"from": [.5, .5], "to": [.5, .4], "strength": 3}, {"from": [.5, .5], "to": [.5, .4], "flare": 1}):
         with pytest.raises(ValueError):
             word("a", "real", 0, 1, rays=bad, **kw)
+
+
+def test_every_edit_opens_with_the_moving_light(tmp_path):
+    from p1m.recipes import glass
+    from p1m.recipes.beats import Beats
+    ctx = _talk(tmp_path, "this holiday season share the gift of confidence with every family you love")
+    lit = [e for e in _words(ctx) if "rays" in e["props"]["everyword"]]
+    assert len(lit) == 1 and lit[0]["start"] < 1.0 and lit[0]["props"]["everyword"].get("light")
+    x, y = 0.5, 0.45
+    up, wide, face = glass.rays_for(x, y), glass.rays_for(x, y, 0.05, behind=True), glass.rays_for(x, y, near_face=True)
+    assert up["from"][1] > y > up["to"][1]                     # rises from below the word to just past its line
+    assert wide["from"][1] > wide["to"][1] > y                 # behind the head it stops just under it
+    assert face["from"][1] < face["to"][1] < y                 # close under a face it comes from above: rays go down
+    assert glass.rays_for(x, y, bright=False, size=0.4)["strength"] == 0.4 and "strength" not in up       # big letters, dark wall
+    none = Beats(lines=[], heroes=[], extra={"rays": []})
+    assert not [e for e in glass.layout(ctx, none, Options.from_dict(OPTS)) if "rays" in (e["props"].get("everyword") or {})]
+
+
+def test_in_a_close_shot_the_groups_take_turns(tmp_path, monkeypatch):
+    """Owner's rule: no words on top of each other. With the chin low there is only room for one group."""
+    from p1m.recipes.context import Ctx, Head
+    text = "if you do not lose customers your business will not stop growing and you can sleep well at night"
+
+    def together(face_y, r):
+        h = Head(x=0.5, top=0.05, face_y=face_y, face_r=r, tracked=True)
+        monkeypatch.setattr(Ctx, "head", lambda self, t: h)
+        monkeypatch.setattr(Ctx, "head_mean", lambda self, a, b: h)
+        ctx = _talk(tmp_path, text)
+        big = [e for e in _words(ctx) if e["props"]["everyword"]["size"] > 0.14]
+        k, n = 1080 / 1920, 0
+        for i, a in enumerate(big):
+            for b in big[i + 1:]:
+                if min(a["end"], b["end"]) - max(a["start"], b["start"]) > 0.12:
+                    p, q = _box(a, k), _box(b, k)
+                    n += min(p[1], q[1]) - max(p[0], q[0]) > 0 and min(p[3], q[3]) - max(p[2], q[2]) > 0.05
+        said = [w["text"] for w in ctx.words]
+        assert sum(len(e["props"]["everyword"]["text"].split()) for e in _words(ctx)) == len(said)      # none lost
+        return n
+    assert together(0.42, 0.22) == 0 and together(0.25, 0.12) == 0
+    from p1m.recipes import glass
+    monkeypatch.setattr(glass, "_one_by_one", lambda ctx, blocks, *a: blocks)
+    assert together(0.42, 0.22) > 0                            # what it looked like before
+
+
+def test_a_one_letter_word_is_as_tall_as_its_neighbours():
+    """The renderer sets the size from the letters' real width; "I" was measured with the air around it and drawn as a tall bar."""
+    from p1m.captions.fonts import _pil_font, resolve
+    for t in ("I", "a", "it", "sold", "$50"):
+        for w in (look.THIN, look.BOLD):
+            f = resolve(ew.FONT, w)
+            m = _pil_font(f["path"], 1000, w if f["variable"] else None).getmask(t).getbbox()
+            real = (m[2] - m[0]) / 1000 + look.TRACKING * (len(t) - 1)
+            assert ew.ink(t, w, look.TRACKING, True)[1] == pytest.approx(real, abs=0.004)

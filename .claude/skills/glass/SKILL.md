@@ -49,8 +49,12 @@ The reel has it once, on "real estate" in the first line. The letters themselves
 the words to just past their line, so the rays swing down until they lie flat. **Never a lens flare or a streak** (owner,
 2026-12-31: a flare is wrong, and an earlier ray effect of ours was too strong). `props.everyword.rays`:
 `{"from": [x, y], "to": [x, y], "strength": 1}`, the light's place in frame fractions: about 0.08 of the height below the
-word, ending 0.02 above its middle, near the middle of the line. Strength 1 is the reel's own; don't go above it. Give each
-word of the pair the same path; the light takes the word's colour. Not automatic: only when asked.
+word, ending 0.02 above its middle, near the middle of the line. Strength 1 is the reel's own; don't go above it. The
+light takes the word's colour. **Every Glass edit opens with it** (owner, 2026-12-31): the recipe puts it on the first big
+word. By hand: `beats.extra` `"rays": [word indexes]`, `[]` = none. Not on later words unless asked. Close under a face it
+comes from above, so it never washes over the face; big letters on a dark picture get less of it.
+**Close shots:** two groups that don't both fit under the chin take turns, or become one when the first is too quick to read.
+A word never shows more than about 0.6 s before it is said.
 
 ## 3. Sounds
 Owner likes the reel's caption sounds. `sound_rules.GLASS`: our own CC0 synths, matched to the reel band by band.

@@ -7,6 +7,7 @@
   one word   now and then a quick connecting line runs as single white words on the chest, cut or flying past
   holograms  a glass object or light graphic for a word that names it (graphics/hologram.py), in the largest free space
              beside or above the person. That line's captions then stay on the chest, so the space is free.
+  light      the first big word throws soft rays from a light that rises behind it (owner, 2026-12-31: on every opening)
   sounds     the style's own (sound_rules.GLASS)
 
 Always flat: no tilt, no perspective (owner, 2026-12-31). By hand: `beats.extra`
@@ -14,7 +15,8 @@ Always flat: no tilt, no perspective (owner, 2026-12-31). By hand: `beats.extra`
   "single"      [block numbers] shown one word at a time ([] = none)
   "colors"      {word index: "red" | "green" | "aqua" | ...}
   "holograms"   [{"word": 9, "kind": "object", "name": "gift", "tone": "ice", "label": "", "until": 4.2,
-                  "x": .., "y": .., "w": ..}, ...] (only word is needed with name or kind; [] = none)"""
+                  "x": .., "y": .., "w": ..}, ...] (only word is needed with name or kind; [] = none)
+  "rays"        [word indexes] of the big words that get the moving light ([] = none)"""
 from __future__ import annotations
 
 import re
@@ -36,6 +38,7 @@ EXITS = ("blink", "whip_right", "shrink", "whip_left", "fade", "whip_up", "blink
 STEP = 1.5 / 30          # the words of a group fly in this far apart
 EARLY = 0.10             # a group starts this long before its first word is said
 TOGETHER = 0.6           # a second group said within this time comes in with the first
+ROOM_W = 0.62            # two groups share the chest only when their big words can stay at least this wide
 LAND = 0.23              # the whoomp lands as the group settles
 SINGLE_EVERY = 4         # at least this many blocks from one single-word line to the next
 SINGLE_MIN = 0.2         # a single word shorter than this shares the screen with the next one
@@ -47,30 +50,71 @@ HOLO_LEAD = 0.45
 HOLO_W = (0.56, 0.50, 0.45, 0.40, 0.35, 0.31)     # tried from large to small (frame widths)
 HOLO_HIDDEN = 0.10       # most of an object the person may cover (it stands behind them)
 FLUTTER_GAP, RISE_GAP = 3.5, 9.0
-TYPE = {"big": (look.BIG, look.TRACKING), "small": (look.THIN, look.TRACKING)}
+TYPE = {"big": (look.BIG, look.TRACKING, True), "small": (look.THIN, look.TRACKING, True)}
 
 
-def _runs(ctx: Ctx, idx: list[int]) -> list[tuple[str, int]]:
-    """White words as (text, weight) pieces: neighbours of the same weight stay together."""
+def _runs(ctx: Ctx, idx: list[int]) -> list[tuple[str, int, int]]:
+    """White words as (text, weight, first word) pieces: neighbours of the same weight stay together, unless one is said much later."""
     out: list[tuple[list[int], int]] = []
     for i in idx:
         w = look.white_weight(clean(ctx.words[i]["text"]))
-        if out and (out[-1][1] == w or base._tail(ctx, i)):
+        if out and (base._tail(ctx, i) or (out[-1][1] == w and ctx.T(i) - ctx.T(out[-1][0][0]) <= TOGETHER)):
             out[-1][0].append(i)
         else:
             out.append(([i], w))
-    return [(base._text(ctx, ii), w) for ii, w in out]
+    return [(base._text(ctx, ii), w, ii[0]) for ii, w in out]
 
 
 def _line(runs: list[tuple[str, int]], size: float, width: float) -> list[tuple[str, int, float, float, float]]:
     """[(text, weight, size, x from the left, ink width)] of a white line, never wider than `width`."""
-    ws = [ew.ink(t, w, look.TRACKING)[1] for t, w in runs]
-    total = sum(ws) + 0.2 * (len(runs) - 1)
+    ws = [ew.ink(t, w, look.TRACKING, True)[1] for t, w in runs]
+    total = sum(ws) + 0.25 * (len(runs) - 1)
     size = min(size, width / max(total, 1e-6))
     out, x = [], 0.0
     for (t, w), n in zip(runs, ws):
         out.append((t, w, size, x, n * size))
-        x += (n + 0.2) * size
+        x += (n + 0.25) * size
+    return out
+
+
+def rays_for(cx: float, cy: float, half: float = 0.02, *, behind: bool = False, near_face: bool = False, bright: bool = True,
+             size: float = 0.1) -> dict:
+    """The reel's moving light for a word whose middle is at (cx, cy) and whose letters reach `half` up and down: from below it
+    to just past its line. Behind the head it stops a little lower, or a wide word would swallow the flat rays. In front and
+    close to the face it comes from above instead, so the rays fall on the chest and never wash over the face. Larger letters
+    throw more light than the reel's small ones: on a dark picture it is turned down for them (owner: never too strong)."""
+    x = min(max(cx, 0.2), 0.8)
+    y0, y1 = (cy - half - 0.05, cy - 0.015) if near_face else (cy + half + 0.06, cy + half / 2 if behind else cy - 0.02)
+    out = {"from": [round(x - 0.05, 4), round(min(max(y0, 0.03), 0.97), 4)], "to": [round(x - 0.07, 4), round(min(max(y1, 0.03), 0.97), 4)]}
+    if not bright and size > 0.13:
+        out["strength"] = round(max(0.4, 0.13 / size), 2)
+    return out
+
+
+def _one_by_one(ctx: Ctx, blocks: list[list[dict]], named: set[int], k: float) -> list[list[dict]]:
+    """A close shot has no room for two groups under the chin: they then take turns, or become one when the first is too short
+    to read, instead of lying on each other."""
+    lo, hi = max(0.10, kit.SAFE_TOP * 0.9), kit.SAFE_BOTTOM
+    out: list[list[dict]] = []
+    for bi, b in enumerate(blocks):
+        if len(b) == 2:
+            t0 = max(0.0, ctx.T(base._first(b[0])) - EARLY)
+            end = min(ctx.E(base._last(b[-1])) + 0.3, ctx.end)
+            n = max(6, int((end - t0) / 0.15) + 1)
+            heads = [ctx.head(t0 + (end - t0) * j / (n - 1)) for j in range(n)]
+            room = hi - max(h.face_y + h.face_r * k for h in heads) - base.FACE_GAP
+            small = [base._place(ctx, g, k, big_w=ROOM_W) for g in b]
+            tight = sum(p["foot"] - p["top"] for p in small) + 0.012 > room
+            if tight and ({i for g in b for r in ("pre", "big", "post") for i in g[r]} & named or base._behind_head(
+                    ctx, b[0], k, ctx.head_mean(t0, end), heads, base._person(ctx, t0, end, heads), lo) is None):
+                own, first = ctx.T(base._first(b[1])) - EARLY, sorted(i for r in ("pre", "big", "post") for i in b[0][r])
+                if own - t0 < base.MIN_ON - 0.15 and len(first) + len(b[1]["pre"]) <= 5:       # too quick to read on its own:
+                    out.append([{**b[1], "pre": first + b[1]["pre"]}])                         # it leads into the second one
+                else:
+                    b[1]["at"] = min(max(own, t0 + 0.6), own + 0.25)      # long enough to read the first, never late
+                    out += [[b[0]], [b[1]]]
+                continue
+        out.append(b)
     return out
 
 
@@ -206,11 +250,13 @@ def _layout(ctx: Ctx, beats: Beats, opts) -> list[dict]:
     wants = _wanted(ctx, beats)
     if call:
         wants = [h for h in wants if abs(ctx.T(h["word"]) - ctx.T(call["first"])) > 1.2 and h.get("name") != "chat"]
+    blocks = _one_by_one(ctx, blocks, {int(h["word"]) for h in wants}, k)
     where = {i: bi for bi, b in enumerate(blocks) for g in b for r in ("pre", "big", "post") for i in g[r]}
     busy = {where[h["word"]] for h in wants if h["word"] in where}
     single = _singles(ctx, beats, blocks, busy, {h.get("name") or h["kind"] for h in wants})
     colors = {int(i): look.PAIRS[c] if c in look.PAIRS else ew.tones(c) for i, c in (beats.extra.get("colors") or {}).items()}
     neutral = _neutral(opts)
+    lit = {int(i) for i in beats.extra["rays"] or []} if "rays" in beats.extra else set(blocks[0][0]["big"] if blocks else [])
     off = opts.offsets or {}
     els: list[dict] = []
     seen_at: list[tuple[float, float, int]] = []               # (start, end, block)
@@ -222,10 +268,13 @@ def _layout(ctx: Ctx, beats: Beats, opts) -> list[dict]:
         els.append(e)
         ctx.S("add_graphic", e["reason"], element=e)
 
+    def begins(b: list[dict]) -> float:
+        return max(0.0, b[0].get("at", ctx.T(base._first(b[0])) - EARLY))
+
     for bi, b in enumerate(blocks):
-        t0 = max(0.0, ctx.T(base._first(b[0])) - EARLY)
+        t0 = begins(b)
         said = ctx.E(base._last(b[-1]))
-        nxt = ctx.T(base._first(blocks[bi + 1][0])) - EARLY if bi + 1 < len(blocks) else ctx.end
+        nxt = begins(blocks[bi + 1]) if bi + 1 < len(blocks) else ctx.end
         end = min(nxt if nxt - said <= 0.9 else said + 0.6, ctx.end)
         cut = next((c for c in ctx.cuts if t0 + 0.2 < c < end and c >= said - 0.05), None)
         end = cut or end
@@ -290,12 +339,13 @@ def _layout(ctx: Ctx, beats: Beats, opts) -> list[dict]:
                     lay = "foreground"
                 o = off.get("pay" if role == "big" else "small") or {}
                 sc = min(o.get("s", 1.0), 0.94 / ww)
+                runs = _runs(ctx, g[role]) if role != "big" else [(text, look.BIG, min(g["big"]))]
                 pieces = [(text, look.BIG, size * sc, 0.0, ww * sc)] if role == "big" else \
-                    _line(_runs(ctx, g[role]), size * sc, ww * sc)
+                    _line([r[:2] for r in runs], size * sc, ww * sc)
                 full = pieces[-1][3] + pieces[-1][4]
                 cx0 = min(max(left + ww / 2 + o.get("dx", 0.0), 0.03 + full / 2), 0.97 - full / 2) - full / 2
-                for t, weight, s, dx, pw in pieces:
-                    at = min(tg + step * STEP, max(t0, end - 0.35))
+                for (t, weight, s, dx, pw), (_, _, said1) in zip(pieces, runs):
+                    at = min(max(tg + step * STEP, ctx.T(said1) - TOGETHER), max(t0, end - 0.35))       # never far ahead of the voice
                     step += 1
                     cx = cx0 + dx + pw / 2
                     cy = min(max(line_y - 0.35 * s * k + o.get("dy", 0.0), 0.05), 0.95)
@@ -307,6 +357,10 @@ def _layout(ctx: Ctx, beats: Beats, opts) -> list[dict]:
                         extra["texture"] = 0.35                # keeps the glass alive over a plain wall or shirt
                         if (bi == 0 and gi == 0) or re.search(r"\$\d", t):
                             extra["sweep"] = [0.3, 0.62]
+                        if lit & set(g["big"]):
+                            half = base.CAP * s * k / 2
+                            extra["rays"] = rays_for(cx, cy, half, behind=behind, size=s, near_face=not behind and y + p["top"] - chin < 0.13,
+                                                     bright=base._bright(ctx, (at + end) / 2, cx, cy, pw, 4 * half))
                     elif base._bright(ctx, (at + end) / 2, cx, cy, pw, base.CAP * s * k):
                         extra["shadow"] = 0.7
                     add(ew.word(ctx.next_id(), t, round(at, 3), round(end, 3), x=cx, y=cy, size=s, layer=lay,
@@ -343,12 +397,12 @@ def _single(ctx: Ctx, b: list[dict], t0: float, end: float, how: str, k: float, 
     chin = max(h.face_y + h.face_r * k for h in (ctx.head(t0 + (end - t0) * j / (n - 1)) for j in range(n)))
     hm = ctx.head_mean(t0, end)
     texts = [base._text(ctx, p) for p in parts]
-    size = min(SINGLE_EM, *(SINGLE_W / max(ew.ink(t, look.BOLD, look.TRACKING)[1], 1e-6) for t in texts))
+    size = min(SINGLE_EM, *(SINGLE_W / max(ew.ink(t, look.BOLD, look.TRACKING, True)[1], 1e-6) for t in texts))
     y = min(chin + 0.055 + 0.35 * size * k, kit.SAFE_BOTTOM - 0.05)
     for j, (p, t) in enumerate(zip(parts, texts)):
         a = t0 if j == 0 else ctx.T(p[0]) - 0.04
         z = end if j == len(parts) - 1 else ctx.T(parts[j + 1][0]) - 0.04
-        w = ew.ink(t, look.BOLD, look.TRACKING)[1] * size
+        w = ew.ink(t, look.BOLD, look.TRACKING, True)[1] * size
         cx = min(max(hm.x, 0.05 + w / 2), 0.95 - w / 2)
         move = {"quick": 3.4, "dist": 0.6, "from_": "left", "out": "pass"} if how == "pass" else \
             {"quick": 1, "dist": 0, "from_": "left", "out": "none"}

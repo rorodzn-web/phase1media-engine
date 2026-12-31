@@ -343,7 +343,7 @@ PLACEMENTS_V2 = {
                           _pv("pay", "$50", "behind", 37, 20, 60, 11),
                           _pv("small", "off", "behind", 46, 66, 14, 4),
                           _pv("small", "your next", "front", 60, 14, 40, 4),
-                          _pv("pay", "payment", "front", 63.5, 8, 84, 10)]},
+                          _pv("pay", "payment", "front", 63.5, 9, 76, 10)]},
     "upper_third": {"label": "Upper third", "mask": False, "group": "front",
                     "blurb": "Captions in the top third, clear of your face.",
                     "preview": [_pv("small", "this home just", "front", 14, 14, 72, 6),
