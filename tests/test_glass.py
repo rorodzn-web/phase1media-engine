@@ -272,6 +272,19 @@ def test_in_a_close_shot_the_groups_take_turns(tmp_path, monkeypatch):
     assert together(0.42, 0.22) > 0                            # what it looked like before
 
 
+def test_words_never_cover_the_mouth_in_a_close_up(tmp_path, monkeypatch):
+    from p1m.recipes.context import Ctx, Head
+    k = 1080 / 1920
+    for face_y, r in ((0.505, 0.336), (0.46, 0.30), (0.40, 0.25)):
+        h = Head(x=0.5, top=0.30, face_y=face_y, face_r=r, tracked=True)
+        monkeypatch.setattr(Ctx, "head", lambda self, t: h)
+        monkeypatch.setattr(Ctx, "head_mean", lambda self, a, b: h)
+        ctx = _talk(tmp_path, "the problem is you can't afford them because your product sucks and that is the real problem we fix here today")
+        for e in _words(ctx):
+            if e["layer"] == "foreground":
+                assert _box(e, k)[2] >= face_y + 0.6 * r * k, (face_y, e["props"]["everyword"]["text"])
+
+
 def test_a_one_letter_word_is_as_tall_as_its_neighbours():
     """The renderer sets the size from the letters' real width; "I" was measured with the air around it and drawn as a tall bar."""
     from p1m.captions.fonts import _pil_font, resolve

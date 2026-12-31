@@ -24,7 +24,8 @@ BAD = set("""stop stops stopped stopping lose loses losing lost loss losses fail
 worse bad problem problems expensive overpriced waste wasted wasting risk risky danger dangerous pain painful struggle struggling broke debt
 dead death fear afraid scared hate quit quitting stress stressed stressful scam scams avoid never nothing nobody isn't aren't don't doesn't didn't
 won't can't cannot wasn't weren't shouldn't no not opposite difficult impossible sick injury injured hurt bully bullies bullied late behind
-missing miss missed reject rejected denied lies liar ugly dirty broken crash crisis""".split())
+missing miss missed reject rejected denied lies liar ugly dirty broken crash crisis suck sucks sucked awful terrible horrible garbage trash
+boring annoying annoyed angry worry worried worries lazy weak nightmare""".split())
 GOOD = set("""money dollar dollars cash profit profits profitable income revenue paid earn earned earning earnings save saves saved saving savings
 free sales grow grows growing growth business possible win wins winning winner success successful best great rich wealth wealthy value worth
 equity bonus discount off approved guaranteed gain gains percent million millions billion thousand thousands results scale scales scaling

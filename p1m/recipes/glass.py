@@ -39,6 +39,7 @@ STEP = 1.5 / 30          # the words of a group fly in this far apart
 EARLY = 0.10             # a group starts this long before its first word is said
 TOGETHER = 0.6           # a second group said within this time comes in with the first
 ROOM_W = 0.62            # two groups share the chest only when their big words can stay at least this wide
+TIGHT, MOUTH = 0.16, 0.82       # less room than this under the chin is a close-up; the mouth ends this far down the face
 LAND = 0.23              # the whoomp lands as the group settles
 SINGLE_EVERY = 4         # at least this many blocks from one single-word line to the next
 SINGLE_MIN = 0.2         # a single word shorter than this shares the screen with the next one
@@ -300,7 +301,8 @@ def _layout(ctx: Ctx, beats: Beats, opts) -> list[dict]:
                 tg = t0 if own - t0 < TOGETHER else own
             side = sides[gi]
             chin = max(h.face_y + h.face_r * k for h in (heads_from(tg) if gi else heads))
-            behind = gi == 0 and bi not in busy and not (len(b) == 1 and bi % 4 == 3)
+            low = hi - chin - base.FACE_GAP < TIGHT            # a close-up: no room for words under the chin
+            behind = gi == 0 and bi not in busy and (low or not (len(b) == 1 and bi % 4 == 3))
             up_front: list[str] = []
             if behind:
                 spot = base._behind_head(ctx, g, k, hm, heads, base._person(ctx, t0, end, heads), lo)
@@ -316,6 +318,9 @@ def _layout(ctx: Ctx, beats: Beats, opts) -> list[dict]:
                 if gi == 0 and len(b) == 2:
                     room *= 0.52
                 need = p["foot"] - p["top"]
+                if low and need > room:                        # smaller, and just under the mouth: never over it
+                    floor = max([h.face_y + MOUTH * h.face_r * k for h in (heads_from(tg) if gi else heads)] + [prev_foot + 0.012] * (gi and in_front))
+                    room = hi - floor
                 if need > room > 0.08:
                     p = base._place(ctx, g, k, big_w=max(0.45, p["big"][2] * room / need))
                 y = min(floor - p["top"], hi - p["foot"])
