@@ -140,10 +140,10 @@ def build_registry() -> dict:
                 "performance": "one backdrop filter per coloured word; motion blur draws up to 40 copies of a fast word"})
     out.append({"id": "animation.hologram", "name": "Glass hologram", "category": "animation",
                 "description": "A see-through glowing glass object (61 models: gift, house, camera, calendar with its day, shield, "
-                               "...) or a light graphic (cash burst, confetti, route arc, growth chart, light beam, comment "
+                               "...) or a light graphic (cash burst, confetti, route arc, growth chart, comment "
                                "button) for the word being said. props.hologram on an fx element; build with "
                                "p1m.graphics.hologram.hologram(...), pick from speech with hologram.for_words(...)",
-                "status": "built", "params": {"kind": "object | cash | confetti | route | growth | beam | pill",
+                "status": "built", "params": {"kind": "object | cash | confetti | route | growth | pill",
                 "name": "object only, see hologram.names()", "tone": "ice | green | red | gold", "label": "what it shows, e.g. the day"},
                 "preview": "skill glass", "use_cases": ["the Glass caption placement (p1m/recipes/glass.py)", "a word that names a thing"],
                 "avoid": ["more than one at a time", "a word that only sounds like the object", "over the face or the captions"],

@@ -30,7 +30,7 @@ not like the tilted/perspective captions".
 `p1m/graphics/hologram.py` reads the spoken words and proposes a graphic for the ones that name something:
 - **61 glass objects** (`hologram.names()`): camera, phone, house, key, dollar, gift, calendar (shows the day that is said),
   clock, trophy, shield, belt, certificate, tooth, car, food, and so on. **Light graphics**: `cash` (notes fly out from
-  behind the head), `confetti`, `route` (arc between two places), `growth` (rising chart), `beam`, `pill` (the button for
+  behind the head), `confetti`, `route` (arc between two places), `growth` (rising chart), `pill` (the button for
   "comment GUIDE").
 - **Which:** the clearest word wins, one at a time, at least 2.4 s apart, never the same one twice.
 - **Where:** `recipes/glass.py free_space` tries the largest size first and takes the spot nearest the face that is clear of
@@ -43,6 +43,14 @@ not like the tilted/perspective captions".
 - A hologram shows what is said. Never add one for something the speaker didn't mention, never an invented number.
 - A thing that isn't in the list: add a model in `remotion/src/holo/models.ts` and its words in `hologram.py` (same name in
   both; a test compares them). Never a still picture or a downloaded icon.
+
+## 2b. Moving light behind a word
+The reel has it once, on "real estate" in the first line. The letters themselves throw soft rays; the light rises from below
+the words to just past their line, so the rays swing down until they lie flat. **Never a lens flare or a streak** (owner,
+2026-12-31: a flare is wrong, and an earlier ray effect of ours was too strong). `props.everyword.rays`:
+`{"from": [x, y], "to": [x, y], "strength": 1}`, the light's place in frame fractions: about 0.08 of the height below the
+word, ending 0.02 above its middle, near the middle of the line. Strength 1 is the reel's own; don't go above it. Give each
+word of the pair the same path; the light takes the word's colour. Not automatic: only when asked.
 
 ## 3. Sounds
 Owner likes the reel's caption sounds. `sound_rules.GLASS`: our own CC0 synths, matched to the reel band by band.

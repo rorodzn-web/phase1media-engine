@@ -17,7 +17,8 @@ TRACKING = -0.07
 FROM = ("bottom", "left", "right", "top")
 OUT = ("whip_left", "whip_right", "genie", "flicker", "none", "whip_up", "blink", "shrink", "fade", "pass")   # from whip_up on: Glass
 KEYS = {"text", "size", "weight", "font", "tracking", "color", "light", "deep", "from", "out", "target", "rock", "sweep",
-        "glow", "shadow", "curve", "fit", "dist", "cam", "cam_at", "quick", "texture"}
+        "glow", "shadow", "curve", "fit", "dist", "cam", "cam_at", "quick", "texture", "rays"}
+RAYS = {"from", "to", "start", "seconds", "strength", "length", "decay", "ramp", "color"}   # moving light, WordRays.tsx
 # the reel's own pairs (light over a dark picture, deep over a bright one)
 REEL = {"pink": ("#F69FAA", "#EA1F40"), "green": ("#18FF09", "#12F07A"), "blue": ("#16FFFD", "#0D9DF5")}
 MIN_LUMA = 0.50      # the light tone is at least this bright, so any brand colour reads on a dark picture
@@ -138,6 +139,12 @@ def validate(cfg: Any) -> dict:
         raise ValueError(f"props.everyword.out must be one of {OUT}")
     if bool(cfg.get("light")) != bool(cfg.get("deep")):
         raise ValueError("props.everyword: light and deep go together")
+    if cfg.get("rays") is not None:
+        r = cfg["rays"]
+        if not isinstance(r, dict) or set(r) - RAYS or not all(len(r.get(k) or ()) == 2 for k in ("from", "to")):
+            raise ValueError(f"props.everyword.rays needs from and to ([x, y] of the light); allowed: {sorted(RAYS)}")
+        if not 0 < float(r.get("strength", 1)) <= 1.5:
+            raise ValueError("props.everyword.rays.strength must be above 0 and at most 1.5 (1 = as in the reel)")
     for k in ("color", "light", "deep"):
         if cfg.get(k):
             _rgb(cfg[k])

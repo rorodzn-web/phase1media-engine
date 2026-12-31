@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from typing import Any, Optional
 
-KINDS = ("object", "route", "cash", "confetti", "growth", "pill", "beam")
+KINDS = ("object", "route", "cash", "confetti", "growth", "pill")
 TONES = ("ice", "green", "red", "gold")
 KEYS = {"kind", "name", "label", "tone", "yaw", "pitch", "roll", "spin", "n", "text", "over", "color", "colors", "seed"}
 

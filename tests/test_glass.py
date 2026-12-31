@@ -216,3 +216,14 @@ def test_a_picture_never_says_the_opposite():
         assert not {"growth", "cash"} & {n for _, n, _ in _picked(t)}, t
     assert "growth" in {n for _, n, _ in _picked("you will not stop growing")}
     assert not any(n == "leaf" for _, n, _ in _picked("the future landscape for brands"))
+
+
+def test_moving_light_is_checked():
+    import pytest
+    from p1m.graphics.everyword import word
+    kw = dict(x=.5, y=.5, size=.1, layer="foreground")
+    e = word("a", "real", 0, 1, rays={"from": [.5, .55], "to": [.48, .45]}, **kw)
+    assert e["props"]["everyword"]["rays"]["to"] == [.48, .45]
+    for bad in ({"from": [.5, .55]}, {"from": [.5, .5], "to": [.5, .4], "strength": 3}, {"from": [.5, .5], "to": [.5, .4], "flare": 1}):
+        with pytest.raises(ValueError):
+            word("a", "real", 0, 1, rays=bad, **kw)

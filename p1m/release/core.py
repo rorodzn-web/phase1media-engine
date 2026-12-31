@@ -25,7 +25,7 @@ STYLE_SKILL_FALLBACK = "premium-reel"
 MASKED_STYLES = {"swiss_split", "gold_dusk"}      # cut the person out whatever the captions are
 CAPTION_CODE = ["p1m/recipes/captions.py", "p1m/recipes/caption_system.py"]
 EVERY_WORD_CODE = ["p1m/recipes/everyword.py", "p1m/graphics/everyword.py", "p1m/masking/outline.py",
-                   "remotion/src/elements/EveryWord.tsx", "library/fonts/everyword"]
+                   "remotion/src/elements/EveryWord.tsx", "remotion/src/elements/WordRays.tsx", "library/fonts/everyword"]
 GLASS_CODE = [*EVERY_WORD_CODE, "p1m/recipes/glass.py", "p1m/graphics/glass.py", "p1m/graphics/hologram.py",
               "remotion/src/elements/Hologram.tsx", "remotion/src/holo"]
 CODE_OF_PLACEMENT = {"every_word": EVERY_WORD_CODE, "glass": GLASS_CODE}

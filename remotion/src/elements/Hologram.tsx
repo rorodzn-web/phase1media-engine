@@ -4,14 +4,13 @@
 //   route                                              a line drawn between two ringed dots (travel, "from A to B")
 //   cash / confetti {n?}                               notes or paper bursting out behind the person
 //   growth                                             a rising glass area chart across the picture
-//   beam                                               a streak of light shooting past a word
 //   pill {text, over?}                                 a frosted glass button that fills with colour (call to action)
 import React, {useLayoutEffect, useMemo, useRef} from 'react';
 import type {ElCtx} from './ElementView';
 import {holoMesh} from '../holo/models';
 import {RAMPS, draw} from '../holo/raster';
 
-export type HoloSpec = {kind: 'object' | 'route' | 'cash' | 'confetti' | 'growth' | 'pill' | 'beam'; name?: string; label?: string; tone?: string;
+export type HoloSpec = {kind: 'object' | 'route' | 'cash' | 'confetti' | 'growth' | 'pill'; name?: string; label?: string; tone?: string;
   yaw?: number; pitch?: number; spin?: number; roll?: number; n?: number; text?: string; over?: string; color?: string; colors?: string[]; seed?: number};
 const RIM: Record<string, [number, number, number]> = {ice: [186, 168, 255], green: [214, 255, 190], red: [255, 190, 210], gold: [255, 232, 190]};
 const GLOW: Record<string, string> = {ice: '#69BDFF', green: '#3DFF7A', red: '#FF4B4B', gold: '#FFB13D'};
@@ -28,7 +27,6 @@ export const HologramEl: React.FC<{c: ElCtx}> = ({c}) => {
     case 'cash': case 'confetti': return <Burst c={c} s={s} />;
     case 'growth': return <Growth c={c} s={s} />;
     case 'pill': return <Pill c={c} s={s} />;
-    case 'beam': return <Beam c={c} s={s} />;
     default: return <Obj c={c} s={s} />;
   }
 };
@@ -75,15 +73,6 @@ const Route: React.FC<{c: ElCtx; s: HoloSpec}> = ({c, s}) => {
       <path d={d} fill="none" stroke={ink} strokeWidth={9 * k} strokeLinecap="round" pathLength={1} strokeDasharray={`${u} 2`} />
       {dot(x0, f / 7)}{dot(x1, (f - 18) / 8)}
     </svg>);
-};
-
-const Beam: React.FC<{c: ElCtx; s: HoloSpec}> = ({c, s}) => {
-  const {t, dur, boxW: w, boxH: h, W} = c, f = t * 30, u = ease(f / 9), left = (dur - t) * 30, col = s.color ?? '#3C86FF';
-  return (
-    <div style={{position: 'absolute', width: w, height: h, mixBlendMode: 'screen', opacity: ease(f / 4) * ease(left / 6) * flicker(f, 4), transformOrigin: '0 50%', transform: `scaleX(${u})`}}>
-      <div style={{position: 'absolute', inset: 0, background: `linear-gradient(90deg, transparent, ${col}88 30%, ${col}55 70%, transparent)`, WebkitMaskImage: 'linear-gradient(transparent, #000 50%, transparent)', maskImage: 'linear-gradient(transparent, #000 50%, transparent)', filter: `blur(${10 * W / 1080}px)`}} />
-      <div style={{position: 'absolute', left: 0, right: 0, top: '47%', height: '6%', background: `linear-gradient(90deg, transparent, #CFE4FF 35%, ${col} 75%, transparent)`, filter: `blur(${4 * W / 1080}px)`}} />
-    </div>);
 };
 
 const NOTE_W = 128, NOTE_H = 58;

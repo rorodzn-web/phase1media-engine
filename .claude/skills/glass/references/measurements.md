@@ -28,3 +28,10 @@ Seen in the reel, not part of the style (camera and background work): sideways w
 | rise | top band | -31.0 | -30.6 |
 | hologram | 2 bands | -29.2, -38.5 | -31.5, -41.3 |
 | breath, chime | all | | within 3 dB |
+
+## The light on "real estate" (frames 8-35, fitted as a radial blur of the glyphs)
+| Frame | 12 | 16 | 20 | 24 | 28 | 33 |
+|---|---|---|---|---|---|---|
+| Height of the light (share of the frame) | .542 | .534 | .498 | .468 | .455 | about .45 |
+| Middle of the rays at the right edge, reel / ours | .396 / .348 | .382 / .373 | .410 / .407 | .440 / .443 | .462 / .470 | .473 / .477 |
+| Strength there, reel / ours | .16 / .11 | .29 / .25 | .34 / .33 | .34 / .37 | .35 / .35 | .30 / .32 |

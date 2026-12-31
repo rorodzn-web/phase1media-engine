@@ -40,7 +40,7 @@ def eng(tmp_path, monkeypatch):
         "p1m/recipes/styles/talking_head.py": "A = 1\n", "p1m/recipes/styles/swiss_split.py": "A = 1\n",
         "p1m/recipes/captions.py": "", "p1m/recipes/caption_system.py": "", "p1m/recipes/effects.py": "",
         "p1m/recipes/everyword.py": "RULE = 1\n", "p1m/graphics/everyword.py": "", "p1m/masking/outline.py": "",
-        "remotion/src/elements/EveryWord.tsx": "", "library/fonts/everyword/f.ttf": "font", "remotion/package-lock.json": "{}",
+        "remotion/src/elements/EveryWord.tsx", "remotion/src/elements/WordRays.tsx": "", "library/fonts/everyword/f.ttf": "font", "remotion/package-lock.json": "{}",
         "scripts/constraints.txt": "a==1\n", ".claude/skills/s1/SKILL.md": "rules\n", ".claude/skills/every-word/SKILL.md": "ew\n",
         **{f".claude/skills/{n}/SKILL.md": n for n in ("phase1media-master", "p1m-cloud-job", "phase1media-editor", "p1m-sound",
                                                      "p1m-motion")}}

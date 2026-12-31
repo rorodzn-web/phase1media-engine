@@ -284,7 +284,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "c79d1f0ce60e"
+   "version": "b2435033e082"
   },
   "glass": {
    "requires": [
@@ -296,7 +296,7 @@
     "remotion",
     "speech_model"
    ],
-   "version": "ba2e4739c8da"
+   "version": "fbf285bb590f"
   },
   "headroom": {
    "requires": [

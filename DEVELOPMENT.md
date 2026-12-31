@@ -1573,6 +1573,9 @@ text mode: `props.textfx = {in, hold, out, speed, accent, ink, tag, swap, seed}`
   (compared with release 771111c on the synthetic talk) and the new keys do nothing when they are absent.
 - `P1M Everyword` got SemiBold, Medium and Light. `scripts/make_everyword_font.py` also rewrites Bold and ExtraBold: put those two back from
   git afterwards, so released styles keep byte-identical fonts.
+- Moving light behind a word (`props.everyword.rays`, `remotion/src/elements/WordRays.tsx`): the glyphs blurred away from a travelling light,
+  fitted on the reel's "real estate" (owner: not a lens flare, not too strong). Replaces the old `beam` graphic. Tested on the rebuild intro
+  (position, width and strength compared frame by frame); by hand only, not yet used in a client edit.
 - New `props.hologram` on `fx` elements: `remotion/src/elements/Hologram.tsx`, `remotion/src/holo/` (61 glass models built in code, drawn on
   the CPU, no WebGL and no downloads), `p1m/graphics/hologram.py` (spoken words -> graphic, validation).
 - Automatic layout `p1m/recipes/glass.py`, placement `glass`: colours by meaning, white words in two weights, lines that run one word at a

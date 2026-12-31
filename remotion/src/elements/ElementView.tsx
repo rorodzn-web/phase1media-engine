@@ -13,6 +13,7 @@ import {TextEl} from './Text';
 import {ArcEl, BarEl, ChartEl, CounterEl, FxEl, IconEl, LineEl, ShapeEl} from './Graphics';
 import {MediaEl} from './Media';
 import {HologramEl} from './Hologram';
+import {WordRays} from './WordRays';
 
 export type Ctx = {job: Job | null; mediaBase: string};
 export const CompCtx = createContext<Ctx>({job: null, mediaBase: ''});
@@ -133,6 +134,7 @@ const RaysView: React.FC<{el: ElementT; base: number; boxW: number; boxH: number
 
 export const ElementView: React.FC<{el: ElementT; base: number; boxW: number; boxH: number}> = (p) => {
   const rays = (p.el.style as Record<string, any>)?.rays as RaysSpec | undefined;
+  if ((p.el.props as Record<string, any>)?.everyword?.rays) return <><WordRays {...p} /><ElementBase {...p} /></>;
   if (!rays) return <ElementBase {...p} />;
   return <><RaysView {...p} spec={rays} /><ElementBase {...p} /></>;
 };

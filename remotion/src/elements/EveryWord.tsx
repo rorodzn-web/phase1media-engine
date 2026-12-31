@@ -13,13 +13,29 @@
 import React, {useLayoutEffect, useRef, useState} from 'react';
 import {continueRender, delayRender} from 'remotion';
 import type {ElCtx} from './ElementView';
+import type {WordRaysSpec} from './WordRays';
 
 const FR = 30;
 export type EveryWordSpec = {text: string; size: number; weight?: number; font?: string; tracking?: number; color: string;
   light?: string; deep?: string; curve?: 'soft' | 'hard' | 'late'; fit?: number; from?: 'bottom' | 'left' | 'right' | 'top';
   out?: 'whip_left' | 'whip_right' | 'whip_up' | 'genie' | 'flicker' | 'blink' | 'shrink' | 'fade' | 'pass' | 'none'; quick?: number; texture?: number; target?: [number, number]; rock?: [number, number];
   sweep?: [number, number]; glow?: {color?: string; blur?: number; from?: number; to?: number; seconds?: number};
-  shadow?: number; dist?: number; cam?: [number, number][]; cam_at?: [number, number]};
+  shadow?: number; dist?: number; cam?: [number, number][]; cam_at?: [number, number]; rays?: WordRaysSpec};
+
+/** Frames in which a word that leaves by blinking is off. */
+export const wordGone = (s: EveryWordSpec, left: number): boolean => {
+  const gone = Math.round(left);
+  return (s.out === 'flicker' && gone === 2) || (s.out === 'blink' && (gone === 2 || gone === 4 || gone === 6));
+};
+/** How far (px) a word is from its resting place, d frames from t. */
+export const wordShift = (s: EveryWordSpec, t: number, dur: number, W: number, d: number): [number, number] => {
+  const k30 = t * FR, left = (dur - t) * FR, [ux, uy] = DIRS[s.from ?? 'bottom'];
+  const a = (s.quick ? (s.dist ?? 0.5) * Math.pow(Math.max(0, 1 - Math.max(0, k30 + d) / s.quick), 1.5) : slideAt(k30 + d, s.dist, dur * FR)) * W;
+  let w = s.out === 'whip_left' ? -whipAt(left - d) * W : s.out === 'whip_right' ? whipAt(left - d) * W : 0;
+  if (s.out === 'pass') w += (s.dist ?? 0.6) * Math.pow(Math.max(0, 1 - Math.max(0, left - d) / 3.4), 1.5) * W; // one-word conveyor
+  return [ux * a + w, uy * a - (s.out === 'whip_up' ? whipAt(left - d) * W : 0)];
+};
+const DIRS: Record<string, [number, number]> = {bottom: [0, 1], top: [0, -1], left: [-1, 0], right: [1, 0]};
 
 // distance still to travel at frame k after the entrance, in frame widths (measured on "super", "news", "box?")
 const SLIDE = [0.28, 0.2, 0.154, 0.124, 0.102, 0.085, 0.072, 0.061, 0.052, 0.043, 0.037, 0.031, 0.026, 0.0215, 0.0175,
@@ -42,7 +58,7 @@ export const whipAt = (left: number): number => (left >= 9 ? 0 : 0.0115 * Math.p
 /** Suck-in exit: every point runs this far (frame widths) toward the corner over the last 3 frames. */
 export const genieAt = (left: number): number => (left > 3.5 ? 0 : 0.157 * (3.9 - left));
 
-const hex = (c: string): [number, number, number] => {
+export const hex = (c: string): [number, number, number] => {
   const s = c.replace('#', '');
   return [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16) / 255) as [number, number, number];
 };
@@ -54,7 +70,7 @@ const table = (a: number, b: number, c: 'soft' | 'hard' | 'late') => TONE[c].map
 
 /** Ink box of a word at 1 em with the real font, or null until that font is ready (the render waits for it). */
 let pen: CanvasRenderingContext2D | null = null;
-const useInk = (text: string, font: string, weight: number, tracking: number): {w: number; mid: number} | null => {
+export const useInk = (text: string, font: string, weight: number, tracking: number): {w: number; mid: number} | null => {
   const ready = () => typeof document !== 'undefined' &&
     Array.from(document.fonts as unknown as Iterable<FontFace>).some((f) => f.family.replace(/"/g, '') === font && f.status === 'loaded' && +f.weight.split(' ')[0] <= weight && weight <= +(f.weight.split(' ')[1] ?? f.weight));
   const [ok, setOk] = useState(ready);
@@ -79,19 +95,11 @@ export const EveryWordEl: React.FC<{c: ElCtx}> = ({c}) => {
   const k = W / 1080, k30 = t * FR, left = (dur - t) * FR;
   const tracking = s.tracking ?? -0.07, font = s.font ?? 'P1M Everyword', weight = s.weight ?? 800;
   const ink = useInk(s.text, font, weight, tracking);
-  const gone = Math.round(left);
-  if (!ink || (s.out === 'flicker' && gone === 2) || (s.out === 'blink' && (gone === 2 || gone === 4 || gone === 6))) return null;
+  if (!ink || wordGone(s, left)) return null;
   const em = s.fit ? (s.fit * W) / ink.w : s.size * W;
   const cx = el.x * boxW, base = el.y * boxH + em * 0.35;
   const id = `ew-${el.id.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
-  const dirs: Record<string, [number, number]> = {bottom: [0, 1], top: [0, -1], left: [-1, 0], right: [1, 0]};
-  const [ux, uy] = dirs[s.from ?? 'bottom'];
-  const at = (d: number): [number, number] => { // offset d frames from now
-    const a = (s.quick ? (s.dist ?? 0.5) * Math.pow(Math.max(0, 1 - Math.max(0, k30 + d) / s.quick), 1.5) : slideAt(k30 + d, s.dist, dur * FR)) * W;
-    let w = s.out === 'whip_left' ? -whipAt(left - d) * W : s.out === 'whip_right' ? whipAt(left - d) * W : 0;
-    if (s.out === 'pass') w += (s.dist ?? 0.6) * Math.pow(Math.max(0, 1 - Math.max(0, left - d) / 3.4), 1.5) * W; // one-word conveyor
-    return [ux * a + w, uy * a - (s.out === 'whip_up' ? whipAt(left - d) * W : 0)];
-  };
+  const at = (d: number): [number, number] => wordShift(s, t, dur, W, d); // offset d frames from now
   // sub-frame copies over a wide shutter, added up (normal stacking would keep one copy
   // solid); a little over an even average, so the streaks keep the body they have in the reel
   const open = (s.out?.startsWith('whip') && left < 8) || (s.quick && k30 < s.quick) ? 0.85 : 0.55; // half the shutter, in frames
