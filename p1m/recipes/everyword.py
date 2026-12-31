@@ -13,6 +13,7 @@ Page 2 whooshes take turns on some of the big words (sound_rules.every_word_big)
 from __future__ import annotations
 
 import re
+from contextvars import ContextVar
 
 import numpy as np
 
@@ -42,6 +43,14 @@ TUCKED = (0.04, 0.085)  # a white word beside the head still belongs to its big 
 IN_SIGHT = 0.102        # a white word near the side it comes from is fully in the picture after 4 frames
 HOLD = {"pre": 0.6, "big": 0.5, "post": 0.35}      # a quick word comes in a touch early, so it is up at least this long
 MIN_ON = 0.75           # a block is up at least this long, or it joins its neighbour
+
+
+# (weight, tracking) of the big and the white words; Glass sets its own while it lays out (recipes/glass.py)
+TYPE: ContextVar = ContextVar("everyword_type", default={"big": (800, ew.TRACKING), "small": (800, ew.TRACKING)})
+
+
+def _ink(text: str, role: str = "big") -> tuple[float, float]:
+    return ew.ink(text, *TYPE.get()[role])
 
 
 GLUE = set("a an the and or but of to in on at for with from by as is are was it its that this so if than then".split())
@@ -139,9 +148,9 @@ def _text(ctx: Ctx, idx: list[int]) -> str:
     return "".join(("-" if _tail(ctx, i) else " ") + _shown(ctx.words[i]["text"]) for i in idx).strip()
 
 
-def _em(text: str, width: float, cap: float) -> tuple[float, float]:
+def _em(text: str, width: float, cap: float, role: str = "big") -> tuple[float, float]:
     """(size, ink width) that makes `text` at most `width` wide and `cap` large."""
-    w = max(ew.ink(text)[1], 1e-6)
+    w = max(_ink(text, role)[1], 1e-6)
     size = min(width / w, cap)
     return size, size * w
 
@@ -151,12 +160,12 @@ TALL = re.compile(r"[A-Zbdfhijklt0-9?!$%#&/'\"]")
 
 def _tall_under(big: str, w: float, a: float, b: float) -> float:
     """How much of a..b (fractions of the frame, from the big word's left edge) has a tall letter of it underneath."""
-    total = ew.ink(big)[1] or 1.0
+    total = _ink(big)[1] or 1.0
     hit = 0.0
     for i, c in enumerate(big):
         if TALL.match(c):
-            l = (ew.ink(big[:i])[1] if i else 0.0) / total * w
-            r = ew.ink(big[:i + 1])[1] / total * w
+            l = (_ink(big[:i])[1] if i else 0.0) / total * w
+            r = _ink(big[:i + 1])[1] / total * w
             hit += max(0.0, min(b, r) - max(a, l))
     return hit / max(b - a, 1e-6)
 
@@ -183,7 +192,7 @@ def _place(ctx: Ctx, g: dict, k: float, *, big_w: float = BIG_W) -> dict:
         out["foot"] = 0.2 * size * k
     if g["pre"]:
         t = _text(ctx, g["pre"])
-        s, pw = _em(t, SMALL_W, SMALL_EM)
+        s, pw = _em(t, SMALL_W, SMALL_EM, "small")
         y = -(X_H * size + 0.02 * s) * k                       # its feet touch the top of the big word's small letters
         x0 = min(0.13 * w, max(0.0, w - pw - 0.02))
         under = _tall_under(big, w, x0, x0 + pw)
@@ -194,7 +203,7 @@ def _place(ctx: Ctx, g: dict, k: float, *, big_w: float = BIG_W) -> dict:
         out["top"] = min(out["top"], y - CAP * s * k)
     if g["post"]:
         t = _text(ctx, g["post"])
-        s, pw = _em(t, SMALL_W + 0.06, SMALL_EM)
+        s, pw = _em(t, SMALL_W + 0.06, SMALL_EM, "small")
         y = 0.13 * size * k + 0.25 * s * k
         x0 = max(0.0, w - pw - 0.08 * w)
         out["post"] = (t, s, pw, y, x0)

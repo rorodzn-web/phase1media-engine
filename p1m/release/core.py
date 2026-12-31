@@ -20,12 +20,15 @@ MANIFEST, LOCK = "release/manifest.json", "release/assets.lock.json"
 BASE = ["ffmpeg", "libraries", "remotion", "speech_model", "owner_sounds"]
 MASKS, OUTLINE = "gpu_masks", "person_outline"
 
-SKILL_OF_PLACEMENT = {"every_word": "every-word"}
+SKILL_OF_PLACEMENT = {"every_word": "every-word", "glass": "glass"}
 STYLE_SKILL_FALLBACK = "premium-reel"
 MASKED_STYLES = {"swiss_split", "gold_dusk"}      # cut the person out whatever the captions are
 CAPTION_CODE = ["p1m/recipes/captions.py", "p1m/recipes/caption_system.py"]
 EVERY_WORD_CODE = ["p1m/recipes/everyword.py", "p1m/graphics/everyword.py", "p1m/masking/outline.py",
                    "remotion/src/elements/EveryWord.tsx", "library/fonts/everyword"]
+GLASS_CODE = [*EVERY_WORD_CODE, "p1m/recipes/glass.py", "p1m/graphics/glass.py", "p1m/graphics/hologram.py",
+              "remotion/src/elements/Hologram.tsx", "remotion/src/holo"]
+CODE_OF_PLACEMENT = {"every_word": EVERY_WORD_CODE, "glass": GLASS_CODE}
 
 
 class Incompatible(RuntimeError):
@@ -120,10 +123,10 @@ def build_manifest(root: Path = ROOT) -> dict:
     masked_captions = {c["id"] for c in cat["captions"] if "mask" in (c.get("cost_note") or "").lower() and c["id"] != "custom"}
     placements = {}
     for p in cs.get("placements", []):
-        ew = p["id"] == "every_word"
-        placements[p["id"]] = item(p, [*CAPTION_CODE, *(EVERY_WORD_CODE if ew else []),
+        own = CODE_OF_PLACEMENT.get(p["id"], [])             # its own words, laid out around the person's outline
+        placements[p["id"]] = item(p, [*CAPTION_CODE, *own,
                                        *skill(SKILL_OF_PLACEMENT.get(p["id"]))],
-                                   [*([MASKS] if masks[p["id"]] else []), *([OUTLINE] if ew else [])])
+                                   [*([MASKS] if masks[p["id"]] else []), *([OUTLINE] if own else [])])
     out = {
         "schema": SCHEMA, "contract": CONTRACT, "catalog_version": cat.get("version"),
         # a style's own look; its default captions add their needs through `captions`

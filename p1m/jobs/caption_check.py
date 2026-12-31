@@ -70,13 +70,13 @@ def check_captions(tl: Timeline, transcripts: dict[str, dict] | None = None) -> 
             h = 0.7 * ew["size"] * tl.output.width / tl.output.height
             if g.x - w / 2 < -0.005 or g.x + w / 2 > 1.005 or g.y - h / 2 < -0.005 or g.y + h / 2 > 1.005:
                 add("clipped", g.start, f"{ew['text']}@{g.start}", f"'{ew['text']}' runs past the edge of the frame")
-            elif ew.get("from") in ("left", "right"):          # still cut by the edge when it can be read (0.2 s in)
+            elif ew.get("from") in ("left", "right") and not ew.get("quick"):          # still cut by the edge when it can be read (0.2 s in)
                 d = slide_at(0.2, g.end - g.start, ew.get("dist") or 0.28)
                 if (d - (g.x - w / 2) if ew["from"] == "left" else g.x + w / 2 + d - 1) > 0.012:
                     add("clipped", g.start, f"{ew['text']}@{g.start}:comes in",
                         f"'{ew['text']}' is cut off by the frame edge while it comes in: move it away from the edge, or "
                         "give it a smaller `dist`")
-            if g.end - g.start < 0.3:
+            if g.end - g.start < (0.15 if ew.get("quick") else 0.3):       # quick: Glass showing one word at a time
                 add("short", g.start, f"{ew['text']}@{g.start}", f"'{ew['text']}' is on screen for only {g.end - g.start:.2f}s")
     boxes = _boxes(tl)
     for b in boxes:

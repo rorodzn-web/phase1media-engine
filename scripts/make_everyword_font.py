@@ -1,6 +1,6 @@
-"""Cut "P1M Everyword", the caption font of the Every Word style, from Montserrat (SIL OFL 1.1, no reserved name).
+"""Cut "P1M Everyword", the caption font of the Every Word and Glass styles, from Montserrat (SIL OFL 1.1, no reserved name).
 
-Two static weights with Montserrat's own round `a` (ss01) as the default letter, plus three small changes measured on
+Static weights with Montserrat's own round `a` (ss01) as the default letter, plus three small changes measured on
 the reference reel: a straight-legged y, narrow straight quote marks, and nothing else.
 Usage: python scripts/make_everyword_font.py   (writes library/fonts/everyword/)"""
 from pathlib import Path
@@ -11,7 +11,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parents[1] / "library" / "fonts"
 FAMILY = "P1M Everyword"
-WEIGHTS = {800: ("ExtraBold", 840), 700: ("Bold", 725)}   # css weight: (style, Montserrat weight drawn)
+WEIGHTS = {800: ("ExtraBold", 840), 700: ("Bold", 725), 600: ("SemiBold", 640), 500: ("Medium", 500), 400: ("Light", 385)}   # 400/500/600: Glass; css weight: (style, Montserrat weight drawn)
 NARROW = 0.96                              # the reel's letters are a touch narrower than Montserrat's
 
 
@@ -46,7 +46,7 @@ def straight_y(f, weight):
 
 
 def quotes(f, weight):
-    w = 82 if weight >= 750 else 70
+    w = 82 if weight >= 750 else 70 if weight >= 650 else 62 if weight >= 550 else 52 if weight >= 450 else 42
     top, bot, gap = 725, 435, 150
     for name, n in (("quotesingle", 1), ("quotedbl", 2)):
         pen = TTGlyphPen(None)
@@ -117,7 +117,7 @@ def main():
         print(ps, "written")
     (out / "OFL.txt").write_bytes((ROOT / "montserrat" / "OFL.txt").read_bytes())
     (out / "FONTLOG.txt").write_text("P1M Everyword: modified from Montserrat (c) The Montserrat.Git Project Authors, SIL OFL 1.1.\n"
-                                     "Changes: static 700/800, round a by default, straight y, narrow straight quotes, 4% narrower.\n", encoding="utf-8")
+                                     "Changes: static 400/500/600/700/800, round a by default, straight y, narrow straight quotes, 4% narrower.\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

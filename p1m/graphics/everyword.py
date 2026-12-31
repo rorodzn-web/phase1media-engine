@@ -15,9 +15,9 @@ from typing import Any, Optional
 FONT = "P1M Everyword"
 TRACKING = -0.07
 FROM = ("bottom", "left", "right", "top")
-OUT = ("whip_left", "whip_right", "genie", "flicker", "none")
+OUT = ("whip_left", "whip_right", "genie", "flicker", "none", "whip_up", "blink", "shrink", "fade", "pass")   # from whip_up on: Glass
 KEYS = {"text", "size", "weight", "font", "tracking", "color", "light", "deep", "from", "out", "target", "rock", "sweep",
-        "glow", "shadow", "curve", "fit", "dist", "cam", "cam_at"}
+        "glow", "shadow", "curve", "fit", "dist", "cam", "cam_at", "quick", "texture"}
 # the reel's own pairs (light over a dark picture, deep over a bright one)
 REEL = {"pink": ("#F69FAA", "#EA1F40"), "green": ("#18FF09", "#12F07A"), "blue": ("#16FFFD", "#0D9DF5")}
 MIN_LUMA = 0.50      # the light tone is at least this bright, so any brand colour reads on a dark picture

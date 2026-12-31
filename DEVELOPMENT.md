@@ -1566,3 +1566,19 @@ text mode: `props.textfx = {in, hold, out, speed, accent, ink, tag, swap, seed}`
 - **Known, not fixed:** Every Word can put a front group over the mouth on close shots (render warning only, `p1m job captions` lets it
   through; the same warning also fires for harmless words on a beard, so it can't simply block). Python 3.10 on the PC is no longer
   supported from Modal's tool 1.7 on.
+
+## Glass captions and hologram graphics (2026-12-31, owner-picked reel Dd76h-2RpSv)
+- Same letters as Every Word (`props.everyword`) with new, optional keys: `quick` (comes in within a few frames), `texture` (drifting smoke
+  inside the letters over flat backdrops) and the exits `whip_up`, `blink`, `shrink`, `fade`, `pass`. Every Word's own plan is unchanged
+  (compared with release 771111c on the synthetic talk) and the new keys do nothing when they are absent.
+- `P1M Everyword` got SemiBold, Medium and Light. `scripts/make_everyword_font.py` also rewrites Bold and ExtraBold: put those two back from
+  git afterwards, so released styles keep byte-identical fonts.
+- New `props.hologram` on `fx` elements: `remotion/src/elements/Hologram.tsx`, `remotion/src/holo/` (61 glass models built in code, drawn on
+  the CPU, no WebGL and no downloads), `p1m/graphics/hologram.py` (spoken words -> graphic, validation).
+- Automatic layout `p1m/recipes/glass.py`, placement `glass`: colours by meaning, white words in two weights, lines that run one word at a
+  time, holograms in the largest free space next to the person (`free_space`), "comment X" button, sounds `sound_rules.GLASS` (11 CC0 synths
+  `library/sfx/gl_*.wav`). No tilt, no perspective and no corner exit (owner: no tilted captions).
+- `caption_check.py` and `hidden_words` know quick single words. Smoke test case `glass`. Tests: `tests/test_glass.py`.
+- Really rendered: the reel's own captions rebuilt on black next to the original, and the holiday promo in full quality on the PC.
+- Not run: Modal, HQ, a client-style edit from start to finish, and most of the 61 models on real footage. `route`, `cash`, `growth` and the
+  comment button were only seen in the rebuild on black. Which word gets a hologram is a word list, so words with two meanings can pick wrong.

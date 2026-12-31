@@ -126,6 +126,25 @@ def every_word(event: str, k: int = 0) -> Pick:
     return Pick(str(SFX_ROOT / f), f, gain, at, False)
 
 
+# Glass style: its own sounds, level-matched to the reel it was measured from (Dd76h-2RpSv, 2026-12-31: "I especially like the
+# sounds with the captions"). event: (files in turn, gain dB, seconds from the file start to its peak - per file when a tuple)
+GLASS: dict[str, tuple[tuple[str, ...], float, float | tuple[float, ...]]] = {
+    "word": (("gl_word_01.wav", "gl_word_02.wav", "gl_word_03.wav"), -11.0, 0.25),     # a caption block comes in
+    "flutter": (("gl_flutter_01.wav", "gl_flutter_02.wav"), -8.0, (0.25, 0.15)),     # a block is thrown out sideways
+    "conveyor": (("gl_flutter_02.wav", "gl_flutter_01.wav"), -14.0, (0.15, 0.25)),    # single words flying past
+    "rise": (("gl_rise_01.wav",), -14.0, 2.7),                                        # up to the cut before a big moment
+    "air": (("gl_air_01.wav",), -14.0, 1.1),                                          # a breath up to a new block
+    "chime": (("gl_chime_01.wav", "gl_chime_02.wav", "gl_chime_03.wav"), -24.0, (0.3, 0.3, 0.85)),   # shimmer on glass words
+    "holo": (("gl_holo_01.wav",), -12.0, 0.45),                                       # a hologram switches on
+}
+
+
+def glass(event: str, k: int = 0) -> Pick:
+    files, gain, at = GLASS[event]
+    i = k % len(files)
+    return Pick(str(SFX_ROOT / files[i]), files[i], gain, at[i] if isinstance(at, tuple) else at, False)
+
+
 # Owner, 2026-12-27: the 00:08 click on every white caption, and both Page 2 whooshes on some of the big words, in turn
 # and at uneven distances; the big words in between keep the style's own soft whoosh. The level sits with the style's
 # other whooshes, which are louder than the usual hero sounds.

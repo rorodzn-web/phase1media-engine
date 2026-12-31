@@ -584,7 +584,7 @@ def hidden_words(tl: Timeline, subject_dir: Path, subject_frames: list[int], fps
             continue
         H, W = pic.shape[:2]
         for g, s, w, h, seen in up:
-            d = slide_at(t - g.start, g.end - g.start, s.get("dist") or 0.28)
+            d = 0.0 if s.get("quick") else slide_at(t - g.start, g.end - g.start, s.get("dist") or 0.28)
             dx, dy = {"left": (-d, 0), "right": (d, 0), "top": (0, -d * k)}.get(s.get("from"), (0, d * k))
             x0, x1 = max(0.0, g.x + dx - w / 2), min(1.0, g.x + dx + w / 2)
             y0, y1 = max(0.0, g.y + dy - h / 2), min(1.0, g.y + dy + h / 2)

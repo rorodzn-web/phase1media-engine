@@ -507,6 +507,12 @@ class Element(Model):
                 _everyword(self.props["everyword"])
             except ValueError as err:
                 raise ValueError(f"element {self.id}: {err}") from None
+        if self.type == "fx" and self.props.get("hologram") is not None:
+            from ..graphics.hologram import validate as _hologram
+            try:
+                _hologram(self.props["hologram"])
+            except ValueError as err:
+                raise ValueError(f"element {self.id}: {err}") from None
         return self
 
     def walk(self):

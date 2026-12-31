@@ -4,18 +4,20 @@
 //     target?: [x, y] (genie corner, frame fractions), rock?: [deg, deg], sweep?: [t, seconds],
 //     fit?: ink width as a fraction of the frame (the size is then set to match it exactly),
 //     glow?: {color, blur, from, to, seconds}, shadow?: number, dist?: number, cam?: [t, scale][], cam_at?: [x, y]}
+// Glass (owner reel Dd76h-2RpSv) adds: quick = comes in over this many frames instead of the long slide, texture = 0-1 of
+// drifting smoke inside the letters (for flat backdrops), and the exits whip_up, blink, shrink, fade and pass.
 // el.x / el.y = the middle of the word's capitals. With light + deep the letters recolour what is BEHIND them
 // (dark picture -> light tone, bright picture -> deep tone) through a backdrop filter; without them the word is
 // solid `color`. Motion blur is drawn as sub-frame copies inside the letter mask, because an isolating blur
 // (CameraMotionBlur) would cut the word off from the picture it recolours.
-import React, {useLayoutEffect, useState} from 'react';
+import React, {useLayoutEffect, useRef, useState} from 'react';
 import {continueRender, delayRender} from 'remotion';
 import type {ElCtx} from './ElementView';
 
 const FR = 30;
 export type EveryWordSpec = {text: string; size: number; weight?: number; font?: string; tracking?: number; color: string;
   light?: string; deep?: string; curve?: 'soft' | 'hard' | 'late'; fit?: number; from?: 'bottom' | 'left' | 'right' | 'top';
-  out?: 'whip_left' | 'whip_right' | 'genie' | 'flicker' | 'none'; target?: [number, number]; rock?: [number, number];
+  out?: 'whip_left' | 'whip_right' | 'whip_up' | 'genie' | 'flicker' | 'blink' | 'shrink' | 'fade' | 'pass' | 'none'; quick?: number; texture?: number; target?: [number, number]; rock?: [number, number];
   sweep?: [number, number]; glow?: {color?: string; blur?: number; from?: number; to?: number; seconds?: number};
   shadow?: number; dist?: number; cam?: [number, number][]; cam_at?: [number, number]};
 
@@ -77,20 +79,22 @@ export const EveryWordEl: React.FC<{c: ElCtx}> = ({c}) => {
   const k = W / 1080, k30 = t * FR, left = (dur - t) * FR;
   const tracking = s.tracking ?? -0.07, font = s.font ?? 'P1M Everyword', weight = s.weight ?? 800;
   const ink = useInk(s.text, font, weight, tracking);
-  if (!ink || (s.out === 'flicker' && Math.round(left) === 2)) return null;
+  const gone = Math.round(left);
+  if (!ink || (s.out === 'flicker' && gone === 2) || (s.out === 'blink' && (gone === 2 || gone === 4 || gone === 6))) return null;
   const em = s.fit ? (s.fit * W) / ink.w : s.size * W;
   const cx = el.x * boxW, base = el.y * boxH + em * 0.35;
   const id = `ew-${el.id.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
   const dirs: Record<string, [number, number]> = {bottom: [0, 1], top: [0, -1], left: [-1, 0], right: [1, 0]};
   const [ux, uy] = dirs[s.from ?? 'bottom'];
   const at = (d: number): [number, number] => { // offset d frames from now
-    const a = slideAt(k30 + d, s.dist, dur * FR) * W;
-    const w = s.out === 'whip_left' ? -whipAt(left - d) * W : s.out === 'whip_right' ? whipAt(left - d) * W : 0;
-    return [ux * a + w, uy * a];
+    const a = (s.quick ? (s.dist ?? 0.5) * Math.pow(Math.max(0, 1 - Math.max(0, k30 + d) / s.quick), 1.5) : slideAt(k30 + d, s.dist, dur * FR)) * W;
+    let w = s.out === 'whip_left' ? -whipAt(left - d) * W : s.out === 'whip_right' ? whipAt(left - d) * W : 0;
+    if (s.out === 'pass') w += (s.dist ?? 0.6) * Math.pow(Math.max(0, 1 - Math.max(0, left - d) / 3.4), 1.5) * W; // one-word conveyor
+    return [ux * a + w, uy * a - (s.out === 'whip_up' ? whipAt(left - d) * W : 0)];
   };
   // sub-frame copies over a wide shutter, added up (normal stacking would keep one copy
   // solid); a little over an even average, so the streaks keep the body they have in the reel
-  const open = s.out?.startsWith('whip') && left < 8 ? 0.85 : 0.55; // half the shutter, in frames
+  const open = (s.out?.startsWith('whip') && left < 8) || (s.quick && k30 < s.quick) ? 0.85 : 0.55; // half the shutter, in frames
   const [a0, a1] = [at(-open), at(open)];
   const smear = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]);
   const n = smear < 1.5 * k ? 1 : Math.min(40, Math.max(6, Math.ceil(smear / (6 * k))));
@@ -114,7 +118,13 @@ export const EveryWordEl: React.FC<{c: ElCtx}> = ({c}) => {
     for (let i = 0; i < ks.length - 1; i++) if (ks[i][0] <= t && t < ks[i + 1][0])
       zoom = ks[i][1] + (ks[i + 1][1] - ks[i][1]) * ((t - ks[i][0]) / (ks[i + 1][0] - ks[i][0]));
   }
-  const ca = s.cam_at ?? [0.5, 0.5];
+  const ca = s.cam_at ?? (s.out === 'shrink' ? [0.5, 0.45] : [0.5, 0.5]);
+  let veil = 1;
+  if ((s.out === 'shrink' || s.out === 'fade') && left < 7) { // leaves by going soft; shrink also falls back into the picture
+    const u = 1 - Math.max(0, left) / 7;
+    veil = 1 - u * u * 0.94;
+    if (s.out === 'shrink') zoom *= 1 - 0.34 * u * u;
+  }
   const cam = zoom === 1 ? undefined : `translate(${ca[0] * W} ${ca[1] * H}) scale(${zoom}) translate(${-ca[0] * W} ${-ca[1] * H})`;
   const full: React.CSSProperties = {position: 'absolute', left: 0, top: 0, width: W, height: H};
   const mapped = !!(s.light && s.deep);
@@ -126,8 +136,8 @@ export const EveryWordEl: React.FC<{c: ElCtx}> = ({c}) => {
   const bandX = (-0.25 + 1.5 * sw) * W;
   const mask: React.CSSProperties = {WebkitMask: `url(#${id}-m)`, mask: `url(#${id}-m)`};
   return (
-    <div style={{position: 'absolute', left: -cx, top: -el.y * boxH, width: W, height: H, pointerEvents: 'none'}}>
-      <svg width={W} height={H} style={{...full, overflow: 'hidden'}}>
+    <div style={{position: 'absolute', left: -cx, top: -el.y * boxH, width: W, height: H, pointerEvents: 'none', opacity: veil < 1 && !mapped ? veil : undefined}}>
+      <svg width={W} height={H} style={{...full, overflow: 'hidden', opacity: mapped && veil < 1 ? veil : undefined}}>
         <defs>
           <mask id={`${id}-m`} maskUnits="userSpaceOnUse" x={0} y={0} width={W} height={H}><g transform={cam} fill="#fff" style={{isolation: 'isolate'}}>{glyphs}</g></mask>
           <filter id={`${id}-sh`} filterUnits="userSpaceOnUse" x={0} y={0} width={W} height={H}><feGaussianBlur stdDeviation={9 * k} /></filter>
@@ -154,13 +164,32 @@ export const EveryWordEl: React.FC<{c: ElCtx}> = ({c}) => {
         {g && gl > 0.01 ? <g transform={cam} opacity={gl} filter={`url(#${id}-gl)`} fill={g.color ?? '#fff'}>{glyphs}{glyphs}</g> : null}
         {!mapped ? <g transform={cam} fill={s.color} style={{isolation: 'isolate'}}>{glyphs}</g> : null}
       </svg>
-      {mapped ? <div style={{...full, backdropFilter: `url(#${id}-f)`, WebkitBackdropFilter: `url(#${id}-f)`, ...mask}} /> : null}
+      {mapped ? <div style={{...full, backdropFilter: `url(#${id}-f)`, WebkitBackdropFilter: `url(#${id}-f)`, ...mask, opacity: veil < 1 ? veil : undefined}} /> : null}
+      {mapped && s.texture ? <Smoke id={id} t={t + el.start} s={s} L={L} D={D} W={W} H={H} box={[cx - ink.w * em * 0.6, base - em, ink.w * em * 1.2, em * 1.4]} opacity={s.texture * veil} /> : null}
       {sw > 0 && sw < 1 ? (
         <svg width={W} height={H} style={full}><g mask={`url(#${id}-m)`}>
           <rect x={bandX - 0.2 * W} y={0} width={0.4 * W} height={H} fill={`url(#${id}-sw)`} /></g></svg>
       ) : null}
     </div>
   );
+};
+
+/** Slow smoke in the word's own two tones, seen through the letters: keeps the glass alive over a flat backdrop. */
+const Smoke: React.FC<{id: string; t: number; s: EveryWordSpec; L: number[]; D: number[]; W: number; H: number; box: number[]; opacity: number}> = ({id, t, s, L, D, W, H, box, opacity}) => {
+  const seed = [...s.text].reduce((a, c) => a + c.charCodeAt(0), 0) % 97, ref = useRef<HTMLCanvasElement>(null), q = 72, n = Math.max(24, Math.round((q * box[3]) / box[2]));
+  useLayoutEffect(() => {
+    const g = ref.current!.getContext('2d')!, im = g.createImageData(q, n);
+    const h = (x: number, y: number) => { const v = Math.sin(x * 127.1 + y * 311.7 + seed * 17.3) * 43758.5453; return v - Math.floor(v); };
+    const no = (x: number, y: number) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (h(i, j) * (1 - a) + h(i + 1, j) * a) * (1 - b) + (h(i, j + 1) * (1 - a) + h(i + 1, j + 1) * a) * b; };
+    for (let y = 0; y < n; y++) for (let x = 0; x < q; x++) {
+      const X = (x / q) * 5 + t * 0.35, Y = (y / q) * 5, k = 0.6 * no(X, Y) + 0.28 * no(X * 2.3 + 7, Y * 2.3) + 0.12 * no(X * 5.1, Y * 5.1 + 3), m = Math.min(1, Math.max(0, (k - 0.55) * 3.4 + 0.08)), o = (y * q + x) * 4;
+      for (let c = 0; c < 3; c++) im.data[o + c] = 255 * (L[c] + (D[c] - L[c]) * m);
+      im.data[o + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+  });
+  return <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, opacity, WebkitMask: `url(#${id}-m)`, mask: `url(#${id}-m)`}}>
+    <canvas ref={ref} width={q} height={n} style={{position: 'absolute', left: 0, top: box[1] - 0.2 * box[3], width: W, height: box[3] * 1.4, imageRendering: 'auto'}} /></div>;
 };
 
 /** The word cut into small tiles, each tile moved `pull` px toward the corner (tiles that arrive collapse into it). */

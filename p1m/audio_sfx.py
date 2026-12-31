@@ -209,7 +209,107 @@ def crackle(seed=21) -> np.ndarray:
     return _norm(out, -4)
 
 
+# ------------------------------------------------------------------ Glass caption sounds
+# Shapes measured on the owner's reel Dd76h-2RpSv (2026-12-31), every sound rebuilt from fresh noise and sines. None of them
+# stops dead: each one fades out (owner rule).
+_GL_WORD = (0.05, ((-44, -42, -38, -33, -28, -27, -28, -30, -34, -37, -40, -44, -50),
+                   (-44, -40, -37, -32, -27, -22, -25, -30, -35, -38, -41, -45, -52),
+                   (-47, -44, -41, -36, -33, -31, -34, -37, -41, -43, -46, -50, -56),
+                   (-50, -47, -45, -42, -40, -40, -42, -44, -46, -48, -51, -55, -62),
+                   (-54, -52, -49, -47, -46, -47, -48, -50, -51, -53, -56, -61, -68),
+                   (-62, -60, -58, -55, -53, -53, -54, -56, -58, -60, -63, -68, -74),
+                   (-70, -67, -64, -62, -62, -63, -65, -67, -69, -71, -73, -77, -82),
+                   (-84, -80, -77, -74, -73, -74, -75, -77, -80, -83, -85, -87, -90)))
+_GL_AIR = (0.1, ((-50, -47, -46, -46, -46, -46, -45, -44, -42, -41, -40, -40, -46, -62),
+                 (-50, -46, -45, -45, -45, -45, -44, -43, -41, -40, -39, -39, -46, -62),
+                 (-54, -50, -48, -47, -46, -46, -45, -45, -44, -43, -41, -38, -44, -62),
+                 (-58, -54, -52, -51, -50, -50, -50, -49, -49, -47, -43, -39, -45, -64),
+                 (-62, -56, -53, -52, -51, -51, -50, -50, -50, -49, -45, -40, -46, -66),
+                 (-62, -58, -55, -54, -54, -55, -55, -54, -52, -51, -45, -41, -46, -66),
+                 (-61, -56, -53, -51, -49, -48, -48, -48, -47, -46, -44, -43, -48, -66),
+                 (-66, -61, -58, -55, -53, -50, -48, -46, -45, -43, -41, -42, -52, -72)))
+
+
+def flutter(pulses: tuple, seed: int, d: float = 1.0) -> np.ndarray:
+    """Paper-like whoosh: fast bright gusts one after the other, each softer and darker than the last."""
+    n = int(d * SR)
+    t = np.arange(n) / SR
+    tilt = (-6, -2, 0, 0, 0, -4, -13, -21)                       # dB per octave band
+    out = np.zeros((n, 2))
+    for side in range(2):
+        for k, fc in enumerate(_BANDS):
+            env = np.zeros(n)
+            for j, (at, db) in enumerate(pulses):
+                w = 0.034 if t[0] <= at else 0.03
+                dark = db + (db * 0.55 if fc > 1500 else 0)      # the later gusts lose their top
+                env += 10 ** (dark / 20) * np.where(t < at, np.exp(-((t - at) / w) ** 2), np.exp(-(t - at) / (w * 1.5)))
+            b = _bp(np.concatenate([_noise(4800, seed * 89 + side * 31 + k + 500), _noise(n, seed * 89 + side * 31 + k)]),
+                    fc / 2 ** 0.5, fc * 2 ** 0.5)[4800:]
+            out[:, side] += b / b.std() * env * 10 ** (tilt[k] / 20)
+    f = int(0.12 * SR)
+    out[-f:] *= np.linspace(1, 0, f)[:, None] ** 2
+    return _norm(out, -3.0)
+
+
+def glass_rise(d: float = 2.7, f0: float = 950, f1: float = 17500, seed: int = 61) -> np.ndarray:
+    """A thin glassy sweep gliding up until the cut (peak at `d`), then a short breath out."""
+    tail = 0.22
+    t = _t(d + tail)
+    u = np.minimum(1, t / d)
+    f = f0 * (f1 / f0) ** (u ** 1.15)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    wob = np.cumsum(_noise(len(t), seed)) / SR * 90
+    lev = 10 ** ((-26 + 26 * u ** 1.5) / 20) * np.where(t < d, 1, np.exp(-(t - d) / 0.045)) * np.minimum(1, t / 0.25)
+    x = np.stack([np.sin(ph + wob) + 0.5 * np.sin(ph * 1.012 - wob), np.sin(ph * 1.004 - wob + 1.3) + 0.5 * np.sin(ph * 0.991 + wob)], axis=1)
+    hiss = np.stack([_bp(_noise(len(t), seed + s), 5000, 16000) for s in (1, 2)], axis=1)
+    x = (x * 0.6 + hiss / hiss.std() * 0.16 * (u ** 5)[:, None]) * lev[:, None]
+    f_ = int(0.08 * SR)
+    x[-f_:] *= np.linspace(1, 0, f_)[:, None]
+    return _norm(x, -4)
+
+
+def glass_chime(partials: tuple, swell: float, ring: float, seed: int = 71) -> np.ndarray:
+    """Wet-finger glass: a few high notes that swell in, shimmer against each other and ring away. No strike."""
+    t = _t(swell + ring)
+    out = np.zeros((len(t), 2))
+    for k, (f, db) in enumerate(partials):
+        s = swell * (0.75 + 0.35 * abs(np.sin(seed + k * 2.1)))
+        env = np.where(t < s, np.sin(np.pi / 2 * np.minimum(1, t / s)) ** 2, np.exp(-(t - s) / (ring * 0.24)))
+        for side in range(2):
+            beat = 1 + 0.28 * np.sin(2 * np.pi * (2.3 + 0.9 * k) * t + side * 1.9 + k)
+            out[:, side] += 10 ** (db / 20) * env * beat * np.sin(2 * np.pi * f * (1 + (side - 0.5) * 0.0009) * t + k * 1.7 + side * 2.2)
+    f_ = int(min(0.3, ring * 0.4) * SR)
+    out[-f_:] *= np.linspace(1, 0, f_)[:, None] ** 1.5
+    return _norm(out, -6)
+
+
+def hologram_on(seed: int = 81) -> np.ndarray:
+    """A projector waking up: the glass notes swell over a soft electric hum with a flicker in it."""
+    x = glass_chime(((4875, 0), (7752, -3), (2555, -5), (11086, -8), (5414, -6)), 0.42, 1.15, seed)
+    t = np.arange(len(x)) / SR
+    env = np.minimum(1, t / 0.16) * np.exp(-np.maximum(0, t - 0.5) / 0.34)
+    gate = 0.72 + 0.28 * np.sign(np.sin(2 * np.pi * 17 * t)) * np.exp(-t / 0.3)
+    hum = (np.sin(2 * np.pi * 118 * t) + 0.6 * np.sin(2 * np.pi * 236.5 * t) + 0.25 * np.sin(2 * np.pi * 472 * t)) * env
+    fizz = _bp(_noise(len(t), seed + 5), 2500, 9000)
+    fizz = fizz / fizz.std() * env * gate * 0.05
+    x = x + (hum * 0.16)[:, None] + np.stack([fizz, np.roll(fizz, 211)], axis=1)
+    f_ = int(0.25 * SR)
+    x[-f_:] *= np.linspace(1, 0, f_)[:, None]
+    return _norm(x, -5)
+
+
 LIBRARY = {
+    "gl_word_01.wav": (lambda: _painted(_GL_WORD, 61), ["glass", "whoosh-soft", "word"], "Glass: deep soft whoomp under a caption coming in (peak at 0.25 s)"),
+    "gl_word_02.wav": (lambda: _painted(_GL_WORD, 62), ["glass", "whoosh-soft", "word"], "Glass: deep soft whoomp, take 2 (peak at 0.25 s)"),
+    "gl_word_03.wav": (lambda: _painted(_GL_WORD, 63), ["glass", "whoosh-soft", "word"], "Glass: deep soft whoomp, take 3 (peak at 0.25 s)"),
+    "gl_flutter_01.wav": (lambda: flutter(((0.08, -3), (0.25, 0), (0.33, -7), (0.45, -8), (0.65, -14)), 71), ["glass", "flutter", "whoosh"], "Glass: fluttering whoosh, words flying past (loudest at 0.25 s)"),
+    "gl_flutter_02.wav": (lambda: flutter(((0.06, -6), (0.15, 0), (0.26, -3), (0.41, -9), (0.6, -15)), 72), ["glass", "flutter", "whoosh"], "Glass: fluttering whoosh, take 2 (loudest at 0.15 s)"),
+    "gl_rise_01.wav": (glass_rise, ["glass", "riser"], "Glass: thin glassy sweep up to a cut (peak at 2.7 s)"),
+    "gl_air_01.wav": (lambda: _painted(_GL_AIR, 64), ["glass", "riser", "air"], "Glass: short breath of air up to a cut (peak at 1.1 s)"),
+    "gl_chime_01.wav": (lambda: glass_chime(((8326, 0), (3943, -3), (8713, -5), (5783, -6), (11994, -10)), 0.3, 1.5, 1), ["glass", "chime"], "Glass: wet-glass shimmer, bright (peak at 0.3 s)"),
+    "gl_chime_02.wav": (lambda: glass_chime(((3047, 0), (2760, -3), (3369, -4), (5643, -7), (10154, -11)), 0.3, 1.4, 2), ["glass", "chime"], "Glass: wet-glass shimmer, low (peak at 0.3 s)"),
+    "gl_chime_03.wav": (lambda: glass_chime(((2045, -2), (2502, 0), (4178, -3), (2238, -5), (4008, -5)), 0.85, 0.95, 3), ["glass", "chime"], "Glass: long wet-glass swell (peak at 0.85 s)"),
+    "gl_holo_01.wav": (hologram_on, ["glass", "hologram"], "Glass: a hologram switching on, glass notes over a soft hum (peak at 0.45 s)"),
     "ew_word_01.wav": (lambda: _painted(_WORD, 31), ["everyword", "whoosh-soft", "word"], "Every Word: soft deep whoosh, coloured word landing (peak at 0.2 s)"),
     "ew_word_02.wav": (lambda: _painted(_WORD, 32), ["everyword", "whoosh-soft", "word"], "Every Word: soft deep whoosh, take 2 (peak at 0.2 s)"),
     "ew_word_03.wav": (lambda: _painted(_WORD, 33), ["everyword", "whoosh-soft", "word"], "Every Word: soft deep whoosh, take 3 (peak at 0.2 s)"),

@@ -12,6 +12,7 @@ import type {ElementT, Job, Keyframe} from '../types';
 import {TextEl} from './Text';
 import {ArcEl, BarEl, ChartEl, CounterEl, FxEl, IconEl, LineEl, ShapeEl} from './Graphics';
 import {MediaEl} from './Media';
+import {HologramEl} from './Hologram';
 
 export type Ctx = {job: Job | null; mediaBase: string};
 export const CompCtx = createContext<Ctx>({job: null, mediaBase: ''});
@@ -230,7 +231,7 @@ const Body: React.FC<{c: ElCtx}> = ({c}) => {
     case 'chart': return <ChartEl c={c} />;
     case 'media': return <MediaEl c={c} />;
     case 'icon': return <IconEl c={c} />;
-    case 'fx': return <FxEl c={c} />;
+    case 'fx': return c.el.props.hologram ? <HologramEl c={c} /> : <FxEl c={c} />;
     default: throw new Error(`unknown element type ${(c.el as ElementT).type}`);
   }
 };

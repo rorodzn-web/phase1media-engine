@@ -138,6 +138,17 @@ def build_registry() -> dict:
                 "avoid": ["mixing with other caption styles", "a parent with opacity, filter or a blend mode (stops the recolouring)"],
                 "default_animation": "from bottom, whip_right", "sfx": ["everyword"], "masking": "optional (behind_subject works)",
                 "performance": "one backdrop filter per coloured word; motion blur draws up to 40 copies of a fast word"})
+    out.append({"id": "animation.hologram", "name": "Glass hologram", "category": "animation",
+                "description": "A see-through glowing glass object (61 models: gift, house, camera, calendar with its day, shield, "
+                               "...) or a light graphic (cash burst, confetti, route arc, growth chart, light beam, comment "
+                               "button) for the word being said. props.hologram on an fx element; build with "
+                               "p1m.graphics.hologram.hologram(...), pick from speech with hologram.for_words(...)",
+                "status": "built", "params": {"kind": "object | cash | confetti | route | growth | beam | pill",
+                "name": "object only, see hologram.names()", "tone": "ice | green | red | gold", "label": "what it shows, e.g. the day"},
+                "preview": "skill glass", "use_cases": ["the Glass caption placement (p1m/recipes/glass.py)", "a word that names a thing"],
+                "avoid": ["more than one at a time", "a word that only sounds like the object", "over the face or the captions"],
+                "default_animation": "switches on out of a blur, flickers, floats", "sfx": ["glass", "hologram"],
+                "masking": "behind_subject", "performance": "drawn on the CPU, the same on every machine; no WebGL"})
     return {"schema": "phase1media-effect-registry/2", "generated_by": "p1m effects --write", "effects": out}
 
 

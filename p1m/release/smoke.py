@@ -10,11 +10,14 @@ import time
 from pathlib import Path
 
 SECONDS = 7.0
+EARLY_ROOM = 0.1
 BRAND = ["#E0263A", "#1FA95B"]            # colours no preset uses: seeing them proves the brand's own were taken
 CASES = {
     "standard": {"style": "talking_head", "captions": "behind_subject", "effects": ["subtle_zoom"], "intensity": "balanced"},
     "every_word": {"style": "talking_head", "captions": "custom", "effects": ["subtle_zoom"], "intensity": "balanced",
                    "caption_options": {"look": "gold_page", "placement": "every_word", "brand_colors": BRAND}},
+    "glass": {"style": "talking_head", "captions": "custom", "effects": ["subtle_zoom"], "intensity": "balanced",
+              "caption_options": {"look": "gold_page", "placement": "glass", "brand_colors": BRAND}},
     "brand_colour": {"style": "talking_head", "captions": "custom", "effects": [], "intensity": "light",
                      "caption_options": {"look": "gold_page", "placement": "above_head", "words": 3,
                                          "custom_color": {"solid": BRAND[1]}}},
@@ -49,7 +52,7 @@ def _loudness(f: Path) -> float:
 def check_video(f: Path, tl, words: list[dict], report: dict, selection: dict, out: Path) -> list[str]:
     """What is wrong with a finished test video ([] = good)."""
     import cv2
-    from ..recipes import everyword
+    from ..recipes import everyword, glass
     from ..jobs.caption_check import check_captions, check_cutouts, check_hidden, check_music
     bad: list[str] = []
     info = _probe(f)
@@ -71,8 +74,8 @@ def check_video(f: Path, tl, words: list[dict], report: dict, selection: dict, o
     shown += [(i.start, " ".join(w.text for w in i.words)) for i in tl.captions.items if i.burn_in] if tl.captions.enabled else []
     norm = lambda s: "".join(c for c in s.lower() if c.isalnum())      # noqa: E731
     # Every spoken word is on screen when it is said: Every Word lets it in up to LEAD early, other captions share a page.
-    ew = (selection.get("caption_options") or {}).get("placement") == "every_word"
-    early, after = (everyword.LEAD + 0.1, 0.35) if ew else (1.2, 1.2)
+    ew = (selection.get("caption_options") or {}).get("placement") in ("every_word", "glass")
+    early, after = (max(everyword.LEAD, glass.TOGETHER) + EARLY_ROOM, 0.35) if ew else (1.2, 1.2)
     late = []
     for w in words:
         k = norm(w["text"])

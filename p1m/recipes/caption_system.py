@@ -106,7 +106,8 @@ RENDER_CHECKED: set[str] = {"looks_v2", "fonts", "white_flat", "custom_colors", 
                              *(f"placement:{p}" for p in ("headroom", "sandwich", "walk_in", "upper_third",
                                                           "under_speaker", "kinetic", "letterbox",
                                                           "split_card")),
-                             "placement:every_word"}     # 2026-12-27, ew-r1-options-test + ew-capsys-test
+                             "placement:every_word",     # 2026-12-27, ew-r1-options-test + ew-capsys-test
+                             "placement:glass"}          # 2026-12-31, img5842-gold (holiday promo)
 
 # ---------- colours: the 25 engine colours of the Caption Style Library ----------
 COLORS = [
@@ -335,6 +336,14 @@ PLACEMENTS_V2 = {
                                _pv("small", "good", "front", 50, 14, 26, 4),
                                _pv("pay", "news", "front", 53.5, 6, 84, 11),
                                _pv("small", "for you", "front", 64, 50, 32, 4)]},
+    "glass": {"label": "Glass", "mask": True, "group": "behind",
+              "blurb": "See-through glass words that change colour with what you say: green for good news, red for bad. Hologram "
+                       "graphics appear on the words that name them. Has its own font and sounds.",
+              "preview": [_pv("small", "you get", "behind", 33, 26, 40, 4),
+                          _pv("pay", "$50", "behind", 37, 20, 60, 11),
+                          _pv("small", "off", "behind", 46, 66, 14, 4),
+                          _pv("small", "your next", "front", 60, 14, 40, 4),
+                          _pv("pay", "payment", "front", 63.5, 8, 84, 10)]},
     "upper_third": {"label": "Upper third", "mask": False, "group": "front",
                     "blurb": "Captions in the top third, clear of your face.",
                     "preview": [_pv("small", "this home just", "front", 14, 14, 72, 6),
@@ -512,7 +521,7 @@ def catalog_section() -> dict:
     for flag in ("custom_colors", "small_colors", "offsets"):
         if flag in ok:
             sec[flag] = True
-    if "placement:every_word" in ok:
+    if "placement:every_word" in ok or "placement:glass" in ok:
         sec["brand_colors"] = True                       # caption_options.brand_colors: 1-3 colours used in turn
     return sec
 
@@ -678,6 +687,11 @@ def custom(ctx: Ctx, beats: Beats, intensity: str) -> None:
     opts = Options.from_dict(getattr(ctx, "caption_options", None))
     if opts.placement == "every_word":                # its own font, motion, layers and sounds
         from .everyword import layout
+        _hide_burn_in(ctx)
+        layout(ctx, beats, opts)
+        return
+    if opts.placement == "glass":                     # the same, plus colours by meaning and hologram graphics
+        from .glass import layout
         _hide_burn_in(ctx)
         layout(ctx, beats, opts)
         return
